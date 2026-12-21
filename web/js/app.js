@@ -13,6 +13,11 @@ import { tarjeta, portada, icono, tonoDe } from './arte.js';
 import { vInicio, vBiblioteca, vResultados, vMetricas, vPuentes, vCancion, vArtista, vGrupo, vSonando, vMini, gruposBib, listaVisible, ruta } from './vistas.js';
 import { vCorte, vCalendario, vDia, vMezcla, datosCorte, nombrePeriodo } from './relatos.js';
 import { mezcla, MEZCLAS, ROCAS } from './historia.js';
+import { ACTOS, actoDe, claveDe } from './actos.js';
+import { pulsoDe } from './pulso.js';
+import { ESCENAS, abrirEscena, cerrarEscena, escenaActiva, cartelEscena } from './escenas.js';
+import { ponerEjemplo, quitarEjemplo } from './ejemplo.js';
+import { vGaleria, vActos, vEscena, mandoEscena, tarjetaActo, pintarGaleria, cartelObra, hoyClave } from './galeria.js';
 
 const vista = $('#vista'); let pestana = 'metricas'; let rutaActual = ''; const alturas = new Map();
 let topeMetricas = 20;
@@ -22,26 +27,50 @@ function leerRuta() {
   let clave = ''; try { clave = decodeURIComponent(k.join('/')); } catch { /* enlace dañado: se va al inicio */ }
   return { tipo, k: clave, info: extra === 'info' };
 }
-const PRINCIPALES = { inicio: vInicio, biblioteca: vBiblioteca, metricas: () => vMetricas(topeMetricas), puentes: vPuentes, sonando: vSonando, corte: vCorte, calendario: vCalendario };
+const PRINCIPALES = { inicio: () => vInicio(tarjetaActo()), galeria: vGaleria, actos: vActos, biblioteca: vBiblioteca, metricas: () => vMetricas(topeMetricas), puentes: vPuentes, sonando: vSonando, corte: vCorte, calendario: vCalendario };
+/** El acto del día se escoge una vez y no cambia aunque sigas escuchando. */
+function escogerActo() {
+  const dia = hoyClave(); if (S.ajustes.acto?.dia === dia && todasLasObras().has(S.ajustes.acto.k)) return;
+  const x = actoDe(dia, todasLasObras()); const nuevo = x && { dia, id: x.a.id, k: x.o.k }; if (!nuevo && !S.ajustes.acto) return; S.ajustes.acto = nuevo; guardarAjustes().catch(() => {});
+}
+/** Escenario: el lienzo se conserva mientras no cambien la canción ni la escena; solo se refresca el botón. */
+let turnoEscena = 0;
+async function pintarEscena(id) {
+  const p = actual(); const k = p && obraDePista(p); const viva = escenaActiva(); document.documentElement.dataset.v = 'escena';
+  if (p && viva?.id === id && viva.k === k && viva.pista === p.id && viva.lienzo.isConnected) { const b = $('#mando-escena'); const foco = document.activeElement === b; b.outerHTML = mandoEscena(); if (foco) $('#mando-escena').focus(); return; }
+  cerrarEscena(); vista.innerHTML = vEscena(id); pintarMini(); if (!p || !ESCENAS[id]) return;
+  const mio = ++turnoEscena; const llaveLuz = `luz:${k}`; const gesto = id === 'luz' ? await db.leer('varios', llaveLuz).catch(() => null) || [] : []; if (mio !== turnoEscena || !$('#lienzo')) return;
+  // Android avisa la posición de a ratos; entre aviso y aviso se calcula con el reloj para que el dibujo no salte.
+  let base = R.pos; let visto = performance.now(); const leer = () => { const ya = performance.now(); if (R.pos !== base) { base = R.pos; visto = ya; } else if (!R.sonando) visto = ya; return { ms: base + (R.sonando ? Math.min(1500, ya - visto) : 0), suena: R.sonando }; };
+  let relojLuz = 0; const guardar = () => { clearTimeout(relojLuz); relojLuz = 0; db.guardar('varios', gesto, llaveLuz).catch(() => {}); };
+  const e = abrirEscena($('#lienzo'), id, { k, titulo: nombres(k).ti, veces: todasLasObras().get(k)?.n || 0, gesto, leer, buscar, alGrabar: () => { relojLuz ||= setTimeout(guardar, 800); }, dejar: () => { if (relojLuz) guardar(); } });
+  e.pista = p.id; e.limpiar = () => { e.e.borrar(); guardar(); };
+  const pie = $('#pie-escena'); if (id === 'luz') pie.textContent = gesto.length ? 'Tu luz vuelve con la canción. Toca para sumar más.' : 'Toca y arrastra mientras suena.'; else pie.textContent = 'Midiendo el sonido…';
+  const pulso = await pulsoDe(p); if (escenaActiva() !== e) return; e.pulso = pulso;
+  if (id !== 'luz') pie.textContent = pulso ? '' : id === 'partitura' ? 'Este archivo no se pudo medir, así que no hay partitura.' : 'Este archivo no se pudo medir: la escena sigue el tiempo de la canción.';
+}
 function pintar() {
   const { tipo, k } = leerRuta();
+  if (tipo === 'escena') return pintarEscena(k);
+  cerrarEscena(); if (tipo === 'inicio' || tipo === 'actos') escogerActo();
   const y = scrollY; const foco = document.activeElement?.id;
   let h;
   if (PRINCIPALES[tipo]) h = PRINCIPALES[tipo](k);
-  else if (!k) h = vInicio();
+  else if (!k) h = PRINCIPALES.inicio();
   else if (tipo === 'cancion') h = vCancion(k, pestana);
   else if (tipo === 'artista') h = vArtista(k);
   else if (tipo === 'dia') h = vDia(k);
   else if (tipo === 'mezcla') h = vMezcla(k);
   else if (['lista', 'artista-bib', 'album-bib'].includes(tipo)) h = vGrupo(tipo, k);
-  else h = vInicio();
+  else h = PRINCIPALES.inicio();
   vista.innerHTML = h; document.documentElement.dataset.v = tipo;
-  const madre = { cancion: 'metricas', artista: 'metricas', corte: 'metricas', calendario: 'metricas', dia: 'metricas', mezcla: 'biblioteca', lista: 'biblioteca', 'artista-bib': 'biblioteca', 'album-bib': 'biblioteca' }[tipo] || tipo;
+  const madre = { cancion: 'metricas', artista: 'metricas', corte: 'metricas', calendario: 'metricas', galeria: 'metricas', actos: 'metricas', dia: 'metricas', mezcla: 'biblioteca', lista: 'biblioteca', 'artista-bib': 'biblioteca', 'album-bib': 'biblioteca' }[tipo] || tipo;
   for (const a of $$('#nav a')) a.toggleAttribute('aria-current', a.dataset.r === madre);
   if (foco) document.getElementById(foco)?.focus({ preventScroll: true });
-  scrollTo(0, y); pintarMini();
+  scrollTo(0, y); pintarMini(); if (tipo === 'galeria') pintarGaleria(vista);
 }
-function pintarMini() { const m = $('#mini'); m.innerHTML = vMini(); m.hidden = !actual() || leerRuta().tipo === 'sonando'; if (actual()) document.documentElement.style.cssText = tonoDe(obraDePista(actual())); }
+addEventListener('resize', () => { if (leerRuta().tipo === 'galeria') pintarGaleria(vista); });
+function pintarMini() { const m = $('#mini'); m.innerHTML = vMini(); m.hidden = !actual() || ['sonando', 'escena'].includes(leerRuta().tipo); if (actual()) document.documentElement.style.cssText = tonoDe(obraDePista(actual())); }
 function alNavegar() {
   alturas.set(rutaActual, scrollY); const antes = rutaActual; rutaActual = location.hash;
   const r = leerRuta(); pestana = r.info ? 'info' : 'metricas';
@@ -63,7 +92,7 @@ $('#hoja').addEventListener('click', (e) => { if (e.target === e.currentTarget) 
 
 const nombres = (k) => { const o = todasLasObras().get(k); const g = gruposBib().mapa.get(k); const x = S.vistaSuelta?.k === k ? S.vistaSuelta : null; return { ti: o?.titulo || g?.titulo || x?.ti || k.split('|')[1], ar: o?.artista || (g?.pistas[0].ar && g.artista) || x?.ar || '' }; };
 async function informar(k, forzar = false) {
-  const { ti, ar } = nombres(k); if (!S.ajustes.enLinea) return;
+  const { ti, ar } = nombres(k); if (!S.ajustes.enLinea || S.ajustes.ejemplo) return;
   if (!forzar && S.catalogo[k]?.wiki !== undefined) return;
   S.buscandoInfo = k; if (pestana === 'info') pintar();
   try { await identificar(k, ti, ar, { datos: true, forzar }); invalidar(); } catch { /* la vista explica qué pasó */ }
@@ -73,7 +102,7 @@ async function informar(k, forzar = false) {
 async function reconocerFondo() {
   for (;;) {
     await espera(4000);
-    if (document.hidden || !S.ajustes.enLinea || !navigator.onLine || S.buscandoInfo) continue;
+    if (document.hidden || !S.ajustes.enLinea || !navigator.onLine || S.buscandoInfo || S.ajustes.ejemplo) continue;
     const o = porEscuchas(todasLasObras()).slice(0, 300).find((x) => !S.catalogo[x.k] && x.k[0] !== '?' && !fallidas.has(x.k));
     if (!o) { await espera(20000); continue; }
     try { await identificar(o.k, o.titulo, o.artista); invalidar(); if (['inicio', 'metricas'].includes(leerRuta().tipo)) repintar(); } catch { fallidas.add(o.k); await espera(30000); }
@@ -124,6 +153,7 @@ async function abrirCopia(c) {
 }
 async function entregar(blob, nombre, texto = '') {
   if (ES_ANDROID) { const b = await new Promise((ok) => { const l = new FileReader(); l.onload = () => ok(l.result.split(',')[1]); l.readAsDataURL(blob); }); return window.LMAndroid.compartir(b, nombre, blob.type.split(';')[0], texto); }
+  if (window.LM_ENLACE) { const d = await window.claude?.use?.('downloads').catch(() => null); if (!d) return avisar('Este enlace no puede guardar archivos.'); try { await d.save({ filename: nombre, data: blob }); } catch { avisar('No se guardó el archivo.'); } return; }
   const f = new File([blob], nombre, { type: blob.type });
   if (blob.type.startsWith('image/') && navigator.canShare?.({ files: [f] }) && matchMedia('(pointer:coarse)').matches) try { return await navigator.share({ files: [f], text: texto }); } catch (e) { if (e.name === 'AbortError') return; }
   const u = URL.createObjectURL(blob); const a = Object.assign(document.createElement('a'), { href: u, download: nombre }); a.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); avisar(`Se guardó ${nombre}.`);
@@ -177,6 +207,12 @@ const ACCIONES = {
   compartir: async (d) => { const o = todasLasObras().get(d.k); if (!o?.n) return avisar('Escúchala primero para compartir tu cuenta.'); entregar(await tarjeta({ antes: 'Escuchaste', grande: o.titulo, n: o.n, tras: o.n === 1 ? 'vez' : 'veces', semilla: o.k, despues: `La versión que más escuchaste fue: ${describir(o.versiones[0])}`, versiones: o.versiones }), 'like-music-cancion.png', `Escuché ${o.titulo} ${veces(o.n)}`); },
   'compartir-resumen': async () => { const { resumen: r } = datos(); const o = r.lista[0]; const p = PERIODOS.find((x) => x[0] === S.ajustes.periodo)[1].toLowerCase(); entregar(await tarjeta({ antes: 'Mi música', grande: p[0].toUpperCase() + p.slice(1), n: r.n, tras: 'escuchas', semilla: o.k, despues: `${num(r.canciones)} canciones. La más escuchada: ${o.titulo}, ${veces(o.n)}. Artista del periodo: ${r.artistas[0]?.nombre || o.artista}.`, versiones: r.lista.flatMap((x) => x.versiones) }), 'like-music-resumen.png'); },
   'compartir-corte': async () => { const { r, c } = datosCorte(); const o = r.lista[0]; const x = ROCAS[c.roca]; entregar(await tarjeta({ antes: `Mi música en ${nombrePeriodo().replace('toda tu', 'toda mi')} es`, grande: x.n, n: r.n, tras: 'escuchas', semilla: o.k, despues: `Son ${num(r.canciones)} canciones. La capa más gruesa: ${o.titulo}${o.artista ? `, de ${o.artista}` : ''}, ${veces(o.n)}.`, versiones: r.lista.flatMap((y) => y.versiones) }), 'like-music-corte.png'); },
+  'compartir-obra': async (d) => entregar(await cartelObra(d.o), `like-music-${d.o === 'clave' ? 'clave' : 'partitura'}.png`), 'oir-clave': oirClave,
+  'volver-escena': () => location.replace('#/sonando'), 'sobre-escena': (d) => abrirHoja(ESCENAS[d.id].n, `<p>${ESCENAS[d.id].d}</p><p class="nota">${ESCENAS[d.id].de}</p>`),
+  'compartir-escena': async () => { const e = escenaActiva(); if (!e) return; const { ti, ar } = nombres(e.k); entregar(await cartelEscena({ titulo: ti, artista: ar }), `like-music-${e.id}.png`); },
+  'borrar-luz': () => { escenaActiva()?.limpiar?.(); $('#pie-escena').textContent = 'Toca y arrastra mientras suena.'; },
+  'acto-hecho': async (d) => { const a = S.ajustes.actos; if (a[d.dia]) delete a[d.dia]; else { a[d.dia] = S.ajustes.acto.id; avisar(`«${ACTOS.find((x) => x.id === a[d.dia]).t}» quedó entre tus actos.`); } await guardarAjustes(); pintar(); },
+  'poner-ejemplo': async (d, b) => { b.disabled = true; avisar('Componiendo el ejemplo…'); await espera(30); await ponerEjemplo(); pintar(); scrollTo(0, 0); }, 'quitar-ejemplo': async () => { if (R.sonando) alternar(); await quitarEjemplo(); R.cola = []; R.i = -1; pintar(); avisar('Ejemplo quitado. Ahora sí, tu música.'); },
   'guardar-mezcla': async (d) => { const ks = mezcla(d.id, todasLasObras(), gruposBib().lista.map((g) => g.k)); const n = `${MEZCLAS[d.id].n}, ${new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}`; S.ajustes.listas.push({ id: Date.now().toString(36), n, ks }); await guardarAjustes(); avisar(`Guardada como «${n}».`); },
   'lb-traer': () => traerLb(true), 'lb-salir': async () => { S.ajustes.lb = null; S.avanceLb = ''; await guardarAjustes(); pintar(); avisar('Desconectado. Las escuchas que ya llegaron se quedan.'); },
   'buscar-tienda': async () => {
@@ -194,6 +230,14 @@ const ACCIONES = {
   'borrar-todo': () => abrirHoja('¿Borrar todas tus escuchas?', `<p>Se borran ${plural(S.escuchas.length, 'escucha', 'escuchas')} de este dispositivo. No se puede deshacer si no tienes una copia.</p><p class="acciones"><button type="button" data-a="exportar">Guardar copia primero</button><button type="button" class="peligro" data-a="borrar-seguro">Borrar escuchas</button></p>`),
   'borrar-seguro': async () => { await db.vaciar('escuchas'); S.escuchas = []; invalidar(); cerrarHoja(); pintar(); avisar('Escuchas borradas.'); },
 };
+/** La clave, tocada: 24 pulsos, dos vueltas, con el golpe más agudo en la primera hora. */
+let clavando = 0;
+function oirClave() {
+  const k = claveDe(datos().resumen.horas); if (!k) return; if (R.sonando) alternar(); const mio = ++clavando; const Ctx = window.AudioContext || window.webkitAudioContext; const c = new Ctx(); const p = 0.13; const t0 = c.currentTime + 0.1;
+  const toc = (t, f, v, d) => { const o = c.createOscillator(); const g = c.createGain(); o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(v, t); g.gain.exponentialRampToValueAtTime(0.0008, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.02); };
+  for (let i = 0; i < 48; i++) { const h = i % 24; if (k.golpes.includes(h)) toc(t0 + i * p, h === k.golpes[0] ? 1150 : 860, 0.5, 0.12); else toc(t0 + i * p, 300, 0.05, 0.03); if (h % 6 === 0) toc(t0 + i * p, 82, 0.4, 0.2); }
+  let antes = -1; const seguir = () => { const i = Math.floor((c.currentTime - t0) / p); if (mio !== clavando || i >= 48 || leerRuta().tipo !== 'galeria') { c.close(); if (mio === clavando) pintarGaleria(vista); return; } if (i !== antes && i >= 0) { antes = i; const l = $('canvas[data-obra=clave]'); if (l) pintarGaleria(l.parentElement, i % 24); } requestAnimationFrame(seguir); }; seguir();
+}
 function filasUnir(cand, k, texto) { const t = texto.toLowerCase(); const l = cand.filter((o) => `${o.titulo} ${o.artista}`.toLowerCase().includes(t)); return (l.length ? l : cand).slice(0, 40).map((o) => opcion('unir-con', `<strong>${esc(o.titulo)}</strong><small>${esc(o.artista)} · ${veces(o.n)}</small>`, { k, con: o.k })).join('') || '<li class="nota">No hay otras canciones escuchadas todavía.</li>'; }
 
 document.addEventListener('click', (e) => {
@@ -232,7 +276,7 @@ document.addEventListener('keydown', (e) => { if (e.target.closest('input,textar
 alCambiar((que) => {
   if (que === 'tiempo') { const h = $('#hilo'); if (h) h.style.width = `${R.dur ? (R.pos / R.dur) * 100 : 0}%`; const a = $('#avance'); if (a && !arrastrando) { a.max = Math.round(R.dur) || 1; a.value = R.pos; a.style.setProperty('--v', `${R.dur ? (R.pos / R.dur) * 100 : 0}%`); $('#tpos').textContent = reloj(R.pos); $('#tdur').textContent = reloj(R.dur); } return; }
   if (que === 'error') avisar(R.error);
-  pintarMini(); if (leerRuta().tipo === 'sonando' || que === 'escucha') repintar();
+  pintarMini(); if (leerRuta().tipo === 'sonando' || que === 'escucha') repintar(); if (leerRuta().tipo === 'escena') pintarEscena(leerRuta().k);
 });
 
 function ponerTema() { const t = S.ajustes.tema; document.documentElement.dataset.tema = t === 'auto' ? '' : t; const o = t === 'oscuro' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.classList.toggle('oscuro', o); $('meta[name=theme-color]').content = o ? '#0C0F22' : '#F6F7FF'; if (ES_ANDROID) window.LMAndroid.tema(o); }

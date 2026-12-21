@@ -50,7 +50,7 @@ function bienvenida() {
     ['Trae tu historial', 'Años de Spotify, YouTube o Last.fm desde el archivo que ellos te entregan.', '<a class="btn" href="#/puentes">Ver cómo</a>'],
     ['Escucha un video de YouTube aquí', 'Pega el enlace y la escucha también cuenta.', '<a class="btn" href="#/puentes">Pegar enlace</a>'],
   ];
-  return `<section class="bienvenida"><h1>Toda tu música, contada en un solo lugar</h1><figure class="muestra">${cifraCapas(125, EJEMPLO)}<figcaption>Un ejemplo: 125 escuchas de una canción. Cada capa es una versión.${leyendaCapas(EJEMPLO)}</figcaption></figure><p class="entrada">La original, el video, la remasterizada y la del recopilatorio son la misma canción. Aquí suman juntas y sabes cuál prefieres.</p><ol class="pasos">${pasos.map(([t, d, b]) => `<li><div><h2>${t}</h2><p>${d}</p></div>${b}</li>`).join('')}</ol></section>`;
+  return `<section class="bienvenida"><h1>Toda tu música, contada en un solo lugar</h1><figure class="muestra">${cifraCapas(125, EJEMPLO)}<figcaption>Un ejemplo: 125 escuchas de una canción. Cada capa es una versión.${leyendaCapas(EJEMPLO)}</figcaption></figure><p class="entrada">La original, el video, la remasterizada y la del recopilatorio son la misma canción. Aquí suman juntas y sabes cuál prefieres.</p><ol class="pasos">${pasos.map(([t, d, b]) => `<li><div><h2>${t}</h2><p>${d}</p></div>${b}</li>`).join('')}</ol><p class="acciones">${boton('poner-ejemplo', 'Probar con un ejemplo', { clase: 'leve' })}</p></section>`;
 }
 
 /** Cifras del periodo; con datos del periodo anterior muestra cuánto cambió cada una. */
@@ -67,14 +67,15 @@ function momentos() {
   return l.length ? `<section><h2>Momentos</h2><ul class="hallazgos">${l.map(([k, t, d]) => `<li><a href="${ruta('cancion', k)}"><strong>${esc(t)}</strong><span>${d}</span></a></li>`).join('')}</ul></section>` : '';
 }
 
-export function vInicio() {
+const avisoEjemplo = () => (S.ajustes.ejemplo ? `<section class="prueba"><p>Estás viendo un ejemplo con música inventada.</p>${boton('quitar-ejemplo', 'Quitar')}</section>` : '');
+export function vInicio(acto = '') {
   if (!S.escuchas.length) return externa() + bienvenida();
   const { resumen: r } = datos(); const o = r.lista[0];
   const rec = S.escuchas.filter((e) => !e.s).slice(-5).reverse();
-  return `${externa()}${periodo()}${o ? `<section class="heroe">${frase(o)}${fraseVersion(o)}</section>
+  return `${externa()}${avisoEjemplo()}${periodo()}${o ? `<section class="heroe">${frase(o)}${fraseVersion(o)}</section>
   ${cifras(r, [['Escuchas', num(r.n), 'n'], ['Tiempo', duracionLarga(r.ms), 'ms'], ['Canciones', num(r.canciones), 'canciones']], 'tres')}${r.n >= 10 ? entradaCorte() : ''}`
     : '<section class="vacio"><h1>Nada en este periodo</h1><p>Elige uno más largo o pon a sonar algo.</p></section>'}
-  ${momentos()}
+  ${acto}${momentos()}
   <div class="dos"><section><h2>Más escuchadas</h2><ol class="lista">${r.lista.slice(1, 6).map((x, i) => filaObra(x, i + 1)).join('') || '<li class="nota">Con más canciones, aquí sale tu lista.</li>'}</ol>${r.lista.length > 1 ? '<a class="ver" href="#/metricas">Ver todas las métricas</a>' : ''}</section>
   <section><h2>Lo último que sonó</h2><ul class="lista simple">${rec.map((e) => { const a = analizar(e); const k = obraDe(e); return `<li class="fila"><a href="${ruta('cancion', k)}"><i class="punto f-${familiaDe(a.tipo)}" title="${TIPOS[a.tipo].nombre}"></i><span class="txt"><strong>${esc(a.titulo)}</strong><small>${esc(a.artista)} · ${esc(nombreFuente(e.f))}</small></span><small class="cuando">${haceCuanto(e.t)}</small></a></li>`; }).join('')}</ul></section></div>`;
 }
@@ -132,7 +133,7 @@ export function vMetricas(tope = 20) {
   const h = hallazgos(r); const v = r.lista.filter((o) => o.versiones.length > 1).length;
   return `<header class="cab"><h1>Métricas</h1>${boton('compartir-resumen', 'Compartir', { ic: 'compartir' })}</header>${periodo()}
   ${cifras(r, [['Escuchas', num(r.n), 'n'], ['Tiempo', duracionLarga(r.ms), 'ms'], ['Canciones', num(r.canciones), 'canciones'], ['Con varias versiones', num(v)], ['Artistas', num(r.artistas.length)], ['Mejor racha', plural(r.racha, 'día', 'días')]])}
-  <p class="acciones"><a class="btn" href="#/corte">Ver el Corte</a><a class="btn" href="#/calendario">Calendario</a></p>
+  <p class="acciones"><a class="btn" href="#/corte">Ver el Corte</a><a class="btn" href="#/galeria">Galería</a><a class="btn" href="#/calendario">Calendario</a></p>
   ${r.sinDur ? `<p class="nota">${plural(r.sinDur, 'escucha importada no trae', 'escuchas importadas no traen')} duración: suman en veces, no en tiempo.</p>` : ''}
   ${h.length ? `<section><h2>Lo que no se ve a simple vista</h2><ul class="hallazgos">${h.map((x) => `<li><a href="${ruta('cancion', x.k)}"><strong>${esc(x.t)}</strong><span>${esc(x.d)}</span></a></li>`).join('')}</ul></section>` : ''}
   <div class="dos"><section><h2>Canciones</h2><ol class="lista">${r.lista.slice(0, tope).map((o, i) => filaObra(o, i)).join('')}</ol>${r.lista.length > tope ? boton('mas-metricas', 'Mostrar más', { d: { n: tope + 50 } }) : ''}</section>
@@ -189,7 +190,7 @@ function infoCancion(k, titulo, cat, o, artista) {
 export function vSonando() {
   const p = actual(); if (!p) return '<section class="vacio"><h1>No hay nada sonando</h1><a class="btn" href="#/biblioteca">Ir a la biblioteca</a></section>';
   const k = obraDePista(p); const o = todasLasObras().get(k); const a = analizar({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' }); const rep = S.ajustes.repetir;
-  return `<div class="escena" style="${tonoDe(k)}"><header class="cab">${soloIcono('volver', 'atras', 'Volver')}<span class="aire"></span>${soloIcono('dormir', 'luna', R.dormir ? `Se apaga en ${Math.max(1, Math.round((R.dormir - Date.now()) / 60000))} min` : 'Apagar después de un rato', {}, R.dormir ? 'activo' : '')}<a class="ic" href="${ruta('cancion', k)}?info" aria-label="Información">${icono('info')}</a></header>
+  return `<div class="escena" style="${tonoDe(k)}"><header class="cab">${soloIcono('volver', 'atras', 'Volver')}<span class="aire"></span><a class="btn" href="#/escena/arena">${icono('escena')}Escenas</a>${soloIcono('dormir', 'luna', R.dormir ? `Se apaga en ${Math.max(1, Math.round((R.dormir - Date.now()) / 60000))} min` : 'Apagar después de un rato', {}, R.dormir ? 'activo' : '')}<a class="ic" href="${ruta('cancion', k)}?info" aria-label="Información">${icono('info')}</a></header>
   <div class="sonando"><div class="sonido">${portada(k, arteObra(k, 500), 'enorme')}<div class="titulos"><div><h1>${esc(a.titulo)}</h1><p>${esc(a.artista || 'Artista sin identificar')}</p></div>${soloIcono('gusta', S.ajustes.gustan[k] ? 'gustado' : 'gusta', 'Me gusta', { k }, S.ajustes.gustan[k] ? 'activo' : '')}</div>
   <p class="nota"><i class="punto f-${familiaDe(a.tipo)}"></i> ${esc(describir(a))}${o ? ` · ${veces(o.n)}` : ''}</p><p class="error" id="error">${esc(R.error)}</p>
   <input id="avance" type="range" min="0" max="${Math.round(R.dur) || 1}" value="${Math.round(R.pos)}" style="--v:${R.dur ? ((R.pos / R.dur) * 100).toFixed(1) : 0}%" aria-label="Avance"><div class="tiempos"><span id="tpos">${reloj(R.pos)}</span><span id="tdur">${reloj(R.dur)}</span></div>
@@ -205,7 +206,7 @@ export function vMini() {
 const casilla = (id, marcada, t, d, attrs = '') => `<label class="casilla"><span><strong>${t}</strong>${d ? `<small>${d}</small>` : ''}</span><input type="checkbox" data-c="${id}" ${attrs} ${marcada ? 'checked' : ''}></label>`;
 export function vPuentes() {
   const apps = Object.entries(S.ajustes.apps); const sp = S.spotify;
-  return `<header class="cab"><h1>Puentes</h1></header><p class="entrada">Por aquí entra lo que escuchas en otros lados. Todo queda guardado en este dispositivo.</p><div class="dos"><div>
+  return `<header class="cab"><h1>Puentes</h1></header><p class="entrada">Por aquí entra lo que escuchas en otros lados. Todo queda guardado en este dispositivo.</p>${window.LM_ENLACE ? '<p class="prueba">Este enlace es una muestra y no puede salir a internet: aquí no funcionan YouTube, Spotify, ListenBrainz ni la información de las canciones. Tus archivos, el historial y las copias sí.</p>' : ''}<div class="dos"><div>
   ${ES_ANDROID ? `<section class="bloque"><h2>Lo que suena en este celular</h2><p>${S.permisos.oido ? 'Activo. Se anota título, artista y tiempo escuchado de cada app de música.' : 'Android lo permite con el «acceso a notificaciones». Like Music solo mira los controles de música: no lee ni guarda tus mensajes.'}</p>${boton('permiso-oido', S.permisos.oido ? 'Ver el permiso' : 'Activar', { clase: S.permisos.oido ? '' : 'principal' })}
   ${S.permisos.oido ? '' : `<details><summary>El permiso sale en gris o dice «ajuste restringido»</summary><p>Pasa en Android 13 o más con las apps instaladas desde un archivo. Primero toca «Activar» una vez. Después abre la información de la app, toca los tres puntos de arriba, elige «Permitir ajustes restringidos» y vuelve a intentar.</p>${boton('info-app', 'Abrir información de la app')}</details>`}
   ${boton('bateria', 'Evitar que el celular lo apague', { clase: 'leve' })}${apps.length ? `<h3>Apps encontradas</h3>${apps.map(([p, a]) => casilla('app', appActiva(p), esc(a.n), '', `data-p="${esc(p)}"`)).join('')}` : ''}</section>`

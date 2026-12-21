@@ -5,7 +5,7 @@ import { construirObras, desdePeriodo, resumir, seguirUnion } from './metricas.j
 import { claveDia } from './base.js';
 import { tramoAnterior } from './historia.js';
 
-export const AJUSTES_BASE = { tema: 'oscuro', estilo: 2, periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, spotifyId: '', lb: null, repetir: 'no', azar: false };
+export const AJUSTES_BASE = { tema: 'oscuro', estilo: 2, periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, spotifyId: '', lb: null, repetir: 'no', azar: false, acto: null, actos: {}, ejemplo: false };
 export const S = { escuchas: [], pistas: [], catalogo: {}, ajustes: { ...AJUSTES_BASE }, externa: null, permisos: {}, busqueda: '', filtroBib: 'canciones' };
 
 export async function cargarEstado() {
@@ -14,6 +14,7 @@ export async function cargarEstado() {
   S.pistas = pistas;
   S.catalogo = Object.fromEntries(catalogo.map((c) => [c.k, c]));
   S.ajustes = { ...AJUSTES_BASE, ...(ajustes || {}) };
+  if (window.LM_ENLACE) S.ajustes.enLinea = false;
   // El estilo neón (1.2) nace oscuro. Solo cambia a quien nunca escogió apariencia.
   if (ajustes && !ajustes.estilo) { if (ajustes.tema === 'auto') S.ajustes.tema = 'oscuro'; S.ajustes.estilo = 2; await guardarAjustes(); }
 }

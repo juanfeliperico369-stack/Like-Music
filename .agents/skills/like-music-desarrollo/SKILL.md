@@ -42,3 +42,11 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - **Color:** fondo índigo profundo, nunca negro puro. Aguamarina (`--accion`) es lo que se toca; coral (`--contra`) es su complementario, para el acento y lo que baja. El reproductor y la barra toman `tonoDe(canción)`.
 - **El brillo** solo va en la cifra principal y en el botón de reproducir. Sin degradados, sin sombras decorativas, sin líneas entre filas.
 - Al cambiar un color: `node tools/paleta.mjs` (contraste y daltonismo) debe pasar en claro y oscuro.
+
+## Arte y escucha (1.3)
+- `pulso.js` mide graves, agudos y golpes del archivo real cada 50 ms. En Android el archivo llega por `/sonido/<id>` (`MainActivity.sonido`).
+- `escenas.js`: cada escena es una función `hacer…(o)` que devuelve `pintar(c, w, h, t)` y, si se toca, `toque(...)`. Para sumar una: su ficha en `ESCENAS`, su función en `HACER` y nada más. No repintar la vista mientras el lienzo vive (`pintarEscena` en `app.js`).
+- `galeria.js`: obras de tus escuchas; la misma función pinta la pantalla y el cartel. `actos.js`: textos propios con un solo `%s` (la canción).
+- Regla: lo que se ve tiene causa (el archivo o tus escuchas) y dice de dónde viene. Referencias: `docs/INVESTIGACION-ARTISTICA.md`.
+- `ejemplo.js`: pieza original y nombres inventados; sus ids empiezan por `ej:`. Nunca poner música ni artistas reales.
+- Página de muestra: `node tools/construir.mjs && node tools/enlace.mjs`.
