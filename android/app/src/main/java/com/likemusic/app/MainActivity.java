@@ -197,7 +197,7 @@ public final class MainActivity extends Activity {
         @SuppressWarnings("deprecation")
         @JavascriptInterface public void tema(String k, boolean oscuro) {
             revisar(k); runOnUiThread(() -> {
-                int c = Color.parseColor(oscuro ? "#0E1817" : "#F4F7F6"); marco.setBackgroundColor(c); getWindow().setStatusBarColor(c); getWindow().setNavigationBarColor(c);
+                int c = Color.parseColor(oscuro ? "#0C0F22" : "#F6F7FF"); marco.setBackgroundColor(c); getWindow().setStatusBarColor(c); getWindow().setNavigationBarColor(c);
                 int f = oscuro ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (Build.VERSION.SDK_INT >= 26 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
                 getWindow().getDecorView().setSystemUiVisibility(f);
             });

@@ -1,4 +1,4 @@
-# Relevo · Like Music (21-dic-2026, versión 1.1.0)
+# Relevo · Like Music (21-dic-2026, versión 1.2.0)
 
 ## Prompt para retomar
 > Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -13,6 +13,7 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 - Registro corto con estados. Español de Colombia, para todo público.
 
 ## Estado
+- **1.2.0, comprobado:** 18 pruebas, recorrido en claro y oscuro, y paleta con contraste y daltonismo (`node tools/paleta.mjs`). La APK compila; no se ha abierto en un celular.
 - **1.1.0, comprobado:** 18 pruebas; recorrido en Chromium a 412×860 y 1280×800 sin errores; historial de 120.000 escuchas (cambiar de periodo toma hasta 0,12 s); ListenBrainz con un usuario público real (11.000 escuchas traídas); la APK compila con lint limpio.
 - **1.0.0, comprobado:** construir, 13 pruebas, recorrido en Chromium a 412×860 (importar, métricas, ficha, reproducir, contar 30 s), consultas reales a MusicBrainz y Wikipedia, y la APK compila sin avisos de compatibilidad (lint NewApi, mínimo Android 7).
 - **No se ha probado:** la APK en un celular (aquí no hay emulador), Spotify con una cuenta real, una descarga de ListenBrainz hasta el final, YouTube dentro de la app, un archivo Takeout real.

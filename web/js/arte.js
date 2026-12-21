@@ -19,13 +19,51 @@ export const ICONOS = {
 export const icono = (n) => ICONOS[n] || '';
 
 const FAM = Object.keys(FAMILIAS);
-/** Carátula propia para lo que no tiene: estratos de largo único según el nombre. */
+// Pares neón de las carátulas: un tono en cuatro profundidades y, al final, su complementario para el disco.
+const MINERALES = [
+  ['#0B1030', '#14365C', '#1A7A94', '#2DE2D0', '#FF6F91'], ['#140E33', '#34207A', '#6A3FD1', '#A98BFF', '#C8F550'],
+  ['#0A1436', '#173A8A', '#2F6BE0', '#5FB4FF', '#FFA24D'], ['#1D0B30', '#5A1A6E', '#B02FA8', '#FF6BD6', '#5CF2B8'],
+  ['#210D26', '#6B1F4A', '#D43C63', '#FF7F7A', '#4FE3F5'], ['#07201F', '#0E4F4A', '#17977A', '#4DEBA0', '#FF7FC2'],
+  ['#1B1230', '#5A2C52', '#C85A3C', '#FFB84D', '#7C8CFF'], ['#0F0F38', '#2C2C8C', '#5050E0', '#8E9BFF', '#FFE066'],
+];
+export const mineralDe = (semilla) => MINERALES[huella(`${semilla || '?'}·`) % MINERALES.length];
+/** Variables de color para las pantallas que toman el tono de la canción. */
+export const tonoDe = (semilla) => { const m = mineralDe(semilla); return `--p0:${m[0]};--p3:${m[3]};--p4:${m[4]}`; };
+/** Carátula propia: un disco enterrado entre capas, como un fósil. Cada nombre da siempre el mismo paisaje. */
 export function caratula(semilla) {
-  let h = huella(semilla || '?'); const sig = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; return h / 4294967296; };
-  const n = 5 + Math.floor(sig() * 3); const alto = 100 / n; const base = Math.floor(sig() * 6); let s = '';
-  for (let i = 0; i < n; i++) { const w = 28 + sig() * 72; const x = sig() < 0.5 ? 0 : 100 - w; s += `<rect x="${x.toFixed(1)}" y="${(i * alto).toFixed(1)}" width="${w.toFixed(1)}" height="${(alto - 1.6).toFixed(1)}" style="fill:var(--f-${FAM[(base + Math.floor(sig() * 3)) % 6]})" opacity="${(0.55 + sig() * 0.45).toFixed(2)}"/>`; }
-  return `<svg class="arte-propia" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;
+  let h = huella(semilla || '?'); const az = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) + 1 >>> 0; return h / 4294967296; };
+  const m = mineralDe(semilla); const f = (n) => n.toFixed(1); const cx = 22 + az() * 56; const r = 21 + az() * 13; const cy = 30 + az() * 16; const hondo = Math.floor(az() * 2.6);
+  const disco = `<g transform="translate(${f(cx)} ${f(cy + hondo * 9)})"><circle r="${f(r * 1.13)}" fill="${m[4]}" opacity=".2"/><circle r="${f(r)}" fill="${m[4]}"/>${[0.86, 0.72, 0.58].map((k) => `<circle r="${f(r * k)}" fill="none" stroke="${m[0]}" stroke-width=".7" opacity=".55"/>`).join('')}<circle r="${f(r * 0.38)}" fill="${m[0]}"/><circle r="1.8" fill="${m[4]}"/></g>`;
+  let s = `<rect width="100" height="100" fill="${m[0]}"/>`; const izq = az() * 16 - 8;
+  for (let i = 0; i < 4; i++) {
+    if (i === hondo) s += disco;
+    const y = 42 + i * 15 + az() * 4; const a = 3 + az() * 7; const inc = izq * (1 - i / 5);
+    s += `<path d="M0 ${f(y + inc)}C22 ${f(y + inc - a)} 34 ${f(y + a)} 55 ${f(y)}S84 ${f(y - inc - a)} 100 ${f(y - inc)}V100H0z" fill="${m[3 - i]}"/>`;
+  }
+  return `<svg class="arte-propia" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`;
 }
+
+// ---- Cifras de Like Music: dígitos propios que son, a la vez, la gráfica de las versiones ----
+const ARO = 'M23 9H33A14 14 0 0 1 47 23V77A14 14 0 0 1 33 91H23A14 14 0 0 1 9 77V23A14 14 0 0 1 23 9z';
+const DIGITOS = {
+  0: [56, ARO], 1: [42, 'M8 28L27 11V99'], 2: [56, 'M9 33V23A14 14 0 0 1 23 9H33A14 14 0 0 1 47 23V36Q47 43 42 51L12 91H55'], 3: [56, 'M4 9H46L27 42H33A14 14 0 0 1 47 56V77A14 14 0 0 1 33 91H23A14 14 0 0 1 9 77V68'],
+  4: [58, 'M41 -12L10 68H57M39 40V99'], 5: [56, 'M51 9H12V44H33A14 14 0 0 1 47 58V77A14 14 0 0 1 33 91H23A14 14 0 0 1 9 77V70'], 6: [56, 'M46 29V23A14 14 0 0 0 32 9H23A14 14 0 0 0 9 23V77A14 14 0 0 0 23 91H33A14 14 0 0 0 47 77V58A14 14 0 0 0 33 44H9'],
+  7: [54, 'M3 9H44L22 99'], 8: [56, 'M23 9H33A12 12 0 0 1 45 21V35A12 12 0 0 1 33 47H23A12 12 0 0 1 11 35V21A12 12 0 0 1 23 9zM23 47H33A14 14 0 0 1 47 61V77A14 14 0 0 1 33 91H23A14 14 0 0 1 9 77V61A14 14 0 0 1 23 47z'],
+  9: [56, 'M10 71V77A14 14 0 0 0 24 91H33A14 14 0 0 0 47 77V23A14 14 0 0 0 33 9H23A14 14 0 0 0 9 23V42A14 14 0 0 0 23 56H47'], '.': [24, 'M4 91H20'],
+};
+const GROSOR = 18;
+function trazarCifra(n) { let x = 0; const l = []; for (const c of num(n)) { const [w, d] = DIGITOS[c] || DIGITOS['.']; l.push([x, d]); x += w + 5; } return { l, ancho: x - 5 }; }
+/** Dónde empieza cada capa, de arriba abajo. La original queda en el fondo, como la roca madre. Ninguna baja de 7 % para que se vea. */
+function capasDe(pares) { const t = pares.reduce((a, x) => a + x[1], 0) || 1; const g = pares.map(([f, n]) => [f, Math.max(0.07, n / t)]).reverse(); const s = g.reduce((a, x) => a + x[1], 0); let y = 0; return g.map(([f, p]) => { const r = [f, y]; y += (p / s) * 100; return r; }); }
+let serie = 0;
+/** Una cifra cuyas capas son las versiones. @param {[string, number][]} pares salida de estratosDe() */
+export function cifraCapas(n, pares) {
+  const { l, ancho } = trazarCifra(n); const id = `cf${++serie}`;
+  const capas = capasDe(pares).map(([f, y], i) => `<path class="f-${f}" d="M-2 ${y.toFixed(1)}${i ? `Q${ancho / 4} ${(y - 5).toFixed(1)} ${ancho / 2} ${y.toFixed(1)}T${ancho + 2} ${y.toFixed(1)}` : `H${ancho + 2}`}V100H-2z"/>`).join('');
+  return `<svg class="cifra-capas" viewBox="0 0 ${ancho} 100" style="--w:${ancho}" role="img" aria-label="${num(n)}. ${esc(pares.map(([f, x]) => `${FAMILIAS[f]}: ${num(x)}`).join(', '))}"><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${ancho}" height="100"><g fill="none" stroke="#fff" stroke-width="${GROSOR}">${l.map(([x, d]) => `<path transform="translate(${x})" d="${d}"/>`).join('')}</g></mask><g mask="url(#${id})">${capas}</g></svg>`;
+}
+export const leyendaCapas = (pares) => `<ul class="leyenda">${pares.map(([f, n]) => `<li><i class="f-${f}"></i>${FAMILIAS[f]} <b>${num(n)}</b></li>`).join('')}</ul>`;
+
 /** Cada roca del Corte tiene su propia estructura, dibujada con los mismos colores de las versiones. */
 export function dibujoRoca(id) {
   let h = huella(id); const az = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) + 1 >>> 0; return h / 4294967296; };
@@ -60,18 +98,25 @@ export function barras(filas, { titulo, color = () => 'neutra' }) {
 
 const CSSV = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const partir = (c, t, ancho) => { const r = []; let l = ''; for (const p of t.split(' ')) { const x = l ? `${l} ${p}` : p; if (l && c.measureText(x).width > ancho) { r.push(l); l = p; } else l = x; } r.push(l); return r; };
+const comoImagen = (svg) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = `data:image/svg+xml,${encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" '))}`; });
+function pintarCifra(n, pares, alto) {
+  const { l, ancho } = trazarCifra(n); const e = alto / 100; const c = document.createElement('canvas'); c.width = Math.ceil(ancho * e); c.height = alto; const g = c.getContext('2d'); g.scale(e, e); g.lineWidth = GROSOR;
+  for (const [x, d] of l) { g.save(); g.translate(x, 0); g.stroke(new Path2D(d)); g.restore(); }
+  g.globalCompositeOperation = 'source-atop';
+  capasDe(pares).forEach(([f, y], i) => { g.fillStyle = CSSV(`--f-${f}`); g.beginPath(); g.moveTo(0, y); if (i) { g.quadraticCurveTo(ancho / 4, y - 5, ancho / 2, y); g.quadraticCurveTo((ancho * 3) / 4, y + 5, ancho, y); } else g.lineTo(ancho, y); g.lineTo(ancho, 100); g.lineTo(0, 100); g.fill(); });
+  return c;
+}
 /** Tarjeta 1080×1350 para compartir. @returns {Promise<Blob>} */
-export function tarjeta({ antes, grande, cifra, despues, versiones }) {
-  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d');
-  const cond = '"Roboto Condensed","Arial Narrow",sans-serif-condensed,sans-serif';
+export async function tarjeta({ antes, grande, n, tras, despues, versiones, semilla }) {
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d'); const cond = '"Roboto Condensed","Arial Narrow",sans-serif-condensed,sans-serif'; const X = 80;
   g.fillStyle = CSSV('--fondo'); g.fillRect(0, 0, 1080, 1350);
-  const p = estratosDe(versiones); const total = p.reduce((a, x) => a + x[1], 0) || 1;
-  let y = 0; for (const [f, n] of p) { const h = Math.max(14, 1350 * (n / total)); g.fillStyle = CSSV(`--f-${f}`); g.fillRect(0, y, 54, h - 6); y += h; }
-  g.fillStyle = CSSV('--suave'); g.font = '500 46px system-ui,sans-serif'; g.fillText(antes, 130, 210);
-  let tam = 170; let l; do { g.font = `800 ${tam}px ${cond}`; l = partir(g, grande, 860); tam -= 8; } while (tam > 64 && (l.length > 3 || l.some((x) => g.measureText(x).width > 860)));
-  y = 230; g.fillStyle = CSSV('--tinta'); for (const x of l.slice(0, 4)) { y += tam * 1.02; g.fillText(x, 130, y); }
-  g.fillStyle = CSSV('--accion'); g.font = `800 150px ${cond}`; y += 175; g.fillText(cifra, 130, y);
-  g.fillStyle = CSSV('--tinta'); g.font = '500 44px system-ui,sans-serif'; y += 90; for (const x of partir(g, despues, 860).slice(0, 5)) { g.fillText(x, 130, y); y += 60; }
-  g.fillStyle = CSSV('--suave'); g.font = '600 36px system-ui,sans-serif'; g.fillText('Like Music', 130, 1270);
+  const img = await comoImagen(caratula(semilla)); if (img) g.drawImage(img, 0, 130, 1080, 400, 0, 0, 1080, 400);
+  g.fillStyle = CSSV('--suave'); g.font = '500 42px system-ui,sans-serif'; g.fillText(antes, X, 490);
+  let tam = 140; let l; do { g.font = `800 ${tam}px ${cond}`; l = partir(g, grande, 920); tam -= 6; } while (tam > 54 && (l.length > 2 || l.some((x) => g.measureText(x).width > 920)));
+  let y = 500; g.fillStyle = CSSV('--tinta'); for (const x of l.slice(0, 3)) { y += tam * 1.04; g.fillText(x, X, y); }
+  const dibujo = pintarCifra(n, estratosDe(versiones), 250); const w = Math.min(dibujo.width, 700); y += 50; g.drawImage(dibujo, X, y, w, (dibujo.height * w) / dibujo.width); y += (dibujo.height * w) / dibujo.width;
+  g.fillStyle = CSSV('--contra'); g.font = `800 76px ${cond}`; if (X + w + 30 + g.measureText(tras).width > 1000) { y += 84; g.fillText(tras, X, y); } else g.fillText(tras, X + w + 30, y);
+  g.fillStyle = CSSV('--tinta'); g.font = '500 40px system-ui,sans-serif'; y += 80; for (const x of partir(g, despues, 920).slice(0, 4)) { g.fillText(x, X, y); y += 54; }
+  g.fillStyle = CSSV('--suave'); g.font = '600 34px system-ui,sans-serif'; g.fillText('Like Music', X, 1290);
   return new Promise((ok) => c.toBlob(ok, 'image/png'));
 }

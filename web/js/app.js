@@ -1,6 +1,6 @@
 // Arranque, rutas y acciones.
 import { $, $$, ES_ANDROID, esc, veces, num, plural, reloj, espera } from './base.js';
-import { S, AJUSTES_BASE, cargarEstado, guardarAjustes, invalidar, datos, todasLasObras, pistasDe, agregarEscuchas } from './estado.js';
+import { S, AJUSTES_BASE, cargarEstado, guardarAjustes, invalidar, datos, todasLasObras, pistasDe, obraDePista, agregarEscuchas } from './estado.js';
 import { db } from './almacen.js';
 import { analizar, describir } from './identidad.js';
 import { PERIODOS, porEscuchas } from './metricas.js';
@@ -9,7 +9,7 @@ import { leerEtiquetas } from './etiquetas.js';
 import { leerHistorial } from './importar.js';
 import { R, actual, alCambiar, tocar, alternar, avanzar, buscar, irA, ponerDespues, cambiarRepetir, cambiarAzar, dormirEn, agregarPistas } from './reproductor.js';
 import { SERVICIOS, YT, abrirEn, conectarNativo, drenarNativo, idYouTube, abrirYouTube, cerrarYouTube, entrarSpotify, volverDeSpotify, cuentaSpotify, salirSpotify, sincronizarSpotify, sonandoSpotify, mandoExterno, traerListenBrainz } from './puentes.js';
-import { tarjeta, portada, icono } from './arte.js';
+import { tarjeta, portada, icono, tonoDe } from './arte.js';
 import { vInicio, vBiblioteca, vResultados, vMetricas, vPuentes, vCancion, vArtista, vGrupo, vSonando, vMini, gruposBib, listaVisible, ruta } from './vistas.js';
 import { vCorte, vCalendario, vDia, vMezcla, datosCorte, nombrePeriodo } from './relatos.js';
 import { mezcla, MEZCLAS, ROCAS } from './historia.js';
@@ -41,7 +41,7 @@ function pintar() {
   if (foco) document.getElementById(foco)?.focus({ preventScroll: true });
   scrollTo(0, y); pintarMini();
 }
-function pintarMini() { const m = $('#mini'); m.innerHTML = vMini(); m.hidden = !actual() || leerRuta().tipo === 'sonando'; }
+function pintarMini() { const m = $('#mini'); m.innerHTML = vMini(); m.hidden = !actual() || leerRuta().tipo === 'sonando'; if (actual()) document.documentElement.style.cssText = tonoDe(obraDePista(actual())); }
 function alNavegar() {
   alturas.set(rutaActual, scrollY); const antes = rutaActual; rutaActual = location.hash;
   const r = leerRuta(); pestana = r.info ? 'info' : 'metricas';
@@ -174,9 +174,9 @@ const ACCIONES = {
   'reintentar-info': (d) => informar(d.k, true),
   'quitar-archivo': async (d) => { const ids = pistasDe(d.k).map((p) => p.id); await db.borrar('pistas', ids); S.pistas = S.pistas.filter((p) => !ids.includes(p.id)); cerrarHoja(); pintar(); avisar('Quitada de la biblioteca. El archivo original y tus escuchas siguen intactos.'); },
   'borrar-escucha': async (d) => { await db.borrar('escuchas', d.id); S.escuchas = S.escuchas.filter((e) => e.id !== d.id); invalidar(); pintar(); },
-  compartir: async (d) => { const o = todasLasObras().get(d.k); if (!o?.n) return avisar('Escúchala primero para compartir tu cuenta.'); entregar(await tarjeta({ antes: 'Escuchaste', grande: o.titulo, cifra: veces(o.n), despues: `La versión que más escuchaste fue: ${describir(o.versiones[0])}`, versiones: o.versiones }), 'like-music-cancion.png', `Escuché ${o.titulo} ${veces(o.n)}`); },
-  'compartir-resumen': async () => { const { resumen: r } = datos(); const o = r.lista[0]; const p = PERIODOS.find((x) => x[0] === S.ajustes.periodo)[1].toLowerCase(); entregar(await tarjeta({ antes: `Mi música (${p})`, grande: o.titulo, cifra: veces(o.n), despues: `${num(r.n)} escuchas de ${num(r.canciones)} canciones. Artista del periodo: ${r.artistas[0]?.nombre || o.artista}.`, versiones: r.lista.flatMap((x) => x.versiones) }), 'like-music-resumen.png'); },
-  'compartir-corte': async () => { const { r, c } = datosCorte(); const o = r.lista[0]; const x = ROCAS[c.roca]; entregar(await tarjeta({ antes: `Mi música en ${nombrePeriodo().replace('toda tu', 'toda mi')} es`, grande: x.n, cifra: `${num(r.n)}`, despues: `escuchas de ${num(r.canciones)} canciones. La capa más gruesa: ${o.titulo}${o.artista ? `, de ${o.artista}` : ''}, ${veces(o.n)}.`, versiones: r.lista.flatMap((y) => y.versiones) }), 'like-music-corte.png'); },
+  compartir: async (d) => { const o = todasLasObras().get(d.k); if (!o?.n) return avisar('Escúchala primero para compartir tu cuenta.'); entregar(await tarjeta({ antes: 'Escuchaste', grande: o.titulo, n: o.n, tras: o.n === 1 ? 'vez' : 'veces', semilla: o.k, despues: `La versión que más escuchaste fue: ${describir(o.versiones[0])}`, versiones: o.versiones }), 'like-music-cancion.png', `Escuché ${o.titulo} ${veces(o.n)}`); },
+  'compartir-resumen': async () => { const { resumen: r } = datos(); const o = r.lista[0]; const p = PERIODOS.find((x) => x[0] === S.ajustes.periodo)[1].toLowerCase(); entregar(await tarjeta({ antes: 'Mi música', grande: p[0].toUpperCase() + p.slice(1), n: r.n, tras: 'escuchas', semilla: o.k, despues: `${num(r.canciones)} canciones. La más escuchada: ${o.titulo}, ${veces(o.n)}. Artista del periodo: ${r.artistas[0]?.nombre || o.artista}.`, versiones: r.lista.flatMap((x) => x.versiones) }), 'like-music-resumen.png'); },
+  'compartir-corte': async () => { const { r, c } = datosCorte(); const o = r.lista[0]; const x = ROCAS[c.roca]; entregar(await tarjeta({ antes: `Mi música en ${nombrePeriodo().replace('toda tu', 'toda mi')} es`, grande: x.n, n: r.n, tras: 'escuchas', semilla: o.k, despues: `Son ${num(r.canciones)} canciones. La capa más gruesa: ${o.titulo}${o.artista ? `, de ${o.artista}` : ''}, ${veces(o.n)}.`, versiones: r.lista.flatMap((y) => y.versiones) }), 'like-music-corte.png'); },
   'guardar-mezcla': async (d) => { const ks = mezcla(d.id, todasLasObras(), gruposBib().lista.map((g) => g.k)); const n = `${MEZCLAS[d.id].n}, ${new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}`; S.ajustes.listas.push({ id: Date.now().toString(36), n, ks }); await guardarAjustes(); avisar(`Guardada como «${n}».`); },
   'lb-traer': () => traerLb(true), 'lb-salir': async () => { S.ajustes.lb = null; S.avanceLb = ''; await guardarAjustes(); pintar(); avisar('Desconectado. Las escuchas que ya llegaron se quedan.'); },
   'buscar-tienda': async () => {
@@ -205,7 +205,7 @@ document.addEventListener('pointerover', leer); document.addEventListener('focus
 document.addEventListener('input', (e) => {
   if (e.target.id === 'busca') { S.busqueda = e.target.value; $('#resultados').innerHTML = vResultados(); }
   if (e.target.id === 'busca-unir') { const { k } = e.target.dataset; $('#unir-lista').innerHTML = filasUnir(porEscuchas(todasLasObras()).filter((o) => o.k !== k), k, e.target.value); }
-  if (e.target.id === 'avance') { arrastrando = true; $('#tpos').textContent = reloj(+e.target.value); }
+  if (e.target.id === 'avance') { arrastrando = true; e.target.style.setProperty('--v', `${(e.target.value / e.target.max) * 100}%`); $('#tpos').textContent = reloj(+e.target.value); }
 });
 let arrastrando = false;
 document.addEventListener('change', async (e) => {
@@ -230,12 +230,12 @@ document.addEventListener('submit', async (e) => {
 document.addEventListener('keydown', (e) => { if (e.target.closest('input,textarea,select,button,a')) return; if (e.code === 'Space' && actual()) { e.preventDefault(); alternar(); } });
 
 alCambiar((que) => {
-  if (que === 'tiempo') { const h = $('#hilo'); if (h) h.style.width = `${R.dur ? (R.pos / R.dur) * 100 : 0}%`; const a = $('#avance'); if (a && !arrastrando) { a.max = Math.round(R.dur) || 1; a.value = R.pos; $('#tpos').textContent = reloj(R.pos); $('#tdur').textContent = reloj(R.dur); } return; }
+  if (que === 'tiempo') { const h = $('#hilo'); if (h) h.style.width = `${R.dur ? (R.pos / R.dur) * 100 : 0}%`; const a = $('#avance'); if (a && !arrastrando) { a.max = Math.round(R.dur) || 1; a.value = R.pos; a.style.setProperty('--v', `${R.dur ? (R.pos / R.dur) * 100 : 0}%`); $('#tpos').textContent = reloj(R.pos); $('#tdur').textContent = reloj(R.dur); } return; }
   if (que === 'error') avisar(R.error);
   pintarMini(); if (leerRuta().tipo === 'sonando' || que === 'escucha') repintar();
 });
 
-function ponerTema() { const t = S.ajustes.tema; document.documentElement.dataset.tema = t === 'auto' ? '' : t; const o = t === 'oscuro' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.classList.toggle('oscuro', o); $('meta[name=theme-color]').content = o ? '#0E1817' : '#F4F7F6'; if (ES_ANDROID) window.LMAndroid.tema(o); }
+function ponerTema() { const t = S.ajustes.tema; document.documentElement.dataset.tema = t === 'auto' ? '' : t; const o = t === 'oscuro' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); document.documentElement.classList.toggle('oscuro', o); $('meta[name=theme-color]').content = o ? '#0C0F22' : '#F6F7FF'; if (ES_ANDROID) window.LMAndroid.tema(o); }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', ponerTema);
 
 async function traerSpotify(aviso) {

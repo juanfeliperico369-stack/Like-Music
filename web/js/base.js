@@ -16,9 +16,9 @@ export const reloj = (ms) => {
 };
 export const duracionLarga = (ms) => {
   const m = Math.round((ms || 0) / 60000);
-  if (m < 60) return `${m} min`;
+  if (m < 60) return `${m}\u00a0min`;
   const h = Math.floor(m / 60);
-  return m % 60 && h < 100 ? `${num(h)} h ${m % 60} min` : `${num(h)} h`;
+  return m % 60 && h < 100 ? `${num(h)}\u00a0h ${m % 60}\u00a0min` : `${num(h)}\u00a0h`;
 };
 export const fechaLarga = (t) => new Date(t).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
 export const haceCuanto = (t) => {

@@ -17,6 +17,8 @@ Estados: ✅ Completado · 🔄 En proceso · ⏳ No completado. El plan cambia:
 | Documentos, relevo, skill compartida | ✅ | `docs/`, `.claude/skills/` y repositorios hermanos |
 | Página web pública | ⏳ | Falta activar Pages (`docs/PUBLICAR.md`) |
 
+| Mejorar los diseños: minimalista, intuitivo, neón, colores complementarios y amables con la vista | ✅ (1.2.0) | `estilos.css`, `arte.js`, `tools/paleta.mjs` |
+
 ## Visión
 Like Music no compite por reproducir más canciones: es **la memoria musical de una persona**, sin importar dónde escuche. Tres pilares:
 1. **Una sola cuenta.** Todo lo que suena, de cualquier app, sin repetir.
@@ -26,11 +28,12 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 ## Fases
 1. **La base (1.0.0).** ✅
 2. **Tu historia (1.1.0).** ✅ El Corte, calendario y diario por día, comparar con el periodo anterior, hitos, «un día como hoy», mezclas que se arman solas, colección de ediciones, ListenBrainz.
-3. **Mejor música (1.2).** ⏳ Sin pausas entre canciones, ecualizador, volumen parejo (ReplayGain), letras `.lrc` propias, editar la cola, widget de Android.
-4. **Comparar versiones (1.3).** ⏳ «Cara a cara»: dos versiones de tus archivos que cambian en el mismo segundo sin parar la música. Es lo que ninguna otra app hace.
-5. **Reconocer por el sonido.** ⏳ Huella acústica (AcoustID/Chromaprint) para archivos sin nombre.
-6. **Sincronizar.** ⏳ Celular y web sin pasar archivos; enviar a ListenBrainz lo que se escucha.
-7. **Cierre.** ⏳ Auditoría completa, tienda, documentos y links.
+3. **Diseño neón (1.2.0).** ✅ Cifras de capas, discos neón, reproductor inmersivo, pantallas más simples.
+4. **Mejor música (1.3).** ⏳ Sin pausas entre canciones, ecualizador, volumen parejo (ReplayGain), letras `.lrc` propias, editar la cola, widget de Android.
+5. **Comparar versiones (1.4).** ⏳ «Cara a cara»: dos versiones de tus archivos que cambian en el mismo segundo sin parar la música. Es lo que ninguna otra app hace.
+6. **Reconocer por el sonido.** ⏳ Huella acústica (AcoustID/Chromaprint) para archivos sin nombre.
+7. **Sincronizar.** ⏳ Celular y web sin pasar archivos; enviar a ListenBrainz lo que se escucha.
+8. **Cierre.** ⏳ Auditoría completa, tienda, documentos y links.
 
 ## Banco de ideas (sin compromiso; el autor escoge)
 | Idea | Por qué | Esfuerzo |

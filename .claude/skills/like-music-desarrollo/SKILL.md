@@ -29,12 +29,16 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 3. Una marca nueva («en vivo», «remix»…) va en `REGLAS`, **en orden de prioridad**, con un caso en `pruebas/unidad.mjs` y otro que parezca marca y no lo sea («Live Forever»).
 4. Todo texto que venga de afuera pasa por `esc()`.
 5. MusicBrainz: una consulta por segundo, siempre por `enFila()`. El año sale de `release-group`, no de la grabación.
-6. El color de una versión es de su **familia** y va con su nombre. La paleta está validada para daltonismo en claro y oscuro: no cambiar un tono sin volver a validar.
+6. El color de una versión es de su **familia** y va con su nombre. La paleta está validada para daltonismo en claro y oscuro: no cambiar un tono sin correr `node tools/paleta.mjs`.
 7. En Android el puente `LMAndroid` exige una clave que solo conoce la página propia. Una orden que haga sonar música va por `iniciar()`.
 8. Un solo HTML sin librerías; Java sin AndroidX; mínimo Android 7.
 
 9. Un camino nuevo de escuchas lleva su propio `via`; `mismaEscucha()` evita contar dos veces la misma.
 10. Un archivo nuevo de `web/js/` se agrega a `ORDEN` en `tools/construir.mjs`.
 
-## Diseño
-Los **estratos**: una canción es una pila de capas y cada capa es una versión. Están en el logo, en las carátulas propias y en la barra de cada canción. Títulos en letra condensada gruesa, sin tarjetas flotantes, sin degradados.
+## Diseño (1.2, pedido del autor: minimalista, intuitivo, neón, complementarios, amable con la vista)
+- **Cifras de capas** (`cifraCapas()` en `arte.js`): dígitos dibujados por nosotros; cada capa de color es una familia de versión, con la original abajo. Son el sello de la app: una por pantalla.
+- **Carátulas** (`caratula()`): disco neón enterrado entre capas. `MINERALES` son pares: cuatro profundidades de un tono y su complementario. Nunca usan los colores de las versiones con otro sentido.
+- **Color:** fondo índigo profundo, nunca negro puro. Aguamarina (`--accion`) es lo que se toca; coral (`--contra`) es su complementario, para el acento y lo que baja. El reproductor y la barra toman `tonoDe(canción)`.
+- **El brillo** solo va en la cifra principal y en el botón de reproducir. Sin degradados, sin sombras decorativas, sin líneas entre filas.
+- Al cambiar un color: `node tools/paleta.mjs` (contraste y daltonismo) debe pasar en claro y oscuro.
