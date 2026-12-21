@@ -1,7 +1,7 @@
-# Relevo · Like Music (21-dic-2026, versión 1.2.0)
+# Relevo · Like Music (21-dic-2026, versión 1.4.0)
 
 ## Prompt para retomar
-> Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
+> Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
 
 ## Propósito
 Centralizar dónde se escucha música y contar bien: una canción es **una** aunque tenga muchas versiones.
@@ -13,6 +13,8 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 - Registro corto con estados. Español de Colombia, para todo público.
 
 ## Estado
+- **1.4.0, comprobado en Chromium a 412×860:** 23 pruebas; «Cara a cara» con dos audios sintéticos corridos 3,4 s (los alineó solo), cambio de versión, voto, modo a ciegas y notas que siguen tras recargar. La APK compila y va firmada. **Sin probar:** con canciones reales ni en un celular; dos archivos muy largos piden bastante memoria al alinear.
+- **1.3.0, comprobado en Chromium (412×860 y 1280×800):** 22 pruebas; ejemplo, galería, actos, las cuatro escenas a 60 cuadros por segundo y los carteles, sin errores. **Sin probar en un celular:** que la app sirva el archivo por `/sonido/<id>` para medir el pulso. Si falla, Arena, Picó y Luz siguen el tiempo y Partitura avisa.
 - **1.2.0, comprobado:** 18 pruebas, recorrido en claro y oscuro, y paleta con contraste y daltonismo (`node tools/paleta.mjs`). La APK compila; no se ha abierto en un celular.
 - **1.1.0, comprobado:** 18 pruebas; recorrido en Chromium a 412×860 y 1280×800 sin errores; historial de 120.000 escuchas (cambiar de periodo toma hasta 0,12 s); ListenBrainz con un usuario público real (11.000 escuchas traídas); la APK compila con lint limpio.
 - **1.0.0, comprobado:** construir, 13 pruebas, recorrido en Chromium a 412×860 (importar, métricas, ficha, reproducir, contar 30 s), consultas reales a MusicBrainz y Wikipedia, y la APK compila sin avisos de compatibilidad (lint NewApi, mínimo Android 7).

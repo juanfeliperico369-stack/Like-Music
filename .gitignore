@@ -11,3 +11,4 @@ android/local.properties
 *.apk
 llave-privada/
 entrega/
+dist-enlace/

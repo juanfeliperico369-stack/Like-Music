@@ -1,6 +1,9 @@
 // Pruebas rápidas del corazón: identidad, conteo, historiales. `npm run prueba` (menos de un segundo).
 import assert from 'node:assert/strict';
 import { analizar, describir, afinar, pareceMusica } from '../web/js/identidad.js';
+import { ACTOS, actoDe, claveDe } from '../web/js/actos.js';
+import { medir, nivelEn } from '../web/js/pulso.js';
+import { placa, MODOS } from '../web/js/escenas.js';
 import { construirObras, resumir, cuenta } from '../web/js/metricas.js';
 import { leerSpotify, leerYouTube, leerYouTubeHtml, leerLastfm, fechaTakeout, abrirZip } from '../web/js/importar.js';
 import { leerMusicBrainz, separarDatos } from '../web/js/catalogo.js';
@@ -106,5 +109,20 @@ await prueba('cara a cara: alinea dos versiones corridas y con otro volumen', as
   toques.length = 0; for (let t = 0.5; t < seg - 8; t += 0.25 + azar() * 0.6) toques.push(t);
   assert.ok(alinear(golpes(a, fr), golpes(hacer(0, 0.4), fr)).parecido < 0.3, 'canciones distintas no deben alinearse');
   assert.equal(favorita([{ version: 'x', gana: 'X', t: 1 }, { version: 'y', gana: 'Y', t: 2, ciegas: true }]).gana, 'Y');
+});
+await prueba('pulso: encuentra los golpes graves y no confunde los agudos', () => {
+  const hz = 11025; const x = new Float32Array(hz * 4); for (let i = 0; i < x.length; i++) { const t = i / hz; const enGolpe = t % 0.5; x[i] = Math.sin(2 * Math.PI * 60 * t) * Math.exp(-enGolpe * 18) + 0.1 * Math.sin(2 * Math.PI * 4000 * t) * (t > 2 ? 1 : 0); }
+  const p = medir(x, hz); assert.equal(p.n, 80); assert.ok(p.golpes.length >= 6 && p.golpes.length <= 8); for (let i = 1; i < p.golpes.length; i++) assert.ok(Math.abs(p.golpes[i] - p.golpes[i - 1] - 10) <= 1);
+  assert.ok(p.a[65] > 200 && p.a[25] < 60); assert.deepEqual(nivelEn(p, 9e9), { g: 0, a: 0 }); assert.equal(medir(new Float32Array(hz), hz).golpes.length, 0);
+});
+await prueba('escenas: la placa es cero en su diagonal y todos los modos vibran', () => { for (const [a, b] of MODOS) { assert.ok(Math.abs(placa(0.37, 0.37, a, b)) < 1e-9); assert.ok(Math.abs(placa(0.1, 0.83, a, b)) + Math.abs(placa(0, 0.5, a, b)) > 0.01); } });
+await prueba('clave: los intervalos suman 24 y exige datos suficientes', () => {
+  const h = new Array(24).fill(1); h[7] = 20; h[12] = 15; h[18] = 30; const k = claveDe(h); assert.deepEqual(k.golpes, [7, 12, 18]); assert.deepEqual(k.intervalos, [5, 6, 13]); assert.equal(claveDe(new Array(24).fill(0)), null);
+  const pocas = new Array(24).fill(0); pocas[8] = 40; assert.equal(claveDe(pocas), null);
+});
+await prueba('actos: el mismo día da el mismo acto y respeta lo que pide', () => {
+  const ahora = Date.now(); const o = (k, n, dias, v = 1) => [k, { k, titulo: k, n, ultima: ahora - dias * 864e5, versiones: new Array(v).fill({}) }]; const obras = new Map([o('a', 9, 1, 2), o('b', 5, 100), o('c', 2, 3)]);
+  assert.deepEqual(actoDe(20261221, obras, ahora), actoDe(20261221, obras, ahora)); assert.equal(actoDe(1, new Map()), null); const ids = new Set(); for (let d = 0; d < 400; d++) { const x = actoDe(d, obras, ahora); ids.add(x.a.id); if (x.a.pide === 'olvidada') assert.equal(x.o.k, 'b'); if (x.a.pide === 'versiones') assert.equal(x.o.k, 'a'); }
+  assert.equal(ids.size, ACTOS.length); assert.equal(new Set(ACTOS.map((a) => a.id)).size, ACTOS.length); for (const a of ACTOS) assert.equal(a.d.split('%s').length, 2);
 });
 console.log(`${n} pruebas bien${process.exitCode ? ', con fallas' : ''}`);

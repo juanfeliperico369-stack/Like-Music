@@ -8,10 +8,10 @@ import { archivoDe, pausar } from './reproductor.js';
 import { icono } from './arte.js';
 import { boton, soloIcono, ruta } from './vistas.js';
 
-const PASO = 50; // muestras de la envolvente por segundo
+const MUESTRAS = 50; // muestras de la envolvente por segundo
 /** Subidas de energía: los golpes de la canción, que son iguales en la original y en su remasterización. */
 export function golpes(datos, frecuencia, segundos = 100) {
-  const n = Math.floor(frecuencia / PASO); const m = Math.min(Math.floor(datos.length / n), segundos * PASO); const r = new Float32Array(m); let antes = 0;
+  const n = Math.floor(frecuencia / MUESTRAS); const m = Math.min(Math.floor(datos.length / n), segundos * MUESTRAS); const r = new Float32Array(m); let antes = 0;
   for (let i = 0; i < m; i++) { let s = 0; for (let j = i * n; j < (i + 1) * n; j++) s += datos[j] * datos[j]; const e = Math.log(1e-6 + s / n); r[i] = i ? Math.max(0, e - antes) : 0; antes = e; }
   let media = 0; for (const x of r) media += x / (m || 1);
   for (let i = 0; i < m; i++) r[i] -= media;
@@ -19,13 +19,13 @@ export function golpes(datos, frecuencia, segundos = 100) {
 }
 /** Cuántos segundos va la segunda por delante de la primera, y qué tan seguro es (menos de 0,3: no se parecen). */
 export function alinear(a, b, maximo = 20) {
-  const tope = maximo * PASO; let mejor = 0; let valor = -Infinity;
+  const tope = maximo * MUESTRAS; let mejor = 0; let valor = -Infinity;
   for (let d = -tope; d <= tope; d++) {
-    const ini = Math.max(0, -d); const fin = Math.min(a.length, b.length - d); if (fin - ini < 10 * PASO) continue;
+    const ini = Math.max(0, -d); const fin = Math.min(a.length, b.length - d); if (fin - ini < 10 * MUESTRAS) continue;
     let s = 0; let x = 0; let y = 0; for (let i = ini; i < fin; i++) { s += a[i] * b[i + d]; x += a[i] * a[i]; y += b[i + d] * b[i + d]; }
     const c = s / (Math.sqrt(x * y) || 1); if (c > valor) { valor = c; mejor = d; }
   }
-  return { desfase: mejor / PASO, parecido: Number.isFinite(valor) ? valor : 0 };
+  return { desfase: mejor / MUESTRAS, parecido: Number.isFinite(valor) ? valor : 0 };
 }
 export function fuerza(datos) { let s = 0; for (let i = 0; i < datos.length; i += 4) s += datos[i] * datos[i]; return Math.sqrt(s / Math.max(1, datos.length / 4)); }
 
@@ -37,7 +37,7 @@ const nombreDe = (p) => { const v = versionDe(p); return { v, t: TIPOS[v.tipo].n
 
 async function leerAudio(p) {
   if (!ES_ANDROID) return archivoDe(p);
-  const r = await fetch(`/audio/${p.nid}`); if (!r.ok) throw new Error('No se pudo abrir uno de los archivos.'); return r.blob();
+  const r = await fetch(`/sonido/${p.nid}`); if (!r.ok) throw new Error('No se pudo abrir uno de los archivos.'); return r.blob();
 }
 export function cerrarCara() {
   C.turno++; clearInterval(marcha); C.suena = false; C.listo = false; C.k = '';

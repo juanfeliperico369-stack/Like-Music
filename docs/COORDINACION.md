@@ -4,6 +4,6 @@ Las versiones se numeran por orden de llegada, no por fase. Lo común (`app.js`,
 
 | Quién (rama) | Qué toma | Archivos propios | Estado |
 |---|---|---|---|
-| `claude/trusting-cray-6gpc9w` | 1.1.0 «Tu historia» y 1.2.0 diseño neón | `historia.js`, `relatos.js`, `paleta.mjs` | ✅ Unido a `claude/epic-darwin-sdneeh` |
-| `claude/epic-darwin-sdneeh` | «Cara a cara» de versiones y notas en una canción | `cara.js` | 🔄 |
+| `claude/trusting-cray-6gpc9w` | 1.1.0 «Tu historia», 1.2.0 diseño neón y 1.3.0 arte y escucha | `historia.js`, `relatos.js`, `actos.js`, `pulso.js`, `escenas.js`, `ejemplo.js`, `galeria.js`, `paleta.mjs`, `enlace.mjs` | ✅ Unido a `claude/epic-darwin-sdneeh` |
+| `claude/epic-darwin-sdneeh` | 1.4.0: «Cara a cara» de versiones y notas en una canción | `cara.js` | ✅ |
 | libre (sugerida para `trusting-cray`) | «Mejor música»: sin pausas, ecualizador, volumen parejo, letras `.lrc`, editar la cola, widget | `ServicioMusica.java`, `reproductor.js` | ⏳ |
