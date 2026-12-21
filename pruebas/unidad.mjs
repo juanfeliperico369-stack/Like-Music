@@ -96,4 +96,15 @@ await prueba('YouTube: qué es música', () => { assert.ok(pareceMusica('Juanes 
     assert.equal(x.f, 'spotify'); assert.ok(mismaEscucha({ via: 'escucha', t: 1000000000, d: 200000 }, x)); assert.ok(!mismaEscucha({ via: 'escucha', t: 990000000, d: 200000 }, x)); assert.ok(!mismaEscucha({ ...x }, x));
   });
 }
+await prueba('cara a cara: alinea dos versiones corridas y con otro volumen', async () => {
+  const { golpes, alinear, fuerza, favorita } = await import('../web/js/cara.js');
+  const fr = 11025; const seg = 60; let h = 7; const azar = () => { h = (h * 16807) % 2147483647; return h / 2147483647; };
+  const toques = []; for (let t = 0.5; t < seg - 8; t += 0.25 + azar() * 0.6) toques.push(t);
+  const hacer = (corrida, vol) => { const d = new Float32Array(fr * seg); for (const t of toques) for (let i = 0, p = Math.floor((t + corrida) * fr); i < 1500; i++) d[p + i] += vol * Math.sin(i / 4) * Math.exp(-i / 400); for (let i = 0; i < d.length; i++) d[i] += (azar() - 0.5) * 0.004; return d; };
+  const a = hacer(0, 0.4); const b = hacer(3.4, 0.8); const r = alinear(golpes(a, fr), golpes(b, fr));
+  assert.ok(Math.abs(r.desfase - 3.4) <= 0.03, `desfase ${r.desfase}`); assert.ok(r.parecido > 0.5); assert.ok(Math.abs(fuerza(b) / fuerza(a) - 2) < 0.1);
+  toques.length = 0; for (let t = 0.5; t < seg - 8; t += 0.25 + azar() * 0.6) toques.push(t);
+  assert.ok(alinear(golpes(a, fr), golpes(hacer(0, 0.4), fr)).parecido < 0.3, 'canciones distintas no deben alinearse');
+  assert.equal(favorita([{ version: 'x', gana: 'X', t: 1 }, { version: 'y', gana: 'Y', t: 2, ciegas: true }]).gana, 'Y');
+});
 console.log(`${n} pruebas bien${process.exitCode ? ', con fallas' : ''}`);

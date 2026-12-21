@@ -6,6 +6,7 @@ import android.app.Activity;
 import android.app.SearchManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
+import android.content.ContentUris;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
@@ -95,6 +96,7 @@ public final class MainActivity extends Activity {
             Uri u = r.getUrl(); if (!HOST.equals(u.getHost())) return null;
             String p = String.valueOf(u.getPath());
             if (p.startsWith("/arte/")) return arte(p.substring(6));
+            if (p.startsWith("/audio/")) return audio(p.substring(7));
             if (!p.equals("/index.html") && !p.equals("/")) return nada();
             try (InputStream in = getAssets().open("index.html")) {
                 ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[16384]; for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
@@ -104,6 +106,13 @@ public final class MainActivity extends Activity {
             } catch (IOException e) { throw new IllegalStateException(e); }
         }
         private WebResourceResponse nada() { return new WebResourceResponse("text/plain", "utf-8", 404, "No existe", Collections.emptyMap(), new ByteArrayInputStream(new byte[0])); }
+        /** El archivo completo, para comparar dos versiones dentro de la página. */
+        private WebResourceResponse audio(String id) {
+            try {
+                InputStream in = getContentResolver().openInputStream(ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, Long.parseLong(id)));
+                return in == null ? nada() : new WebResourceResponse("application/octet-stream", null, in);
+            } catch (IOException | RuntimeException e) { return nada(); }
+        }
         private WebResourceResponse arte(String id) {
             Bitmap b; try { b = Arte.leer(MainActivity.this, Long.parseLong(id), 500); } catch (NumberFormatException e) { return nada(); }
             if (b == null) return nada();

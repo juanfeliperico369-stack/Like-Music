@@ -12,6 +12,7 @@ import { SERVICIOS, YT, abrirEn, conectarNativo, drenarNativo, idYouTube, abrirY
 import { tarjeta, portada, icono, tonoDe } from './arte.js';
 import { vInicio, vBiblioteca, vResultados, vMetricas, vPuentes, vCancion, vArtista, vGrupo, vSonando, vMini, gruposBib, listaVisible, ruta } from './vistas.js';
 import { vCorte, vCalendario, vDia, vMezcla, datosCorte, nombrePeriodo } from './relatos.js';
+import { vCara, cerrarCara, conectarCara, ACCIONES_CARA } from './cara.js';
 import { mezcla, MEZCLAS, ROCAS } from './historia.js';
 
 const vista = $('#vista'); let pestana = 'metricas'; let rutaActual = ''; const alturas = new Map();
@@ -31,12 +32,13 @@ function pintar() {
   else if (!k) h = vInicio();
   else if (tipo === 'cancion') h = vCancion(k, pestana);
   else if (tipo === 'artista') h = vArtista(k);
+  else if (tipo === 'cara') h = vCara(k);
   else if (tipo === 'dia') h = vDia(k);
   else if (tipo === 'mezcla') h = vMezcla(k);
   else if (['lista', 'artista-bib', 'album-bib'].includes(tipo)) h = vGrupo(tipo, k);
   else h = vInicio();
   vista.innerHTML = h; document.documentElement.dataset.v = tipo;
-  const madre = { cancion: 'metricas', artista: 'metricas', corte: 'metricas', calendario: 'metricas', dia: 'metricas', mezcla: 'biblioteca', lista: 'biblioteca', 'artista-bib': 'biblioteca', 'album-bib': 'biblioteca' }[tipo] || tipo;
+  const madre = { cancion: 'metricas', cara: 'biblioteca', artista: 'metricas', corte: 'metricas', calendario: 'metricas', dia: 'metricas', mezcla: 'biblioteca', lista: 'biblioteca', 'artista-bib': 'biblioteca', 'album-bib': 'biblioteca' }[tipo] || tipo;
   for (const a of $$('#nav a')) a.toggleAttribute('aria-current', a.dataset.r === madre);
   if (foco) document.getElementById(foco)?.focus({ preventScroll: true });
   scrollTo(0, y); pintarMini();
@@ -47,6 +49,7 @@ function alNavegar() {
   const r = leerRuta(); pestana = r.info ? 'info' : 'metricas';
   if (antes.split('?')[0] !== rutaActual.split('?')[0]) topeMetricas = 20;
   if ($('#hoja').open) $('#hoja').close();
+  if (r.tipo !== 'cara') cerrarCara();
   pintar(); scrollTo(0, alturas.get(rutaActual) || 0);
   if (r.tipo === 'cancion' && r.k) informar(r.k);
 }
@@ -120,6 +123,9 @@ async function abrirCopia(c) {
   const a = c.ajustes || {}; const m = S.ajustes;
   m.gustan = { ...m.gustan, ...a.gustan }; m.uniones = { ...a.uniones, ...m.uniones }; m.apps = { ...a.apps, ...m.apps };
   for (const l of Array.isArray(a.listas) ? a.listas : []) if (!Array.isArray(l.ks)) continue; else { const ya = m.listas.find((x) => x.id === l.id); if (ya) ya.ks = [...new Set([...ya.ks, ...l.ks])]; else m.listas.push({ id: String(l.id), n: String(l.n), ks: l.ks }); }
+  // Notas y veredictos se suman por su momento, sin repetir.
+  const juntar = (de, a, vale) => { for (const [k, l] of Object.entries(a || {})) if (Array.isArray(l)) { const ya = Object.hasOwn(de, k) ? de[k] : []; const t = new Set(ya.map((x) => x.t)); de[k] = ya.concat(l.filter((x) => Number.isFinite(x?.t) && vale(x) && !t.has(x.t))); } };
+  juntar(m.notas, a.notas, (x) => typeof x.x === 'string'); juntar(m.duelos, a.duelos, (x) => typeof x.gana === 'string' && typeof x.version === 'string');
   await guardarAjustes(); return agregarEscuchas(validas);
 }
 async function entregar(blob, nombre, texto = '') {
@@ -179,6 +185,8 @@ const ACCIONES = {
   'compartir-corte': async () => { const { r, c } = datosCorte(); const o = r.lista[0]; const x = ROCAS[c.roca]; entregar(await tarjeta({ antes: `Mi música en ${nombrePeriodo().replace('toda tu', 'toda mi')} es`, grande: x.n, n: r.n, tras: 'escuchas', semilla: o.k, despues: `Son ${num(r.canciones)} canciones. La capa más gruesa: ${o.titulo}${o.artista ? `, de ${o.artista}` : ''}, ${veces(o.n)}.`, versiones: r.lista.flatMap((y) => y.versiones) }), 'like-music-corte.png'); },
   'guardar-mezcla': async (d) => { const ks = mezcla(d.id, todasLasObras(), gruposBib().lista.map((g) => g.k)); const n = `${MEZCLAS[d.id].n}, ${new Date().toLocaleDateString('es-CO', { day: 'numeric', month: 'short' })}`; S.ajustes.listas.push({ id: Date.now().toString(36), n, ks }); await guardarAjustes(); avisar(`Guardada como «${n}».`); },
   'lb-traer': () => traerLb(true), 'lb-salir': async () => { S.ajustes.lb = null; S.avanceLb = ''; await guardarAjustes(); pintar(); avisar('Desconectado. Las escuchas que ya llegaron se quedan.'); },
+  'nueva-nota': (d) => abrirHoja('Nota', `<form data-f="nota" data-k="${esc(d.k)}" class="apilado"><label>¿Qué te recuerda?<textarea name="x" rows="4" maxlength="500" required></textarea></label><button class="principal">Guardar nota</button></form>`),
+  'borrar-nota': async (d) => { const l = S.ajustes.notas[d.k].filter((n) => n.t !== +d.t); if (l.length) S.ajustes.notas[d.k] = l; else delete S.ajustes.notas[d.k]; await guardarAjustes(); pintar(); avisar('Nota borrada.'); },
   'buscar-tienda': async () => {
     const q = S.busqueda.trim(); const n = $('#tienda'); n.innerHTML = '<p class="nota">Buscando…</p>';
     try {
@@ -194,6 +202,7 @@ const ACCIONES = {
   'borrar-todo': () => abrirHoja('¿Borrar todas tus escuchas?', `<p>Se borran ${plural(S.escuchas.length, 'escucha', 'escuchas')} de este dispositivo. No se puede deshacer si no tienes una copia.</p><p class="acciones"><button type="button" data-a="exportar">Guardar copia primero</button><button type="button" class="peligro" data-a="borrar-seguro">Borrar escuchas</button></p>`),
   'borrar-seguro': async () => { await db.vaciar('escuchas'); S.escuchas = []; invalidar(); cerrarHoja(); pintar(); avisar('Escuchas borradas.'); },
 };
+Object.assign(ACCIONES, ACCIONES_CARA);
 function filasUnir(cand, k, texto) { const t = texto.toLowerCase(); const l = cand.filter((o) => `${o.titulo} ${o.artista}`.toLowerCase().includes(t)); return (l.length ? l : cand).slice(0, 40).map((o) => opcion('unir-con', `<strong>${esc(o.titulo)}</strong><small>${esc(o.artista)} · ${veces(o.n)}</small>`, { k, con: o.k })).join('') || '<li class="nota">No hay otras canciones escuchadas todavía.</li>'; }
 
 document.addEventListener('click', (e) => {
@@ -219,6 +228,7 @@ document.addEventListener('submit', async (e) => {
   if (f.dataset.f === 'youtube') { const id = idYouTube(d.url); if (!id) return avisar('Ese enlace no es de un video de YouTube.'); if (!location.protocol.startsWith('http')) return avisar('YouTube no funciona desde un archivo suelto. Abre Like Music desde su página web.'); $('#yt').hidden = false; try { await abrirYouTube(id, $('#yt-caja'), (m) => { $('#yt-nombre').textContent = m || YT.titulo; }); } catch (x) { $('#yt').hidden = true; avisar(x.message); } }
   if (f.dataset.f === 'spotify') { S.ajustes.spotifyId = d.id.trim(); await guardarAjustes(); entrarSpotify(S.ajustes.spotifyId); }
   if (f.dataset.f === 'lb') { S.ajustes.lb = { u: d.u.trim() }; await guardarAjustes(); pintar(); await traerLb(true); }
+  if (f.dataset.f === 'nota') { const x = d.x.trim(); if (!x) return; (S.ajustes.notas[f.dataset.k] ||= []).push({ t: Date.now(), x }); await guardarAjustes(); cerrarHoja(); pintar(); }
   if (f.dataset.f === 'lista') { const l = { id: Date.now().toString(36), n: d.n.trim(), ks: f.dataset.k ? [f.dataset.k] : [] }; S.ajustes.listas.push(l); await guardarAjustes(); cerrarHoja(); pintar(); avisar(`Lista «${l.n}» creada.`); }
   if (f.dataset.f === 'corregir') {
     const k = f.dataset.k; const nk = analizar({ ti: d.ti, ar: d.ar }).obra; cerrarHoja();
@@ -260,7 +270,7 @@ async function arrancar() {
   ponerTema(); let error = '';
   try { if (await volverDeSpotify()) { S.ajustes.periodo = '30'; error = 'Spotify quedó conectado.'; } } catch (e) { error = e.message; }
   S.spotify = !ES_ANDROID && !!(await cuentaSpotify().catch(() => null));
-  addEventListener('hashchange', alNavegar); rutaActual = location.hash; if (leerRuta().info) pestana = 'info'; pintar();
+  conectarCara(() => { if (leerRuta().tipo === 'cara') pintar(); }); addEventListener('hashchange', alNavegar); rutaActual = location.hash; if (leerRuta().info) pestana = 'info'; pintar();
   const r = leerRuta(); if (r.tipo === 'cancion' && r.k) informar(r.k);
   if (error) avisar(error);
   conectarNativo((que) => { if (que === 'atras') { if ($('#hoja').open) return cerrarHoja(); if (['', '#/inicio'].includes(location.hash)) return window.LMAndroid.orden('{"o":"salir"}'); return history.length > 1 ? history.back() : (location.hash = '#/inicio'); } if (que === 'biblioteca') avisar(`${plural(S.pistas.length, 'canción', 'canciones')} en tu biblioteca.`); if (que !== 'externa' || leerRuta().tipo === 'inicio') repintar(); });
