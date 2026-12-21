@@ -1,0 +1,24 @@
+# Relevo · Like Music (21-dic-2026, versión 1.0.0)
+
+## Prompt para retomar
+> Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
+
+## Propósito
+Centralizar dónde se escucha música y contar bien: una canción es **una** aunque tenga muchas versiones.
+
+## Reglas del autor
+- Tres propósitos: cada versión profesional y completa; diseño original (inspirarse, no copiar; ningún material ajeno entra); atractiva, intuitiva y profunda.
+- Verificar por sintaxis y conexión de archivos. Pruebas largas solo cuando él las pida o en la auditoría final. No se audita a las otras IA.
+- Poco chat, casi nada de capturas. Avisarle si algo pide más esfuerzo u otro modelo.
+- Registro corto con estados. Español de Colombia, para todo público.
+
+## Estado
+- Funciona y se comprobó: construir, 13 pruebas, recorrido en Chromium a 412×860 (importar, métricas, ficha, reproducir, contar 30 s), consultas reales a MusicBrainz y Wikipedia, y la APK compila sin avisos de compatibilidad (lint NewApi, mínimo Android 7).
+- **No se ha probado:** la APK en un celular (aquí no hay emulador), Spotify con una cuenta real, YouTube dentro de la app, un archivo Takeout real.
+- Una APK nueva solo reemplaza a la anterior si va firmada con la **misma llave**. La tiene el autor, nunca el repositorio. Ver `docs/PUBLICAR.md`.
+
+## Lo que se investigó
+- **Pano Scrobbler:** en Android se puede saber qué suena leyendo las sesiones multimedia con acceso a notificaciones. Corrige títulos con reglas de texto, pero no junta versiones ya contadas. Ahí está lo propio de Like Music.
+- **Last.fm / ListenBrainz:** cuentan cada edición como otra canción. Los duplicados por dos fuentes a la vez son la queja más común; aquí se descartan si coinciden canción y momento (90 s).
+- **Spotify (2026):** desde febrero la llave de desarrollo exige Premium y admite 5 personas; por eso cada quien usa la suya. `recently-played` da máximo 50 y no dice cuánto se escuchó.
+- **YouTube:** el historial no trae duración; el reproductor incrustado debe estar visible y no funciona desde un archivo suelto.

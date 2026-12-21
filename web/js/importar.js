@@ -1,0 +1,117 @@
+// Historiales de otros servicios: Spotify, YouTube / YouTube Music (Takeout), Last.fm (CSV) y copias de Like Music.
+import { huella } from './base.js';
+import { cuenta } from './metricas.js';
+import { limpiar, pareceMusica } from './identidad.js';
+
+const crear = (f, t, d, ti, ar, al) => ({ id: `i:${f}:${t}:${huella(`${ti}|${ar}`).toString(36)}`, t, d, ti, ar, al: al || '', f, via: 'importe', ...(d && !cuenta(d) ? { s: 1 } : {}) });
+
+export function leerSpotify(filas) {
+  const r = [];
+  for (const x of filas) {
+    const ti = x.master_metadata_track_name || x.trackName; const ar = x.master_metadata_album_artist_name || x.artistName;
+    if (!ti || !ar) continue; // pódcast y videos sin música
+    const d = x.ms_played ?? x.msPlayed ?? 0; if (d < 3000) continue;
+    const fin = Date.parse(x.ts || `${String(x.endTime).replace(' ', 'T')}:00Z`); if (!fin) continue;
+    r.push(crear('spotify', fin - d, d, ti, ar, x.master_metadata_album_album_name));
+  }
+  return r;
+}
+
+const QUITAR = /^(watched|has visto|viste|se ha visto|visto|assistiu a|ouviste|listened to|has escuchado|escuchaste)\s+/i;
+export function leerYouTube(filas, soloMusica = true) {
+  const r = [];
+  for (const x of filas) {
+    const canal = x.subtitles?.[0]?.name; if (!canal || !x.title || !x.titleUrl) continue;
+    const ti = limpiar(x.title.replace(QUITAR, '')); const t = Date.parse(x.time); if (!t || /^https?:/.test(ti)) continue;
+    const esMusic = /youtube music/i.test(x.header || '') || /music\.youtube/.test(x.titleUrl);
+    if (!esMusic && soloMusica && !pareceMusica(ti, canal)) continue;
+    r.push(crear(esMusic ? 'ytmusic' : 'youtube', t, 0, ti, canal, ''));
+  }
+  return r;
+}
+
+const MESES = { ene: 0, jan: 0, feb: 1, mar: 2, abr: 3, apr: 3, may: 4, jun: 5, jul: 6, ago: 7, aug: 7, sep: 8, sept: 8, oct: 9, nov: 10, dic: 11, dec: 11 };
+export function fechaTakeout(s) {
+  s = s.replace(/[\u202f\u00a0]/g, ' ');
+  const h = s.match(/(\d{1,2}):(\d{2}):(\d{2})\s*([ap])?/i); if (!h) return 0;
+  const dm = s.match(/(\d{1,2}) (?:de )?([a-z]{3,4})[a-z]*\.? (?:de )?(\d{4})/i); const md = s.match(/([a-z]{3,4})[a-z]*\.? (\d{1,2}), (\d{4})/i);
+  const [dia, mes, anio] = dm ? [dm[1], dm[2], dm[3]] : md ? [md[2], md[1], md[3]] : [];
+  const m = MESES[mes?.toLowerCase()]; if (m === undefined) return 0;
+  let hora = +h[1]; if (h[4]) hora = (hora % 12) + (/p/i.test(h[4]) ? 12 : 0);
+  return new Date(+anio, m, +dia, hora, +h[2], +h[3]).getTime();
+}
+const sinHtml = (s) => s.replace(/<[^>]+>/g, '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+export function leerYouTubeHtml(html) {
+  const filas = [];
+  for (const bloque of html.split(/<div class="outer-cell/).slice(1)) {
+    const header = sinHtml(bloque.match(/mdl-typography--title">([\s\S]*?)<\/p>/)?.[1] || '');
+    const cuerpo = bloque.match(/mdl-typography--body-1">([\s\S]*?)<\/div>/)?.[1] || '';
+    const enlaces = [...cuerpo.matchAll(/<a href="([^"]+)">([\s\S]*?)<\/a>/g)]; if (enlaces.length < 2) continue;
+    const t = fechaTakeout(sinHtml(cuerpo.split(/<br\s*\/?>/).filter((x) => x.trim()).pop() || '')); if (!t) continue;
+    filas.push({ header, title: sinHtml(enlaces[0][2]), titleUrl: enlaces[0][1], subtitles: [{ name: sinHtml(enlaces[1][2]) }], time: new Date(t).toISOString() });
+  }
+  return filas;
+}
+
+export function leerCsv(texto) {
+  const filas = []; let fila = []; let c = ''; let q = false;
+  for (let i = 0; i < texto.length; i++) {
+    const x = texto[i];
+    if (q) { if (x === '"') { if (texto[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += x; } else if (x === '"') q = true;
+    else if (x === ',') { fila.push(c); c = ''; } else if (x === '\n' || x === '\r') { if (x === '\r' && texto[i + 1] === '\n') i++; fila.push(c); if (fila.length > 1) filas.push(fila); fila = []; c = ''; } else c += x;
+  }
+  if (c || fila.length) { fila.push(c); if (fila.length > 1) filas.push(fila); }
+  return filas;
+}
+export function leerLastfm(texto) {
+  const filas = leerCsv(texto.replace(/^\ufeff/, '')); const cab = (filas[0] || []).map((x) => x.trim().toLowerCase());
+  const con = cab.includes('artist') && (cab.includes('track') || cab.includes('name'));
+  const col = con ? { ar: cab.indexOf('artist'), al: cab.indexOf('album'), ti: cab.includes('track') ? cab.indexOf('track') : cab.indexOf('name'), t: ['uts', 'utc_time', 'date', 'timestamp'].map((x) => cab.indexOf(x)).find((i) => i >= 0) ?? -1 } : { ar: 0, al: 1, ti: 2, t: 3 };
+  const r = [];
+  for (const f of con ? filas.slice(1) : filas) {
+    const c = (f[col.t] || '').trim(); let t = 0;
+    if (/^\d{9,10}$/.test(c)) t = +c * 1000; else if (/^\d{13}$/.test(c)) t = +c; else if (c) t = Date.parse(/z|gmt|[+-]\d\d:?\d\d$/i.test(c) ? c : `${c} UTC`);
+    if (t && f[col.ti] && f[col.ar]) r.push(crear('lastfm', t, 0, f[col.ti], f[col.ar], f[col.al]));
+  }
+  return r;
+}
+
+/** Lector de ZIP: índice central + DecompressionStream. No carga el archivo entero en memoria. */
+export async function abrirZip(f) {
+  const cola = new DataView(await f.slice(Math.max(0, f.size - 65558)).arrayBuffer());
+  let p = cola.byteLength - 22; while (p >= 0 && cola.getUint32(p, true) !== 0x06054b50) p--;
+  if (p < 0) throw new Error('El ZIP está incompleto. Descárgalo otra vez.');
+  const n = cola.getUint16(p + 10, true); const tam = cola.getUint32(p + 12, true); const ini = cola.getUint32(p + 16, true);
+  if (ini === 0xffffffff) throw new Error('El ZIP es demasiado grande. Descomprímelo y elige los archivos del historial.');
+  const d = new DataView(await f.slice(ini, ini + tam).arrayBuffer()); const r = [];
+  for (let i = 0, q = 0; i < n; i++) {
+    const metodo = d.getUint16(q + 10, true); const comp = d.getUint32(q + 20, true); const ln = d.getUint16(q + 28, true); const pos = d.getUint32(q + 42, true);
+    const nombre = new TextDecoder().decode(new Uint8Array(d.buffer, q + 46, ln));
+    r.push({ nombre, texto: async () => {
+      const cab = new DataView(await f.slice(pos, pos + 30).arrayBuffer()); const a = pos + 30 + cab.getUint16(26, true) + cab.getUint16(28, true);
+      const b = f.slice(a, a + comp); return metodo ? new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).text() : b.text();
+    } });
+    q += 46 + ln + d.getUint16(q + 30, true) + d.getUint16(q + 32, true);
+  }
+  return r;
+}
+
+const INTERESA = /(streaming_?history.*(audio|music).*\.json|streaminghistory\d+\.json|endsong.*\.json|watch-history\.(json|html)|historial[ _de]*(reproducciones|visualizaciones).*\.(json|html)|\.csv)$/i;
+export async function leerHistorial(archivos, soloMusica) {
+  const r = { escuchas: [], copia: null, leidos: [], ignorados: [] };
+  const uno = async (nombre, texto) => {
+    const t = texto.trimStart().replace(/^\ufeff/, '');
+    if (/\.csv$/i.test(nombre)) { r.escuchas.push(...leerLastfm(t)); r.leidos.push(nombre); return; }
+    if (/^<(!doctype|html)/i.test(t)) { r.escuchas.push(...leerYouTube(leerYouTubeHtml(t), soloMusica)); r.leidos.push(nombre); return; }
+    let j; try { j = JSON.parse(t); } catch { r.ignorados.push(nombre); return; }
+    if (j?.app === 'Like Music') r.copia = j;
+    else if (Array.isArray(j) && j.some((x) => 'ms_played' in x || 'msPlayed' in x)) r.escuchas.push(...leerSpotify(j));
+    else if (Array.isArray(j) && j.some((x) => x.titleUrl)) r.escuchas.push(...leerYouTube(j, soloMusica));
+    else { r.ignorados.push(nombre); return; }
+    r.leidos.push(nombre);
+  };
+  for (const f of archivos) {
+    if (/\.zip$/i.test(f.name) || /zip/.test(f.type)) { for (const e of await abrirZip(f)) if (INTERESA.test(e.nombre)) await uno(e.nombre, await e.texto()); } else await uno(f.name, await f.text());
+  }
+  return r;
+}

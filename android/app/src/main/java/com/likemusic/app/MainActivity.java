@@ -1,0 +1,206 @@
+package com.likemusic.app;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.app.SearchManager;
+import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.Insets;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.provider.MediaStore;
+import android.provider.Settings;
+import android.util.Base64;
+import android.view.View;
+import android.view.WindowInsets;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.lang.ref.WeakReference;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.UUID;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+/** La pantalla: muestra la web empacada en la app y le presta lo que un navegador no puede hacer. */
+public final class MainActivity extends Activity {
+    private static final String HOST = "appassets.androidplatform.net";
+    private static final int PIDE_AUDIO = 1, PIDE_ARCHIVO = 2;
+    private static WeakReference<MainActivity> visible = new WeakReference<>(null);
+
+    /** Solo la página propia conoce esta clave: un marco ajeno (YouTube) no puede usar el puente. */
+    private final String clave = UUID.randomUUID().toString();
+    private WebView web;
+    private FrameLayout marco;
+    private boolean lista;
+    private ValueCallback<Uri[]> eleccion;
+
+    static void emitir(String que, JSONObject datos) {
+        MainActivity a = visible.get(); if (a == null) return;
+        try { String j = (datos == null ? new JSONObject() : datos).put("k", que).toString(); a.runOnUiThread(() -> { if (a.lista && a.web != null) a.web.evaluateJavascript("window.LMEvento&&LMEvento(" + j + ")", null); }); } catch (JSONException e) { throw new IllegalStateException(e); }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override protected void onCreate(Bundle b) {
+        super.onCreate(b); visible = new WeakReference<>(this);
+        marco = new FrameLayout(this); web = new WebView(this); web.setBackgroundColor(Color.TRANSPARENT); marco.addView(web); setContentView(marco);
+        marco.setOnApplyWindowInsetsListener((v, x) -> {
+            if (Build.VERSION.SDK_INT >= 30) { Insets s = x.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime()); v.setPadding(s.left, s.top, s.right, s.bottom); return WindowInsets.CONSUMED; }
+            v.setPadding(x.getSystemWindowInsetLeft(), x.getSystemWindowInsetTop(), x.getSystemWindowInsetRight(), x.getSystemWindowInsetBottom()); return x.consumeSystemWindowInsets();
+        });
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true); s.setMediaPlaybackRequiresUserGesture(false);
+        s.setAllowFileAccess(false); s.setAllowContentAccess(false); s.setTextZoom(Math.round(getResources().getConfiguration().fontScale * 100));
+        web.addJavascriptInterface(new Puente(), "LMNativo");
+        web.setWebViewClient(new Cliente()); web.setWebChromeClient(new Cromo());
+        web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    @Override protected void onResume() { super.onResume(); visible = new WeakReference<>(this); web.onResume(); if (lista) contarTodo(); }
+    @Override protected void onDestroy() { if (visible.get() == this) visible.clear(); marco.removeView(web); web.destroy(); web = null; super.onDestroy(); }
+    @SuppressWarnings("deprecation")
+    @Override public void onBackPressed() { if (lista) emitir("atras", null); else super.onBackPressed(); }
+
+    private void contarTodo() {
+        try { emitir("permisos", new JSONObject().put("oido", EscuchaExterna.permitida(this)).put("audio", tieneAudio())); } catch (JSONException e) { throw new IllegalStateException(e); }
+        ServicioMusica.avisarPantalla(this); EscuchaExterna.avisarPantalla(); emitir("registro", null);
+    }
+
+    // ---- La página ----
+    private final class Cliente extends WebViewClient {
+        @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+            Uri u = r.getUrl(); if (!HOST.equals(u.getHost())) return null;
+            String p = String.valueOf(u.getPath());
+            if (p.startsWith("/arte/")) return arte(p.substring(6));
+            if (!p.equals("/index.html") && !p.equals("/")) return nada();
+            try (InputStream in = getAssets().open("index.html")) {
+                ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[16384]; for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
+                String puente = "<script>(()=>{const n=window.LMNativo,k='" + clave + "';window.LMAndroid=Object.fromEntries(['listo','orden','escuchas','confirmar','abrirEn','pedir','compartir','tema'].map(m=>[m,(...a)=>n[m](k,...a)]))})()</script>";
+                String h = o.toString("UTF-8").replaceFirst("<head>", "<head>" + java.util.regex.Matcher.quoteReplacement(puente));
+                return new WebResourceResponse("text/html", "utf-8", new ByteArrayInputStream(h.getBytes(StandardCharsets.UTF_8)));
+            } catch (IOException e) { throw new IllegalStateException(e); }
+        }
+        private WebResourceResponse nada() { return new WebResourceResponse("text/plain", "utf-8", 404, "No existe", Collections.emptyMap(), new ByteArrayInputStream(new byte[0])); }
+        private WebResourceResponse arte(String id) {
+            Bitmap b; try { b = Arte.leer(MainActivity.this, Long.parseLong(id), 500); } catch (NumberFormatException e) { return nada(); }
+            if (b == null) return nada();
+            ByteArrayOutputStream o = new ByteArrayOutputStream(); b.compress(Bitmap.CompressFormat.JPEG, 85, o);
+            return new WebResourceResponse("image/jpeg", null, 200, "OK", Collections.singletonMap("Cache-Control", "max-age=86400"), new ByteArrayInputStream(o.toByteArray()));
+        }
+        @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+            if (HOST.equals(r.getUrl().getHost()) || !r.isForMainFrame()) return false;
+            abrir(new Intent(Intent.ACTION_VIEW, r.getUrl())); return true;
+        }
+    }
+    private final class Cromo extends WebChromeClient {
+        @SuppressWarnings("deprecation")
+        @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> c, FileChooserParams p) {
+            if (eleccion != null) eleccion.onReceiveValue(null); eleccion = c;
+            Intent x = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+            try { startActivityForResult(x, PIDE_ARCHIVO); return true; } catch (ActivityNotFoundException e) { eleccion = null; return false; }
+        }
+    }
+    @SuppressWarnings("deprecation")
+    @Override protected void onActivityResult(int q, int r, Intent d) {
+        if (q != PIDE_ARCHIVO || eleccion == null) return;
+        List<Uri> l = new ArrayList<>();
+        if (r == RESULT_OK && d != null) { ClipData c = d.getClipData(); if (c != null) for (int j = 0; j < c.getItemCount(); j++) l.add(c.getItemAt(j).getUri()); else if (d.getData() != null) l.add(d.getData()); }
+        eleccion.onReceiveValue(l.isEmpty() ? null : l.toArray(new Uri[0])); eleccion = null;
+    }
+    private boolean abrir(Intent x) { try { startActivity(x.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (ActivityNotFoundException | SecurityException e) { return false; } }
+
+    // ---- Música del celular ----
+    private String permisoAudio() { return Build.VERSION.SDK_INT >= 33 ? Manifest.permission.READ_MEDIA_AUDIO : Manifest.permission.READ_EXTERNAL_STORAGE; }
+    private boolean tieneAudio() { return checkSelfPermission(permisoAudio()) == PackageManager.PERMISSION_GRANTED; }
+    private void ajustesApp() { abrir(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null))); }
+
+    @Override public void onRequestPermissionsResult(int q, String[] p, int[] r) {
+        if (q != PIDE_AUDIO) return;
+        if (tieneAudio()) leerBiblioteca(); else if (!shouldShowRequestPermissionRationale(permisoAudio())) ajustesApp();
+    }
+    private void leerBiblioteca() {
+        new Thread(() -> {
+            JSONArray l = new JSONArray(); String[] c = {MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM, MediaStore.Audio.Media.DURATION, MediaStore.Audio.Media.YEAR};
+            // Música, y también audios largos que Android no marcó como música; nunca tonos ni alarmas.
+            String w = "is_music!=0 OR (duration>=90000 AND is_ringtone=0 AND is_alarm=0 AND is_notification=0)";
+            try (Cursor k = getContentResolver().query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, c, w, null, MediaStore.Audio.Media.TITLE)) {
+                while (k != null && k.moveToNext()) l.put(new JSONObject().put("id", k.getLong(0)).put("ti", Registro.texto(k.getString(1))).put("ar", conocido(k.getString(2))).put("al", conocido(k.getString(3))).put("dur", k.getLong(4)).put("a", k.getInt(5)));
+                emitir("biblioteca", new JSONObject().put("pistas", l));
+            } catch (JSONException e) { throw new IllegalStateException(e); }
+        }).start();
+    }
+    private static String conocido(String s) { return s == null || s.equals(MediaStore.UNKNOWN_STRING) ? "" : s; }
+
+    /** Lo que la página puede pedir. Corre en un hilo aparte: lo visual pasa por runOnUiThread. */
+    private final class Puente {
+        private void revisar(String k) { if (!clave.equals(k)) throw new SecurityException("puente"); }
+
+        @JavascriptInterface public void listo(String k) { revisar(k); runOnUiThread(() -> { lista = true; contarTodo(); if (tieneAudio()) leerBiblioteca(); }); }
+        @JavascriptInterface public String escuchas(String k, int n) { revisar(k); return Registro.de(MainActivity.this).leer(n); }
+        @JavascriptInterface public void confirmar(String k, double id) { revisar(k); Registro.de(MainActivity.this).confirmar((long) id); }
+
+        @JavascriptInterface public void orden(String k, String j) throws JSONException {
+            revisar(k); JSONObject o = new JSONObject(j); String q = o.optString("o");
+            runOnUiThread(() -> { if (q.equals("salir")) moveTaskToBack(true); else if (q.startsWith("ext-")) EscuchaExterna.mandar(q); else ServicioMusica.mandar(MainActivity.this, o); });
+        }
+        @JavascriptInterface public void pedir(String k, String q) {
+            revisar(k); runOnUiThread(() -> {
+                switch (q) {
+                    case "audio":
+                        if (tieneAudio()) { leerBiblioteca(); break; }
+                        requestPermissions(Build.VERSION.SDK_INT >= 33 ? new String[]{permisoAudio(), Manifest.permission.POST_NOTIFICATIONS} : new String[]{permisoAudio()}, PIDE_AUDIO); break;
+                    case "oido": abrir(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); break;
+                    case "bateria": if (!abrir(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) ajustesApp(); break;
+                    default: ajustesApp();
+                }
+            });
+        }
+        @JavascriptInterface public void abrirEn(String k, String app, String texto, String url) {
+            revisar(k); runOnUiThread(() -> {
+                boolean yt = app.equals("com.google.android.youtube");
+                Intent directo = new Intent(yt ? Intent.ACTION_SEARCH : MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).setPackage(app).putExtra(SearchManager.QUERY, texto);
+                if (!yt) directo.putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*");
+                if (!abrir(directo) && !abrir(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(app))) abrir(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            });
+        }
+        @JavascriptInterface public void compartir(String k, String b64, String nombre, String mime, String texto) throws IOException {
+            revisar(k); File f = new File(Compartidos.carpeta(MainActivity.this), new File(nombre).getName());
+            try (FileOutputStream o = new FileOutputStream(f)) { o.write(Base64.decode(b64, Base64.DEFAULT)); }
+            Uri u = Compartidos.uri(f); Intent x = new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            if (!texto.isEmpty()) x.putExtra(Intent.EXTRA_TEXT, texto);
+            x.setClipData(ClipData.newUri(getContentResolver(), nombre, u));
+            runOnUiThread(() -> startActivity(Intent.createChooser(x, null)));
+        }
+        @SuppressWarnings("deprecation")
+        @JavascriptInterface public void tema(String k, boolean oscuro) {
+            revisar(k); runOnUiThread(() -> {
+                int c = Color.parseColor(oscuro ? "#0E1817" : "#F4F7F6"); marco.setBackgroundColor(c); getWindow().setStatusBarColor(c); getWindow().setNavigationBarColor(c);
+                int f = oscuro ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (Build.VERSION.SDK_INT >= 26 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
+                getWindow().getDecorView().setSystemUiVisibility(f);
+            });
+        }
+    }
+}

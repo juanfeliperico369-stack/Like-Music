@@ -1,0 +1,57 @@
+# En cada rama: pruebas y compilación. En main, además: la web en Pages y la APK firmada (si están los secretos).
+name: Like Music
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: like-music-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm run construir && npm run prueba
+      - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
+        with: { path: dist }
+  pages:
+    if: github.ref == 'refs/heads/main'
+    needs: web
+    runs-on: ubuntu-latest
+    permissions: { pages: write, id-token: write }
+    environment: { name: github-pages, url: '${{ steps.p.outputs.page_url }}' }
+    steps:
+      - id: p
+        uses: actions/deploy-pages@v4
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.14.3 }
+      - run: npm run construir
+      - run: cd android && gradle -q assembleDebug lintDebug
+      - name: APK firmada
+        if: github.ref == 'refs/heads/main'
+        env:
+          B64: ${{ secrets.LM_LLAVE_B64 }}
+          LM_CLAVE: ${{ secrets.LM_CLAVE }}
+        run: |
+          if [ -z "$B64" ]; then echo "::warning::Faltan los secretos de firma (docs/PUBLICAR.md): no se arma la APK."; exit 0; fi
+          umask 077; echo "$B64" | base64 -d > "$RUNNER_TEMP/k.p12"
+          cd android && LM_LLAVE="$RUNNER_TEMP/k.p12" gradle -q assembleRelease; rm -f "$RUNNER_TEMP/k.p12"
+          mkdir -p ../salida && cp app/build/outputs/apk/release/app-release.apk ../salida/LikeMusic.apk
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/main'
+        with: { name: LikeMusic-apk, path: salida, if-no-files-found: ignore }

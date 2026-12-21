@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' }
+def pkg = new groovy.json.JsonSlurper().parse(file('../../package.json'))
+def partes = pkg.version.tokenize('.')*.toInteger()
+def llave = System.getenv('LM_LLAVE')
+android {
+    namespace 'com.likemusic.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.likemusic.app'
+        minSdk 24
+        targetSdk 35
+        versionName pkg.version
+        versionCode partes[0] * 10000 + partes[1] * 100 + partes[2]
+    }
+    signingConfigs {
+        // La llave nunca va en el repositorio: llega por variables de entorno (ver docs/PUBLICAR.md).
+        if (llave) oficial {
+            storeFile file(llave)
+            storePassword System.getenv('LM_CLAVE')
+            keyAlias System.getenv('LM_ALIAS') ?: 'likemusic'
+            keyPassword System.getenv('LM_CLAVE')
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (llave) signingConfig signingConfigs.oficial
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false; checkOnly "NewApi", "InlinedApi", "MissingPermission", "ForegroundServiceType", "UnspecifiedImmutableFlag"; abortOnError true }
+}

@@ -1,0 +1,79 @@
+// Pruebas rápidas del corazón: identidad, conteo, historiales. `npm run prueba` (menos de un segundo).
+import assert from 'node:assert/strict';
+import { analizar, describir, afinar, pareceMusica } from '../web/js/identidad.js';
+import { construirObras, resumir, cuenta } from '../web/js/metricas.js';
+import { leerSpotify, leerYouTube, leerYouTubeHtml, leerLastfm, fechaTakeout, abrirZip } from '../web/js/importar.js';
+import { leerMusicBrainz, separarDatos } from '../web/js/catalogo.js';
+import { leerEtiquetas } from '../web/js/etiquetas.js';
+import { deflateRawSync } from 'node:zlib';
+let n = 0; const prueba = async (t, f) => { try { await f(); n++; } catch (e) { console.error(`FALLA: ${t}\n${e.message}`); process.exitCode = 1; } };
+const A = (ti, ar = '', al = '', f = 'spotify') => analizar({ ti, ar, al, f });
+
+await prueba('versiones de Billie Jean = una obra', () => {
+  const casos = [['Billie Jean', 'Michael Jackson', 'Thriller', 'spotify', 'original'], ['Billie Jean - 2012 Remaster', 'Michael Jackson', 'Bad 25', 'spotify', 'remaster'], ['Michael Jackson - Billie Jean (Official Video)', 'michaeljacksonVEVO', '', 'youtube', 'video'], ['Billie Jean', 'Michael Jackson - Topic', '', 'youtube', 'original'], ['Billie Jean', 'Michael Jackson', 'Number Ones', 'spotify', 'recopilatorio'], ['Billie Jean (Single Version)', 'Michael Jackson', '', 'local', 'sencillo'], ['01 - Michael Jackson - Billie Jean.mp3', '<unknown>', '', 'local', 'original'], ['Billie Jean (Live at Wembley)', 'Michael Jackson', '', 'spotify', 'envivo'], ['Billie Jean', 'Michael Jackson', 'Thriller 25 Super Deluxe Edition', 'spotify', 'deluxe'], ['Billie Jean - Home Demo from 1981', 'Michael Jackson', 'Thriller 25', 'spotify', 'demo']];
+  for (const [ti, ar, al, f, tipo] of casos) { const v = A(ti, ar, al, f); assert.equal(v.obra, 'michael jackson|billie jean', ti); assert.equal(v.tipo, tipo, `${ti} / ${al}`); }
+});
+await prueba('títulos que parecen marcas y no lo son', () => {
+  for (const t of ['Live Forever', 'Live and Let Die', 'Video Killed the Radio Star', '(I Can\'t Get No) Satisfaction', 'Escape (The Piña Colada Song)', 'Demons']) assert.equal(A(t, 'X').tipo, 'original', t);
+  assert.notEqual(A('Escape (The Piña Colada Song)', 'X').obra, A('Escape', 'X').obra);
+});
+await prueba('colaboraciones y remixes comparten obra', () => {
+  const o = A('Despacito', 'Luis Fonsi', 'VIDA').obra;
+  for (const v of [A('Despacito (Remix) [feat. Justin Bieber]', 'Luis Fonsi & Daddy Yankee'), A('Luis Fonsi - Despacito ft. Daddy Yankee', 'LuisFonsiVEVO', '', 'youtube')]) assert.equal(v.obra, o);
+  assert.match(describir(A('Despacito (feat. Daddy Yankee)', 'Luis Fonsi')), /con Daddy Yankee/);
+});
+await prueba('la frase del autor', () => {
+  const cat = { original: { t: 'Thriller', a: 1982 }, ediciones: [{ t: 'Thriller', a: 1982, k: 'original' }, { t: 'HIStory: Past, Present and Future, Book I', a: 1995, k: 'recopilatorio' }] };
+  assert.equal(describir(afinar(A('Billie Jean', 'Michael Jackson', 'Thriller'), cat)), 'La versión original del álbum Thriller de 1982');
+  assert.equal(describir(afinar(A('Billie Jean', 'Michael Jackson', 'HIStory: Past, Present and Future, Book I'), cat)), 'La versión del álbum recopilatorio HIStory: Past, Present and Future, Book I de 1995');
+  assert.equal(afinar(A('Billie Jean', 'Michael Jackson'), cat).version, afinar(A('Billie Jean', 'Michael Jackson', 'Thriller'), cat).version);
+});
+await prueba('conteo, saltos, huérfanas y uniones', () => {
+  assert.ok(cuenta(30000, 200000)); assert.ok(!cuenta(29000, 200000)); assert.ok(cuenta(20000, 38000));
+  const t = Date.UTC(2026, 0, 5, 15); const e = (i, ti, ar, x = {}) => ({ id: `${i}`, t: t + i * 864e5, d: 200000, ti, ar, al: '', f: 'local', ...x });
+  const l = [e(0, 'Uno', 'A'), e(1, 'Uno (En Vivo)', 'A'), e(2, 'Uno', ''), e(3, 'Dos', 'B', { s: 1, d: 5000 }), e(4, 'Uno mal', 'A')];
+  const o = construirObras(l, { uniones: { 'a|uno mal': 'a|uno' } }); const u = o.get('a|uno');
+  assert.equal(u.n, 4); assert.equal(u.titulo, 'Uno'); assert.equal(o.get('b|dos').saltos, 1); assert.ok(!o.has('?|uno'));
+  const r = resumir(l, o); assert.equal(r.n, 4); assert.equal(r.racha, 3); assert.equal(r.canciones, 1);
+});
+await prueba('historial de Spotify, viejo y nuevo', () => {
+  const r = leerSpotify([{ ts: '2024-03-01T10:05:00Z', ms_played: 240000, master_metadata_track_name: 'X', master_metadata_album_artist_name: 'Y', master_metadata_album_album_name: 'Z' }, { ts: '2024-03-01T10:05:00Z', ms_played: 9e5, master_metadata_track_name: null, episode_name: 'pod' }, { endTime: '2024-03-01 10:05', msPlayed: 10000, trackName: 'X', artistName: 'Y' }]);
+  assert.equal(r.length, 2); assert.equal(r[0].t, Date.parse('2024-03-01T10:01:00Z')); assert.equal(r[1].s, 1);
+});
+await prueba('historial de YouTube en JSON y HTML', () => {
+  const j = [{ header: 'YouTube Music', title: 'Has visto La Camisa Negra', titleUrl: 'https://music.youtube.com/watch?v=a', subtitles: [{ name: 'Juanes - Topic' }], time: '2024-01-01T00:00:00Z' }, { header: 'YouTube', title: 'Watched Tutorial de Excel', titleUrl: 'https://www.youtube.com/watch?v=b', subtitles: [{ name: 'Profe' }], time: '2024-01-01T00:00:00Z' }];
+  const r = leerYouTube(j); assert.equal(r.length, 1); assert.equal(r[0].f, 'ytmusic'); assert.equal(r[0].ti, 'La Camisa Negra');
+  const h = '<div class="outer-cell mdl-cell"><p class="mdl-typography--title">YouTube<br></p><div class="content-cell mdl-typography--body-1">Has visto <a href="https://www.youtube.com/watch?v=a">Juanes - La Camisa Negra (Official Video)</a><br><a href="https://www.youtube.com/channel/x">JuanesVEVO</a><br>5 mar 2024, 3:04:05 p.\u00a0m. COT</div></div>';
+  const y = leerYouTube(leerYouTubeHtml(h)); assert.equal(y.length, 1); assert.equal(A(y[0].ti, y[0].ar, '', 'youtube').obra, 'juanes|la camisa negra');
+  assert.equal(new Date(fechaTakeout('Mar 5, 2024, 12:04:05 AM COT')).getHours(), 0); assert.equal(fechaTakeout('5 mar 2024, 15:04:05 COT'), new Date(2024, 2, 5, 15, 4, 5).getTime());
+});
+await prueba('Last.fm en CSV, con y sin encabezado', () => {
+  assert.equal(leerLastfm('uts,utc_time,artist,artist_mbid,album,album_mbid,track,track_mbid\n"1700000000","x","Los, Tales","","Al","","Ti ""q""",""')[0].ti, 'Ti "q"');
+  assert.equal(leerLastfm('Juanes,Mi Sangre,La Camisa Negra,05 Mar 2024 15:04')[0].t, Date.UTC(2024, 2, 5, 15, 4));
+});
+await prueba('lector de ZIP', async () => {
+  const nom = Buffer.from('a/StreamingHistory0.json'); const datos = deflateRawSync(Buffer.from('[1]'));
+  const loc = Buffer.alloc(30); loc.writeUInt32LE(0x04034b50, 0); loc.writeUInt16LE(8, 8); loc.writeUInt16LE(nom.length, 26);
+  const cen = Buffer.alloc(46); cen.writeUInt32LE(0x02014b50, 0); cen.writeUInt16LE(8, 10); cen.writeUInt32LE(datos.length, 20); cen.writeUInt16LE(nom.length, 28);
+  const fin = Buffer.alloc(22); fin.writeUInt32LE(0x06054b50, 0); fin.writeUInt16LE(1, 10); fin.writeUInt32LE(46 + nom.length, 12); fin.writeUInt32LE(30 + nom.length + datos.length, 16);
+  const z = await abrirZip(new Blob([loc, nom, datos, cen, nom, fin])); assert.equal(z[0].nombre, 'a/StreamingHistory0.json'); assert.equal(await z[0].texto(), '[1]');
+});
+await prueba('etiquetas ID3v2.3 con carátula', async () => {
+  const m = (id, c) => { const h = Buffer.alloc(10); h.write(id); h.writeUInt32BE(c.length, 4); return Buffer.concat([h, c]); };
+  const cuerpo = Buffer.concat([m('TIT2', Buffer.concat([Buffer.from([1, 0xff, 0xfe]), Buffer.from('Canción', 'utf16le')])), m('TPE1', Buffer.from('\x00Juanes', 'latin1')), m('APIC', Buffer.concat([Buffer.from('\x00image/png\x00\x03\x00', 'latin1'), Buffer.from([1, 2, 3])]))]);
+  const cab = Buffer.from([73, 68, 51, 3, 0, 0, 0, 0, cuerpo.length >> 7, cuerpo.length & 127]);
+  const r = await leerEtiquetas(new Blob([cab, cuerpo])); assert.equal(r.ti, 'Canción'); assert.equal(r.ar, 'Juanes'); assert.equal(r.arte.size, 3);
+});
+await prueba('MusicBrainz: original y recopilatorio', () => {
+  const rel = (t, date, prim, sec = []) => ({ title: t, status: 'Official', date, 'release-group': { id: t, title: t, 'primary-type': prim, 'secondary-types': sec } });
+  const c = leerMusicBrainz([{ recordings: [{ title: 'Billie Jean', length: 294000, 'artist-credit': [{ name: 'Michael Jackson' }], releases: [rel('Number Ones', '2003', 'Album', ['Compilation']), rel('Thriller', '1982-11-30', 'Album'), rel('Billie Jean', '1983-01-02', 'Single')] }, { title: 'Billie Jean', 'artist-credit': [{ name: 'Otro' }], releases: [rel('Z', '1970', 'Album')] }] }], 'michael jackson|billie jean');
+  assert.deepEqual([c.original.t, c.original.a, c.anio, c.ediciones.length], ['Thriller', 1982, 1982, 3]);
+  const q = [{ recordings: [{ title: 'X', 'artist-credit': [{ name: 'A' }], releases: [rel('Y', '2001', 'Album')] }] }];
+  assert.equal(leerMusicBrainz(q, 'a|x', new Map([['Y', 1975]])).anio, 1975);
+});
+await prueba('datos de Wikipedia', () => {
+  const r = separarDatos('Tema es una canción muy famosa.\n\n\n== Grabación ==\nEl bajo de Tema se grabó con tres sintetizadores distintos porque el productor insistió en ese sonido.\n\n== Referencias ==\nEl primer récord Guinness inspirado en Tema fue una polémica demanda que nadie esperaba ver aquí.', 'Tema');
+  assert.equal(r.sabido, 'Tema es una canción muy famosa.'); assert.equal(r.raros.length, 1); assert.equal(r.raros[0].s, 'Grabación');
+});
+await prueba('YouTube: qué es música', () => { assert.ok(pareceMusica('Juanes - La Camisa Negra', 'Juanes')); assert.ok(!pareceMusica('Cómo hacer pan - receta', 'Cocina')); });
+console.log(`${n} pruebas bien${process.exitCode ? ', con fallas' : ''}`);
