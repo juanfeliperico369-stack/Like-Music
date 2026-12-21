@@ -1,5 +1,5 @@
 // Puentes con otros servicios: enlaces, YouTube en la app, Spotify (cuenta propia) y el oído de Android.
-import { ES_ANDROID, esc } from './base.js';
+import { ES_ANDROID, espera, huella } from './base.js';
 import { S, agregarEscuchas, guardarAjustes, invalidar } from './estado.js';
 import { cuenta } from './metricas.js';
 import { pareceMusica } from './identidad.js';
@@ -17,7 +17,7 @@ export const SERVICIOS = {
   tidal: { n: 'Tidal', pkg: 'com.aspiro.tidal', url: (t) => `https://listen.tidal.com/search?q=${q(t)}` },
   soundcloud: { n: 'SoundCloud', pkg: 'com.soundcloud.android', url: (t) => `https://soundcloud.com/search?q=${q(t)}` },
   amazon: { n: 'Amazon Music', pkg: 'com.amazon.mp3', url: (t) => `https://music.amazon.com/search/${q(t)}` },
-  lastfm: { n: 'Last.fm' },
+  lastfm: { n: 'Last.fm' }, lb: { n: 'ListenBrainz' },
 };
 const POR_PAQUETE = Object.fromEntries(Object.entries(SERVICIOS).filter(([, s]) => s.pkg).map(([k, s]) => [s.pkg, k]));
 /** Aplicaciones que usan controles multimedia pero no son música: apagadas de entrada. */
@@ -141,9 +141,46 @@ export async function sonandoSpotify() {
   const r = await api('/me/player'); if (!r?.item || r.item.type !== 'track') return null;
   return { app: 'com.spotify.music', nombre: 'Spotify', web: true, ti: r.item.name, ar: r.item.artists.map((a) => a.name).join(', '), al: r.item.album?.name || '', sonando: r.is_playing, pos: r.progress_ms, dur: r.item.duration_ms };
 }
+// ---- ListenBrainz: lectura pública por nombre de usuario, sin llaves ----
+const DE_LB = [[/spotify/i, 'spotify'], [/music\.youtube/i, 'ytmusic'], [/youtu/i, 'youtube'], [/deezer/i, 'deezer'], [/apple/i, 'apple'], [/tidal/i, 'tidal'], [/soundcloud/i, 'soundcloud'], [/amazon/i, 'amazon'], [/last\.?fm/i, 'lastfm']];
+export function leerListenBrainz(l) {
+  return l.filter((x) => x.listened_at && x.track_metadata?.track_name).map((x) => {
+    const m = x.track_metadata; const i = m.additional_info || {}; const de = [i.music_service, i.music_service_name, i.origin_url, i.submission_client].filter(Boolean).join(' ');
+    // El tiempo escuchado no viene: suma veces, no horas, igual que YouTube y Last.fm.
+    return { id: `b:${x.listened_at}:${x.recording_msid || huella(m.track_name)}`, t: x.listened_at * 1000, d: 0, dur: i.duration_ms || (i.duration || 0) * 1000, ti: m.track_name, ar: m.artist_name || '', al: m.release_name || '', f: DE_LB.find(([re]) => re.test(de))?.[1] || 'lb', via: 'lb' };
+  });
+}
+let trayendoLb = false;
+/** Primero lo nuevo y después lo viejo. Guarda por dónde va, así una descarga cortada sigue donde quedó. */
+export async function traerListenBrainz(progreso = () => {}) {
+  const c = S.ajustes.lb; if (!c || trayendoLb) return null; trayendoLb = true;
+  const pagina = async (max) => {
+    for (let i = 0; ; i++) {
+      const r = await fetch(`https://api.listenbrainz.org/1/user/${q(c.u)}/listens?count=1000${max ? `&max_ts=${max}` : ''}`).catch(() => null);
+      if (r?.ok) return (await r.json()).payload.listens;
+      if (r?.status === 404) throw new Error('ListenBrainz no conoce ese usuario.');
+      if (i >= 3) throw new Error('ListenBrainz no respondió. Lo que alcanzó a llegar ya quedó guardado.');
+      await espera(r?.status === 429 ? 10000 : 2000 * (i + 1));
+    }
+  };
+  let entran = 0; let vistas = 0;
+  const bajar = async (desde, hasta, alPasar) => {
+    for (let max = desde; ;) {
+      const l = await pagina(max); if (!l.length || S.ajustes.lb !== c) return;
+      entran += (await agregarEscuchas(leerListenBrainz(l.filter((x) => x.listened_at > hasta)))).entran; vistas += l.length;
+      max = l[l.length - 1].listened_at; progreso(vistas); await alPasar(max, l[0].listened_at); if (max <= hasta) return;
+    }
+  };
+  try {
+    const tope = c.nuevo || 0; let primera = 0;
+    // «nuevo» solo avanza al terminar: si se corta a mitad, la próxima vez se repasa y las repetidas se descartan.
+    if (tope) { await bajar(0, tope, async (_, a) => { primera ||= a; }); if (primera > tope) c.nuevo = primera; }
+    if (!c.completo) { await bajar(c.viejo || 0, 0, async (min, a) => { c.nuevo ||= a; c.viejo = min; await guardarAjustes(); }); if (S.ajustes.lb === c) c.completo = true; }
+    await guardarAjustes(); return { entran, vistas };
+  } finally { trayendoLb = false; }
+}
 export async function mandoExterno(orden) {
   if (ES_ANDROID) return window.LMAndroid.orden(JSON.stringify({ o: `ext-${orden}` }));
   const m = { alternar: S.externa?.sonando ? ['PUT', 'pause'] : ['PUT', 'play'], siguiente: ['POST', 'next'], anterior: ['POST', 'previous'] }[orden];
   return api(`/me/player/${m[1]}`, { method: m[0] });
 }
-export const nombreSeguro = (f) => esc(nombreFuente(f));

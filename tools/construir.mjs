@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs'
 const raiz = new URL('../', import.meta.url); const lee = (r) => readFileSync(new URL(r, raiz), 'utf8');
 const { version } = JSON.parse(lee('package.json'));
 // El orden importa: cada archivo solo usa al cargar lo que ya está arriba.
-const ORDEN = ['base', 'identidad', 'metricas', 'almacen', 'estado', 'catalogo', 'etiquetas', 'importar', 'arte', 'reproductor', 'puentes', 'vistas', 'app'];
+const ORDEN = ['base', 'identidad', 'metricas', 'historia', 'almacen', 'estado', 'catalogo', 'etiquetas', 'importar', 'arte', 'reproductor', 'puentes', 'vistas', 'relatos', 'app'];
 const vistos = new Map(); let js = '';
 for (const n of ORDEN) {
   let t = lee(`web/js/${n}.js`);

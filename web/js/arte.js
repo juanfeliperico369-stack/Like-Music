@@ -26,6 +26,19 @@ export function caratula(semilla) {
   for (let i = 0; i < n; i++) { const w = 28 + sig() * 72; const x = sig() < 0.5 ? 0 : 100 - w; s += `<rect x="${x.toFixed(1)}" y="${(i * alto).toFixed(1)}" width="${w.toFixed(1)}" height="${(alto - 1.6).toFixed(1)}" style="fill:var(--f-${FAM[(base + Math.floor(sig() * 3)) % 6]})" opacity="${(0.55 + sig() * 0.45).toFixed(2)}"/>`; }
   return `<svg class="arte-propia" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${s}</svg>`;
 }
+/** Cada roca del Corte tiene su propia estructura, dibujada con los mismos colores de las versiones. */
+export function dibujoRoca(id) {
+  let h = huella(id); const az = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) + 1 >>> 0; return h / 4294967296; };
+  const col = (i) => `style="fill:var(--f-${FAM[i % 6]})"`; const pts = (l) => l.map((p) => p.map((n) => n.toFixed(1)).join()).join(' '); let s = '';
+  const poli = (cx, cy, r, n, giro, irr = 0) => pts([...Array(n)].map((_, i) => { const a = giro + (i / n) * Math.PI * 2; const q = r * (1 - irr * az()); return [cx + Math.cos(a) * q, cy + Math.sin(a) * q]; }));
+  if (id === 'geoda') for (let i = 0; i < 6; i++) s += `<polygon points="${poli(50, 50, 49 - i * 8, 11, i * 0.3, 0.13)}" ${col(5 - i)}/>`;
+  else if (id === 'basalto') for (let f = 0; f < 5; f++) for (let c = 0; c < 5; c++) s += `<polygon points="${poli(6 + c * 22 + (f % 2) * 11, 8 + f * 19, 12, 6, Math.PI / 6)}" ${col(f + (c % 2) * 3)}/>`;
+  else if (id === 'arenisca') for (let i = 0; i < 17; i++) { const y = i * 6; const o = 3 + az() * 4; s += `<path d="M0 ${y}Q25 ${(y - o).toFixed(1)} 50 ${y}T100 ${y}V${y + 4.6}Q75 ${(y + 4.6 + o).toFixed(1)} 50 ${y + 4.6}T0 ${y + 4.6}z" ${col(Math.floor(az() * 6))}/>`; }
+  else if (id === 'obsidiana') { const b = [[0, 0], [58, 0], [100, 0], [100, 47], [100, 100], [41, 100], [0, 100], [0, 38]]; for (let i = 0; i < 8; i++) s += `<polygon points="${pts([b[i], b[(i + 1) % 8], [46, 57]])}" style="fill:var(${i % 3 ? '--tinta' : '--f-envivo'})" opacity="${(0.55 + az() * 0.45).toFixed(2)}"/>`; }
+  else if (id === 'fosil') { s = `<rect width="100" height="100" ${col(2)}/>`; for (let i = 0; i < 26; i++) { const a = i * 0.52; const d = 3 + i * 1.45; s += `<circle cx="${(50 + Math.cos(a) * d).toFixed(1)}" cy="${(50 + Math.sin(a) * d).toFixed(1)}" r="${(2 + i * 0.3).toFixed(1)}" style="fill:var(--fondo)"/>`; } }
+  else for (let i = 0; i < 90; i++) s += `<polygon points="${poli(az() * 100, az() * 100, 5 + az() * 7, 5, az() * 6, 0.4)}" ${col(Math.floor(az() * 6))}/>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${s}</svg>`;
+}
 export function portada(semilla, url, clase = '') {
   return `<span class="portada ${clase}">${caratula(semilla)}${url ? `<img src="${esc(url)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>`;
 }

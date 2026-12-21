@@ -189,7 +189,7 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void compartir(String k, String b64, String nombre, String mime, String texto) throws IOException {
             revisar(k); File f = new File(Compartidos.carpeta(MainActivity.this), new File(nombre).getName());
             try (FileOutputStream o = new FileOutputStream(f)) { o.write(Base64.decode(b64, Base64.DEFAULT)); }
-            Uri u = Compartidos.uri(f); Intent x = new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Uri u = Compartidos.uri(MainActivity.this, f); Intent x = new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             if (!texto.isEmpty()) x.putExtra(Intent.EXTRA_TEXT, texto);
             x.setClipData(ClipData.newUri(getContentResolver(), nombre, u));
             runOnUiThread(() -> startActivity(Intent.createChooser(x, null)));

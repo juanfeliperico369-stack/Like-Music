@@ -11,11 +11,13 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 |---|---|
 | `web/js/identidad.js` | `analizar()` → obra (`artista\|titulo`) y versión; `afinar()` con el catálogo; `describir()` arma la frase |
 | `web/js/metricas.js` | Funciones puras: `cuenta()`, `construirObras()`, `resumir()`, `hallazgos()` |
+| `web/js/historia.js` | Funciones puras del tiempo: `tramoAnterior()`, `hitos()`, `comoHoy()`, `mezcla()`, `coleccion()`, `capitulos()` y `ROCAS` del Corte |
 | `web/js/estado.js` · `almacen.js` | Estado único y IndexedDB; `agregarEscuchas()` evita repetidas |
 | `web/js/catalogo.js` | MusicBrainz, Wikipedia e iTunes |
 | `web/js/importar.js` · `etiquetas.js` | Historiales y ZIP · etiquetas de los audios |
 | `web/js/reproductor.js` | Cola y controles; `<audio>` en web, servicio nativo en Android |
-| `web/js/puentes.js` | Servicios, YouTube, Spotify PKCE, eventos nativos |
+| `web/js/puentes.js` | Servicios, YouTube, Spotify PKCE, ListenBrainz, eventos nativos |
+| `web/js/relatos.js` | Pantallas: Corte, calendario, día y mezcla |
 | `web/js/vistas.js` · `arte.js` · `app.js` | HTML · gráfica · rutas y acciones (`data-a`) |
 | `android/…/EscuchaExterna.java` | Mide lo que suena en otras apps |
 | `android/…/ServicioMusica.java` | Música en segundo plano |
@@ -30,6 +32,9 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 6. El color de una versión es de su **familia** y va con su nombre. La paleta está validada para daltonismo en claro y oscuro: no cambiar un tono sin volver a validar.
 7. En Android el puente `LMAndroid` exige una clave que solo conoce la página propia. Una orden que haga sonar música va por `iniciar()`.
 8. Un solo HTML sin librerías; Java sin AndroidX; mínimo Android 7.
+
+9. Un camino nuevo de escuchas lleva su propio `via`; `mismaEscucha()` evita contar dos veces la misma.
+10. Un archivo nuevo de `web/js/` se agrega a `ORDEN` en `tools/construir.mjs`.
 
 ## Diseño
 Los **estratos**: una canción es una pila de capas y cada capa es una versión. Están en el logo, en las carátulas propias y en la barra de cada canción. Títulos en letra condensada gruesa, sin tarjetas flotantes, sin degradados.

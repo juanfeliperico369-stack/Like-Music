@@ -22,8 +22,11 @@ android {
         }
     }
     buildTypes {
+        // Para probar sin tocar la oficial: se instala al lado, con sus propios datos.
+        debug { applicationIdSuffix '.prueba'; versionNameSuffix '-prueba'; manifestPlaceholders = [nombre: 'Like Music prueba'] }
         release {
             minifyEnabled false
+            manifestPlaceholders = [nombre: '@string/app']
             if (llave) signingConfig signingConfigs.oficial
         }
     }

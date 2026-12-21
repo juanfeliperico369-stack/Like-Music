@@ -11,19 +11,43 @@ Estados: ✅ Completado · 🔄 En proceso · ⏳ No completado. El plan cambia:
 | Todas las versiones en una sola canción | ✅ | `identidad.js` + unión manual |
 | «Escuchaste X 125 veces. La versión que más…» | ✅ | Inicio, ficha y tarjeta para compartir |
 | Datos curiosos en ⓘ | ✅ | `catalogo.js`: «Lo que casi todos saben» y «Lo poco conocido» |
-| Muchas más métricas | 🔄 | Ya: hora, día, época, artistas, álbumes, fuentes, versiones, racha, hallazgos. Siguen en la fase 2 |
+| Muchas más métricas | 🔄 | 1.0: hora, día, época, artistas, fuentes, versiones, racha. 1.1: comparar periodos, calendario, diario, hitos, recuerdos, el Corte |
+| Lluvia de ideas y expandir la visión | ✅ | «Visión» y «Banco de ideas», abajo |
+| Seguir mejorando el proyecto (1.1.0) | ✅ (falta probar en celular real) | `historia.js`, `relatos.js`, ListenBrainz en `puentes.js` |
 | Documentos, relevo, skill compartida | ✅ | `docs/`, `.claude/skills/` y repositorios hermanos |
 | Página web pública | ⏳ | Falta activar Pages (`docs/PUBLICAR.md`) |
 
+## Visión
+Like Music no compite por reproducir más canciones: es **la memoria musical de una persona**, sin importar dónde escuche. Tres pilares:
+1. **Una sola cuenta.** Todo lo que suena, de cualquier app, sin repetir.
+2. **La canción completa.** Una obra y todas sus caras: cuáles conoces, cuál prefieres, cuáles te faltan.
+3. **Tu historia.** No solo cuánto: cuándo, con qué ánimo de vida, qué olvidaste y qué volvió.
+
 ## Fases
-1. **La base (1.0.0).** ✅ Todo lo de arriba.
-2. **Pulir con lo que diga el autor.** ⏳ Fallos que encuentre en el celular; resumen anual por capítulos; comparar periodos; calendario de escuchas; metas.
-3. **Mejor música.** ⏳ Sin pausas entre canciones, ecualizador, volumen parejo (ReplayGain), letras `.lrc`, widget de Android.
-4. **Reconocer por el sonido.** ⏳ Huella acústica (AcoustID/Chromaprint) para archivos sin nombre.
-5. **Sincronizar.** ⏳ Celular y web sin pasar archivos; ListenBrainz y Last.fm en vivo.
-6. **Cierre.** ⏳ Auditoría completa, tienda, documentos y links.
+1. **La base (1.0.0).** ✅
+2. **Tu historia (1.1.0).** ✅ El Corte, calendario y diario por día, comparar con el periodo anterior, hitos, «un día como hoy», mezclas que se arman solas, colección de ediciones, ListenBrainz.
+3. **Mejor música (1.2).** ⏳ Sin pausas entre canciones, ecualizador, volumen parejo (ReplayGain), letras `.lrc` propias, editar la cola, widget de Android.
+4. **Comparar versiones (1.3).** ⏳ «Cara a cara»: dos versiones de tus archivos que cambian en el mismo segundo sin parar la música. Es lo que ninguna otra app hace.
+5. **Reconocer por el sonido.** ⏳ Huella acústica (AcoustID/Chromaprint) para archivos sin nombre.
+6. **Sincronizar.** ⏳ Celular y web sin pasar archivos; enviar a ListenBrainz lo que se escucha.
+7. **Cierre.** ⏳ Auditoría completa, tienda, documentos y links.
+
+## Banco de ideas (sin compromiso; el autor escoge)
+| Idea | Por qué | Esfuerzo |
+|---|---|---|
+| Cara a cara de versiones | Lo más propio del proyecto | Medio |
+| Árbol de una canción: samples, covers y quién la versionó (MusicBrainz) | Lleva la ⓘ a otro nivel | Medio |
+| Etapas: detecta épocas de tu vida musical y les pone nombre | Convierte años de datos en un relato | Medio |
+| Notas en una canción: «sonaba en el viaje a Santa Marta» | Memoria, no solo números | Bajo |
+| Widget: hoy, racha e hito más cercano | Presencia diaria | Bajo |
+| Corte entre dos personas: comparan archivos, sin servidor | Social sin ceder datos | Medio |
+| Aviso de lanzamientos de tus artistas (MusicBrainz) | Utilidad semanal | Bajo |
+| Limpieza de biblioteca: duplicados y etiquetas malas | Ordena los archivos locales | Medio |
+| Modo carro: botones enormes | Uso real en la calle | Bajo |
+| Conciertos: marcar a cuáles fuiste | Otra capa de la historia | Bajo |
 
 ## Preguntas para el autor (con lo que se decidió mientras tanto)
 - ¿El nombre definitivo es Like Music? Se usa ese; el identificador de Android es `com.likemusic.app` y **no se puede cambiar** después de publicar sin perder datos.
 - ¿Una escucha cuenta desde los 30 segundos? Se usó esa regla (la de Spotify). Se cambia en `cuenta()` de `metricas.js` y nada más.
 - ¿Un cover de otro artista es la misma canción? Hoy no: es otra obra. Se puede unir a mano.
+- ListenBrainz hace públicas las escuchas. Por eso es opcional y la pantalla lo advierte antes de conectar.

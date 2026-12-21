@@ -4,6 +4,9 @@ import { analizar, describir, afinar, pareceMusica } from '../web/js/identidad.j
 import { construirObras, resumir, cuenta } from '../web/js/metricas.js';
 import { leerSpotify, leerYouTube, leerYouTubeHtml, leerLastfm, fechaTakeout, abrirZip } from '../web/js/importar.js';
 import { leerMusicBrainz, separarDatos } from '../web/js/catalogo.js';
+import { tramoAnterior, cambio, hitos, comoHoy, mezcla, coleccion, mesDe, capitulos } from '../web/js/historia.js';
+import { mismaEscucha } from '../web/js/estado.js';
+import { leerListenBrainz } from '../web/js/puentes.js';
 import { leerEtiquetas } from '../web/js/etiquetas.js';
 import { deflateRawSync } from 'node:zlib';
 let n = 0; const prueba = async (t, f) => { try { await f(); n++; } catch (e) { console.error(`FALLA: ${t}\n${e.message}`); process.exitCode = 1; } };
@@ -76,4 +79,21 @@ await prueba('datos de Wikipedia', () => {
   assert.equal(r.sabido, 'Tema es una canción muy famosa.'); assert.equal(r.raros.length, 1); assert.equal(r.raros[0].s, 'Grabación');
 });
 await prueba('YouTube: qué es música', () => { assert.ok(pareceMusica('Juanes - La Camisa Negra', 'Juanes')); assert.ok(!pareceMusica('Cómo hacer pan - receta', 'Cocina')); });
+{
+  const ahora = new Date(2026, 11, 21, 20).getTime(); const D = 864e5; const E = (ti, hace, al = '') => ({ id: `${ti}${hace}`, t: ahora - hace * D, d: 200000, ti, ar: 'X', al, f: 'local', via: 'escucha' });
+  const lista = [...Array(24)].map((_, i) => E('Cerca', 1 + i)).concat([...Array(25)].map((_, i) => E('Hito', i)), [...Array(6)].map((_, i) => E('Vieja', 200 + i)), [E('Recuerdo', 365), E('Nueva', 2), E('Nueva', 1)]);
+  const obras = construirObras(lista); const r = resumir(lista, obras);
+  await prueba('comparar periodos', () => { const [a, b] = tramoAnterior('7', ahora); assert.equal(b, new Date(2026, 11, 15).getTime()); assert.equal(b - a, ahora - b); assert.equal(tramoAnterior('todo'), null); assert.equal(cambio(15, 10), 50); assert.equal(cambio(5, 0), null); });
+  await prueba('hitos y recuerdos', () => { const h = hitos(obras, ahora); assert.deepEqual(h.cerca.map((x) => [x.o.titulo, x.faltan]), [['Cerca', 1]]); assert.deepEqual(h.cumplidos.map((x) => x.o.titulo), ['Hito']); assert.equal(comoHoy(obras, ahora)[0].o.titulo, 'Recuerdo'); });
+  await prueba('mezclas', () => { assert.deepEqual(mezcla('olvidadas', obras, [], ahora), ['x|vieja']); assert.ok(mezcla('nuevas', obras, [], ahora).includes('x|nueva')); assert.deepEqual(mezcla('ineditas', obras, ['x|vieja', 'x|otra']), ['x|otra']); });
+  await prueba('colección, mes y Corte', () => {
+    const o = construirObras([E('Z', 1, 'Uno (Deluxe Edition)')]).get('x|z'); const c = coleccion(o, { ediciones: [{ t: 'Uno', a: 1990 }, { t: 'Dos', a: 2000 }] }); assert.deepEqual([c.oidas, c.lista.length], [1, 2]);
+    const m = mesDe(r.dias, 2026, 11); assert.equal(m.celdas.filter(Boolean).length, 31); assert.equal(m.celdas.findIndex(Boolean), 1); // 1-dic-2026 es martes
+    assert.equal(capitulos(r, obras, ahora - 30 * D).nuevas.length, 3);
+  });
+  await prueba('ListenBrainz no duplica', () => {
+    const [x] = leerListenBrainz([{ listened_at: 1000200, recording_msid: 'a', track_metadata: { track_name: 'T', artist_name: 'X', release_name: 'R', additional_info: { music_service: 'spotify.com', duration_ms: 200000 } } }]);
+    assert.equal(x.f, 'spotify'); assert.ok(mismaEscucha({ via: 'escucha', t: 1000000000, d: 200000 }, x)); assert.ok(!mismaEscucha({ via: 'escucha', t: 990000000, d: 200000 }, x)); assert.ok(!mismaEscucha({ ...x }, x));
+  });
+}
 console.log(`${n} pruebas bien${process.exitCode ? ', con fallas' : ''}`);

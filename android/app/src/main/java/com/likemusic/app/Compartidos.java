@@ -14,7 +14,7 @@ import java.io.FileNotFoundException;
 /** Entrega a otras apps solo los archivos que la persona decidió compartir (tarjetas y copias). */
 public final class Compartidos extends ContentProvider {
     static File carpeta(Context c) { File d = new File(c.getCacheDir(), "compartir"); d.mkdirs(); return d; }
-    static Uri uri(File f) { return new Uri.Builder().scheme("content").authority("com.likemusic.app.compartidos").appendPath(f.getName()).build(); }
+    static Uri uri(Context c, File f) { return new Uri.Builder().scheme("content").authority(c.getPackageName() + ".compartidos").appendPath(f.getName()).build(); }
 
     private File archivo(Uri u) { return new File(carpeta(getContext()), new File(String.valueOf(u.getLastPathSegment())).getName()); }
 

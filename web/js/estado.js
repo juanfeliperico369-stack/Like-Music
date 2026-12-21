@@ -2,8 +2,10 @@
 import { db } from './almacen.js';
 import { analizar } from './identidad.js';
 import { construirObras, desdePeriodo, resumir, seguirUnion } from './metricas.js';
+import { claveDia } from './base.js';
+import { tramoAnterior } from './historia.js';
 
-export const AJUSTES_BASE = { tema: 'auto', periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, spotifyId: '', repetir: 'no', azar: false };
+export const AJUSTES_BASE = { tema: 'auto', periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, spotifyId: '', lb: null, repetir: 'no', azar: false };
 export const S = { escuchas: [], pistas: [], catalogo: {}, ajustes: { ...AJUSTES_BASE }, externa: null, permisos: {}, busqueda: '', filtroBib: 'canciones' };
 
 export async function cargarEstado() {
@@ -15,19 +17,30 @@ export async function cargarEstado() {
 }
 export const guardarAjustes = () => db.guardar('varios', S.ajustes, 'ajustes');
 
-let memo = { sello: '' };
+let memo = {};
 let version = 0;
 export const invalidar = () => { version++; };
 /** Obras y resumen del periodo, con memoria para no recalcular en cada repintado. */
 export function datos(periodo = S.ajustes.periodo) {
-  const sello = `${version}|${periodo}|${S.escuchas.length}`;
-  if (memo.sello !== sello) {
+  // El día entra en el sello: pasada la medianoche, «7 días» ya es otro tramo.
+  const sello = `${version}|${S.escuchas.length}|${claveDia(Date.now())}`;
+  if (memo.sello !== sello) memo = { sello };
+  if (!memo[periodo]) {
     const desde = desdePeriodo(periodo);
     const lista = desde ? S.escuchas.filter((e) => e.t >= desde) : S.escuchas;
     const obras = construirObras(lista, { catalogo: S.catalogo, uniones: S.ajustes.uniones });
-    memo = { sello, obras, resumen: resumir(lista, obras, S.catalogo) };
+    memo[periodo] = { obras, resumen: resumir(lista, obras, S.catalogo) };
   }
-  return memo;
+  return memo[periodo];
+}
+/** Totales del tramo anterior, o null si la historia no alcanza a cubrirlo entero. */
+export function resumenAnterior() {
+  const p = S.ajustes.periodo; datos(p); const k = `antes-${p}`;
+  if (memo[k] === undefined) {
+    const t = tramoAnterior(p); memo[k] = null;
+    if (t && S.escuchas[0]?.t <= t[0]) { const l = S.escuchas.filter((e) => e.t >= t[0] && e.t < t[1]); const r = { n: 0, ms: 0 }; const cs = new Set(); for (const e of l) { r.ms += e.d || 0; if (!e.s) { r.n++; cs.add(obraDe(e)); } } r.canciones = cs.size; if (r.n) memo[k] = r; }
+  }
+  return memo[k];
 }
 let memoTodo = { sello: '' };
 export function todasLasObras() {
@@ -45,6 +58,12 @@ const comoEscucha = (p) => ({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' });
 export const pistasDe = (k) => S.pistas.filter((p) => obraDe(comoEscucha(p)) === k);
 export const obraDePista = (p) => obraDe(comoEscucha(p));
 
+/** La misma escucha contada por dos caminos. ListenBrainz a veces anota la hora en que terminó, no en la que empezó. */
+export function mismaEscucha(a, b) {
+  if (a.via === b.via) return false;
+  const cerca = (x, y) => Math.abs(x - y) < 90000; if (cerca(a.t, b.t)) return true;
+  return (a.via === 'lb' && cerca(b.t + (b.d || b.dur || 0), a.t)) || (b.via === 'lb' && cerca(a.t + (a.d || a.dur || 0), b.t));
+}
 /** Añade escuchas sin repetir. Una misma escucha puede llegar por el celular y por el historial importado. */
 let fila = Promise.resolve();
 export function agregarEscuchas(nuevas) { const p = fila.then(() => sumarEscuchas(nuevas)); fila = p.catch(() => {}); return p; }
@@ -56,7 +75,7 @@ async function sumarEscuchas(nuevas) {
   for (const e of nuevas) {
     if (ids.has(e.id)) continue;
     const k = analizar(e).obra.split('|')[1];
-    const cerca = (momentos.get(k) || []).some((x) => x.via !== e.via && Math.abs(x.t - e.t) < 90000);
+    const cerca = (momentos.get(k) || []).some((x) => mismaEscucha(x, e));
     if (cerca) continue;
     ids.add(e.id); entran.push(e);
   }

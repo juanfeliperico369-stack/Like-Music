@@ -1,9 +1,10 @@
 // Pantallas. Cada función devuelve HTML a partir del estado; ninguna lo cambia.
 import { ES_ANDROID, esc, num, veces, plural, reloj, duracionLarga, fechaLarga, haceCuanto } from './base.js';
-import { S, datos, todasLasObras, obraDePista, obraDe, pistasDe } from './estado.js';
+import { S, datos, resumenAnterior, todasLasObras, obraDePista, obraDe, pistasDe } from './estado.js';
 import { describir, familiaDe, FAMILIAS, TIPOS, llave, analizar } from './identidad.js';
 import { PERIODOS, hallazgos, fechaDeClave, porEscuchas, resumir } from './metricas.js';
 import { portadaDe } from './catalogo.js';
+import { tramoAnterior, cambio, hitos, comoHoy, mezcla, coleccion, MEZCLAS } from './historia.js';
 import { barraEstratos, portada, icono, columnas, barras } from './arte.js';
 import { R, actual } from './reproductor.js';
 import { SERVICIOS, nombreFuente, spotifyDisponible, regresoSpotify, appActiva } from './puentes.js';
@@ -13,11 +14,11 @@ export function artePista(p) {
   if (!p) return ''; if (p.nid && ES_ANDROID) return `/arte/${p.nid}`; if (!p.arte) return '';
   if (!urlsArte.has(p.id)) urlsArte.set(p.id, URL.createObjectURL(p.arte)); return urlsArte.get(p.id);
 }
-const arteObra = (k, t) => artePista(gruposBib().mapa.get(k)?.pistas[0]) || (S.ajustes.enLinea ? portadaDe(S.catalogo[k], t) : '');
+export const arteObra = (k, t) => artePista(gruposBib().mapa.get(k)?.pistas[0]) || (S.ajustes.enLinea ? portadaDe(S.catalogo[k], t) : '');
 export const ruta = (tipo, k) => `#/${tipo}/${encodeURIComponent(k)}`;
-const boton = (a, txt, { ic = '', clase = '', d = {} } = {}) => `<button type="button" class="${clase}" data-a="${a}"${Object.entries(d).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}>${ic ? icono(ic) : ''}<span>${txt}</span></button>`;
-const soloIcono = (a, ic, nombre, d = {}, clase = '') => `<button type="button" class="ic ${clase}" data-a="${a}" aria-label="${esc(nombre)}" title="${esc(nombre)}"${Object.entries(d).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}>${icono(ic)}</button>`;
-const periodo = () => `<div class="periodo" role="group" aria-label="Periodo">${PERIODOS.map(([k, n]) => `<button type="button" data-a="periodo" data-p="${k}" aria-pressed="${S.ajustes.periodo === k}">${n}</button>`).join('')}</div>`;
+export const boton = (a, txt, { ic = '', clase = '', d = {} } = {}) => `<button type="button" class="${clase}" data-a="${a}"${Object.entries(d).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}>${ic ? icono(ic) : ''}<span>${txt}</span></button>`;
+export const soloIcono = (a, ic, nombre, d = {}, clase = '') => `<button type="button" class="ic ${clase}" data-a="${a}" aria-label="${esc(nombre)}" title="${esc(nombre)}"${Object.entries(d).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}>${icono(ic)}</button>`;
+export const periodo = () => `<div class="periodo" role="group" aria-label="Periodo">${PERIODOS.map(([k, n]) => `<button type="button" data-a="periodo" data-p="${k}" aria-pressed="${S.ajustes.periodo === k}">${n}</button>`).join('')}</div>`;
 
 let memoBib = {};
 /** La biblioteca agrupada: una fila por canción aunque haya varios archivos. */
@@ -51,16 +52,33 @@ function bienvenida() {
   return `<section class="bienvenida"><h1>Toda tu música, contada en un solo lugar</h1><p class="entrada">La original, el video, la remasterizada y la del recopilatorio son la misma canción. Aquí suman juntas y sabes cuál prefieres.</p><ol class="pasos">${pasos.map(([t, d, b]) => `<li><div><h2>${t}</h2><p>${d}</p></div>${b}</li>`).join('')}</ol></section>`;
 }
 
+/** Cifras del periodo; con datos del periodo anterior muestra cuánto cambió cada una. */
+function cifras(r, filas) {
+  const a = resumenAnterior();
+  return `<dl class="cifras">${filas.map(([t, v, campo]) => { const c = a && campo ? cambio(r[campo], a[campo]) : null; return `<div><dt>${t}</dt><dd>${v}${c === null ? '' : `<small class="cambio">${c > 0 ? '+' : c < 0 ? '−' : ''}${num(Math.abs(c))} %</small>`}</dd></div>`; }).join('')}</dl>${a ? `<p class="nota">El porcentaje compara con ${S.ajustes.periodo === 'anio' ? 'las mismas fechas del año pasado' : S.ajustes.periodo === '365' ? 'los 12 meses anteriores' : `los ${S.ajustes.periodo} días anteriores`}.</p>` : ''}`;
+}
+/** Hitos y recuerdos: aparecen solo cuando hay algo que contar. */
+function momentos() {
+  const obras = todasLasObras(); const h = hitos(obras); const l = [];
+  for (const { o, meta } of h.cumplidos.slice(0, 1)) l.push([o.k, `${o.titulo} llegó a ${num(meta)}`, 'Hito cumplido esta semana.']);
+  for (const { o, meta, faltan } of h.cerca.slice(0, 2)) l.push([o.k, `${o.titulo}, a ${plural(faltan, 'escucha', 'escuchas')} de ${num(meta)}`, 'Ponla y cumple el hito.']);
+  for (const { o, n, hace } of comoHoy(obras).slice(0, 2)) l.push([o.k, `Hace ${plural(hace, 'año', 'años')} sonaba ${o.titulo}`, `Un día como hoy la escuchaste ${veces(n)}.`]);
+  return l.length ? `<section><h2>Momentos</h2><ul class="hallazgos">${l.map(([k, t, d]) => `<li><a href="${ruta('cancion', k)}"><strong>${esc(t)}</strong><span>${d}</span></a></li>`).join('')}</ul></section>` : '';
+}
+
 export function vInicio() {
   if (!S.escuchas.length) return externa() + bienvenida();
   const { resumen: r } = datos(); const o = r.lista[0];
   const rec = S.escuchas.filter((e) => !e.s).slice(-12).reverse();
   return `${externa()}${periodo()}${o ? `<section class="heroe">${frase(o)}${barraEstratos(o.versiones, { leyenda: true, clase: 'gruesa' })}${fraseVersion(o)}</section>
-  <dl class="cifras"><div><dt>Escuchas</dt><dd>${num(r.n)}</dd></div><div><dt>Tiempo</dt><dd>${duracionLarga(r.ms)}</dd></div><div><dt>Canciones</dt><dd>${num(r.canciones)}</dd></div><div><dt>Versiones</dt><dd>${num(r.versiones)}</dd></div></dl>`
+  ${cifras(r, [['Escuchas', num(r.n), 'n'], ['Tiempo', duracionLarga(r.ms), 'ms'], ['Canciones', num(r.canciones), 'canciones'], ['Versiones', num(r.versiones)]])}${r.n >= 10 ? entradaCorte() : ''}`
     : '<section class="vacio"><h1>Nada en este periodo</h1><p>Elige uno más largo o pon a sonar algo.</p></section>'}
+  ${momentos()}
   <div class="dos"><section><h2>Más escuchadas</h2><ol class="lista">${r.lista.slice(1, 6).map((x, i) => filaObra(x, i + 1)).join('') || '<li class="nota">Con más canciones, aquí sale tu lista.</li>'}</ol>${r.lista.length > 1 ? '<a class="ver" href="#/metricas">Ver todas las métricas</a>' : ''}</section>
   <section><h2>Lo último que sonó</h2><ul class="lista simple">${rec.map((e) => { const a = analizar(e); const k = obraDe(e); return `<li class="fila"><a href="${ruta('cancion', k)}"><i class="punto f-${familiaDe(a.tipo)}" title="${TIPOS[a.tipo].nombre}"></i><span class="txt"><strong>${esc(a.titulo)}</strong><small>${esc(a.artista)} · ${esc(nombreFuente(e.f))}</small></span><small class="cuando">${haceCuanto(e.t)}</small></a></li>`; }).join('')}</ul></section></div>`;
 }
+
+const entradaCorte = () => '<a class="al-corte" href="#/corte"><span aria-hidden="true"><i class="f-original"></i><i class="f-video"></i><i class="f-reedicion"></i><i class="f-envivo"></i><i class="f-colaboracion"></i></span><b>El Corte</b><small>Baja por tu música, capa por capa</small></a>';
 
 const TOPE = 150;
 const filaBib = (g, i) => { const o = todasLasObras().get(g.k); return `<li class="fila"><button type="button" class="toca" data-a="tocar-bib" data-i="${i}">${portada(g.k, artePista(g.pistas[0]))}<span class="txt"><strong>${esc(g.titulo)}</strong><small>${esc(g.artista)}${g.pistas.length > 1 ? ` · ${g.pistas.length} versiones` : ''}</small></span>${o?.n ? `<small class="cuando">${veces(o.n)}</small>` : ''}</button><a class="ic" href="${ruta('cancion', g.k)}" aria-label="Información de ${esc(g.titulo)}">${icono('info')}</a>${soloIcono('menu', 'puntos', `Opciones de ${g.titulo}`, { k: g.k })}</li>`; };
@@ -73,7 +91,7 @@ export function listaVisible() {
   return l;
 }
 export function vBiblioteca() {
-  return `<header class="cab"><h1>Biblioteca</h1>${ES_ANDROID ? boton('permiso-audio', 'Actualizar', { clase: 'leve' }) : `${boton('elegir-audio', 'Agregar archivos', { ic: 'mas' })}${boton('elegir-carpeta', 'Carpeta', { clase: 'leve' })}`}</header>
+  return `<header class="cab"><h1>Biblioteca</h1>${ES_ANDROID ? boton('permiso-audio', 'Actualizar', { clase: 'leve' }) : `${boton('elegir-audio', 'Agregar', { ic: 'mas' })}${boton('elegir-carpeta', 'Carpeta', { clase: 'leve' })}`}</header>
   <label class="buscar">${icono('lupa')}<input id="busca" type="search" placeholder="Canción, artista o álbum" value="${esc(S.busqueda)}" autocomplete="off" enterkeyhint="search"><span class="oculto">Buscar</span></label>
   <div class="pestanas" role="group" aria-label="Ver por">${[['canciones', 'Canciones'], ['artistas', 'Artistas'], ['albumes', 'Álbumes'], ['listas', 'Listas'], ['gustan', 'Me gusta']].map(([k, n]) => `<button type="button" data-a="filtro" data-f="${k}" aria-pressed="${S.filtroBib === k}">${n}</button>`).join('')}</div><div id="resultados">${vResultados()}</div>`;
 }
@@ -81,7 +99,7 @@ export function vResultados(tope = TOPE) {
   const { lista, mapa } = gruposBib(); const q = S.busqueda.trim() ? llave(S.busqueda) : '';
   const enLinea = q && S.ajustes.enLinea ? `<section class="catalogo"><h2>En el catálogo mundial</h2><div id="tienda">${boton('buscar-tienda', `Buscar «${esc(S.busqueda.trim())}»`, { ic: 'lupa' })}</div></section>` : '';
   if (S.filtroBib === 'listas') {
-    return `${boton('nueva-lista', 'Nueva lista', { ic: 'mas' })}<ul class="lista">${S.ajustes.listas.map((l) => `<li class="fila"><a href="${ruta('lista', l.id)}">${portada(l.id)}<span class="txt"><strong>${esc(l.n)}</strong><small>${plural(l.ks.length, 'canción', 'canciones')}</small></span></a></li>`).join('') || '<li class="nota">Todavía no hay listas.</li>'}</ul>`;
+    return `<h2>Se arman solas</h2><ul class="mezclas">${Object.entries(MEZCLAS).map(([id, m]) => { const ks = mezcla(id, todasLasObras(), lista.map((g) => g.k)); return ks.length ? `<li><a href="${ruta('mezcla', id)}"><span class="abanico">${ks.slice(0, 4).map((k) => portada(k, arteObra(k))).join('')}</span><strong>${m.n}</strong><small>${m.d}</small></a></li>` : ''; }).join('') || '<li class="nota">Aparecen cuando tengas algunas escuchas.</li>'}</ul><h2>Tuyas</h2>${boton('nueva-lista', 'Nueva lista', { ic: 'mas' })}<ul class="lista">${S.ajustes.listas.map((l) => `<li class="fila"><a href="${ruta('lista', l.id)}">${portada(l.id)}<span class="txt"><strong>${esc(l.n)}</strong><small>${plural(l.ks.length, 'canción', 'canciones')}</small></span></a></li>`).join('') || '<li class="nota">Todavía no hay listas.</li>'}</ul>`;
   }
   if (S.filtroBib === 'artistas' || S.filtroBib === 'albumes') {
     const m = new Map(); const esArt = S.filtroBib === 'artistas';
@@ -94,6 +112,7 @@ export function vResultados(tope = TOPE) {
   return `${l.length ? `<p class="acciones">${boton('tocar-todo', 'Reproducir', { ic: 'play', clase: 'principal' })}${boton('azar-todo', 'Al azar', { ic: 'azar' })}<small>${plural(l.length, 'canción', 'canciones')}</small></p>` : ''}<ul class="lista">${l.slice(0, tope).map(filaBib).join('') || (escuchadas.length ? '' : `<li class="nota">${S.filtroBib === 'gustan' && !q ? 'Las canciones con corazón que tengas en archivos salen aquí.' : 'No hay archivos con ese nombre.'}</li>`)}</ul>${l.length > tope ? boton('mostrar-mas', `Mostrar más (${num(l.length - tope)})`, { d: { n: tope + 300 } }) : ''}
   ${escuchadas.length ? `<h2>En tus escuchas</h2><ul class="lista">${escuchadas.map((o) => filaObra(o)).join('')}</ul>` : ''}${enLinea}`;
 }
+export const filaGrupo = (g, tipo, k, extra = '') => `<li class="fila">${g.pistas.length ? `<button type="button" class="toca" data-a="tocar-grupo" data-tipo="${tipo}" data-k="${esc(k)}" data-de="${esc(g.k)}">` : `<a href="${ruta('cancion', g.k)}">`}${portada(g.k, arteObra(g.k))}<span class="txt"><strong>${esc(g.titulo)}</strong><small>${esc(g.artista)}${g.pistas.length ? '' : ' · sin archivo aquí'}</small></span>${g.pistas.length ? '</button>' : '</a>'}<a class="ic" href="${ruta('cancion', g.k)}" aria-label="Información de ${esc(g.titulo)}">${icono('info')}</a>${extra}</li>`;
 export function vGrupo(tipo, k) {
   const l = tipo === 'lista' ? null : gruposBib().lista.filter((g) => (tipo === 'artista-bib' ? llave(g.artista) === k : g.pistas.some((p) => llave(p.al || 'Sin álbum') === k)));
   const li = tipo === 'lista' ? S.ajustes.listas.find((x) => x.id === k) : null;
@@ -101,17 +120,18 @@ export function vGrupo(tipo, k) {
   const nombre = li ? li.n : tipo === 'artista-bib' ? l[0]?.artista : l[0]?.pistas.find((p) => llave(p.al || 'Sin álbum') === k)?.al || 'Sin álbum';
   const filas = li ? li.ks.map((x) => gruposBib().mapa.get(x) || (() => { const o = todasLasObras().get(x); return { k: x, titulo: o?.titulo || x.split('|')[1], artista: o?.artista || '', pistas: [] }; })()) : l;
   return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>${esc(nombre || '')}</h1>${li ? boton('borrar-lista', 'Borrar lista', { clase: 'leve', d: { id: k } }) : ''}</header>${filas.some((g) => g.pistas.length) ? `<p class="acciones">${boton('tocar-grupo', 'Reproducir', { ic: 'play', clase: 'principal', d: { tipo, k } })}${tipo === 'artista-bib' ? `<a class="btn" href="${ruta('artista', filas[0].k.split('|')[0])}">Ver métricas</a>` : ''}</p>` : ''}
-  <ul class="lista">${filas.map((g) => `<li class="fila">${g.pistas.length ? `<button type="button" class="toca" data-a="tocar-grupo" data-tipo="${tipo}" data-k="${esc(k)}" data-de="${esc(g.k)}">` : `<a href="${ruta('cancion', g.k)}">`}${portada(g.k, arteObra(g.k))}<span class="txt"><strong>${esc(g.titulo)}</strong><small>${esc(g.artista)}${g.pistas.length ? '' : ' · sin archivo aquí'}</small></span>${g.pistas.length ? '</button>' : '</a>'}<a class="ic" href="${ruta('cancion', g.k)}" aria-label="Información de ${esc(g.titulo)}">${icono('info')}</a>${li ? soloIcono('quitar-de-lista', 'cerrar', `Quitar ${g.titulo}`, { id: k, k: g.k }) : ''}</li>`).join('') || '<li class="nota">Lista vacía. Agrega canciones desde sus opciones.</li>'}</ul>`;
+  <ul class="lista">${filas.map((g) => filaGrupo(g, tipo, k, li ? soloIcono('quitar-de-lista', 'cerrar', `Quitar ${g.titulo}`, { id: k, k: g.k }) : '')).join('') || '<li class="nota">Lista vacía. Agrega canciones desde sus opciones.</li>'}</ul>`;
 }
 
 const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
-const HORAS = [...Array(24)].map((_, h) => `${h % 12 || 12} ${h < 12 ? 'a. m.' : 'p. m.'}`);
+export const HORAS = [...Array(24)].map((_, h) => `${h % 12 || 12} ${h < 12 ? 'a. m.' : 'p. m.'}`);
 export function vMetricas(tope = 20) {
   const { resumen: r } = datos();
   if (!r.n) return `<header class="cab"><h1>Métricas</h1></header>${periodo()}<section class="vacio"><h2>Sin escuchas en este periodo</h2><p>Cuando suene música, aquí verás qué escuchas, cuándo, desde dónde y en qué versión.</p><a class="btn" href="#/puentes">Conectar mi música</a></section>`;
   const h = hallazgos(r); const v = r.lista.filter((o) => o.versiones.length > 1).length;
   return `<header class="cab"><h1>Métricas</h1>${boton('compartir-resumen', 'Compartir', { ic: 'compartir' })}</header>${periodo()}
-  <dl class="cifras"><div><dt>Escuchas</dt><dd>${num(r.n)}</dd></div><div><dt>Tiempo</dt><dd>${duracionLarga(r.ms)}</dd></div><div><dt>Canciones</dt><dd>${num(r.canciones)}</dd></div><div><dt>Con varias versiones</dt><dd>${num(v)}</dd></div><div><dt>Artistas</dt><dd>${num(r.artistas.length)}</dd></div><div><dt>Mejor racha</dt><dd>${plural(r.racha, 'día', 'días')}</dd></div></dl>
+  ${cifras(r, [['Escuchas', num(r.n), 'n'], ['Tiempo', duracionLarga(r.ms), 'ms'], ['Canciones', num(r.canciones), 'canciones'], ['Con varias versiones', num(v)], ['Artistas', num(r.artistas.length)], ['Mejor racha', plural(r.racha, 'día', 'días')]])}
+  <p class="acciones"><a class="btn" href="#/corte">Ver el Corte</a><a class="btn" href="#/calendario">Calendario</a></p>
   ${r.sinDur ? `<p class="nota">${plural(r.sinDur, 'escucha importada no trae', 'escuchas importadas no traen')} duración: suman en veces, no en tiempo.</p>` : ''}
   ${h.length ? `<section><h2>Lo que no se ve a simple vista</h2><ul class="hallazgos">${h.map((x) => `<li><a href="${ruta('cancion', x.k)}"><strong>${esc(x.t)}</strong><span>${esc(x.d)}</span></a></li>`).join('')}</ul></section>` : ''}
   <div class="dos"><section><h2>Canciones</h2><ol class="lista">${r.lista.slice(0, tope).map((o, i) => filaObra(o, i)).join('')}</ol>${r.lista.length > tope ? boton('mas-metricas', 'Mostrar más', { d: { n: tope + 50 } }) : ''}</section>
@@ -136,7 +156,7 @@ export function vCancion(k, pestana = 'metricas') {
   <section class="ficha">${portada(k, arteObra(k, 500), 'grande')}<div><h1>${esc(titulo)}</h1><p class="quien">${artista ? `<a href="${ruta('artista', k.split('|')[0])}">${esc(artista)}</a>` : 'Artista sin identificar'}${anio ? ` · ${anio}${cat.aprox ? ' (aprox.)' : ''}` : ''}</p>
   <p class="acciones">${p.length ? boton('tocar-obra', 'Reproducir', { ic: 'play', clase: 'principal', d: { k } }) : ''}${['spotify', 'ytmusic', 'youtube'].map((s) => boton('abrir-en', SERVICIOS[s].n, { ic: 'afuera', d: { s, k } })).join('')}${boton('otros-servicios', 'Otros', { d: { k }, clase: 'leve' })}</p></div></section>
   <div class="pestanas" role="group" aria-label="Sección"><button type="button" data-a="pestana" data-p="metricas" aria-pressed="${pestana === 'metricas'}">Tus escuchas</button><button type="button" data-a="pestana" data-p="info" aria-pressed="${pestana === 'info'}">${icono('info')} Información</button></div>
-  ${pestana === 'info' ? infoCancion(k, titulo, cat) : metricasCancion(o, k, p)}`;
+  ${pestana === 'info' ? infoCancion(k, titulo, cat, o, artista) : metricasCancion(o, k, p)}`;
 }
 function metricasCancion(o, k, p) {
   const archivos = p.length ? `<section><h2>En tus archivos</h2><ul class="lista simple">${p.map((x) => { const a = analizar({ ti: x.ti, ar: x.ar, al: x.al, f: 'local' }); return `<li class="fila"><button type="button" class="toca" data-a="tocar-pista" data-id="${esc(x.id)}"><i class="punto f-${familiaDe(a.tipo)}"></i><span class="txt"><strong>${esc(TIPOS[a.tipo].nombre)}</strong><small>${esc(x.al || x.ti)}</small></span>${x.dur ? `<small class="cuando">${reloj(x.dur)}</small>` : ''}</button></li>`; }).join('')}</ul></section>` : '';
@@ -149,11 +169,11 @@ function metricasCancion(o, k, p) {
   <section><h2>Últimas escuchas</h2><ul class="lista simple">${ult.map((e) => `<li class="fila"><span class="quieta"><i class="punto f-${familiaDe(analizar(e).tipo)}"></i><span class="txt"><strong>${esc(TIPOS[analizar(e).tipo].nombre)}${e.s ? ' (saltada)' : ''}</strong><small>${esc(nombreFuente(e.f))}</small></span><small class="cuando">${haceCuanto(e.t)}</small></span>${soloIcono('borrar-escucha', 'cerrar', 'Borrar esta escucha', { id: e.id })}</li>`).join('')}</ul></section></div></div>`;
 }
 const NOMBRE_ED = { original: 'Álbum', sencillo: 'Sencillo', recopilatorio: 'Recopilatorio', envivo: 'En vivo', deluxe: 'Edición especial', remaster: 'Remasterización', banda: 'Banda sonora' };
-function infoCancion(k, titulo, cat) {
+function infoCancion(k, titulo, cat, o, artista) {
   if (S.buscandoInfo === k) return '<section class="vacio" aria-live="polite"><h2>Buscando en los catálogos…</h2><p>MusicBrainz y Wikipedia responden de a poco. Tarda unos segundos.</p></section>';
   if (!S.ajustes.enLinea) return '<section class="vacio"><h2>La información está apagada</h2><p>Enciende «Reconocer canciones en línea» en Puentes para ver datos y ediciones.</p></section>';
   if (!cat || (cat.falta && !cat.wiki)) return `<section class="vacio"><h2>${cat ? 'No la encontramos' : 'No se pudo consultar'}</h2><p>${cat ? 'Revisa el título y el artista: a veces vienen mal escritos en el archivo o en el video.' : 'Revisa tu conexión y vuelve a intentar.'}</p><p class="acciones">${boton('reintentar-info', 'Buscar otra vez', { d: { k } })}${boton('corregir', 'Corregir nombre', { d: { k } })}</p></section>`;
-  const w = cat.wiki; const ed = cat.ediciones || []; const cu = {}; for (const e of ed) cu[e.k] = (cu[e.k] || 0) + 1;
+  const col = coleccion(o, cat); const w = cat.wiki; const ed = cat.ediciones || []; const cu = {}; for (const e of ed) cu[e.k] = (cu[e.k] || 0) + 1;
   const datosCat = [
     cat.original && `Salió por primera vez en ${cat.anio || cat.original.a}${cat.original.k === 'sencillo' ? ' como sencillo' : `, y su álbum original es «${cat.original.t}» (${cat.original.a})`}.`,
     cat.dur && `Dura ${reloj(cat.dur)}.`, cat.generos?.length && `Género: ${cat.generos.join(', ')}.`,
@@ -162,7 +182,7 @@ function infoCancion(k, titulo, cat) {
   return `<div class="dos"><div><section><h2>Lo que casi todos saben</h2>${w?.sabido ? `<p class="lectura"${w.idioma === 'en' ? ' lang="en"' : ''}>${esc(w.sabido)}</p>` : ''}${datosCat.map((x) => `<p class="lectura">${esc(x)}</p>`).join('')}</section>
   <section class="raro"><h2>Lo poco conocido</h2>${(w?.raros || []).length || ocultos.length ? `<ul>${(w?.raros || []).map((x) => `<li${w.idioma === 'en' ? ' lang="en"' : ''}>${esc(x.t)}<small>${esc(x.s)}</small></li>`).join('')}${ocultos.map((x) => `<li>${esc(x)}<small>Catálogo</small></li>`).join('')}</ul>` : '<p class="nota">No hay datos escondidos sobre esta canción todavía.</p>'}
   <p class="nota">${w ? `Texto de <a href="${esc(w.url)}" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA 4.0)${w.idioma === 'en' ? ', solo disponible en inglés' : ''}, escogido automáticamente. ` : ''}Ediciones: ${cat.original ? 'MusicBrainz' : 'iTunes'}.</p></section></div>
-  <section><h2>Ediciones</h2>${ed.length ? `<ol class="ediciones">${ed.slice(0, 40).map((e) => `<li><b>${e.a || '—'}</b><span><strong>${esc(e.t)}</strong><small>${NOMBRE_ED[e.k] || 'Álbum'}${e.v ? ', varios artistas' : ''}</small></span></li>`).join('')}</ol>` : '<p class="nota">El catálogo no lista ediciones.</p>'}<p class="acciones">${boton('reintentar-info', 'Actualizar', { clase: 'leve', d: { k } })}</p></section></div>`;
+  <section><h2>Tu colección de ediciones</h2>${ed.length ? `<p class="entrada">Has escuchado <strong>${num(col.oidas)}</strong> de ${num(col.lista.length)}.${col.oidas < col.lista.length ? ' Toca una que te falte para buscarla.' : ' Están todas.'}</p><ol class="ediciones">${col.lista.slice(0, 40).map((e) => `<li class="${e.n ? 'oida' : ''}"><b>${e.a || '—'}</b>${e.n ? '<span>' : `<button type="button" data-a="otros-servicios" data-k="${esc(k)}" data-t="${esc(`${titulo} ${artista} ${e.t}`)}">`}<strong>${esc(e.t)}</strong><small>${NOMBRE_ED[e.k] || 'Álbum'}${e.v ? ', varios artistas' : ''}${e.n ? ` · escuchada ${veces(e.n)}` : ''}</small>${e.n ? '</span>' : '</button>'}</li>`).join('')}</ol>` : '<p class="nota">El catálogo no lista ediciones.</p>'}<p class="acciones">${boton('reintentar-info', 'Actualizar', { clase: 'leve', d: { k } })}</p></section></div>`;
 }
 
 export function vSonando() {
@@ -191,6 +211,7 @@ export function vPuentes() {
     : `<section class="bloque"><h2>Tu cuenta de Spotify</h2>${sp ? `<p>Conectada. Trae tus últimas 50 canciones cada vez que abres Like Music y muestra lo que suena.</p><p class="acciones">${boton('spotify-traer', 'Traer ahora')}${boton('spotify-salir', 'Desconectar', { clase: 'leve' })}</p>`
       : spotifyDisponible() ? `<p>Spotify pide que cada persona use su propia llave gratuita, y la cuenta que la crea debe ser Premium.</p><details><summary>Cómo sacar la llave</summary><ol><li>Entra a <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> y crea una app.</li><li>En «Redirect URI» pega: <code>${esc(regresoSpotify())}</code></li><li>Marca «Web API», guarda y copia el «Client ID».</li></ol></details><form data-f="spotify" class="enlinea"><label class="oculto" for="spid">Client ID</label><input id="spid" name="id" placeholder="Client ID" value="${esc(S.ajustes.spotifyId)}" autocomplete="off" required pattern="[0-9a-fA-F]{32}" title="32 letras y números"><button class="principal">Conectar</button></form>` : '<p>Abre Like Music desde su página web para conectar Spotify. Desde un archivo suelto, Spotify no lo permite.</p>'}</section>
     <section class="bloque"><h2>Lo que suena en tu celular</h2><p>Un navegador no puede ver lo que suena en otras apps. La versión de Android sí: cuenta Spotify, YouTube Music, Deezer y las demás sin llaves. Después pasas la cuenta aquí con una copia.</p></section>`}
+  <section class="bloque"><h2>ListenBrainz</h2>${S.ajustes.lb?.u ? `<p>Conectado a <strong>${esc(S.ajustes.lb.u)}</strong>. Lo nuevo entra solo cada vez que abres Like Music.</p><p class="acciones">${boton('lb-traer', 'Traer ahora')}${boton('lb-salir', 'Desconectar', { clase: 'leve' })}</p>` : `<p>El camino más fácil para traer Spotify o Last.fm sin llaves ni Premium. ListenBrainz es un servicio libre y sin ánimo de lucro que anota lo que escuchas; Like Music lee de ahí.</p><details><summary>Cómo se conecta</summary><ol><li>Crea una cuenta en <a href="https://listenbrainz.org/login/" target="_blank" rel="noopener">listenbrainz.org</a>.</li><li>En <a href="https://listenbrainz.org/settings/music-services/details/" target="_blank" rel="noopener">sus servicios de música</a> enlaza tu Spotify.</li><li>Escribe aquí tu nombre de usuario.</li></ol><p>Ten en cuenta que en ListenBrainz las escuchas son públicas: cualquiera que sepa tu usuario puede verlas.</p></details><form data-f="lb" class="enlinea"><label class="oculto" for="lbu">Usuario de ListenBrainz</label><input id="lbu" name="u" placeholder="Tu usuario" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="64"><button class="principal">Conectar</button></form>`}<p id="avance-lb" class="nota" aria-live="polite">${esc(S.avanceLb || '')}</p></section>
   <section class="bloque"><h2>YouTube aquí mismo</h2><p>Pega el enlace de un video. Suena en el reproductor oficial y cuenta como versión de video.</p><form data-f="youtube" class="enlinea"><label class="oculto" for="yturl">Enlace de YouTube</label><input id="yturl" name="url" placeholder="Enlace del video" autocomplete="off" inputmode="url" required><button>Escuchar</button></form></section>
   <section class="bloque"><h2>Trae tu historial</h2><p>Elige el ZIP tal como te lo entregan, o los archivos de adentro.</p>${boton('elegir-historial', 'Elegir archivos', { clase: 'principal' })}<p id="avance-importe" class="nota" aria-live="polite">${esc(S.importe || '')}</p>
   <details><summary>Spotify</summary><p>En <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">tu privacidad de Spotify</a> pide el «historial de reproducción ampliado». Trae todo desde que abriste la cuenta. Llega al correo; puede tardar hasta 30 días.</p></details>

@@ -10,6 +10,8 @@ Reproductor y contador de música para Android y web. Junta todas las versiones 
 | Contar lo que suena en Spotify, YouTube Music, Deezer y otras | Sí, sin llaves (acceso a notificaciones) | Solo Spotify, con llave propia |
 | Ver un video de YouTube y contarlo | Sí | Sí |
 | Traer el historial de Spotify, YouTube o Last.fm | Sí | Sí |
+| Recibir Spotify por ListenBrainz, sin llaves | Sí | Sí |
+| El Corte, calendario, hitos y mezclas automáticas | Sí | Sí |
 | Métricas, ⓘ información y tarjetas para compartir | Sí | Sí |
 
 **Usarla:** `npm run construir` y abre `dist/index.html`. La APK se arma con `docs/PUBLICAR.md`.
