@@ -14,6 +14,7 @@ export function artePista(p) {
   if (!p) return ''; if (p.nid && ES_ANDROID) return `/arte/${p.nid}`; if (!p.arte) return '';
   if (!urlsArte.has(p.id)) urlsArte.set(p.id, URL.createObjectURL(p.arte)); return urlsArte.get(p.id);
 }
+import { BANDAS, CURVAS, curvaActual } from './sonido.js';
 export const arteObra = (k, t) => artePista(gruposBib().mapa.get(k)?.pistas[0]) || (S.ajustes.enLinea ? portadaDe(S.catalogo[k], t) : '');
 export const ruta = (tipo, k) => `#/${tipo}/${encodeURIComponent(k)}`;
 export const boton = (a, txt, { ic = '', clase = '', d = {} } = {}) => `<button type="button" class="${clase}" data-a="${a}"${Object.entries(d).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}>${ic ? icono(ic) : ''}<span>${txt}</span></button>`;
@@ -197,8 +198,8 @@ export function vSonando() {
   <div class="sonando"><div class="sonido">${portada(k, arteObra(k, 500), 'enorme')}<div class="titulos"><div><h1>${esc(a.titulo)}</h1><p>${esc(a.artista || 'Artista sin identificar')}</p></div>${soloIcono('gusta', S.ajustes.gustan[k] ? 'gustado' : 'gusta', 'Me gusta', { k }, S.ajustes.gustan[k] ? 'activo' : '')}</div>
   <p class="nota"><i class="punto f-${familiaDe(a.tipo)}"></i> ${esc(describir(a))}${o ? ` · ${veces(o.n)}` : ''}</p><p class="error" id="error">${esc(R.error)}</p>
   <input id="avance" type="range" min="0" max="${Math.round(R.dur) || 1}" value="${Math.round(R.pos)}" style="--v:${R.dur ? ((R.pos / R.dur) * 100).toFixed(1) : 0}%" aria-label="Avance"><div class="tiempos"><span id="tpos">${reloj(R.pos)}</span><span id="tdur">${reloj(R.dur)}</span></div>
-  <div class="mandos grandes">${soloIcono('azar', 'azar', 'Al azar', {}, S.ajustes.azar ? 'activo' : '')}${soloIcono('anterior', 'ant', 'Anterior')}${soloIcono('alternar', R.sonando ? 'pausa' : 'play', R.sonando ? 'Pausar' : 'Reproducir', {}, 'central')}${soloIcono('siguiente', 'sig', 'Siguiente')}${soloIcono('repetir', 'repetir', { no: 'Repetir: no', todo: 'Repetir todo', una: 'Repetir esta' }[rep], {}, rep !== 'no' ? `activo ${rep}` : '')}</div></div>
-  <section class="siguen"><h2>A continuación</h2><ol class="lista simple">${R.cola.slice(R.i + 1, R.i + 31).map((x, i) => { const y = analizar({ ti: x.ti, ar: x.ar, al: x.al, f: 'local' }); const ky = obraDePista(x); return `<li class="fila"><button type="button" class="toca" data-a="ir" data-i="${R.i + 1 + i}">${portada(ky, arteObra(ky))}<span class="txt"><strong>${esc(y.titulo)}</strong><small>${esc(y.artista)}</small></span></button></li>`; }).join('') || '<li class="nota">Es la última de la cola.</li>'}</ol></section></div></div>`;
+  <div class="mandos grandes">${soloIcono('azar', 'azar', 'Al azar', {}, S.ajustes.azar ? 'activo' : '')}${soloIcono('anterior', 'ant', 'Anterior')}${soloIcono('alternar', R.sonando ? 'pausa' : 'play', R.sonando ? 'Pausar' : 'Reproducir', {}, 'central')}${soloIcono('siguiente', 'sig', 'Siguiente')}${soloIcono('repetir', 'repetir', { no: 'Repetir: no', todo: 'Repetir todo', una: 'Repetir esta' }[rep], {}, rep !== 'no' ? `activo ${rep}` : '')}</div><p class="acciones centro"><a class="btn" href="#/letra">Letra</a><a class="btn" href="#/sonido">Sonido</a></p></div>
+  <section class="siguen"><div class="cab chica"><h2>A continuación</h2>${R.cola.length > R.i + 1 ? boton('editar-cola', S.editaCola ? 'Listo' : 'Editar', { clase: 'leve' }) : ''}</div>${S.editaCola && R.cola.length > R.i + 2 ? `<p class="acciones">${boton('vaciar-cola', 'Quitar todas', { clase: 'leve' })}</p>` : ''}<ol class="lista simple">${R.cola.slice(R.i + 1, R.i + 31).map((x, j) => { const i = R.i + 1 + j; const y = analizar({ ti: x.ti, ar: x.ar, al: x.al, f: 'local' }); const ky = obraDePista(x); return `<li class="fila"><button type="button" class="toca" data-a="ir" data-i="${i}">${portada(ky, arteObra(ky))}<span class="txt"><strong>${esc(y.titulo)}</strong><small>${esc(y.artista)}</small></span></button>${S.editaCola ? `${j ? soloIcono('subir-cola', 'subir', `Subir ${y.titulo}`, { i }) : ''}${soloIcono('quitar-cola', 'cerrar', `Quitar ${y.titulo}`, { i })}` : ''}</li>`; }).join('') || '<li class="nota">Es la última de la cola.</li>'}</ol></section></div></div>`;
 }
 export function vMini() {
   const p = actual(); if (!p) return '';
@@ -207,6 +208,15 @@ export function vMini() {
 }
 
 const casilla = (id, marcada, t, d, attrs = '') => `<label class="casilla"><span><strong>${t}</strong>${d ? `<small>${d}</small>` : ''}</span><input type="checkbox" data-c="${id}" ${attrs} ${marcada ? 'checked' : ''}></label>`;
+export function vSonido() {
+  const { eq, parejo } = S.ajustes; const cual = curvaActual();
+  return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Sonido</h1></header>
+  <section>${casilla('parejo', parejo, 'Volumen parejo', 'Baja las canciones que suenan más fuerte para no tener que cuadrar el volumen a cada rato. Las suaves quedan igual.')}</section>
+  <section><h2>Ecualizador</h2><label class="casilla"><span><strong>Encendido</strong><small>Vale solo para tus archivos; las otras apps suenan como siempre.</small></span><input type="checkbox" id="eq-si" ${eq.si ? 'checked' : ''}></label>
+  <div class="curvas" role="group" aria-label="Curvas">${Object.entries(CURVAS).map(([k, [n]]) => `<button type="button" data-a="curva" data-k="${k}" aria-pressed="${eq.si && cual === k}">${n}</button>`).join('')}</div>
+  <div class="bandas${eq.si ? '' : ' quietas'}">${BANDAS.map(([hz, n], i) => `<label for="eq-${i}"><span><strong>${n}</strong><small>${hz < 1000 ? `${hz} Hz` : `${(hz / 1000).toLocaleString('es-CO')} kHz`}</small></span><input id="eq-${i}" type="range" min="-12" max="12" step="1" value="${eq.g[i]}" data-eq="${i}"><output>${signo(eq.g[i])}</output></label>`).join('')}</div></section>`;
+}
+export const signo = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)} dB`;
 export function vPuentes() {
   const apps = Object.entries(S.ajustes.apps); const sp = S.spotify;
   return `<header class="cab"><h1>Puentes</h1></header><p class="entrada">Por aquí entra lo que escuchas en otros lados. Todo queda guardado en este dispositivo.</p>${window.LM_ENLACE ? '<p class="prueba">Este enlace es una muestra y no puede salir a internet: aquí no funcionan YouTube, Spotify, ListenBrainz ni la información de las canciones. Tus archivos, el historial y las copias sí.</p>' : ''}<div class="dos"><div>

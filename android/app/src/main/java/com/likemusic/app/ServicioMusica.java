@@ -10,6 +10,7 @@ import android.content.ContentUris;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.pm.ServiceInfo;
 import android.graphics.Bitmap;
 import android.graphics.drawable.Icon;
@@ -17,6 +18,7 @@ import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.MediaMetadata;
 import android.media.MediaPlayer;
+import android.media.audiofx.Equalizer;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.net.Uri;
@@ -52,6 +54,11 @@ public final class ServicioMusica extends Service {
     private String repetir = "no";
     private MediaPlayer mp;
     private boolean lista, quiere, perdioFoco;
+    /** La canción que sigue, ya preparada: el sistema la encadena sin silencio en el medio. */
+    private MediaPlayer sig;
+    private int iSig = -1, sesionAudio;
+    private boolean sigLista, bajito, parejo;
+    private Equalizer eq;
     private long dormir, guardada;
     private long inicio, acumulado, desde;
     private MediaSession sesion;
@@ -63,17 +70,22 @@ public final class ServicioMusica extends Service {
     private final AudioManager.OnAudioFocusChangeListener foco = f -> {
         if (f == AudioManager.AUDIOFOCUS_LOSS) { perdioFoco = false; pausar(); }
         else if (f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) { boolean s = quiere; pausar(); perdioFoco = s; }
-        else if (f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) { if (mp != null) mp.setVolume(.25f, .25f); }
-        else if (f == AudioManager.AUDIOFOCUS_GAIN) { if (mp != null) mp.setVolume(1, 1); if (perdioFoco) { perdioFoco = false; reanudar(); } }
+        else if (f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) { bajito = true; ponerVolumen(); }
+        else if (f == AudioManager.AUDIOFOCUS_GAIN) { bajito = false; ponerVolumen(); if (perdioFoco) { perdioFoco = false; reanudar(); } }
     };
 
     static void mandar(Context c, JSONObject o) {
         String q = o.optString("o");
+        if (q.equals("sonido")) datos(c).edit().putString("sonido", o.toString()).apply();
         boolean suena = q.equals("cola") || q.equals("alternar") || q.equals("siguiente") || q.equals("anterior") || q.equals("ir");
         if (!suena) { if (vivo != null) vivo.ui.post(() -> vivo.hacer(o)); return; }
         ordenes.add(o);
         iniciar(c);
     }
+
+    private static SharedPreferences datos(Context c) { return c.getSharedPreferences("ajustes", MODE_PRIVATE); }
+    /** Falso si el servicio no está: el widget se arregla con la última cola guardada. */
+    static boolean pintarWidget() { if (vivo == null) return false; vivo.ui.post(() -> { if (vivo != null) Widget.pintar(vivo, vivo.pista(), vivo.quiere, vivo.arte); }); return true; }
 
     private static void iniciar(Context c) {
         Intent x = new Intent(c, ServicioMusica.class);
@@ -86,7 +98,7 @@ public final class ServicioMusica extends Service {
         try { JSONObject g = guardado(c); if (g != null) MainActivity.emitir("estado", g.put("sonando", false)); } catch (JSONException e) { /* sin cola anterior */ }
     }
     private static File archivo(Context c) { return new File(c.getFilesDir(), "cola.json"); }
-    private static JSONObject guardado(Context c) {
+    static JSONObject guardado(Context c) {
         File f = archivo(c); if (!f.exists()) return null;
         try (FileInputStream in = new FileInputStream(f); ByteArrayOutputStream o = new ByteArrayOutputStream()) {
             byte[] b = new byte[16384]; for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
@@ -96,7 +108,8 @@ public final class ServicioMusica extends Service {
 
     @Override public void onCreate() {
         super.onCreate(); vivo = this;
-        audio = (AudioManager) getSystemService(AUDIO_SERVICE);
+        audio = (AudioManager) getSystemService(AUDIO_SERVICE); sesionAudio = audio.generateAudioSessionId();
+        try { aplicarSonido(new JSONObject(datos(this).getString("sonido", "{}"))); } catch (JSONException e) { /* ajustes dañados: suena normal */ }
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel n = new NotificationChannel(CANAL, "Música sonando", NotificationManager.IMPORTANCE_LOW); n.setShowBadge(false);
             getSystemService(NotificationManager.class).createNotificationChannel(n);
@@ -137,8 +150,9 @@ public final class ServicioMusica extends Service {
             case "anterior": saltar(-1, false); break;
             case "ir": fallos = 0; poner(o.optInt("i"), 0); break;
             case "buscar": buscar(o.optLong("ms")); break;
-            case "repetir": repetir = o.optString("modo", "no"); guardar(); break;
-            case "reordenar": cola = o.optJSONArray("cola"); i = o.optInt("i"); guardar(); break;
+            case "repetir": repetir = o.optString("modo", "no"); guardar(); alistar(); break;
+            case "sonido": aplicarSonido(o); break;
+            case "reordenar": reordenar(o); break;
             case "insertar": insertar(o.optJSONObject("p"), o.optInt("i")); break;
             case "dormir": ui.removeCallbacks(apagar); long m = o.optLong("min") * 60000; dormir = m > 0 ? System.currentTimeMillis() + m : 0; if (m > 0) ui.postDelayed(apagar, m); avisar(false); break;
             default:
@@ -149,33 +163,94 @@ public final class ServicioMusica extends Service {
         JSONArray n = new JSONArray();
         for (int j = 0; j < cola.length(); j++) { if (j == en) n.put(p); n.put(cola.opt(j)); }
         if (en >= cola.length()) n.put(p);
-        cola = n; guardar();
+        cola = n; guardar(); alistar();
+    }
+    /** La página pudo mandar la cola justo cuando cambiaba la canción: manda la que suena, no el número. */
+    private void reordenar(JSONObject o) {
+        JSONObject p = pista(); cola = o.optJSONArray("cola"); int n = o.optInt("i"); JSONObject q = cola.optJSONObject(n);
+        i = p != null && q != null && p.optLong("id") != q.optLong("id") && cola.optJSONObject(n + 1) != null && cola.optJSONObject(n + 1).optLong("id") == p.optLong("id") ? n + 1 : n;
+        guardar(); alistar();
     }
     private JSONObject pista() { return i >= 0 ? cola.optJSONObject(i) : null; }
 
     private void poner(int n, long pos) {
         cerrarCuenta();
         i = n; JSONObject p = pista(); if (p == null) { detener(); return; }
-        if (mp != null) mp.release();
+        soltarSiguiente(); if (mp != null) mp.release();
         lista = false; quiere = true; arte = null; guardada = pos;
         inicio = System.currentTimeMillis();
-        MediaPlayer m = mp = new MediaPlayer();
+        MediaPlayer m = mp = nuevo();
+        m.setOnPreparedListener(x -> { if (x != mp) return; lista = true; fallos = 0; if (guardada > 0) x.seekTo((int) guardada); if (quiere) arrancar(); else pintar(); alistar(); });
+        try { m.setDataSource(this, archivoDe(p)); m.prepareAsync(); } catch (IOException | RuntimeException e) { ui.post(() -> { if (m == mp) fallo(); }); }
+        leerArte(); pintar();
+    }
+    private static Uri archivoDe(JSONObject p) { return ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, p.optLong("id")); }
+    private MediaPlayer nuevo() {
+        MediaPlayer m = new MediaPlayer(); m.setAudioSessionId(sesionAudio); // una sola sesión: el ecualizador vale para todas
         m.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
         m.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
-        m.setOnPreparedListener(x -> { if (x != mp) return; lista = true; fallos = 0; if (guardada > 0) x.seekTo((int) guardada); if (quiere) arrancar(); else pintar(); });
-        m.setOnCompletionListener(x -> { if (x == mp && lista) saltar(1, true); });
-        m.setOnErrorListener((x, a, b) -> { if (x == mp) fallo(); return true; });
-        Uri u = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, p.optLong("id"));
-        try { m.setDataSource(this, u); m.prepareAsync(); } catch (IOException | RuntimeException e) { ui.post(() -> { if (m == mp) fallo(); }); }
-        long id = p.optLong("id");
+        m.setOnCompletionListener(x -> { if (x != mp || !lista) return; if (sigLista && iSig == proxima()) relevar(); else saltar(1, true); });
+        m.setOnErrorListener((x, a, b) -> { if (x == mp) fallo(); else if (x == sig) soltarSiguiente(); return true; });
+        return m;
+    }
+
+    // ---- Sin pausas ----
+    /** La que sonaría sola al terminar esta, o -1. */
+    private int proxima() { return cola.length() == 0 ? -1 : repetir.equals("una") ? i : i + 1 < cola.length() ? i + 1 : repetir.equals("todo") ? 0 : -1; }
+    private void soltarSiguiente() {
+        if (sig != null) { if (mp != null && lista && sigLista) try { mp.setNextMediaPlayer(null); } catch (RuntimeException e) { /* ya había terminado */ } sig.release(); }
+        sig = null; iSig = -1; sigLista = false;
+    }
+    private void alistar() {
+        soltarSiguiente(); if (mp == null || !lista) return;
+        int n = proxima(); JSONObject p = n < 0 ? null : cola.optJSONObject(n); if (p == null) return;
+        MediaPlayer m = sig = nuevo(); iSig = n;
+        m.setOnPreparedListener(x -> { if (x != sig || mp == null || !lista) return; ponerVolumen(); try { mp.setNextMediaPlayer(x); sigLista = true; } catch (RuntimeException e) { soltarSiguiente(); } });
+        try { m.setDataSource(this, archivoDe(p)); m.prepareAsync(); } catch (IOException | RuntimeException e) { soltarSiguiente(); }
+    }
+    /** La siguiente ya está sonando: solo falta cerrar la cuenta de la anterior y ponerse al día. */
+    private void relevar() {
+        cerrarCuenta(); MediaPlayer vieja = mp; mp = sig; i = iSig; sig = null; iSig = -1; sigLista = false; vieja.release();
+        fallos = 0; guardada = 0; arte = null; inicio = System.currentTimeMillis();
+        if (quiere) desde = SystemClock.elapsedRealtime(); else mp.pause();
+        ponerVolumen(); leerArte(); guardar(); pintar(); alistar();
+    }
+
+    // ---- Volumen parejo y ecualizador ----
+    private float volumenDe(JSONObject p) {
+        float v = bajito ? .25f : 1; if (!parejo || p == null) return v;
+        return v * (float) Math.pow(10, Volumen.de(this, p.optLong("id"), () -> ui.post(() -> { if (vivo == this) ponerVolumen(); })) / 20);
+    }
+    private void ponerVolumen() {
+        if (mp != null) { float v = volumenDe(pista()); mp.setVolume(v, v); }
+        if (sig != null) { float v = volumenDe(cola.optJSONObject(iSig)); sig.setVolume(v, v); }
+    }
+    private void aplicarSonido(JSONObject o) {
+        parejo = o.optBoolean("parejo"); ponerVolumen(); JSONArray g = o.optJSONArray("g"); boolean si = o.optBoolean("eq") && g != null && g.length() == 5;
+        try {
+            if (!si) { if (eq != null) { eq.release(); eq = null; } return; }
+            if (eq == null) eq = new Equalizer(0, sesionAudio);
+            short[] r = eq.getBandLevelRange();
+            for (short b = 0; b < eq.getNumberOfBands(); b++) eq.setBandLevel(b, (short) Math.max(r[0], Math.min(r[1], Math.round(100 * nivel(g, eq.getCenterFreq(b) / 1000.0)))));
+            eq.setEnabled(true);
+        } catch (RuntimeException e) { eq = null; /* este celular no trae ecualizador */ }
+    }
+    /** Cada celular tiene sus propias bandas: se busca el punto que les toca en la curva de cinco. */
+    private static double nivel(JSONArray g, double hz) {
+        double[] f = {60, 230, 910, 3600, 14000}; if (hz <= f[0]) return g.optDouble(0, 0); if (hz >= f[4]) return g.optDouble(4, 0);
+        int k = 0; while (hz > f[k + 1]) k++;
+        double a = Math.log(hz / f[k]) / Math.log(f[k + 1] / f[k]); return g.optDouble(k, 0) * (1 - a) + g.optDouble(k + 1, 0) * a;
+    }
+
+    private void leerArte() {
+        JSONObject p = pista(); if (p == null) return; long id = p.optLong("id");
         new Thread(() -> { Bitmap b = Arte.leer(this, id, 512); ui.post(() -> { JSONObject q = pista(); if (vivo == this && q != null && q.optLong("id") == id) { arte = b; pintar(); } }); }).start();
-        pintar();
     }
 
     @SuppressWarnings("deprecation")
     private void arrancar() {
         if (audio.requestAudioFocus(foco, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { quiere = false; pintar(); return; }
-        mp.setVolume(1, 1); mp.start(); if (desde == 0) desde = SystemClock.elapsedRealtime(); pintar();
+        bajito = false; ponerVolumen(); mp.start(); if (desde == 0) desde = SystemClock.elapsedRealtime(); pintar();
     }
     private void reanudar() {
         quiere = true;
@@ -200,7 +275,7 @@ public final class ServicioMusica extends Service {
         if (++fallos < Math.min(4, cola.length())) saltar(1, true); else detener();
     }
     private void detener() {
-        cerrarCuenta(); quiere = false; lista = false; guardada = 0;
+        cerrarCuenta(); soltarSiguiente(); quiere = false; lista = false; guardada = 0;
         if (mp != null) { mp.release(); mp = null; }
         guardar(); pintar(); stopForeground(STOP_FOREGROUND_DETACH);
     }
@@ -231,7 +306,7 @@ public final class ServicioMusica extends Service {
         }
         sesion.setPlaybackState(new PlaybackState.Builder().setActions(PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_SKIP_TO_NEXT | PlaybackState.ACTION_SKIP_TO_PREVIOUS | PlaybackState.ACTION_SEEK_TO)
             .setState(!quiere ? PlaybackState.STATE_PAUSED : lista ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_BUFFERING, pos, 1f).build());
-        ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(AVISO, notificacion());
+        ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(AVISO, notificacion()); Widget.pintar(this, p, quiere, arte);
         avisar(false);
     }
     private PendingIntent abrir() { return PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE); }
@@ -253,7 +328,7 @@ public final class ServicioMusica extends Service {
     @Override public void onTaskRemoved(Intent x) { if (!quiere) stopSelf(); }
     @SuppressWarnings("deprecation")
     @Override public void onDestroy() {
-        cerrarCuenta(); guardada = posicion(); guardar(); ui.removeCallbacksAndMessages(null);
+        cerrarCuenta(); guardada = posicion(); guardar(); ui.removeCallbacksAndMessages(null); Widget.pintar(this, pista(), false, arte); soltarSiguiente(); if (eq != null) { eq.release(); eq = null; }
         if (mp != null) { mp.release(); mp = null; }
         audio.abandonAudioFocus(foco); unregisterReceiver(ruido); sesion.release();
         ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(AVISO);

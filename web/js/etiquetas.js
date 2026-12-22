@@ -11,6 +11,12 @@ function textoId3(d) {
   const enc = c === 1 ? (r[0] === 0xfe && r[1] === 0xff ? 'utf-16be' : 'utf-16le') : c === 2 ? 'utf-16be' : c === 3 ? 'utf-8' : 'windows-1252';
   return new TextDecoder(enc).decode(r).replace(/^\ufeff/, '').split('\0')[0].trim();
 }
+/** Letra sin tiempos: codificación, idioma de 3 letras, descripción y texto. */
+function letraId3(c) {
+  const ancha = c[0] === 1 || c[0] === 2; let q = 4;
+  if (ancha) { while (q + 1 < c.length && (c[q] || c[q + 1])) q += 2; q += 2; } else { while (q < c.length && c[q]) q++; q++; }
+  const t = new Uint8Array(1 + c.length - q); t[0] = c[0]; t.set(c.subarray(q), 1); return textoId3(t);
+}
 async function id3(f, cab) {
   const sinc = (p) => (cab[p] << 21) | (cab[p + 1] << 14) | (cab[p + 2] << 7) | cab[p + 3];
   const v = cab[3]; const d = await bytes(f, 10, 10 + Math.min(sinc(6), 12e6));
@@ -22,6 +28,7 @@ async function id3(f, cab) {
     if (n <= 0 || p + h + n > d.length) break;
     const c = d.subarray(p + h, p + h + n);
     if (campos[id]) r[campos[id]] = textoId3(c);
+    else if ((id === 'USLT' || id === 'ULT') && !r.letra) r.letra = letraId3(c);
     else if ((id === 'APIC' || id === 'PIC') && !r.arte) {
       let q = 1; let tipo = 'image/jpeg';
       if (corto) q = 4; else { const z = c.indexOf(0, 1); tipo = ascii(c, 1, z); q = z + 1; }
@@ -35,9 +42,9 @@ async function id3(f, cab) {
 }
 function comentarios(d, p) {
   const r = {}; p += 4 + u32le(d, p); let n = u32le(d, p); p += 4;
-  const campos = { TITLE: 'ti', ARTIST: 'ar', ALBUM: 'al', DATE: 'a', TRACKNUMBER: 'n' };
+  const campos = { TITLE: 'ti', ARTIST: 'ar', ALBUM: 'al', DATE: 'a', TRACKNUMBER: 'n', LYRICS: 'letra', UNSYNCEDLYRICS: 'letra' };
   while (n-- > 0 && p + 4 <= d.length) {
-    const l = u32le(d, p); p += 4; const s = utf8(d.subarray(p, p + Math.min(l, 2000))); p += l;
+    const l = u32le(d, p); p += 4; const s = utf8(d.subarray(p, p + Math.min(l, 60000))); p += l;
     const i = s.indexOf('='); const c = campos[s.slice(0, i).toUpperCase()]; if (c && !r[c]) r[c] = s.slice(i + 1).trim();
   }
   return r;
@@ -59,7 +66,7 @@ async function ogg(f) {
   i = s.indexOf('\x03vorbis'); return i >= 0 ? comentarios(d, i + 7) : {};
 }
 async function mp4(f) {
-  const r = {}; const campos = { '\u00a9nam': 'ti', '\u00a9ART': 'ar', '\u00a9alb': 'al', '\u00a9day': 'a' };
+  const r = {}; const campos = { '\u00a9nam': 'ti', '\u00a9ART': 'ar', '\u00a9alb': 'al', '\u00a9day': 'a', '\u00a9lyr': 'letra' };
   let p = 0;
   while (p + 8 < f.size) { // cajas de primer nivel hasta «moov»
     const c = await bytes(f, p, p + 16); let n = u32(c, 0); const t = ascii(c, 4, 8);

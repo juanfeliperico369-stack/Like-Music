@@ -1,4 +1,4 @@
-# Relevo · Like Music (21-dic-2026, versión 1.4.0)
+# Relevo · Like Music (21-dic-2026, versión 1.5.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -13,6 +13,8 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 - Registro corto con estados. Español de Colombia, para todo público.
 
 ## Estado
+- **1.5.0, comprobado en Chromium a 412×860:** 25 pruebas; cambio de canción sin silencio (2 ms entre el fin de una y el inicio de la otra), volumen parejo, ecualizador, `.lrc` que se une solo a su canción, marcado de tiempos y cola editable. La APK compila con lint limpio y va firmada. **Sin probar en un celular:** el encadenado nativo (`setNextMediaPlayer`), el ecualizador del sistema, la medición de volumen (`Volumen.java`) y el widget.
+- **Reglas de la 1.5:** la referencia es −18 dBFS y solo se baja, nunca se sube. `sonido.js` y `Volumen.java` llevan la misma regla: si cambia una, cambia la otra. Las letras las pone la persona; Like Music no las descarga (tienen derechos de autor).
 - **1.4.0, comprobado en Chromium a 412×860:** 23 pruebas; «Cara a cara» con dos audios sintéticos corridos 3,4 s (los alineó solo), cambio de versión, voto, modo a ciegas y notas que siguen tras recargar. La APK compila y va firmada. **Sin probar:** con canciones reales ni en un celular; dos archivos muy largos piden bastante memoria al alinear.
 - **1.3.0, comprobado en Chromium (412×860 y 1280×800):** 22 pruebas; ejemplo, galería, actos, las cuatro escenas a 60 cuadros por segundo y los carteles, sin errores. **Sin probar en un celular:** que la app sirva el archivo por `/sonido/<id>` para medir el pulso. Si falla, Arena, Picó y Luz siguen el tiempo y Partitura avisa.
 - **1.2.0, comprobado:** 18 pruebas, recorrido en claro y oscuro, y paleta con contraste y daltonismo (`node tools/paleta.mjs`). La APK compila; no se ha abierto en un celular.

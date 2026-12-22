@@ -1,1 +1,1 @@
-<resources><string name="app">Like Music</string><string name="oido">Like Music: contar lo que suena</string><color name="fondo">#0C0F22</color></resources>
+<resources><string name="app">Like Music</string><string name="oido">Like Music: contar lo que suena</string><color name="fondo">#0C0F22</color><string name="w_vacio">Toca para poner música</string><string name="w_ant">Anterior</string><string name="w_play">Reproducir</string><string name="w_pausar">Pausar</string><string name="w_sig">Siguiente</string></resources>

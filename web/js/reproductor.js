@@ -3,6 +3,7 @@ import { ES_ANDROID } from './base.js';
 import { S, agregarEscuchas, guardarAjustes } from './estado.js';
 import { db } from './almacen.js';
 import { cuenta } from './metricas.js';
+import { aplicarSonido, ecualizar, emparejar } from './sonido.js';
 
 export const R = { cola: [], i: -1, sonando: false, pos: 0, dur: 0, error: '', dormir: 0 };
 export const actual = () => R.cola[R.i] || null;
@@ -30,16 +31,29 @@ export function barajar(lista, primero) {
 }
 
 let audio = null; let contador = null; let url = ''; let relojDormir = 0; let fallos = 0;
-if (!ES_ANDROID && typeof Audio !== 'undefined') {
-  audio = new Audio(); audio.preload = 'auto';
-  const marcar = (si) => { R.sonando = si; contador?.suena(si); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = si ? 'playing' : 'paused'; emitir(); };
-  audio.onplaying = () => { fallos = 0; marcar(true); }; audio.onpause = () => marcar(false); audio.onwaiting = () => contador?.suena(false);
-  audio.ontimeupdate = () => { R.pos = audio.currentTime * 1000; emitir('tiempo'); };
-  audio.ondurationchange = () => { R.dur = Number.isFinite(audio.duration) ? audio.duration * 1000 : 0; emitir('tiempo'); };
-  audio.onended = () => avanzar(1, true);
-  audio.onerror = () => { if (!audio.src || !actual()) return; R.error = 'Este archivo no se puede reproducir en el navegador.'; emitir('error'); if (++fallos < 4) avanzar(1, true); else { fallos = 0; R.sonando = false; emitir(); } };
-  addEventListener('pagehide', () => contador?.cerrar(R.dur));
+// El relevo es la canción que sigue, ya cargada: entra apenas termina la actual, sin leer nada en el medio.
+let relevo = null; let preparando = false;
+const marcar = (si) => { R.sonando = si; contador?.suena(si); if ('mediaSession' in navigator) navigator.mediaSession.playbackState = si ? 'playing' : 'paused'; emitir(); };
+function crearAudio() {
+  const a = new Audio(); a.preload = 'auto'; const mio = (f) => () => { if (a === audio) f(); };
+  a.onplaying = mio(() => { fallos = 0; marcar(true); }); a.onpause = mio(() => { if (!a.ended) marcar(false); }); a.onwaiting = mio(() => contador?.suena(false));
+  a.ontimeupdate = mio(() => { R.pos = a.currentTime * 1000; emitir('tiempo'); if (a.duration - a.currentTime < 25) prepararRelevo(); });
+  a.ondurationchange = mio(() => { R.dur = Number.isFinite(a.duration) ? a.duration * 1000 : 0; emitir('tiempo'); });
+  a.onended = mio(() => avanzar(1, true));
+  a.onerror = mio(() => { if (!a.src || !actual()) return; R.error = 'Este archivo no se puede reproducir en el navegador.'; emitir('error'); if (++fallos < 4) avanzar(1, true); else { fallos = 0; R.sonando = false; emitir(); } });
+  return a;
 }
+if (!ES_ANDROID && typeof Audio !== 'undefined') { audio = crearAudio(); addEventListener('pagehide', () => contador?.cerrar(R.dur)); }
+
+/** La que sonaría sola al terminar esta. */
+export function proxima() { if (S.ajustes.repetir === 'una') return actual(); return R.cola[R.i + 1] || (S.ajustes.repetir === 'todo' ? R.cola[0] : null) || null; }
+function soltarRelevo() { if (!relevo) return; const r = relevo; relevo = null; r.a.removeAttribute('src'); URL.revokeObjectURL(r.url); }
+async function prepararRelevo() {
+  const p = proxima(); if (preparando || relevo?.p === p) return; soltarRelevo(); if (!p || p.manejador) { if (!p || await p.manejador.queryPermission({ mode: 'read' }) !== 'granted') return; }
+  preparando = true;
+  try { const f = await archivoDe(p); const r = { p, a: crearAudio(), url: URL.createObjectURL(f) }; r.a.src = r.url; soltarRelevo(); relevo = r; ecualizar(r.a); emparejar(r.a, p, archivoDe); } catch { /* si no se puede, la canción se carga cuando le toque */ } finally { preparando = false; }
+}
+export const refrescarSonido = () => { aplicarSonido(audio?.src ? audio : null, relevo?.a); if (!ES_ANDROID) { if (actual() && audio.src) emparejar(audio, actual(), archivoDe); if (relevo) emparejar(relevo.a, relevo.p, archivoDe); } };
 
 export async function archivoDe(p) {
   if (p.archivo) return p.archivo;
@@ -50,16 +64,31 @@ export async function archivoDe(p) {
   throw new Error('No se encontró el archivo.');
 }
 
+/** El archivo de cualquier pista, en la web o en el celular. */
+export async function audioDe(p) {
+  if (!ES_ANDROID) return archivoDe(p);
+  const r = await fetch(`/sonido/${p.nid}`); if (!r.ok) throw new Error('No se pudo abrir uno de los archivos.'); return r.blob();
+}
+
 let pedido = 0;
 async function cargarWeb() {
   const p = actual(); if (!p) return;
-  const mio = ++pedido;
-  await contador?.cerrar(R.dur); contador = null;
+  const mio = ++pedido; contador?.cerrar(R.dur); // sin esperar: guardar la cuenta no debe abrir un silencio
+  contador = new Contador({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' }); R.pos = 0; R.dur = p.dur || 0; R.error = '';
+  if (S.ajustes.eq.si) aplicarSonido(audio);
   try {
+    if (relevo?.p === p) {
+      const r = relevo; const [viejo, vieja] = [audio, url]; relevo = null; audio = r.a; url = r.url; viejo.pause();
+      if (Number.isFinite(audio.duration)) R.dur = audio.duration * 1000;
+      sesion(p); emitir('pista');
+      try { await audio.play(); viejo.removeAttribute('src'); if (vieja) URL.revokeObjectURL(vieja); return; } catch (e) {
+        if (mio !== pedido) return; // Algunos navegadores solo dejan sonar al primer reproductor: se vuelve a él.
+        URL.revokeObjectURL(r.url); audio = viejo; url = vieja; if (e.name === 'AbortError') return;
+      }
+    }
     const f = await archivoDe(p); if (mio !== pedido) return;
     if (url) URL.revokeObjectURL(url);
-    url = URL.createObjectURL(f); audio.src = url; R.pos = 0; R.dur = p.dur || 0; R.error = '';
-    contador = new Contador({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' });
+    url = URL.createObjectURL(f); audio.src = url; emparejar(audio, p, archivoDe);
     sesion(p); emitir('pista'); await audio.play();
   } catch (e) { if (e.name === 'AbortError' || mio !== pedido) return; R.error = e.message; R.sonando = false; emitir('error'); }
 }
@@ -83,13 +112,14 @@ export function tocar(lista, i = 0, azar = S.ajustes.azar) {
 export function alternar() {
   if (!actual()) return;
   if (ES_ANDROID) return mandar('alternar');
+  if (S.ajustes.eq.si) aplicarSonido(audio.src ? audio : null);
   if (audio.paused) { window.dispatchEvent(new Event('lm-toca-local')); audio.src ? audio.play().catch(() => {}) : cargarWeb(); } else audio.pause();
 }
 export const pausar = () => { if (R.sonando) alternar(); };
 export function avanzar(n, solo = false) {
   if (!R.cola.length) return;
   if (ES_ANDROID) return mandar(n > 0 ? 'siguiente' : 'anterior');
-  if (solo && S.ajustes.repetir === 'una' && !R.error) { contador?.cerrar(R.dur); return cargarWeb(); }
+  if (solo && S.ajustes.repetir === 'una' && !R.error) return cargarWeb();
   if (n < 0 && R.pos > 4000) return buscar(0);
   let j = R.i + n;
   if (j >= R.cola.length) { if (solo && S.ajustes.repetir !== 'todo') { contador?.cerrar(R.dur); contador = null; R.sonando = false; pedido++; audio.removeAttribute('src'); R.pos = 0; emitir(); return; } j = 0; }
@@ -98,6 +128,11 @@ export function avanzar(n, solo = false) {
 export function buscar(ms) { R.pos = ms; if (ES_ANDROID) mandar('buscar', { ms: Math.round(ms) }); else if (audio.src) audio.currentTime = ms / 1000; emitir('tiempo'); }
 export function irA(i) { if (!R.cola[i]) return; if (ES_ANDROID) mandar('ir', { i }); else { R.i = i; cargarWeb(); } }
 export function ponerDespues(p) { if (!R.cola.length) return tocar([p]); R.cola.splice(R.i + 1, 0, p); if (ES_ANDROID) mandar('insertar', { p: paraNativo(p), i: R.i + 1 }); emitir('cola'); }
+/** Cambia lo que sigue sin tocar lo que suena. */
+function cambiarCola() { if (ES_ANDROID) mandar('reordenar', { cola: R.cola.map(paraNativo), i: R.i }); emitir('cola'); }
+export function quitarDeCola(i) { if (i <= R.i || !R.cola[i]) return; R.cola.splice(i, 1); cambiarCola(); }
+export function subirEnCola(i) { if (i <= R.i + 1 || !R.cola[i]) return; [R.cola[i - 1], R.cola[i]] = [R.cola[i], R.cola[i - 1]]; cambiarCola(); }
+export function vaciarCola() { R.cola.length = R.i + 1; cambiarCola(); }
 export function cambiarRepetir() { const m = ['no', 'todo', 'una']; S.ajustes.repetir = m[(m.indexOf(S.ajustes.repetir) + 1) % 3]; guardarAjustes(); if (ES_ANDROID) mandar('repetir', { modo: S.ajustes.repetir }); emitir(); }
 export function cambiarAzar() {
   S.ajustes.azar = !S.ajustes.azar; guardarAjustes();
@@ -110,14 +145,18 @@ export function dormirEn(min) {
   if (ES_ANDROID) mandar('dormir', { min }); else { clearTimeout(relojDormir); if (min) relojDormir = setTimeout(() => { R.dormir = 0; pausar(); }, min * 60000); }
   emitir();
 }
+let marca = 0;
+/** Posición fina, en milisegundos: entre un aviso y otro del servicio se calcula con el reloj. */
+export const posAhora = () => (ES_ANDROID ? R.pos + (R.sonando ? Math.min(500, performance.now() - marca) : 0) : (audio?.currentTime || 0) * 1000);
 /** El servicio nativo avisa su estado; la cola puede venir de una sesión anterior de la pantalla. */
 export function desdeNativo(e) {
   const antes = actual()?.nid;
   if (e.cola) { const m = new Map(S.pistas.map((p) => [String(p.nid), p])); R.cola = e.cola.map((c) => m.get(String(c.id)) || { ...c, id: `a${c.id}`, nid: c.id }); }
   Object.assign(R, { i: e.i, sonando: e.sonando, pos: e.pos, dur: e.dur, dormir: e.dormir || 0, error: e.error || '' });
+  marca = performance.now();
   emitir(R.error ? 'error' : antes !== actual()?.nid || e.cola ? 'pista' : 'estado');
 }
-if (ES_ANDROID) setInterval(() => { if (R.sonando && !document.hidden) { R.pos = Math.min(R.dur || Infinity, R.pos + 500); emitir('tiempo'); } }, 500);
+if (ES_ANDROID) setInterval(() => { if (R.sonando && !document.hidden) { R.pos = Math.min(R.dur || Infinity, R.pos + 500); marca = performance.now(); emitir('tiempo'); } }, 500);
 
 export async function agregarPistas(entradas, leer, progreso) {
   const ya = new Set(S.pistas.map((p) => p.id)); let n = 0;

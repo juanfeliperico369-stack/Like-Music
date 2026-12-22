@@ -35,7 +35,7 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 3. **Diseño neón (1.2.0).** ✅ Cifras de capas, discos neón, reproductor inmersivo, pantallas más simples.
 4. **Arte y escucha (1.3.0).** ✅ Cuatro escenas (Arena, Partitura, Picó, Luz), Galería (tu partitura y tu clave), Actos de escucha, pulso medido del archivo real y un ejemplo para probar sin datos.
 5. **Comparar versiones (1.4.0).** ✅ «Cara a cara»: dos versiones de tus archivos cambian en el mismo segundo, alineadas y con el volumen parejo; modo a ciegas, voto y veredicto frente a la que más escuchas. Notas en cada canción.
-6. **Mejor música (1.5).** ⏳ Sin pausas entre canciones, ecualizador, volumen parejo (ReplayGain), letras `.lrc` propias, editar la cola, widget de Android.
+6. **Mejor música (1.5.0).** ✅ (falta probar en celular real) Sin pausas entre canciones, ecualizador de cinco bandas, volumen parejo, letras propias (`.lrc`, dentro del archivo o pegadas) con marcado de tiempos a mano, cola editable y widget de Android.
 7. **Reconocer por el sonido.** ⏳ Huella acústica (AcoustID/Chromaprint) para archivos sin nombre.
 8. **Sincronizar.** ⏳ Celular y web sin pasar archivos; enviar a ListenBrainz lo que se escucha.
 9. **Cierre.** ⏳ Auditoría completa, tienda, documentos y links.

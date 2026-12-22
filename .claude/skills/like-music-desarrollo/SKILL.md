@@ -19,6 +19,8 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 | `web/js/puentes.js` | Servicios, YouTube, Spotify PKCE, ListenBrainz, eventos nativos |
 | `web/js/relatos.js` | Pantallas: Corte, calendario, día y mezcla |
 | `web/js/cara.js` | «Cara a cara»: `golpes()` y `alinear()` (puras), reproducción doble, votos en `ajustes.duelos`. Va aparte del reproductor y no suma escuchas |
+| `web/js/sonido.js` | Ecualizador y volumen parejo en la web; `gananciaAnotada()` y `volumenMedio()` puras. En Android los hacen `ServicioMusica` y `Volumen.java` con la misma regla |
+| `web/js/letra.js` | Letras propias: `leerLrc()`, `escribirLrc()`, `lineaEn()` puras; se guardan por versión en `varios/letras` |
 | `web/js/vistas.js` · `arte.js` · `app.js` | HTML · gráfica · rutas y acciones (`data-a`) |
 | `android/…/EscuchaExterna.java` | Mide lo que suena en otras apps |
 | `android/…/ServicioMusica.java` | Música en segundo plano |

@@ -125,4 +125,15 @@ await prueba('actos: el mismo día da el mismo acto y respeta lo que pide', () =
   assert.deepEqual(actoDe(20261221, obras, ahora), actoDe(20261221, obras, ahora)); assert.equal(actoDe(1, new Map()), null); const ids = new Set(); for (let d = 0; d < 400; d++) { const x = actoDe(d, obras, ahora); ids.add(x.a.id); if (x.a.pide === 'olvidada') assert.equal(x.o.k, 'b'); if (x.a.pide === 'versiones') assert.equal(x.o.k, 'a'); }
   assert.equal(ids.size, ACTOS.length); assert.equal(new Set(ACTOS.map((a) => a.id)).size, ACTOS.length); for (const a of ACTOS) assert.equal(a.d.split('%s').length, 2);
 });
+await prueba('letras: tiempos, repeticiones, corrida y vuelta a .lrc', async () => {
+  const { leerLrc, escribirLrc, lineaEn } = await import('../web/js/letra.js');
+  const l = leerLrc('\ufeff[ti:Una]\r\n[offset:500]\r\n[00:10.50][01:00.5]coro <00:11.00>propio\r\n[00:02]entrada\r\n'); assert.ok(l.conTiempo); assert.deepEqual(l.lineas, [{ t: 1500, x: 'entrada' }, { t: 10000, x: 'coro propio' }, { t: 60000, x: 'coro propio' }]);
+  assert.deepEqual(leerLrc(escribirLrc(l.lineas)).lineas, l.lineas); assert.equal(lineaEn(l.lineas, 0), -1); assert.equal(lineaEn(l.lineas, 10000), 1); assert.equal(lineaEn(l.lineas, 9e9), 2);
+  const s = leerLrc('\n[Coro]\nuna línea\n\notra\n'); assert.ok(!s.conTiempo); assert.equal(s.lineas.length, 4);
+});
+await prueba('sonido: ReplayGain en texto simple o UTF-16 y volumen medio sin silencios', async () => {
+  const { gananciaAnotada, volumenMedio, ajusteDe } = await import('../web/js/sonido.js'); const t = new TextEncoder();
+  assert.equal(gananciaAnotada(t.encode('..REPLAYGAIN_TRACK_GAIN=-7.25 dB')), -7.25); assert.equal(gananciaAnotada(Uint8Array.from([...'replaygain_track_gain'].flatMap((c) => [c.charCodeAt(0), 0]).concat([0, 0, 0xff, 0xfe], [...'+2.10 dB'].flatMap((c) => [c.charCodeAt(0), 0])))), 2.1); assert.equal(gananciaAnotada(t.encode('nada')), null);
+  const x = new Float32Array(44100); for (let i = 0; i < 22050; i++) x[i] = 0.5 * Math.sin(i / 5); assert.ok(Math.abs(volumenMedio(x, 11025) - -9.03) < 0.6); assert.equal(volumenMedio(new Float32Array(9000), 11025), null); assert.equal(ajusteDe(4), 0); assert.equal(ajusteDe(-40), -15);
+});
 console.log(`${n} pruebas bien${process.exitCode ? ', con fallas' : ''}`);

@@ -1,10 +1,10 @@
 // Cara a cara: dos versiones de la misma canción suenan a la vez y se cambia de una a otra en el mismo segundo.
 // Se alinean solas (por sus golpes) y se igualan en volumen, porque lo que suena más fuerte siempre parece mejor.
-import { $, ES_ANDROID, esc, num, reloj, sumar } from './base.js';
+import { $, esc, num, reloj, sumar } from './base.js';
 import { S, guardarAjustes, pistasDe, todasLasObras } from './estado.js';
 import { analizar, describir, familiaDe, TIPOS } from './identidad.js';
 import { seguirUnion } from './metricas.js';
-import { archivoDe, pausar } from './reproductor.js';
+import { audioDe, pausar } from './reproductor.js';
 import { icono } from './arte.js';
 import { boton, soloIcono, ruta } from './vistas.js';
 
@@ -35,10 +35,6 @@ const pista = (i) => S.pistas.find((p) => p.id === C.ids[i]);
 const versionDe = (p) => analizar({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' });
 const nombreDe = (p) => { const v = versionDe(p); return { v, t: TIPOS[v.tipo].nombre, d: p.al || p.ti }; };
 
-async function leerAudio(p) {
-  if (!ES_ANDROID) return archivoDe(p);
-  const r = await fetch(`/sonido/${p.nid}`); if (!r.ok) throw new Error('No se pudo abrir uno de los archivos.'); return r.blob();
-}
 export function cerrarCara() {
   C.turno++; clearInterval(marcha); C.suena = false; C.listo = false; C.k = '';
   for (const a of C.audios) { a.pause(); a.removeAttribute('src'); } for (const u of C.urls) URL.revokeObjectURL(u);
@@ -50,7 +46,7 @@ async function preparar(k, ids) {
   try {
     const mono = [];
     for (const i of [0, 1]) { // de a una, para no llenar la memoria de un celular modesto
-      const f = await leerAudio(pista(i)); if (mio !== C.turno) return;
+      const f = await audioDe(pista(i)); if (mio !== C.turno) return;
       const u = URL.createObjectURL(f); const a = new Audio(u); a.preload = 'auto'; C.urls.push(u); C.audios.push(a);
       a.onended = () => { if (i === C.lado) parar(); };
       const d = await new OfflineAudioContext(1, 1, 11025).decodeAudioData(await f.arrayBuffer()); if (mio !== C.turno) return;

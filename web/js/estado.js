@@ -5,7 +5,7 @@ import { construirObras, desdePeriodo, resumir, seguirUnion } from './metricas.j
 import { claveDia } from './base.js';
 import { tramoAnterior } from './historia.js';
 
-export const AJUSTES_BASE = { tema: 'oscuro', estilo: 2, periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, spotifyId: '', lb: null, notas: {}, duelos: {}, repetir: 'no', azar: false, acto: null, actos: {}, ejemplo: false };
+export const AJUSTES_BASE = { tema: 'oscuro', estilo: 2, periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, spotifyId: '', lb: null, notas: {}, duelos: {}, eq: { si: false, g: [0, 0, 0, 0, 0] }, parejo: false, repetir: 'no', azar: false, acto: null, actos: {}, ejemplo: false };
 export const S = { escuchas: [], pistas: [], catalogo: {}, ajustes: { ...AJUSTES_BASE }, externa: null, permisos: {}, busqueda: '', filtroBib: 'canciones' };
 
 export async function cargarEstado() {
