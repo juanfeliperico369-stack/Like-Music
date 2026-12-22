@@ -28,12 +28,15 @@ export function pulsoDe(p) {
   if (!medidos.has(p.id)) { medidos.set(p.id, medirPista(p).catch(() => null)); if (medidos.size > 3) medidos.delete(medidos.keys().next().value); }
   return medidos.get(p.id);
 }
+/** Abre el archivo de una pista y lo deja en memoria a la frecuencia pedida. */
+export async function decodificar(p, hz) {
+  if (p.dur > LARGA) throw new Error('Esta versión dura más de 15 minutos.');
+  let bruto; if (ES_ANDROID) { const r = await fetch(`/sonido/${p.nid}`); if (!r.ok) throw new Error('El celular no entregó el archivo.'); bruto = await r.arrayBuffer(); } else bruto = await (await archivoDe(p)).arrayBuffer();
+  const Fuera = window.OfflineAudioContext || window.webkitOfflineAudioContext; let c; try { c = new Fuera(2, 1, hz); } catch { c = new Fuera(2, 1, 44100); }
+  return c.decodeAudioData(bruto);
+}
 async function medirPista(p) {
-  if (p.dur > LARGA) return null;
-  let datosAudio;
-  if (ES_ANDROID) { const r = await fetch(`/sonido/${p.nid}`); if (!r.ok) return null; datosAudio = await r.arrayBuffer(); } else datosAudio = await (await archivoDe(p)).arrayBuffer();
-  const Fuera = window.OfflineAudioContext || window.webkitOfflineAudioContext; let c; try { c = new Fuera(1, 1, HZ); } catch { c = new Fuera(1, 1, 44100); }
-  const b = await c.decodeAudioData(datosAudio); if (b.duration * 1000 > LARGA) return null;
+  const b = await decodificar(p, HZ); if (b.duration * 1000 > LARGA) return null;
   const x = b.getChannelData(0); if (b.numberOfChannels > 1) { const y = b.getChannelData(1); for (let i = 0; i < x.length; i++) x[i] = (x[i] + y[i]) / 2; }
   return medir(x, b.sampleRate);
 }

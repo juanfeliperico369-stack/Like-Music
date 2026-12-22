@@ -1,4 +1,4 @@
-# Relevo · Like Music (21-dic-2026, versión 1.3.0)
+# Relevo · Like Music (21-dic-2026, versión 1.4.0)
 
 ## Prompt para retomar
 > Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -13,6 +13,7 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 - Registro corto con estados. Español de Colombia, para todo público.
 
 ## Estado
+- **1.4.0, comprobado en Chromium (celular y PC):** 23 pruebas; el encaje acierta tempo (error menor a 0,2 %) y comienzo (menos de 0,15 s) con dos versiones sintéticas de la misma pieza. **Sin probar:** grabaciones reales y un celular real; cada versión se abre entera en memoria (unos 60 MB por cuatro minutos en estéreo).
 - **1.3.0, comprobado en Chromium (412×860 y 1280×800):** 22 pruebas; ejemplo, galería, actos, las cuatro escenas a 60 cuadros por segundo y los carteles, sin errores. **Sin probar en un celular:** que la app sirva el archivo por `/sonido/<id>` para medir el pulso. Si falla, Arena, Picó y Luz siguen el tiempo y Partitura avisa.
 - **1.2.0, comprobado:** 18 pruebas, recorrido en claro y oscuro, y paleta con contraste y daltonismo (`node tools/paleta.mjs`). La APK compila; no se ha abierto en un celular.
 - **1.1.0, comprobado:** 18 pruebas; recorrido en Chromium a 412×860 y 1280×800 sin errores; historial de 120.000 escuchas (cambiar de periodo toma hasta 0,12 s); ListenBrainz con un usuario público real (11.000 escuchas traídas); la APK compila con lint limpio.

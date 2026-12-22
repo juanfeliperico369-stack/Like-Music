@@ -50,3 +50,8 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - Regla: lo que se ve tiene causa (el archivo o tus escuchas) y dice de dónde viene. Referencias: `docs/INVESTIGACION-ARTISTICA.md`.
 - `ejemplo.js`: pieza original y nombres inventados; sus ids empiezan por `ej:`. Nunca poner música ni artistas reales.
 - Página de muestra: `node tools/construir.mjs && node tools/enlace.mjs`.
+
+## Cara a cara, museo y recuerdos (1.4)
+- `versus.js`: `alinear(p, q)` da `t2 = t1 · r + d`; si el parecido es bajo devuelve `seguro: false` y se cambia en el mismo segundo. Solo suena una versión a la vez. No suma escuchas.
+- A ciegas no puede haber pistas: ni nombre, ni duración, ni el lado que ya sonaba.
+- `ajustes.notas`, `ajustes.duelos` y `ajustes.actos` viajan en la copia: si se agrega otro campo así, sumarlo en `abrirCopia`.

@@ -17,7 +17,8 @@ import { ACTOS, actoDe, claveDe } from './actos.js';
 import { pulsoDe } from './pulso.js';
 import { ESCENAS, abrirEscena, cerrarEscena, escenaActiva, cartelEscena } from './escenas.js';
 import { ponerEjemplo, quitarEjemplo } from './ejemplo.js';
-import { vGaleria, vActos, vEscena, mandoEscena, tarjetaActo, pintarGaleria, cartelObra, hoyClave } from './galeria.js';
+import { vGaleria, vActos, vEscena, mandoEscena, tarjetaActo, pintarGaleria, cartelObra, hoyClave, vMuseo, cartelMuseo, salasDe, vVersus, caraDe } from './galeria.js';
+import { abrirDuelo, cerrarDuelo, dueloActivo, posDuelo, alternarDuelo, irDuelo, pasarA } from './versus.js';
 
 const vista = $('#vista'); let pestana = 'metricas'; let rutaActual = ''; const alturas = new Map();
 let topeMetricas = 20;
@@ -27,7 +28,7 @@ function leerRuta() {
   let clave = ''; try { clave = decodeURIComponent(k.join('/')); } catch { /* enlace dañado: se va al inicio */ }
   return { tipo, k: clave, info: extra === 'info' };
 }
-const PRINCIPALES = { inicio: () => vInicio(tarjetaActo()), galeria: vGaleria, actos: vActos, biblioteca: vBiblioteca, metricas: () => vMetricas(topeMetricas), puentes: vPuentes, sonando: vSonando, corte: vCorte, calendario: vCalendario };
+const PRINCIPALES = { inicio: () => vInicio(tarjetaActo()), galeria: vGaleria, actos: vActos, museo: vMuseo, biblioteca: vBiblioteca, metricas: () => vMetricas(topeMetricas), puentes: vPuentes, sonando: vSonando, corte: vCorte, calendario: vCalendario };
 /** El acto del día se escoge una vez y no cambia aunque sigas escuchando. */
 function escogerActo() {
   const dia = hoyClave(); if (S.ajustes.acto?.dia === dia && todasLasObras().has(S.ajustes.acto.k)) return;
@@ -49,8 +50,21 @@ async function pintarEscena(id) {
   const pulso = await pulsoDe(p); if (escenaActiva() !== e) return; e.pulso = pulso;
   if (id !== 'luz') pie.textContent = pulso ? '' : id === 'partitura' ? 'Este archivo no se pudo medir, así que no hay partitura.' : 'Este archivo no se pudo medir: la escena sigue el tiempo de la canción.';
 }
+/** Cara a cara: E guarda qué dos archivos se comparan y si el juego es a ciegas. */
+let E = null; let relojVersus = 0;
+function pintarVersus(k) {
+  document.documentElement.dataset.v = 'escena'; document.documentElement.style.cssText = tonoDe(k); const ps = pistasDe(k);
+  if (E?.k !== k) { cerrarVersus(); const uno = ps[0]; const otro = ps.find((p) => uno && caraDe(p).version !== caraDe(uno).version) || ps[1]; E = { k, par: [uno, otro], orden: [0, 1], ciego: false, revelado: false, error: '' }; if (otro) { if (R.sonando) alternar(); prepararVersus(); } }
+  const foco = document.activeElement?.dataset; const cual = foco?.a && `[data-a="${foco.a}"]${foco.i ? `[data-i="${foco.i}"]` : ''}`; vista.innerHTML = vVersus(k, ps, E); $('#mini').hidden = true; if (cual) $(cual)?.focus({ preventScroll: true });
+  clearInterval(relojVersus); relojVersus = setInterval(() => { const a = $('#avance-versus'); if (!a || moviendoVersus || !dueloActivo()?.suena) return; a.value = posDuelo() * 1000; $('#vpos').textContent = reloj(+a.value); }, 200);
+}
+let moviendoVersus = false;
+async function prepararVersus() { const yo = E; yo.error = ''; try { await abrirDuelo(yo.k, yo.par, () => { if (E === yo) pintarVersus(yo.k); }); } catch (e) { if (E === yo) yo.error = /minutos|celular|permiso/.test(e.message) ? e.message : 'Uno de los archivos no se pudo abrir en este dispositivo.'; } if (E === yo && leerRuta().tipo === 'versus') pintarVersus(yo.k); }
+function cerrarVersus() { clearInterval(relojVersus); cerrarDuelo(); E = null; moviendoVersus = false; }
 function pintar() {
   const { tipo, k } = leerRuta();
+  if (tipo === 'versus') { cerrarEscena(); return pintarVersus(k); }
+  cerrarVersus();
   if (tipo === 'escena') return pintarEscena(k);
   cerrarEscena(); if (tipo === 'inicio' || tipo === 'actos') escogerActo();
   const y = scrollY; const foco = document.activeElement?.id;
@@ -64,13 +78,13 @@ function pintar() {
   else if (['lista', 'artista-bib', 'album-bib'].includes(tipo)) h = vGrupo(tipo, k);
   else h = PRINCIPALES.inicio();
   vista.innerHTML = h; document.documentElement.dataset.v = tipo;
-  const madre = { cancion: 'metricas', artista: 'metricas', corte: 'metricas', calendario: 'metricas', galeria: 'metricas', actos: 'metricas', dia: 'metricas', mezcla: 'biblioteca', lista: 'biblioteca', 'artista-bib': 'biblioteca', 'album-bib': 'biblioteca' }[tipo] || tipo;
+  const madre = { cancion: 'metricas', artista: 'metricas', corte: 'metricas', calendario: 'metricas', galeria: 'metricas', museo: 'metricas', actos: 'metricas', dia: 'metricas', mezcla: 'biblioteca', lista: 'biblioteca', 'artista-bib': 'biblioteca', 'album-bib': 'biblioteca' }[tipo] || tipo;
   for (const a of $$('#nav a')) a.toggleAttribute('aria-current', a.dataset.r === madre);
   if (foco) document.getElementById(foco)?.focus({ preventScroll: true });
   scrollTo(0, y); pintarMini(); if (tipo === 'galeria') pintarGaleria(vista);
 }
 addEventListener('resize', () => { if (leerRuta().tipo === 'galeria') pintarGaleria(vista); });
-function pintarMini() { const m = $('#mini'); m.innerHTML = vMini(); m.hidden = !actual() || ['sonando', 'escena'].includes(leerRuta().tipo); if (actual()) document.documentElement.style.cssText = tonoDe(obraDePista(actual())); }
+function pintarMini() { const m = $('#mini'); m.innerHTML = vMini(); m.hidden = !actual() || ['sonando', 'escena', 'versus'].includes(leerRuta().tipo); if (actual()) document.documentElement.style.cssText = tonoDe(obraDePista(actual())); }
 function alNavegar() {
   alturas.set(rutaActual, scrollY); const antes = rutaActual; rutaActual = location.hash;
   const r = leerRuta(); pestana = r.info ? 'info' : 'metricas';
@@ -147,7 +161,10 @@ $('#f-historial').onchange = (e) => importarHistorial([...e.target.files]);
 async function abrirCopia(c) {
   const validas = (Array.isArray(c.escuchas) ? c.escuchas : []).filter((e) => typeof e.id === 'string' && Number.isFinite(e.t) && typeof e.ti === 'string').map((e) => ({ id: e.id, t: e.t, d: +e.d || 0, dur: +e.dur || 0, ti: e.ti, ar: String(e.ar || ''), al: String(e.al || ''), f: String(e.f || 'local'), via: String(e.via || 'importe'), ...(e.s ? { s: 1 } : {}) }));
   const a = c.ajustes || {}; const m = S.ajustes;
-  m.gustan = { ...m.gustan, ...a.gustan }; m.uniones = { ...a.uniones, ...m.uniones }; m.apps = { ...a.apps, ...m.apps };
+  m.gustan = { ...m.gustan, ...a.gustan }; m.uniones = { ...a.uniones, ...m.uniones }; m.actos = { ...a.actos, ...m.actos };
+  for (const [k, l] of Object.entries(a.notas || {})) if (Array.isArray(l)) { const mias = m.notas[k] ||= []; for (const x of l) if (Number.isFinite(x?.t) && typeof x.x === 'string' && !mias.some((y) => y.t === x.t)) mias.push({ t: x.t, x: x.x.slice(0, 240) }); }
+  for (const [k, d] of Object.entries(a.duelos || {})) for (const [v, x] of Object.entries(d || {})) if (Number.isFinite(x?.n)) { const mio = m.duelos[k] ||= {}; if (!(mio[v]?.n >= x.n)) mio[v] = { t: String(x.t), n: x.n }; }
+  m.apps = { ...a.apps, ...m.apps };
   for (const l of Array.isArray(a.listas) ? a.listas : []) if (!Array.isArray(l.ks)) continue; else { const ya = m.listas.find((x) => x.id === l.id); if (ya) ya.ks = [...new Set([...ya.ks, ...l.ks])]; else m.listas.push({ id: String(l.id), n: String(l.n), ks: l.ks }); }
   await guardarAjustes(); return agregarEscuchas(validas);
 }
@@ -207,6 +224,13 @@ const ACCIONES = {
   compartir: async (d) => { const o = todasLasObras().get(d.k); if (!o?.n) return avisar('Escúchala primero para compartir tu cuenta.'); entregar(await tarjeta({ antes: 'Escuchaste', grande: o.titulo, n: o.n, tras: o.n === 1 ? 'vez' : 'veces', semilla: o.k, despues: `La versión que más escuchaste fue: ${describir(o.versiones[0])}`, versiones: o.versiones }), 'like-music-cancion.png', `Escuché ${o.titulo} ${veces(o.n)}`); },
   'compartir-resumen': async () => { const { resumen: r } = datos(); const o = r.lista[0]; const p = PERIODOS.find((x) => x[0] === S.ajustes.periodo)[1].toLowerCase(); entregar(await tarjeta({ antes: 'Mi música', grande: p[0].toUpperCase() + p.slice(1), n: r.n, tras: 'escuchas', semilla: o.k, despues: `${num(r.canciones)} canciones. La más escuchada: ${o.titulo}, ${veces(o.n)}. Artista del periodo: ${r.artistas[0]?.nombre || o.artista}.`, versiones: r.lista.flatMap((x) => x.versiones) }), 'like-music-resumen.png'); },
   'compartir-corte': async () => { const { r, c } = datosCorte(); const o = r.lista[0]; const x = ROCAS[c.roca]; entregar(await tarjeta({ antes: `Mi música en ${nombrePeriodo().replace('toda tu', 'toda mi')} es`, grande: x.n, n: r.n, tras: 'escuchas', semilla: o.k, despues: `Son ${num(r.canciones)} canciones. La capa más gruesa: ${o.titulo}${o.artista ? `, de ${o.artista}` : ''}, ${veces(o.n)}.`, versiones: r.lista.flatMap((y) => y.versiones) }), 'like-music-corte.png'); },
+  'versus-pasar': (d) => { if (dueloActivo()?.listo) { if (!dueloActivo().suena) { pasarA(+d.i); alternarDuelo(); } else pasarA(+d.i); } }, 'versus-alternar': () => dueloActivo()?.listo && alternarDuelo(), 'volver-versus': (d) => { if (history.length > 1) history.back(); else location.hash = ruta('cancion', d.k); },
+  'versus-ciego': () => { E.ciego = !E.ciego; E.revelado = false; E.orden = E.ciego && Math.random() < 0.5 ? [1, 0] : [0, 1]; if (E.ciego && dueloActivo()?.listo && Math.random() < 0.5) pasarA(1 - dueloActivo().cual); pintarVersus(E.k); if (E.ciego) avisar('No sabrás cuál es cuál hasta que escojas.'); },
+  'versus-prefiero': async () => { const d = dueloActivo(); if (!d?.listo) return; const c = caraDe(E.par[d.cual]); const m = S.ajustes.duelos[E.k] ||= {}; m[c.version] = { t: c.t, n: (m[c.version]?.n || 0) + 1 }; await guardarAjustes(); const ciego = E.ciego && !E.revelado; E.revelado = true; pintarVersus(E.k); avisar(`${ciego ? 'Era esta: ' : 'Anotado: '}${c.t}. La has preferido ${veces(m[c.version].n)}.`); },
+  'versus-elegir': () => { const ps = pistasDe(E.k); abrirHoja('Comparar', `<form data-f="versus" class="apilado">${['Primera', 'Segunda'].map((t, i) => `<label>${t}<select name="v${i}">${ps.map((p) => `<option value="${esc(p.id)}" ${p.id === E.par[i].id ? 'selected' : ''}>${esc(caraDe(p).t)}</option>`).join('')}</select></label>`).join('')}<button class="principal">Comparar</button></form>`); },
+  'borrar-nota': (d) => { S.ajustes.notas[d.k] = S.ajustes.notas[d.k].filter((x) => x.t !== +d.t); if (!S.ajustes.notas[d.k].length) delete S.ajustes.notas[d.k]; guardarAjustes(); pintar(); },
+  'compartir-sala': async (d) => { const s = salasDe(+d.anio)[+d.m]; entregar(await tarjeta({ antes: `${s.mes[0].toUpperCase()}${s.mes.slice(1)} de ${d.anio}`, grande: s.titulo, n: s.n, tras: s.n === 1 ? 'vez' : 'veces', semilla: s.semilla, despues: `La canción de mi mes${s.artista ? `, de ${s.artista}` : ''}.`, versiones: s.versiones }), `like-music-${s.mes}-${d.anio}.png`); },
+  'compartir-museo': async (d) => entregar(await cartelMuseo(+d.anio), `like-music-museo-${d.anio}.png`),
   'compartir-obra': async (d) => entregar(await cartelObra(d.o), `like-music-${d.o === 'clave' ? 'clave' : 'partitura'}.png`), 'oir-clave': oirClave,
   'volver-escena': () => location.replace('#/sonando'), 'sobre-escena': (d) => abrirHoja(ESCENAS[d.id].n, `<p>${ESCENAS[d.id].d}</p><p class="nota">${ESCENAS[d.id].de}</p>`),
   'compartir-escena': async () => { const e = escenaActiva(); if (!e) return; const { ti, ar } = nombres(e.k); entregar(await cartelEscena({ titulo: ti, artista: ar }), `like-music-${e.id}.png`); },
@@ -249,11 +273,12 @@ document.addEventListener('pointerover', leer); document.addEventListener('focus
 document.addEventListener('input', (e) => {
   if (e.target.id === 'busca') { S.busqueda = e.target.value; $('#resultados').innerHTML = vResultados(); }
   if (e.target.id === 'busca-unir') { const { k } = e.target.dataset; $('#unir-lista').innerHTML = filasUnir(porEscuchas(todasLasObras()).filter((o) => o.k !== k), k, e.target.value); }
+  if (e.target.id === 'avance-versus') { moviendoVersus = true; $('#vpos').textContent = reloj(+e.target.value); }
   if (e.target.id === 'avance') { arrastrando = true; e.target.style.setProperty('--v', `${(e.target.value / e.target.max) * 100}%`); $('#tpos').textContent = reloj(+e.target.value); }
 });
 let arrastrando = false;
 document.addEventListener('change', async (e) => {
-  const t = e.target; if (t.id === 'avance') { arrastrando = false; return buscar(+t.value); }
+  const t = e.target; if (t.id === 'avance-versus') { moviendoVersus = false; return irDuelo(+t.value / 1000); } if (t.id === 'avance') { arrastrando = false; return buscar(+t.value); }
   const c = t.dataset.c; if (!c) return;
   if (c === 'app') S.ajustes.apps[t.dataset.p].si = t.checked; else S.ajustes[c] = t.type === 'checkbox' ? t.checked : t.value;
   if (c === 'tema') ponerTema(); await guardarAjustes();
@@ -261,6 +286,8 @@ document.addEventListener('change', async (e) => {
 document.addEventListener('submit', async (e) => {
   e.preventDefault(); const f = e.target; const d = Object.fromEntries(new FormData(f));
   if (f.dataset.f === 'youtube') { const id = idYouTube(d.url); if (!id) return avisar('Ese enlace no es de un video de YouTube.'); if (!location.protocol.startsWith('http')) return avisar('YouTube no funciona desde un archivo suelto. Abre Like Music desde su página web.'); $('#yt').hidden = false; try { await abrirYouTube(id, $('#yt-caja'), (m) => { $('#yt-nombre').textContent = m || YT.titulo; }); } catch (x) { $('#yt').hidden = true; avisar(x.message); } }
+  if (f.dataset.f === 'nota') { const x = d.x.trim(); if (x) { (S.ajustes.notas[f.dataset.k] ||= []).push({ t: Date.now(), x }); await guardarAjustes(); document.activeElement?.blur(); pintar(); avisar('Recuerdo guardado.'); } }
+  if (f.dataset.f === 'versus') { if (d.v0 === d.v1) return avisar('Escoge dos versiones distintas.'); const ps = pistasDe(E.k); E.par = [d.v0, d.v1].map((id) => ps.find((p) => p.id === id)); E.revelado = false; cerrarHoja(); cerrarDuelo(); pintarVersus(E.k); prepararVersus(); }
   if (f.dataset.f === 'spotify') { S.ajustes.spotifyId = d.id.trim(); await guardarAjustes(); entrarSpotify(S.ajustes.spotifyId); }
   if (f.dataset.f === 'lb') { S.ajustes.lb = { u: d.u.trim() }; await guardarAjustes(); pintar(); await traerLb(true); }
   if (f.dataset.f === 'lista') { const l = { id: Date.now().toString(36), n: d.n.trim(), ks: f.dataset.k ? [f.dataset.k] : [] }; S.ajustes.listas.push(l); await guardarAjustes(); cerrarHoja(); pintar(); avisar(`Lista «${l.n}» creada.`); }

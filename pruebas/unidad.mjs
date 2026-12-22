@@ -1,6 +1,8 @@
 // Pruebas rápidas del corazón: identidad, conteo, historiales. `npm run prueba` (menos de un segundo).
 import assert from 'node:assert/strict';
 import { analizar, describir, afinar, pareceMusica } from '../web/js/identidad.js';
+import { alinear } from '../web/js/versus.js';
+import { componer } from '../web/js/ejemplo.js';
 import { ACTOS, actoDe, claveDe } from '../web/js/actos.js';
 import { medir, nivelEn } from '../web/js/pulso.js';
 import { placa, MODOS } from '../web/js/escenas.js';
@@ -113,5 +115,11 @@ await prueba('actos: el mismo día da el mismo acto y respeta lo que pide', () =
   const ahora = Date.now(); const o = (k, n, dias, v = 1) => [k, { k, titulo: k, n, ultima: ahora - dias * 864e5, versiones: new Array(v).fill({}) }]; const obras = new Map([o('a', 9, 1, 2), o('b', 5, 100), o('c', 2, 3)]);
   assert.deepEqual(actoDe(20261221, obras, ahora), actoDe(20261221, obras, ahora)); assert.equal(actoDe(1, new Map()), null); const ids = new Set(); for (let d = 0; d < 400; d++) { const x = actoDe(d, obras, ahora); ids.add(x.a.id); if (x.a.pide === 'olvidada') assert.equal(x.o.k, 'b'); if (x.a.pide === 'versiones') assert.equal(x.o.k, 'a'); }
   assert.equal(ids.size, ACTOS.length); assert.equal(new Set(ACTOS.map((a) => a.id)).size, ACTOS.length); for (const a of ACTOS) assert.equal(a.d.split('%s').length, 2);
+});
+await prueba('cara a cara: encaja dos versiones con otro tempo y otro comienzo, y reconoce las que no son', () => {
+  globalThis.File = class { constructor(x) { this.b = x[0]; } }; const leer = (f, corre = 0) => { const w = new Int16Array(f.archivo.b.slice(44)); const x = new Float32Array(w.length + corre); for (let i = 0; i < w.length; i++) x[i + corre] = w[i] / 32768; return x; };
+  const a = medir(leer(componer(false)), 22050); const b = medir(leer(componer(true), 22050 * 4), 22050); const m = alinear(a, b);
+  assert.ok(m.seguro); assert.ok(Math.abs(m.r - 100 / 92) < 0.002, `r ${m.r}`); assert.ok(Math.abs(m.d - 4) < 0.15, `d ${m.d}`);
+  let h = 7; const az = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) + 1 >>> 0; return h / 4294967296; }; const otra = { n: 1400, g: Uint8Array.from({ length: 1400 }, () => az() * 255), a: Uint8Array.from({ length: 1400 }, () => az() * 255) }; assert.equal(alinear(a, otra).seguro, false);
 });
 console.log(`${n} pruebas bien${process.exitCode ? ', con fallas' : ''}`);
