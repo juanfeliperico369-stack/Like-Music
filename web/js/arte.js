@@ -14,6 +14,7 @@ export const ICONOS = {
   gusta: trazo('<path d="M12 20S4 15 4 9.300A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.300C20 15 12 20 12 20z"/>'), gustado: lleno('<path d="M12 20.800S3 15.5 3 9.300A5.3 5.3 0 0 1 12 5.500a5.3 5.3 0 0 1 9 3.800c0 6.2-9 11.5-9 11.500z"/>'),
   info: trazo('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.800v.01"/>'), mas: trazo('<path d="M12 5v14M5 12h14"/>'), puntos: lleno('<circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/>'),
   subir: trazo('<path d="M12 19V6M6 11.500l6-6 6 6"/>'), atras: trazo('<path d="M15 5l-7 7 7 7"/>'), cerrar: trazo('<path d="M6 6l12 12M18 6L6 18"/>'), compartir: trazo('<path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v7h14v-7"/>'), lupa: trazo('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
+  caras: trazo('<path d="M10 5H4v14h6zM14 5h6v14h-6zM12 3v18"/>'),
   escena: trazo('<circle cx="12" cy="12" r="2.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.200 2.200M16.200 16.200l2.200 2.200M18.400 5.600l-2.200 2.200M7.800 16.200l-2.200 2.200"/>'),
   cola: trazo('<path d="M4 6h16M4 11h16M4 16h8M16 15v5l4-2.500z"/>'), luna: trazo('<path d="M19.5 14.500A8 8 0 0 1 9.5 4.500a8 8 0 1 0 10 10z"/>'), ok: trazo('<path d="M5 12.500l4.5 4.500L19 7.5"/>'), afuera: trazo('<path d="M8 16L18 6M10 6h8v8"/>'),
 };
@@ -99,7 +100,7 @@ export function barras(filas, { titulo, color = () => 'neutra' }) {
 
 const CSSV = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const partir = (c, t, ancho) => { const r = []; let l = ''; for (const p of t.split(' ')) { const x = l ? `${l} ${p}` : p; if (l && c.measureText(x).width > ancho) { r.push(l); l = p; } else l = x; } r.push(l); return r; };
-const comoImagen = (svg) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = `data:image/svg+xml,${encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" '))}`; });
+export const comoImagen = (svg) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = `data:image/svg+xml,${encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" '))}`; });
 function pintarCifra(n, pares, alto) {
   const { l, ancho } = trazarCifra(n); const e = alto / 100; const c = document.createElement('canvas'); c.width = Math.ceil(ancho * e); c.height = alto; const g = c.getContext('2d'); g.scale(e, e); g.lineWidth = GROSOR;
   for (const [x, d] of l) { g.save(); g.translate(x, 0); g.stroke(new Path2D(d)); g.restore(); }

@@ -1,6 +1,8 @@
 // Pruebas rápidas del corazón: identidad, conteo, historiales. `npm run prueba` (menos de un segundo).
 import assert from 'node:assert/strict';
 import { analizar, describir, afinar, pareceMusica } from '../web/js/identidad.js';
+import { alinear } from '../web/js/versus.js';
+import { componer } from '../web/js/ejemplo.js';
 import { ACTOS, actoDe, claveDe } from '../web/js/actos.js';
 import { medir, nivelEn } from '../web/js/pulso.js';
 import { placa, MODOS } from '../web/js/escenas.js';
@@ -99,17 +101,6 @@ await prueba('YouTube: qué es música', () => { assert.ok(pareceMusica('Juanes 
     assert.equal(x.f, 'spotify'); assert.ok(mismaEscucha({ via: 'escucha', t: 1000000000, d: 200000 }, x)); assert.ok(!mismaEscucha({ via: 'escucha', t: 990000000, d: 200000 }, x)); assert.ok(!mismaEscucha({ ...x }, x));
   });
 }
-await prueba('cara a cara: alinea dos versiones corridas y con otro volumen', async () => {
-  const { golpes, alinear, fuerza, favorita } = await import('../web/js/cara.js');
-  const fr = 11025; const seg = 60; let h = 7; const azar = () => { h = (h * 16807) % 2147483647; return h / 2147483647; };
-  const toques = []; for (let t = 0.5; t < seg - 8; t += 0.25 + azar() * 0.6) toques.push(t);
-  const hacer = (corrida, vol) => { const d = new Float32Array(fr * seg); for (const t of toques) for (let i = 0, p = Math.floor((t + corrida) * fr); i < 1500; i++) d[p + i] += vol * Math.sin(i / 4) * Math.exp(-i / 400); for (let i = 0; i < d.length; i++) d[i] += (azar() - 0.5) * 0.004; return d; };
-  const a = hacer(0, 0.4); const b = hacer(3.4, 0.8); const r = alinear(golpes(a, fr), golpes(b, fr));
-  assert.ok(Math.abs(r.desfase - 3.4) <= 0.03, `desfase ${r.desfase}`); assert.ok(r.parecido > 0.5); assert.ok(Math.abs(fuerza(b) / fuerza(a) - 2) < 0.1);
-  toques.length = 0; for (let t = 0.5; t < seg - 8; t += 0.25 + azar() * 0.6) toques.push(t);
-  assert.ok(alinear(golpes(a, fr), golpes(hacer(0, 0.4), fr)).parecido < 0.3, 'canciones distintas no deben alinearse');
-  assert.equal(favorita([{ version: 'x', gana: 'X', t: 1 }, { version: 'y', gana: 'Y', t: 2, ciegas: true }]).gana, 'Y');
-});
 await prueba('pulso: encuentra los golpes graves y no confunde los agudos', () => {
   const hz = 11025; const x = new Float32Array(hz * 4); for (let i = 0; i < x.length; i++) { const t = i / hz; const enGolpe = t % 0.5; x[i] = Math.sin(2 * Math.PI * 60 * t) * Math.exp(-enGolpe * 18) + 0.1 * Math.sin(2 * Math.PI * 4000 * t) * (t > 2 ? 1 : 0); }
   const p = medir(x, hz); assert.equal(p.n, 80); assert.ok(p.golpes.length >= 6 && p.golpes.length <= 8); for (let i = 1; i < p.golpes.length; i++) assert.ok(Math.abs(p.golpes[i] - p.golpes[i - 1] - 10) <= 1);
@@ -135,5 +126,11 @@ await prueba('sonido: ReplayGain en texto simple o UTF-16 y volumen medio sin si
   const { gananciaAnotada, volumenMedio, ajusteDe } = await import('../web/js/sonido.js'); const t = new TextEncoder();
   assert.equal(gananciaAnotada(t.encode('..REPLAYGAIN_TRACK_GAIN=-7.25 dB')), -7.25); assert.equal(gananciaAnotada(Uint8Array.from([...'replaygain_track_gain'].flatMap((c) => [c.charCodeAt(0), 0]).concat([0, 0, 0xff, 0xfe], [...'+2.10 dB'].flatMap((c) => [c.charCodeAt(0), 0])))), 2.1); assert.equal(gananciaAnotada(t.encode('nada')), null);
   const x = new Float32Array(44100); for (let i = 0; i < 22050; i++) x[i] = 0.5 * Math.sin(i / 5); assert.ok(Math.abs(volumenMedio(x, 11025) - -9.03) < 0.6); assert.equal(volumenMedio(new Float32Array(9000), 11025), null); assert.equal(ajusteDe(4), 0); assert.equal(ajusteDe(-40), -15);
+});
+await prueba('cara a cara: encaja dos versiones con otro tempo y otro comienzo, y reconoce las que no son', () => {
+  globalThis.File = class { constructor(x) { this.b = x[0]; } }; const leer = (f, corre = 0) => { const w = new Int16Array(f.archivo.b.slice(44)); const x = new Float32Array(w.length + corre); for (let i = 0; i < w.length; i++) x[i + corre] = w[i] / 32768; return x; };
+  const a = medir(leer(componer(false)), 22050); const b = medir(leer(componer(true), 22050 * 4), 22050); const m = alinear(a, b);
+  assert.ok(m.seguro); assert.ok(Math.abs(m.r - 100 / 92) < 0.002, `r ${m.r}`); assert.ok(Math.abs(m.d - 4) < 0.15, `d ${m.d}`);
+  let h = 7; const az = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) + 1 >>> 0; return h / 4294967296; }; const otra = { n: 1400, g: Uint8Array.from({ length: 1400 }, () => az() * 255), a: Uint8Array.from({ length: 1400 }, () => az() * 255) }; assert.equal(alinear(a, otra).seguro, false);
 });
 console.log(`${n} pruebas bien${process.exitCode ? ', con fallas' : ''}`);

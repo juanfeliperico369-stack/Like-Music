@@ -8,12 +8,15 @@ import { tramoAnterior } from './historia.js';
 export const AJUSTES_BASE = { tema: 'oscuro', estilo: 2, periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, spotifyId: '', lb: null, notas: {}, duelos: {}, eq: { si: false, g: [0, 0, 0, 0, 0] }, parejo: false, repetir: 'no', azar: false, acto: null, actos: {}, ejemplo: false };
 export const S = { escuchas: [], pistas: [], catalogo: {}, ajustes: { ...AJUSTES_BASE }, externa: null, permisos: {}, busqueda: '', filtroBib: 'canciones' };
 
+/** La primera 1.4.0 guardaba cada voto suelto; ahora es un marcador por versión. */
+export const votosAlDia = (d) => Object.fromEntries(Object.entries(d || {}).map(([k, l]) => { if (!Array.isArray(l)) return [k, l]; const m = {}; for (const x of l) if (x?.version) { m[x.version] ||= { t: String(x.gana), n: 0 }; m[x.version].n++; } return [k, m]; }));
 export async function cargarEstado() {
   const [escuchas, pistas, catalogo, ajustes] = await Promise.all([db.todas('escuchas'), db.todas('pistas'), db.todas('catalogo'), db.leer('varios', 'ajustes')]);
   S.escuchas = escuchas.sort((a, b) => a.t - b.t);
   S.pistas = pistas;
   S.catalogo = Object.fromEntries(catalogo.map((c) => [c.k, c]));
   S.ajustes = { ...AJUSTES_BASE, ...(ajustes || {}) };
+  S.ajustes.duelos = votosAlDia(S.ajustes.duelos);
   if (window.LM_ENLACE) S.ajustes.enLinea = false;
   // El estilo neón (1.2) nace oscuro. Solo cambia a quien nunca escogió apariencia.
   if (ajustes && !ajustes.estilo) { if (ajustes.tema === 'auto') S.ajustes.tema = 'oscuro'; S.ajustes.estilo = 2; await guardarAjustes(); }

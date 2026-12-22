@@ -1,13 +1,14 @@
 // Galería: obras hechas con tus escuchas, y los actos de escucha. Devuelven HTML o pintan un lienzo; no cambian el estado.
-import { esc, num, plural, claveDia } from './base.js';
-import { S, datos, todasLasObras, pistasDe } from './estado.js';
-import { analizar, familiaDe, FAMILIAS } from './identidad.js';
-import { desdePeriodo } from './metricas.js';
+import { esc, num, plural, claveDia, reloj, sumar } from './base.js';
+import { S, datos, todasLasObras, obraDe, pistasDe } from './estado.js';
+import { analizar, describir, familiaDe, FAMILIAS } from './identidad.js';
+import { desdePeriodo, estratosDe } from './metricas.js';
 import { ACTOS, claveDe } from './actos.js';
 import { ESCENAS } from './escenas.js';
 import { R, actual } from './reproductor.js';
 import { boton, soloIcono, periodo, ruta, gruposBib } from './vistas.js';
-import { icono } from './arte.js';
+import { dueloActivo, posDuelo, largoDuelo } from './versus.js';
+import { icono, caratula, cifraCapas, comoImagen } from './arte.js';
 import { nombrePeriodo } from './relatos.js';
 
 const FORMAS = {
@@ -59,6 +60,7 @@ export function vGaleria() {
   return `${cab}<div class="dos galeria"><section><h2>Tu partitura</h2><p class="entrada">Cada signo es una escucha. A lo ancho pasa el tiempo; a lo alto, la hora del día. La forma dice qué versión era.</p><canvas data-obra="tiempo" role="img" aria-label="Partitura de ${plural(r.n, 'escucha', 'escuchas')} en ${nombrePeriodo()}"></canvas>
   <ul class="leyenda signos">${fam.map(([f, n]) => `<li><i class="f-${f} s-${f}"></i>${FAMILIAS[f]} <b>${num(n)}</b></li>`).join('')}</ul><p class="acciones">${boton('compartir-obra', 'Compartir', { ic: 'compartir', d: { o: 'tiempo' } })}</p></section>
   ${k ? `<section><h2>Tu clave</h2><p class="entrada">Tu día como un ritmo de 24 pulsos. Los golpes son las horas en que más pones música: ${new Intl.ListFormat('es').format(k.golpes.map(String))}.</p><canvas data-obra="clave" class="redonda" role="img" aria-label="Ritmo de 24 pulsos con golpes a las ${k.golpes.map(horaCorta).join(', ')}"></canvas><p class="patron" aria-label="Intervalos en horas">${k.intervalos.map((x) => `<b>${x}</b>`).join('')}</p><p class="acciones">${boton('oir-clave', 'Oír mi clave', { ic: 'play', clase: 'principal' })}${boton('compartir-obra', 'Compartir', { ic: 'compartir', d: { o: 'clave' } })}</p></section>` : ''}</div>
+  <section><h2>Museo del año</h2><p class="entrada">Doce salas, una por mes, con la canción que mandó en cada una.</p><a class="btn" href="#/museo">Entrar al museo</a></section>
   <section><h2>Actos de escucha</h2><p class="entrada">Pequeñas propuestas para oír de otra manera. Sale una cada día.</p><a class="btn" href="#/actos">Ver los actos</a></section>
   <details class="origen"><summary>De dónde vienen estas obras</summary><p>La partitura parte de la notación gráfica del siglo XX, que escribía la música con formas. La clave parte de la geometría del ritmo de Godfried Toussaint, que dibuja los ritmos como puntos en un círculo; la clave son, por ejemplo, tiene cinco golpes en dieciséis pulsos. Los actos parten de las <i>Sonic Meditations</i> de Pauline Oliveros, piezas escritas en palabras para cualquier persona. Los dibujos y los textos son propios.</p></details>`;
 }
@@ -67,7 +69,7 @@ const fraseActo = (a, o) => esc(a.d).replace('%s', `<strong>${esc(o.titulo)}</st
 export function tarjetaActo() {
   const x = S.ajustes.acto; const a = x && ACTOS.find((y) => y.id === x.id); const o = x && todasLasObras().get(x.k); if (!a || !o) return '';
   const hecho = S.ajustes.actos[x.dia]; const suena = gruposBib().mapa.has(o.k);
-  return `<section class="acto"><p class="sobre">Acto de hoy</p><h2>${a.t}</h2><p>${fraseActo(a, o)}</p><p class="acciones">${a.id === 'versiones' && pistasDe(o.k).length > 1 ? `<a class="btn" href="${ruta('cara', o.k)}">Ponerlas cara a cara</a>` : suena ? boton('tocar-obra', 'Empezar', { ic: 'play', clase: 'principal', d: { k: o.k } }) : boton('otros-servicios', 'Abrir en otra app', { ic: 'afuera', clase: 'principal', d: { k: o.k } })}${boton('acto-hecho', hecho ? 'Hecho' : 'Lo hice', { ic: hecho ? 'ok' : '', d: { dia: x.dia } })}</p></section>`;
+  return `<section class="acto"><p class="sobre">Acto de hoy</p><h2>${a.t}</h2><p>${fraseActo(a, o)}</p><p class="acciones">${a.id === 'versiones' && pistasDe(o.k).length > 1 ? `<a class="btn" href="${ruta('versus', o.k)}">Ponerlas cara a cara</a>` : suena ? boton('tocar-obra', 'Empezar', { ic: 'play', clase: 'principal', d: { k: o.k } }) : boton('otros-servicios', 'Abrir en otra app', { ic: 'afuera', clase: 'principal', d: { k: o.k } })}${boton('acto-hecho', hecho ? 'Hecho' : 'Lo hice', { ic: hecho ? 'ok' : '', d: { dia: x.dia } })}</p></section>`;
 }
 export function vActos() {
   const h = S.ajustes.actos; const cuantos = Object.keys(h).length; const por = new Map(); for (const id of Object.values(h)) por.set(id, (por.get(id) || 0) + 1);
@@ -83,3 +85,40 @@ export function vEscena(id) {
 }
 export const mandoEscena = () => `<button type="button" class="ic central" id="mando-escena" data-a="alternar" aria-label="${R.sonando ? 'Pausar' : 'Reproducir'}">${icono(R.sonando ? 'pausa' : 'play')}</button>`;
 export const hoyClave = () => claveDia(Date.now());
+
+// ---- Museo del año ----
+const MESES_MUSEO = [...Array(12)].map((_, m) => new Date(2024, m, 1).toLocaleDateString('es-CO', { month: 'long' }));
+/** La canción que mandó en cada mes de un año, con sus versiones. */
+export function salasDe(anio) {
+  const meses = [...Array(12)].map(() => new Map());
+  for (const e of S.escuchas) { if (e.s) continue; const d = new Date(e.t); if (d.getFullYear() !== anio) continue; const k = obraDe(e); const m = meses[d.getMonth()]; let x = m.get(k); if (!x) m.set(k, x = { k, n: 0, tipos: new Map() }); x.n++; sumar(x.tipos, analizar(e).tipo); }
+  return meses.map((m, i) => { const x = [...m.values()].sort((a, b) => b.n - a.n)[0]; return x ? { mes: MESES_MUSEO[i], i, k: x.k, n: x.n, titulo: todasLasObras().get(x.k)?.titulo || '', artista: todasLasObras().get(x.k)?.artista || '', versiones: [...x.tipos].map(([tipo, n]) => ({ tipo, n })), semilla: `${x.k}·${anio}-${i}` } : null; });
+}
+const anioMuseo = (k) => (/^\d{4}$/.test(k) ? +k : new Date(S.escuchas.at(-1)?.t || Date.now()).getFullYear());
+export function vMuseo(k) {
+  const anio = anioMuseo(k); const salas = salasDe(anio); const hay = salas.filter(Boolean); const primero = new Date(S.escuchas[0]?.t || Date.now()).getFullYear();
+  const paso = (d, t, c) => `<a class="ic paso ${c}" href="${ruta('museo', String(anio + d))}" aria-label="${t}">${icono('atras')}</a>`;
+  return `<header class="cab"><a class="ic" href="#/galeria" aria-label="Volver a la Galería">${icono('atras')}</a><h1>Museo de ${anio}</h1>${anio > primero ? paso(-1, 'Año anterior', '') : ''}${anio < new Date().getFullYear() ? paso(1, 'Año siguiente', 'sigue') : ''}</header>
+  ${hay.length ? `<p class="entrada">Cada mes pinta un cuadro con la canción que más sonó. Toca uno para llevártelo.</p><ol class="museo">${hay.map((s) => `<li><button type="button" data-a="compartir-sala" data-anio="${anio}" data-m="${s.i}" aria-label="${s.mes}: ${esc(s.titulo)}, ${plural(s.n, 'vez', 'veces')}. Compartir"><span class="cuadro">${caratula(s.semilla)}</span><small>${s.mes}</small><strong>${esc(s.titulo)}</strong>${cifraCapas(s.n, estratosDe(s.versiones))}</button></li>`).join('')}</ol><p class="acciones">${boton('compartir-museo', 'Compartir el año entero', { ic: 'compartir', clase: 'principal', d: { anio } })}</p>` : '<section class="vacio"><h2>Salas vacías</h2><p>No hay escuchas guardadas de este año.</p></section>'}`;
+}
+/** Cartel 1080×1350 con los doce cuadros. */
+export async function cartelMuseo(anio) {
+  const L = document.createElement('canvas'); L.width = 1080; L.height = 1350; const c = L.getContext('2d'); c.fillStyle = colorCss('--fondo'); c.fillRect(0, 0, 1080, 1350); const salas = salasDe(anio); const lado = 300; const alto = 265;
+  c.fillStyle = colorCss('--tinta'); c.font = '800 96px "Roboto Condensed","Arial Narrow",sans-serif-condensed,sans-serif'; c.fillText(`Mi ${anio}`, 60, 130);
+  for (let i = 0; i < 12; i++) { const s = salas[i]; const x = 60 + (i % 3) * 330; const y = 175 + Math.floor(i / 3) * 280; c.save(); c.beginPath(); c.roundRect(x, y, lado, alto - 65, 18); c.fillStyle = colorCss('--campo'); c.fill(); c.clip(); const img = s && await comoImagen(caratula(s.semilla)); if (img) c.drawImage(img, x, y - 30, lado, lado); c.restore(); c.fillStyle = colorCss('--suave'); c.font = '600 24px system-ui,sans-serif'; c.fillText(MESES_MUSEO[i], x, y + alto - 34); if (s) { c.fillStyle = colorCss('--tinta'); c.font = '600 26px system-ui,sans-serif'; let t = s.titulo; while (t.length > 3 && c.measureText(t === s.titulo ? t : `${t}…`).width > lado) t = t.slice(0, -1); c.fillText(t === s.titulo ? t : `${t.trim()}…`, x, y + alto - 5); } }
+  c.fillStyle = colorCss('--suave'); c.font = '600 32px system-ui,sans-serif'; c.fillText('Like Music', 60, 1318);
+  return new Promise((ok) => L.toBlob(ok, 'image/png'));
+}
+
+// ---- Cara a cara ----
+export const caraDe = (p) => { const a = analizar({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' }); return { version: a.version, t: describir(a).replace(/^La versión /, '').replace(/^./, (x) => x.toUpperCase()), f: familiaDe(a.tipo) }; };
+/** estado: { ciego, orden:[0,1], error, revelado } */
+export function vVersus(k, pistas, e) {
+  const titulo = gruposBib().mapa.get(k)?.titulo || ''; const d = dueloActivo(); const listo = d?.listo; const oculto = e.ciego && !e.revelado;
+  if (pistas.length < 2) return `<section class="vacio"><h1>Falta una versión</h1><p>El cara a cara necesita dos archivos de la misma canción en tu biblioteca.</p><a class="btn" href="${ruta('cancion', k)}">Volver a la canción</a></section>`;
+  const lado = (pos) => { const i = e.orden[pos]; const c = caraDe(e.par[i]); const sale = listo && d.cual === i; return `<button type="button" class="lado l${pos}" data-a="versus-pasar" data-i="${i}" aria-pressed="${!!sale}" ${listo ? '' : 'disabled'}><strong>${oculto ? (pos ? 'B' : 'A') : esc(c.t)}</strong><small>${sale ? (d.suena ? 'Sonando' : 'Lista') : 'Toca para pasar aquí'}</small></button>`; };
+  return `<div class="tablas versus"><header>${soloIcono('volver-versus', 'atras', 'Volver a la canción', { k })}<b>${esc(titulo)}</b>${pistas.length > 2 ? boton('versus-elegir', 'Versiones', { clase: 'leve' }) : ''}<button type="button" data-a="versus-ciego" aria-pressed="${e.ciego}">A ciegas</button></header>
+  <div class="lados">${lado(0)}${lado(1)}</div>
+  <footer><p class="nota" role="status">${e.error ? esc(e.error) : !listo ? 'Escuchando las dos versiones para encajarlas…' : d.mapa.seguro ? 'Encajadas por el sonido y al mismo volumen.' : 'No encajan solas: cambian en el mismo segundo.'}</p><input id="avance-versus" type="range" min="0" max="${Math.round(largoDuelo() * 1000) || 1}" value="${Math.round(posDuelo() * 1000)}" aria-label="Avance" ${listo ? '' : 'disabled'}><div class="tiempos"><span id="vpos">${reloj(posDuelo() * 1000)}</span><span>${oculto ? '' : reloj(largoDuelo() * 1000)}</span></div>
+  <div class="fila-versus">${boton('versus-prefiero', 'Prefiero esta', { ic: 'gusta' })}<button type="button" class="ic central" data-a="versus-alternar" aria-label="${d?.suena ? 'Pausar' : 'Reproducir'}" ${listo ? '' : 'disabled'}>${icono(d?.suena ? 'pausa' : 'play')}</button></div></footer></div>`;
+}

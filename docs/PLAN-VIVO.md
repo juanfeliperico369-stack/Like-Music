@@ -34,7 +34,7 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 2. **Tu historia (1.1.0).** ✅ El Corte, calendario y diario por día, comparar con el periodo anterior, hitos, «un día como hoy», mezclas que se arman solas, colección de ediciones, ListenBrainz.
 3. **Diseño neón (1.2.0).** ✅ Cifras de capas, discos neón, reproductor inmersivo, pantallas más simples.
 4. **Arte y escucha (1.3.0).** ✅ Cuatro escenas (Arena, Partitura, Picó, Luz), Galería (tu partitura y tu clave), Actos de escucha, pulso medido del archivo real y un ejemplo para probar sin datos.
-5. **Comparar versiones (1.4.0).** ✅ «Cara a cara»: dos versiones de tus archivos cambian en el mismo segundo, alineadas y con el volumen parejo; modo a ciegas, voto y veredicto frente a la que más escuchas. Notas en cada canción.
+5. **Cara a cara (1.4.0).** ✅ Dos versiones que cambian en el mismo punto, encajadas por el sonido aunque tengan otro tempo, al mismo volumen y con modo a ciegas. Museo del año y Recuerdos.
 6. **Mejor música (1.5.0).** ✅ (falta probar en celular real) Sin pausas entre canciones, ecualizador de cinco bandas, volumen parejo, letras propias (`.lrc`, dentro del archivo o pegadas) con marcado de tiempos a mano, cola editable y widget de Android.
 7. **Reconocer por el sonido.** ⏳ Huella acústica (AcoustID/Chromaprint) para archivos sin nombre.
 8. **Sincronizar.** ⏳ Celular y web sin pasar archivos; enviar a ListenBrainz lo que se escucha.
@@ -51,7 +51,6 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 | Disco de hueso: grabar una nota de voz sobre una canción, como los discos en radiografías | Memoria íntima, objeto único | Medio |
 | Cadáver exquisito: varias personas pintan la misma canción por turnos y se arma una sola pieza | Arte colectivo sin servidor, por archivo | Medio |
 | Concierto de sala: la Escena en el televisor y el celular como instrumento | Performance en vivo | Alto |
-| Museo del año: doce carteles, uno por mes, listos para imprimir | Convierte el resumen anual en obra | Bajo |
 | Limpieza de biblioteca: duplicados y etiquetas malas | Ordena los archivos locales | Medio |
 | Modo carro: botones enormes | Uso real en la calle | Bajo |
 | Conciertos: marcar a cuáles fuiste | Otra capa de la historia | Bajo |

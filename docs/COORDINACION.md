@@ -4,7 +4,9 @@ Las versiones se numeran por orden de llegada, no por fase. Lo común (`app.js`,
 
 | Quién (rama) | Qué toma | Archivos propios | Estado |
 |---|---|---|---|
-| `claude/trusting-cray-6gpc9w` | 1.1.0 «Tu historia», 1.2.0 diseño neón y 1.3.0 arte y escucha | `historia.js`, `relatos.js`, `actos.js`, `pulso.js`, `escenas.js`, `ejemplo.js`, `galeria.js`, `paleta.mjs`, `enlace.mjs` | ✅ Unido a `claude/epic-darwin-sdneeh` |
-| `claude/epic-darwin-sdneeh` | 1.4.0: «Cara a cara» de versiones y notas en una canción | `cara.js` | ✅ |
+| `claude/trusting-cray-6gpc9w` | 1.1.0 «Tu historia», 1.2.0 diseño neón , 1.3.0 arte y escucha, 1.4.0 cara a cara, museo y recuerdos | `historia.js`, `relatos.js`, `actos.js`, `versus.js`, `pulso.js`, `escenas.js`, `ejemplo.js`, `galeria.js`, `paleta.mjs`, `enlace.mjs` | ✅ Unido a `claude/epic-darwin-sdneeh` |
+| `claude/epic-darwin-sdneeh` | 1.4.0: «Cara a cara» y notas | | ⏹ Queda la versión de `trusting-cray` (`versus.js`) |
 | `claude/epic-darwin-sdneeh` | 1.5.0 «Mejor música»: sin pausas, ecualizador, volumen parejo, letras `.lrc`, editar la cola, widget | `sonido.js`, `letra.js`, `reproductor.js`, `ServicioMusica.java`, `Volumen.java`, `Widget.java` | ✅ |
-| libre (sugerida para `trusting-cray`) | Etapas de tu vida musical, árbol de una canción (samples y covers), museo del año | | ⏳ |
+| libre (sugerida para `trusting-cray`) | Etapas de tu vida musical, árbol de una canción (samples y covers), huella acústica | | ⏳ |
+
+**Aprendido el 22-dic:** las dos IA hicieron lo mismo porque la tabla solo estaba en una rama. Antes de escribir código, trae la rama de la otra con `git fetch` y lee su tabla.
