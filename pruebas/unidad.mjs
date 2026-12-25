@@ -1,0 +1,163 @@
+// Pruebas rápidas del corazón: identidad, conteo, historiales. `npm run prueba` (menos de un segundo).
+import assert from 'node:assert/strict';
+import { analizar, describir, afinar, pareceMusica } from '../web/js/identidad.js';
+import { alinear } from '../web/js/versus.js';
+import { componer } from '../web/js/ejemplo.js';
+import { ACTOS, actoDe, claveDe } from '../web/js/actos.js';
+import { medir, nivelEn } from '../web/js/pulso.js';
+import { placa, MODOS } from '../web/js/escenas.js';
+import { construirObras, resumir, cuenta } from '../web/js/metricas.js';
+import { leerSpotify, leerYouTube, leerYouTubeHtml, leerLastfm, fechaTakeout, abrirZip } from '../web/js/importar.js';
+import { leerMusicBrainz, leerBusqueda, separarDatos } from '../web/js/catalogo.js';
+import { tramoAnterior, cambio, hitos, comoHoy, mezcla, coleccion, mesDe, capitulos } from '../web/js/historia.js';
+import { mismaEscucha } from '../web/js/estado.js';
+import { caratula, ESTETICAS, esteticaDe, coloresDe } from '../web/js/esteticas.js';
+import { S, limpiarAjustes } from '../web/js/estado.js';
+import { leerEtiquetas } from '../web/js/etiquetas.js';
+import { deflateRawSync } from 'node:zlib';
+let n = 0; const prueba = async (t, f) => { try { await f(); n++; } catch (e) { console.error(`FALLA: ${t}\n${e.message}`); process.exitCode = 1; } };
+const A = (ti, ar = '', al = '', f = 'spotify') => analizar({ ti, ar, al, f });
+
+await prueba('versiones de Billie Jean = una obra', () => {
+  const casos = [['Billie Jean', 'Michael Jackson', 'Thriller', 'spotify', 'original'], ['Billie Jean - 2012 Remaster', 'Michael Jackson', 'Bad 25', 'spotify', 'remaster'], ['Michael Jackson - Billie Jean (Official Video)', 'michaeljacksonVEVO', '', 'youtube', 'video'], ['Billie Jean', 'Michael Jackson - Topic', '', 'youtube', 'original'], ['Billie Jean', 'Michael Jackson', 'Number Ones', 'spotify', 'recopilatorio'], ['Billie Jean (Single Version)', 'Michael Jackson', '', 'local', 'sencillo'], ['01 - Michael Jackson - Billie Jean.mp3', '<unknown>', '', 'local', 'original'], ['Billie Jean (Live at Wembley)', 'Michael Jackson', '', 'spotify', 'envivo'], ['Billie Jean', 'Michael Jackson', 'Thriller 25 Super Deluxe Edition', 'spotify', 'deluxe'], ['Billie Jean - Home Demo from 1981', 'Michael Jackson', 'Thriller 25', 'spotify', 'demo']];
+  for (const [ti, ar, al, f, tipo] of casos) { const v = A(ti, ar, al, f); assert.equal(v.obra, 'michael jackson|billie jean', ti); assert.equal(v.tipo, tipo, `${ti} / ${al}`); }
+});
+await prueba('títulos que parecen marcas y no lo son', () => {
+  for (const t of ['Live Forever', 'Live and Let Die', 'Video Killed the Radio Star', '(I Can\'t Get No) Satisfaction', 'Escape (The Piña Colada Song)', 'Demons']) assert.equal(A(t, 'X').tipo, 'original', t);
+  assert.notEqual(A('Escape (The Piña Colada Song)', 'X').obra, A('Escape', 'X').obra);
+});
+await prueba('colaboraciones y remixes comparten obra', () => {
+  const o = A('Despacito', 'Luis Fonsi', 'VIDA').obra;
+  for (const v of [A('Despacito (Remix) [feat. Justin Bieber]', 'Luis Fonsi & Daddy Yankee'), A('Luis Fonsi - Despacito ft. Daddy Yankee', 'LuisFonsiVEVO', '', 'youtube')]) assert.equal(v.obra, o);
+  assert.match(describir(A('Despacito (feat. Daddy Yankee)', 'Luis Fonsi')), /con Daddy Yankee/);
+});
+await prueba('la frase del autor', () => {
+  const cat = { original: { t: 'Thriller', a: 1982 }, ediciones: [{ t: 'Thriller', a: 1982, k: 'original' }, { t: 'HIStory: Past, Present and Future, Book I', a: 1995, k: 'recopilatorio' }] };
+  assert.equal(describir(afinar(A('Billie Jean', 'Michael Jackson', 'Thriller'), cat)), 'La versión original del álbum Thriller de 1982');
+  assert.equal(describir(afinar(A('Billie Jean', 'Michael Jackson', 'HIStory: Past, Present and Future, Book I'), cat)), 'La versión del álbum recopilatorio HIStory: Past, Present and Future, Book I de 1995');
+  assert.equal(afinar(A('Billie Jean', 'Michael Jackson'), cat).version, afinar(A('Billie Jean', 'Michael Jackson', 'Thriller'), cat).version);
+});
+await prueba('conteo, saltos, huérfanas y uniones', () => {
+  assert.ok(cuenta(30000, 200000)); assert.ok(!cuenta(29000, 200000)); assert.ok(cuenta(20000, 38000));
+  const t = Date.UTC(2026, 0, 5, 15); const e = (i, ti, ar, x = {}) => ({ id: `${i}`, t: t + i * 864e5, d: 200000, ti, ar, al: '', f: 'local', ...x });
+  const l = [e(0, 'Uno', 'A'), e(1, 'Uno (En Vivo)', 'A'), e(2, 'Uno', ''), e(3, 'Dos', 'B', { s: 1, d: 5000 }), e(4, 'Uno mal', 'A')];
+  const o = construirObras(l, { uniones: { 'a|uno mal': 'a|uno' } }); const u = o.get('a|uno');
+  assert.equal(u.n, 4); assert.equal(u.titulo, 'Uno'); assert.equal(o.get('b|dos').saltos, 1); assert.ok(!o.has('?|uno'));
+  const r = resumir(l, o); assert.equal(r.n, 4); assert.equal(r.racha, 3); assert.equal(r.canciones, 1);
+});
+await prueba('historial de Spotify, viejo y nuevo', () => {
+  const r = leerSpotify([{ ts: '2024-03-01T10:05:00Z', ms_played: 240000, master_metadata_track_name: 'X', master_metadata_album_artist_name: 'Y', master_metadata_album_album_name: 'Z' }, { ts: '2024-03-01T10:05:00Z', ms_played: 9e5, master_metadata_track_name: null, episode_name: 'pod' }, { endTime: '2024-03-01 10:05', msPlayed: 10000, trackName: 'X', artistName: 'Y' }]);
+  assert.equal(r.length, 2); assert.equal(r[0].t, Date.parse('2024-03-01T10:01:00Z')); assert.equal(r[1].s, 1);
+});
+await prueba('historial de YouTube en JSON y HTML', () => {
+  const j = [{ header: 'YouTube Music', title: 'Has visto La Camisa Negra', titleUrl: 'https://music.youtube.com/watch?v=a', subtitles: [{ name: 'Juanes - Topic' }], time: '2024-01-01T00:00:00Z' }, { header: 'YouTube', title: 'Watched Tutorial de Excel', titleUrl: 'https://www.youtube.com/watch?v=b', subtitles: [{ name: 'Profe' }], time: '2024-01-01T00:00:00Z' }];
+  const r = leerYouTube(j); assert.equal(r.length, 1); assert.equal(r[0].f, 'ytmusic'); assert.equal(r[0].ti, 'La Camisa Negra');
+  const h = '<div class="outer-cell mdl-cell"><p class="mdl-typography--title">YouTube<br></p><div class="content-cell mdl-typography--body-1">Has visto <a href="https://www.youtube.com/watch?v=a">Juanes - La Camisa Negra (Official Video)</a><br><a href="https://www.youtube.com/channel/x">JuanesVEVO</a><br>5 mar 2024, 3:04:05 p.\u00a0m. COT</div></div>';
+  const y = leerYouTube(leerYouTubeHtml(h)); assert.equal(y.length, 1); assert.equal(A(y[0].ti, y[0].ar, '', 'youtube').obra, 'juanes|la camisa negra');
+  assert.equal(new Date(fechaTakeout('Mar 5, 2024, 12:04:05 AM COT')).getHours(), 0); assert.equal(fechaTakeout('5 mar 2024, 15:04:05 COT'), new Date(2024, 2, 5, 15, 4, 5).getTime());
+});
+await prueba('Last.fm en CSV, con y sin encabezado', () => {
+  assert.equal(leerLastfm('uts,utc_time,artist,artist_mbid,album,album_mbid,track,track_mbid\n"1700000000","x","Los, Tales","","Al","","Ti ""q""",""')[0].ti, 'Ti "q"');
+  assert.equal(leerLastfm('Juanes,Mi Sangre,La Camisa Negra,05 Mar 2024 15:04')[0].t, Date.UTC(2024, 2, 5, 15, 4));
+});
+await prueba('lector de ZIP', async () => {
+  const nom = Buffer.from('a/StreamingHistory0.json'); const datos = deflateRawSync(Buffer.from('[1]'));
+  const loc = Buffer.alloc(30); loc.writeUInt32LE(0x04034b50, 0); loc.writeUInt16LE(8, 8); loc.writeUInt16LE(nom.length, 26);
+  const cen = Buffer.alloc(46); cen.writeUInt32LE(0x02014b50, 0); cen.writeUInt16LE(8, 10); cen.writeUInt32LE(datos.length, 20); cen.writeUInt16LE(nom.length, 28);
+  const fin = Buffer.alloc(22); fin.writeUInt32LE(0x06054b50, 0); fin.writeUInt16LE(1, 10); fin.writeUInt32LE(46 + nom.length, 12); fin.writeUInt32LE(30 + nom.length + datos.length, 16);
+  const z = await abrirZip(new Blob([loc, nom, datos, cen, nom, fin])); assert.equal(z[0].nombre, 'a/StreamingHistory0.json'); assert.equal(await z[0].texto(), '[1]');
+});
+await prueba('etiquetas ID3v2.3 con carátula', async () => {
+  const m = (id, c) => { const h = Buffer.alloc(10); h.write(id); h.writeUInt32BE(c.length, 4); return Buffer.concat([h, c]); };
+  const cuerpo = Buffer.concat([m('TIT2', Buffer.concat([Buffer.from([1, 0xff, 0xfe]), Buffer.from('Canción', 'utf16le')])), m('TPE1', Buffer.from('\x00Juanes', 'latin1')), m('APIC', Buffer.concat([Buffer.from('\x00image/png\x00\x03\x00', 'latin1'), Buffer.from([1, 2, 3])]))]);
+  const cab = Buffer.from([73, 68, 51, 3, 0, 0, 0, 0, cuerpo.length >> 7, cuerpo.length & 127]);
+  const r = await leerEtiquetas(new Blob([cab, cuerpo])); assert.equal(r.ti, 'Canción'); assert.equal(r.ar, 'Juanes'); assert.equal(r.arte.size, 3);
+});
+await prueba('MusicBrainz: original y recopilatorio', () => {
+  const rel = (t, date, prim, sec = []) => ({ title: t, status: 'Official', date, 'release-group': { id: t, title: t, 'primary-type': prim, 'secondary-types': sec } });
+  const c = leerMusicBrainz([{ recordings: [{ title: 'Billie Jean', length: 294000, 'artist-credit': [{ name: 'Michael Jackson' }], releases: [rel('Number Ones', '2003', 'Album', ['Compilation']), rel('Thriller', '1982-11-30', 'Album'), rel('Billie Jean', '1983-01-02', 'Single')] }, { title: 'Billie Jean', 'artist-credit': [{ name: 'Otro' }], releases: [rel('Z', '1970', 'Album')] }] }], 'michael jackson|billie jean');
+  assert.deepEqual([c.original.t, c.original.a, c.anio, c.ediciones.length], ['Thriller', 1982, 1982, 3]);
+  const q = [{ recordings: [{ title: 'X', 'artist-credit': [{ name: 'A' }], releases: [rel('Y', '2001', 'Album')] }] }];
+  assert.equal(leerMusicBrainz(q, 'a|x', new Map([['Y', 1975]])).anio, 1975);
+});
+await prueba('datos de Wikipedia', () => {
+  const r = separarDatos('Tema es una canción muy famosa.\n\n\n== Grabación ==\nEl bajo de Tema se grabó con tres sintetizadores distintos porque el productor insistió en ese sonido.\n\n== Referencias ==\nEl primer récord Guinness inspirado en Tema fue una polémica demanda que nadie esperaba ver aquí.', 'Tema');
+  assert.equal(r.sabido, 'Tema es una canción muy famosa.'); assert.equal(r.raros.length, 1); assert.equal(r.raros[0].s, 'Grabación');
+});
+await prueba('YouTube: qué es música', () => { assert.ok(pareceMusica('Juanes - La Camisa Negra', 'Juanes')); assert.ok(!pareceMusica('Cómo hacer pan - receta', 'Cocina')); });
+{
+  const ahora = new Date(2026, 11, 21, 20).getTime(); const D = 864e5; const E = (ti, hace, al = '') => ({ id: `${ti}${hace}`, t: ahora - hace * D, d: 200000, ti, ar: 'X', al, f: 'local', via: 'escucha' });
+  const lista = [...Array(24)].map((_, i) => E('Cerca', 1 + i)).concat([...Array(25)].map((_, i) => E('Hito', i)), [...Array(6)].map((_, i) => E('Vieja', 200 + i)), [E('Recuerdo', 365), E('Nueva', 2), E('Nueva', 1)]);
+  const obras = construirObras(lista); const r = resumir(lista, obras);
+  await prueba('comparar periodos', () => { const [a, b] = tramoAnterior('7', ahora); assert.equal(b, new Date(2026, 11, 15).getTime()); assert.equal(b - a, ahora - b); assert.equal(tramoAnterior('todo'), null); assert.equal(cambio(15, 10), 50); assert.equal(cambio(5, 0), null); });
+  await prueba('hitos y recuerdos', () => { const h = hitos(obras, ahora); assert.deepEqual(h.cerca.map((x) => [x.o.titulo, x.faltan]), [['Cerca', 1]]); assert.deepEqual(h.cumplidos.map((x) => x.o.titulo), ['Hito']); assert.equal(comoHoy(obras, ahora)[0].o.titulo, 'Recuerdo'); });
+  await prueba('mezclas', () => { assert.deepEqual(mezcla('olvidadas', obras, [], ahora), ['x|vieja']); assert.ok(mezcla('nuevas', obras, [], ahora).includes('x|nueva')); assert.deepEqual(mezcla('ineditas', obras, ['x|vieja', 'x|otra']), ['x|otra']); });
+  await prueba('colección, mes y Corte', () => {
+    const o = construirObras([E('Z', 1, 'Uno (Deluxe Edition)')]).get('x|z'); const c = coleccion(o, { ediciones: [{ t: 'Uno', a: 1990 }, { t: 'Dos', a: 2000 }] }); assert.deepEqual([c.oidas, c.lista.length], [1, 2]);
+    const m = mesDe(r.dias, 2026, 11); assert.equal(m.celdas.filter(Boolean).length, 31); assert.equal(m.celdas.findIndex(Boolean), 1); // 1-dic-2026 es martes
+    assert.equal(capitulos(r, obras, ahora - 30 * D).nuevas.length, 3);
+  });
+  await prueba('escuchas viejas de ListenBrainz no se duplican', () => {
+    const x = { via: 'lb', t: 1000200000, d: 0, dur: 200000 };
+    assert.ok(mismaEscucha({ via: 'escucha', t: 1000000000, d: 200000 }, x)); assert.ok(!mismaEscucha({ via: 'escucha', t: 990000000, d: 200000 }, x)); assert.ok(!mismaEscucha({ ...x }, x));
+  });
+}
+await prueba('búsqueda en MusicBrainz: una fila por canción, la más editada primero', () => {
+  const rec = (title, ar, score, n, f) => ({ title, score, 'artist-credit': [{ name: ar }], releases: new Array(n).fill({}), 'first-release-date': f });
+  const l = leerBusqueda({ recordings: [rec('Imagine (karaoke)', 'Otro', 100, 1), rec('Imagine', 'John Lennon', 100, 9, '1988'), rec('Imagine (Remastered 2010)', 'John Lennon', 97, 4, '1971-10-11'), { score: 100 }] });
+  assert.equal(l.filter((x) => x.ar === 'John Lennon').length, 1); assert.deepEqual([l[0].ar, l[0].a, l[0].discos], ['John Lennon', 1971, 13]);
+});
+await prueba('estéticas: dibujos estables y distintos; la cambiante sigue al artista', () => {
+  const vistos = new Set(); for (const e of Object.keys(ESTETICAS)) for (const k of ['a|uno', 'a|dos', 'b|tres', '?|<', '|']) { const x = caratula(k, e); assert.equal(x.replace(/ct\d+/g, ''), caratula(k, e).replace(/ct\d+/g, '')); assert.ok(!/NaN|undefined/.test(x), `${e} ${k}`); assert.ok(x.length < 9000, `${e} pesa ${x.length}`); vistos.add(x); assert.equal(coloresDe(k, e).length, 5); }
+  assert.equal(vistos.size, 20); S.ajustes.estetica = 'cambia'; assert.equal(esteticaDe('a|uno'), esteticaDe('a|dos')); assert.equal(new Set([...'abcdefghijklmnop'].map((x) => esteticaDe(`${x}|z`))).size, 4); S.ajustes.estetica = 'vineta'; assert.equal(esteticaDe('a|uno'), 'vineta');
+  assert.deepEqual(limpiarAjustes({ spotifyId: 'x', lb: { u: 'y' }, azar: true }), { azar: true });
+});
+await prueba('pulso: encuentra los golpes graves y no confunde los agudos', () => {
+  const hz = 11025; const x = new Float32Array(hz * 4); for (let i = 0; i < x.length; i++) { const t = i / hz; const enGolpe = t % 0.5; x[i] = Math.sin(2 * Math.PI * 60 * t) * Math.exp(-enGolpe * 18) + 0.1 * Math.sin(2 * Math.PI * 4000 * t) * (t > 2 ? 1 : 0); }
+  const p = medir(x, hz); assert.equal(p.n, 80); assert.ok(p.golpes.length >= 6 && p.golpes.length <= 8); for (let i = 1; i < p.golpes.length; i++) assert.ok(Math.abs(p.golpes[i] - p.golpes[i - 1] - 10) <= 1);
+  assert.ok(p.a[65] > 200 && p.a[25] < 60); assert.deepEqual(nivelEn(p, 9e9), { g: 0, a: 0 }); assert.equal(medir(new Float32Array(hz), hz).golpes.length, 0);
+});
+await prueba('escenas: la placa es cero en su diagonal y todos los modos vibran', () => { for (const [a, b] of MODOS) { assert.ok(Math.abs(placa(0.37, 0.37, a, b)) < 1e-9); assert.ok(Math.abs(placa(0.1, 0.83, a, b)) + Math.abs(placa(0, 0.5, a, b)) > 0.01); } });
+await prueba('clave: los intervalos suman 24 y exige datos suficientes', () => {
+  const h = new Array(24).fill(1); h[7] = 20; h[12] = 15; h[18] = 30; const k = claveDe(h); assert.deepEqual(k.golpes, [7, 12, 18]); assert.deepEqual(k.intervalos, [5, 6, 13]); assert.equal(claveDe(new Array(24).fill(0)), null);
+  const pocas = new Array(24).fill(0); pocas[8] = 40; assert.equal(claveDe(pocas), null);
+});
+await prueba('actos: el mismo día da el mismo acto y respeta lo que pide', () => {
+  const ahora = Date.now(); const o = (k, n, dias, v = 1) => [k, { k, titulo: k, n, ultima: ahora - dias * 864e5, versiones: new Array(v).fill({}) }]; const obras = new Map([o('a', 9, 1, 2), o('b', 5, 100), o('c', 2, 3)]);
+  assert.deepEqual(actoDe(20261221, obras, ahora), actoDe(20261221, obras, ahora)); assert.equal(actoDe(1, new Map()), null); const ids = new Set(); for (let d = 0; d < 400; d++) { const x = actoDe(d, obras, ahora); ids.add(x.a.id); if (x.a.pide === 'olvidada') assert.equal(x.o.k, 'b'); if (x.a.pide === 'versiones') assert.equal(x.o.k, 'a'); }
+  assert.equal(ids.size, ACTOS.length); assert.equal(new Set(ACTOS.map((a) => a.id)).size, ACTOS.length); for (const a of ACTOS) assert.equal(a.d.split('%s').length, 2);
+});
+await prueba('letras: tiempos, repeticiones, corrida y vuelta a .lrc', async () => {
+  const { leerLrc, escribirLrc, lineaEn } = await import('../web/js/letra.js');
+  const l = leerLrc('\ufeff[ti:Una]\r\n[offset:500]\r\n[00:10.50][01:00.5]coro <00:11.00>propio\r\n[00:02]entrada\r\n'); assert.ok(l.conTiempo); assert.deepEqual(l.lineas, [{ t: 1500, x: 'entrada' }, { t: 10000, x: 'coro propio' }, { t: 60000, x: 'coro propio' }]);
+  assert.deepEqual(leerLrc(escribirLrc(l.lineas)).lineas, l.lineas); assert.equal(lineaEn(l.lineas, 0), -1); assert.equal(lineaEn(l.lineas, 10000), 1); assert.equal(lineaEn(l.lineas, 9e9), 2);
+  const s = leerLrc('\n[Coro]\nuna línea\n\notra\n'); assert.ok(!s.conTiempo); assert.equal(s.lineas.length, 4);
+});
+await prueba('sonido: ReplayGain en texto simple o UTF-16 y volumen medio sin silencios', async () => {
+  const { gananciaAnotada, volumenMedio, ajusteDe } = await import('../web/js/sonido.js'); const t = new TextEncoder();
+  assert.equal(gananciaAnotada(t.encode('..REPLAYGAIN_TRACK_GAIN=-7.25 dB')), -7.25); assert.equal(gananciaAnotada(Uint8Array.from([...'replaygain_track_gain'].flatMap((c) => [c.charCodeAt(0), 0]).concat([0, 0, 0xff, 0xfe], [...'+2.10 dB'].flatMap((c) => [c.charCodeAt(0), 0])))), 2.1); assert.equal(gananciaAnotada(t.encode('nada')), null);
+  const x = new Float32Array(44100); for (let i = 0; i < 22050; i++) x[i] = 0.5 * Math.sin(i / 5); assert.ok(Math.abs(volumenMedio(x, 11025) - -9.03) < 0.6); assert.equal(volumenMedio(new Float32Array(9000), 11025), null); assert.equal(ajusteDe(4), 0); assert.equal(ajusteDe(-40), -15);
+});
+await prueba('cara a cara: encaja dos versiones con otro tempo y otro comienzo, y reconoce las que no son', () => {
+  globalThis.File = class { constructor(x) { this.b = x[0]; } }; const leer = (f, corre = 0) => { const w = new Int16Array(f.archivo.b.slice(44)); const x = new Float32Array(w.length + corre); for (let i = 0; i < w.length; i++) x[i + corre] = w[i] / 32768; return x; };
+  const a = medir(leer(componer(false)), 22050); const b = medir(leer(componer(true), 22050 * 4), 22050); const m = alinear(a, b);
+  assert.ok(m.seguro); assert.ok(Math.abs(m.r - 100 / 92) < 0.002, `r ${m.r}`); assert.ok(Math.abs(m.d - 4) < 0.15, `d ${m.d}`);
+  let h = 7; const az = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) + 1 >>> 0; return h / 4294967296; }; const otra = { n: 1400, g: Uint8Array.from({ length: 1400 }, () => az() * 255), a: Uint8Array.from({ length: 1400 }, () => az() * 255) }; assert.equal(alinear(a, otra).seguro, false);
+});
+await prueba('trivia: la base abre y cada pregunta tiene cuatro opciones distintas y una sola buena', async () => {
+  const { readFileSync } = await import('node:fs'); const { abrirBase, preguntaCultura, preguntaSaber, azarDe, armarRonda, fichaDe, datosDe, gusta } = await import('../web/js/cultura.js'); const { SABER } = await import('../web/js/saber.js');
+  const b = abrirBase(JSON.parse(readFileSync(new URL('../web/base.json', import.meta.url), 'utf8'))); assert.ok(b.canciones.length > 1500); const vale = (p) => { assert.equal(p.ops.length, 4, p.id); assert.equal(new Set(p.ops.map((x) => x.toLowerCase())).size, 4, `${p.id}: ${p.ops}`); assert.ok(p.bien >= 0 && p.bien < 4 && p.sabido, p.id); assert.ok(!/undefined|null|NaN/.test(JSON.stringify([p.q, p.ops, p.sabido, p.raro])), p.id); };
+  const az = azarDe('x'); const tipos = new Set(); const suyas = gusta(b, new Map([['shakira|estoy aqui', { k: 'shakira|estoy aqui' }]])); assert.ok(suyas.length > 20);
+  for (let i = 0; i < 1500; i++) { const p = preguntaCultura(b, az, { nivel: 1 + (i % 20), suyas }); if (p) { vale(p); tipos.add(p.id.split(':')[0]); } } assert.equal(tipos.size, 8);
+  assert.equal(new Set(SABER.map((x) => x[0])).size, SABER.length); for (const x of SABER) { assert.equal(x.length, 5); vale(preguntaSaber(az, x)); }
+  const s = fichaDe(b, analizar({ ti: 'My Way', ar: 'Frank Sinatra' }).obra); assert.equal(s.anio, 1969); assert.ok(datosDe(b, s).some((x) => x.includes("Comme d'habitude")));
+  const r = armarRonda([() => preguntaSaber(az)], 7); assert.equal(new Set(r.map((p) => p.id)).size, 7); assert.equal(armarRonda([() => null], 7).length, 0);
+  assert.equal(abrirBase({ formato: 2 }), null); const uno = azarDe('reto1'); const dos = azarDe('reto1'); assert.deepEqual([uno(), uno()], [dos(), dos()]);
+});
+await prueba('trivia: las preguntas de tu música dicen la verdad', async () => {
+  const { preguntaTuya, preguntasDe, azarDe } = await import('../web/js/cultura.js'); const l = []; const hoy = Date.now(); for (let c = 0; c < 12; c++) for (let i = 0; i < 4 + c * 5; i++) l.push({ id: `${c}:${i}`, t: hoy - (c * 9 + 20) * 864e5 - i * 36e5 * 24, d: 2e5, ti: `Canción ${c}${i % 3 ? '' : ' (En Vivo)'}`, ar: `Grupo ${c}`, f: 'local' });
+  const obras = [...construirObras(l).values()].sort((a, b) => b.n - a.n); const az = azarDe('y'); const tipos = new Set(); let cuantas = 0; const de = (t) => obras.find((o) => t.startsWith(`${o.titulo}, de `));
+  for (let i = 0; i < 600; i++) { const p = preguntaTuya(obras, az); if (!p) continue; cuantas++; const [t, k] = [p.id.split(':')[0], p.id]; tipos.add(t); assert.equal(new Set(p.ops).size, 4, k); const os = p.ops.map(de); if (t === 'mas') assert.equal(os[p.bien].n, Math.max(...os.map((o) => o.n))); if (t === 'antes') assert.equal(os[p.bien].primera, Math.min(...os.map((o) => o.primera))); if (t === 'olvido') assert.equal(os[p.bien].ultima, Math.min(...os.map((o) => o.ultima))); if (t === 'veces') assert.ok(p.ops.map(Number).every((x, j, m) => !j || x > m[j - 1])); }
+  assert.ok(cuantas > 300 && tipos.size >= 6, [...tipos].join()); assert.ok(preguntasDe(obras[0].k, obras, null, az).length >= 1); assert.equal(preguntaTuya(obras.slice(0, 3), az), null);
+});
+console.log(`${n} pruebas bien${process.exitCode ? ', con fallas' : ''}`);

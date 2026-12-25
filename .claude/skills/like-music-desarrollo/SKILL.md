@@ -1,0 +1,76 @@
+---
+name: like-music-desarrollo
+description: Trabajar en Like Music (repositorio Like-Music), el reproductor y contador de música para Android y web que junta todas las versiones de una canción. Cubre el mapa del código, cómo se reconoce una obra y su versión, el conteo de escuchas, los puentes con Spotify, YouTube y otras apps, el guardado y la APK. Úsala al cambiar cualquier parte de Like Music, o al necesitar en otro proyecto reconocer canciones por título, contar escuchas o leer lo que suena en Android.
+---
+# Like Music: cómo trabajar
+
+**Comprobar:** `npm run construir && npm run prueba` (1 segundo). El constructor falla si un archivo importa un nombre que no existe, si hay nombres repetidos o un error de sintaxis.
+
+## Mapa
+| Archivo | Qué hace |
+|---|---|
+| `web/js/identidad.js` | `analizar()` → obra (`artista\|titulo`) y versión; `afinar()` con el catálogo; `describir()` arma la frase |
+| `web/js/metricas.js` | Funciones puras: `cuenta()`, `construirObras()`, `resumir()`, `hallazgos()` |
+| `web/js/historia.js` | Funciones puras del tiempo: `tramoAnterior()`, `hitos()`, `comoHoy()`, `mezcla()`, `coleccion()`, `capitulos()` y `ROCAS` del Corte |
+| `web/js/estado.js` · `almacen.js` | Estado único y IndexedDB; `agregarEscuchas()` evita repetidas |
+| `web/js/catalogo.js` | MusicBrainz (una consulta por segundo) y Wikipedia |
+| `web/js/importar.js` · `etiquetas.js` | Historiales y ZIP · etiquetas de los audios |
+| `web/js/reproductor.js` | Cola y controles; `<audio>` en web, servicio nativo en Android |
+| `web/js/puentes.js` | Servicios que se abren, YouTube y eventos nativos. **No** volver a conectar la API de Spotify: prohíbe anuncios, trivia y estadísticas |
+| `web/js/relatos.js` | Pantallas: Corte, calendario, día y mezcla |
+| `web/js/sonido.js` | Ecualizador y volumen parejo en la web; `gananciaAnotada()` y `volumenMedio()` puras. En Android los hacen `ServicioMusica` y `Volumen.java` con la misma regla |
+| `web/js/letra.js` | Letras propias: `leerLrc()`, `escribirLrc()`, `lineaEn()` puras; se guardan por versión en `varios/letras` |
+| `web/js/esteticas.js` | Estéticas: colores y carátulas. La forma de las piezas, en `estilos.css` por `data-e` |
+| `web/js/acogida.js` · `privacidad.js` | Bienvenida, escoger estética y pantalla de datos · texto único de privacidad, también para `privacidad.html` |
+| `web/js/cultura.js` · `saber.js` · `trivia.js` | Preguntas (puras, con azar por semilla) · las escritas a mano · rondas, guardado y pantallas |
+| `tools/base.mjs` → `web/base.json` | La base de canciones, de Wikidata (CC0). No se edita a mano |
+| `web/js/vistas.js` · `arte.js` · `app.js` | HTML · gráfica · rutas y acciones (`data-a`) |
+| `android/…/EscuchaExterna.java` | Mide lo que suena en otras apps |
+| `android/…/ServicioMusica.java` | Música en segundo plano |
+| `android/…/Registro.java` | Escuchas pendientes hasta que la web las confirma |
+
+## Reglas que no se rompen
+1. **Se guarda lo que dijo la fuente** (`ti`, `ar`, `al`, `f`), nunca la conclusión. Así, mejorar `analizar()` mejora también las escuchas viejas.
+2. **Una escucha:** `{id, t: inicio, d: ms escuchados, dur, ti, ar, al, f: fuente, via, s: 1 si fue salto}`. No cambiar campos sin migrar.
+3. Una marca nueva («en vivo», «remix»…) va en `REGLAS`, **en orden de prioridad**, con un caso en `pruebas/unidad.mjs` y otro que parezca marca y no lo sea («Live Forever»).
+4. Todo texto que venga de afuera pasa por `esc()`.
+5. MusicBrainz: una consulta por segundo, siempre por `enFila()`. El año sale de `release-group`, no de la grabación.
+6. El color de una versión es de su **familia** y va con su nombre. La paleta está validada para daltonismo en claro y oscuro: no cambiar un tono sin correr `node tools/paleta.mjs`.
+7. En Android el puente `LMAndroid` exige una clave que solo conoce la página propia. Una orden que haga sonar música va por `iniciar()`.
+8. Un solo HTML sin librerías; Java sin AndroidX; mínimo Android 7.
+
+9. Un camino nuevo de escuchas lleva su propio `via`; `mismaEscucha()` evita contar dos veces la misma.
+10. Un archivo nuevo de `web/js/` se agrega a `ORDEN` en `tools/construir.mjs`.
+
+## Diseño (1.2, pedido del autor: minimalista, intuitivo, neón, complementarios, amable con la vista)
+- **Cifras de capas** (`cifraCapas()` en `arte.js`): dígitos dibujados por nosotros; cada capa de color es una familia de versión, con la original abajo. Son el sello de la app: una por pantalla.
+- **Color:** fondo índigo profundo, nunca negro puro. Aguamarina (`--accion`) es lo que se toca; coral (`--contra`) es su complementario, para el acento y lo que baja. El reproductor y la barra toman `tonoDe(canción)`.
+- **El brillo** solo va en la cifra principal y en el botón de reproducir. Sin degradados, sin sombras decorativas, sin líneas entre filas.
+- Al cambiar un color: `node tools/paleta.mjs` (contraste y daltonismo) debe pasar en claro y oscuro.
+
+## Estéticas (1.6)
+- Lo de «Diseño» vale para Neón. Para sumar una estética: ficha en `ESTETICAS`, juegos de cinco colores en `COLORES` (el primero el más oscuro, los dos últimos los más vivos), función en `DIBUJOS`, y en `estilos.css` sus dos bloques `[data-e=x]` y `.oscuro[data-e=x]`. Agregarla también en `tools/paleta.mjs`, que debe pasar.
+- La estética cambia letra, forma y dibujo; nunca el orden, los tamaños de toque ni el significado de un color.
+- El contorno de las cifras es un filtro (`--brillo`); en las tarjetas lo repite `--contorno` (color, grosor, corrido en x y en y).
+- `esteticaDe(semilla)` decide; en «Cambiante» manda el artista. `vestir()` en `app.js` la aplica.
+- Si la app empieza a enviar o guardar algo nuevo, se cambia `privacidad.js` en la misma versión.
+
+## Trivia y base (1.7)
+- Una pregunta es `{id, q, ops, bien, sabido, raro}` y sale de una función que devuelve `null` si no puede hacerla bien. Ante la duda, `null`: una pregunta falsa cuesta más que una que falta.
+- Para sumar un tipo: función en `DE_BASE` o `DE_TUYA` de `cultura.js` y su nombre en `PESO`. Para sumar cultura: fila en `saber.js`, con la correcta de primera y un dato poco conocido comprobado.
+- La fecha de la base es de la canción, no de la grabación (`cuadra()`); `claro()` deja fuera raíces dudosas.
+- Solo las preguntas sin `k` (las que no dependen de tus escuchas) vuelven como repaso y mueven el nivel.
+- `ajustes.trivia` viaja en la copia (`unirTrivia()`).
+
+## Arte y escucha (1.3)
+- `pulso.js` mide graves, agudos y golpes del archivo real cada 50 ms. En Android el archivo llega por `/sonido/<id>` (`MainActivity.sonido`).
+- `escenas.js`: cada escena es una función `hacer…(o)` que devuelve `pintar(c, w, h, t)` y, si se toca, `toque(...)`. Para sumar una: su ficha en `ESCENAS`, su función en `HACER` y nada más. No repintar la vista mientras el lienzo vive (`pintarEscena` en `app.js`).
+- `galeria.js`: obras de tus escuchas; la misma función pinta la pantalla y el cartel. `actos.js`: textos propios con un solo `%s` (la canción).
+- Regla: lo que se ve tiene causa (el archivo o tus escuchas) y dice de dónde viene. Referencias: `docs/INVESTIGACION-ARTISTICA.md`.
+- `ejemplo.js`: pieza original y nombres inventados; sus ids empiezan por `ej:`. Nunca poner música ni artistas reales.
+- Página de muestra: `node tools/construir.mjs && node tools/enlace.mjs`.
+
+## Cara a cara, museo y recuerdos (1.4)
+- `versus.js`: `alinear(p, q)` da `t2 = t1 · r + d`; si el parecido es bajo devuelve `seguro: false` y se cambia en el mismo segundo. Solo suena una versión a la vez. No suma escuchas.
+- A ciegas no puede haber pistas: ni nombre, ni duración, ni el lado que ya sonaba.
+- `ajustes.notas`, `ajustes.duelos` y `ajustes.actos` viajan en la copia: si se agrega otro campo así, sumarlo en `abrirCopia`.

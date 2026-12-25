@@ -1,0 +1,96 @@
+// Estado único de la aplicación. Las vistas lo leen; app.js lo cambia y repinta.
+import { db } from './almacen.js';
+import { analizar } from './identidad.js';
+import { construirObras, desdePeriodo, resumir, seguirUnion } from './metricas.js';
+import { claveDia } from './base.js';
+import { tramoAnterior } from './historia.js';
+
+export const AJUSTES_BASE = { tema: 'propia', estetica: 'vineta', fotos: true, visto: 0, estilo: 3, periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, notas: {}, duelos: {}, eq: { si: false, g: [0, 0, 0, 0, 0] }, parejo: false, repetir: 'no', azar: false, acto: null, actos: {}, trivia: null, ejemplo: false };
+export const S = { escuchas: [], pistas: [], catalogo: {}, ajustes: { ...AJUSTES_BASE }, externa: null, permisos: {}, busqueda: '', filtroBib: 'canciones' };
+
+/** La primera 1.4.0 guardaba cada voto suelto; ahora es un marcador por versión. */
+export const votosAlDia = (d) => Object.fromEntries(Object.entries(d || {}).map(([k, l]) => { if (!Array.isArray(l)) return [k, l]; const m = {}; for (const x of l) if (x?.version) { m[x.version] ||= { t: String(x.gana), n: 0 }; m[x.version].n++; } return [k, m]; }));
+/** Hasta la 1.5 había conexión con Spotify y ListenBrainz: sus datos se quitan, también al abrir una copia vieja. */
+export function limpiarAjustes(a) { delete a.spotifyId; delete a.lb; return a; }
+export async function cargarEstado() {
+  const [escuchas, pistas, catalogo, ajustes] = await Promise.all([db.todas('escuchas'), db.todas('pistas'), db.todas('catalogo'), db.leer('varios', 'ajustes')]);
+  S.escuchas = escuchas.sort((a, b) => a.t - b.t);
+  S.pistas = pistas;
+  S.catalogo = Object.fromEntries(catalogo.map((c) => [c.k, c]));
+  S.ajustes = limpiarAjustes({ ...AJUSTES_BASE, ...(ajustes || {}) });
+  S.ajustes.duelos = votosAlDia(S.ajustes.duelos);
+  if (window.LM_ENLACE) S.ajustes.enLinea = false;
+  // Desde la 1.6 la luz la pone la estética. «Oscuro» era lo que venía puesto; quien escogió claro o el sistema lo conserva.
+  if (ajustes && !(ajustes.estilo >= 3)) { if (S.ajustes.tema === 'oscuro' || !ajustes.estilo) S.ajustes.tema = 'propia'; S.ajustes.estilo = 3; await guardarAjustes(); }
+}
+export const guardarAjustes = () => db.guardar('varios', S.ajustes, 'ajustes');
+
+let memo = {};
+let version = 0;
+export const invalidar = () => { version++; };
+/** Obras y resumen del periodo, con memoria para no recalcular en cada repintado. */
+export function datos(periodo = S.ajustes.periodo) {
+  // El día entra en el sello: pasada la medianoche, «7 días» ya es otro tramo.
+  const sello = `${version}|${S.escuchas.length}|${claveDia(Date.now())}`;
+  if (memo.sello !== sello) memo = { sello };
+  if (!memo[periodo]) {
+    const desde = desdePeriodo(periodo);
+    const lista = desde ? S.escuchas.filter((e) => e.t >= desde) : S.escuchas;
+    const obras = construirObras(lista, { catalogo: S.catalogo, uniones: S.ajustes.uniones });
+    memo[periodo] = { obras, resumen: resumir(lista, obras, S.catalogo) };
+  }
+  return memo[periodo];
+}
+/** Totales del tramo anterior, o null si la historia no alcanza a cubrirlo entero. */
+export function resumenAnterior() {
+  const p = S.ajustes.periodo; datos(p); const k = `antes-${p}`;
+  if (memo[k] === undefined) {
+    const t = tramoAnterior(p); memo[k] = null;
+    if (t && S.escuchas[0]?.t <= t[0]) { const l = S.escuchas.filter((e) => e.t >= t[0] && e.t < t[1]); const r = { n: 0, ms: 0 }; const cs = new Set(); for (const e of l) { r.ms += e.d || 0; if (!e.s) { r.n++; cs.add(obraDe(e)); } } r.canciones = cs.size; if (r.n) memo[k] = r; }
+  }
+  return memo[k];
+}
+let memoTodo = { sello: '' };
+export function todasLasObras() {
+  const sello = `${version}|${S.escuchas.length}`;
+  if (memoTodo.sello !== sello) memoTodo = { sello, obras: construirObras(S.escuchas, { catalogo: S.catalogo, uniones: S.ajustes.uniones }) };
+  return memoTodo.obras;
+}
+export const obraDe = (e) => {
+  const k = seguirUnion(analizar(e).obra, S.ajustes.uniones);
+  if (k[0] !== '?' || todasLasObras().has(k)) return k;
+  for (const o of todasLasObras().keys()) if (o.endsWith(k.slice(1))) return o;
+  return k;
+};
+const comoEscucha = (p) => ({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' });
+export const pistasDe = (k) => S.pistas.filter((p) => obraDe(comoEscucha(p)) === k);
+export const obraDePista = (p) => obraDe(comoEscucha(p));
+
+/** La misma escucha contada por dos caminos. ListenBrainz a veces anota la hora en que terminó, no en la que empezó. */
+export function mismaEscucha(a, b) {
+  if (a.via === b.via) return false;
+  const cerca = (x, y) => Math.abs(x - y) < 90000; if (cerca(a.t, b.t)) return true;
+  return (a.via === 'lb' && cerca(b.t + (b.d || b.dur || 0), a.t)) || (b.via === 'lb' && cerca(a.t + (a.d || a.dur || 0), b.t));
+}
+/** Añade escuchas sin repetir. Una misma escucha puede llegar por el celular y por el historial importado. */
+let fila = Promise.resolve();
+export function agregarEscuchas(nuevas) { const p = fila.then(() => sumarEscuchas(nuevas)); fila = p.catch(() => {}); return p; }
+async function sumarEscuchas(nuevas) {
+  const ids = new Set(S.escuchas.map((e) => e.id));
+  const momentos = new Map();
+  for (const e of S.escuchas) { const k = analizar(e).obra.split('|')[1]; let l = momentos.get(k); if (!l) momentos.set(k, l = []); l.push(e); }
+  const entran = [];
+  for (const e of nuevas) {
+    if (ids.has(e.id)) continue;
+    const k = analizar(e).obra.split('|')[1];
+    const cerca = (momentos.get(k) || []).some((x) => mismaEscucha(x, e));
+    if (cerca) continue;
+    ids.add(e.id); entran.push(e);
+  }
+  if (entran.length) {
+    await db.guardarVarias('escuchas', entran);
+    S.escuchas = S.escuchas.concat(entran).sort((a, b) => a.t - b.t);
+    invalidar();
+  }
+  return { entran: entran.length, repetidas: nuevas.length - entran.length };
+}

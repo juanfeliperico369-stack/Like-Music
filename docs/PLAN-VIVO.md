@@ -1,0 +1,89 @@
+# Plan vivo · Like Music
+Estados: ✅ Completado · 🔄 En proceso · ⏳ No completado. El plan cambia: se vuelve atrás a pulir y entran ideas nuevas.
+
+## Pedidos del autor (21-dic-2026)
+| Pedido | Estado | Dónde quedó |
+|---|---|---|
+| Reproductor para Android y web con archivos locales | ✅ (falta probar en celular real) | `ServicioMusica.java`, `reproductor.js` |
+| Puente con Spotify, YouTube y otras | ✅ (falta probar en celular real) | `EscuchaExterna.java`, `puentes.js` |
+| Estadísticas de lo que se escucha en cualquier lado | ✅ | `metricas.js`, pantalla Métricas |
+| Reconocer canciones por el título, y su versión | ✅ | `identidad.js` |
+| Todas las versiones en una sola canción | ✅ | `identidad.js` + unión manual |
+| «Escuchaste X 125 veces. La versión que más…» | ✅ | Inicio, ficha y tarjeta para compartir |
+| Datos curiosos en ⓘ | ✅ | `catalogo.js`: «Lo que casi todos saben» y «Lo poco conocido» |
+| Muchas más métricas | 🔄 | 1.0: hora, día, época, artistas, fuentes, versiones, racha. 1.1: comparar periodos, calendario, diario, hitos, recuerdos, el Corte |
+| Lluvia de ideas y expandir la visión | ✅ | «Visión» y «Banco de ideas», abajo |
+| Seguir mejorando el proyecto (1.1.0) | ✅ (falta probar en celular real) | `historia.js`, `relatos.js`, ListenBrainz en `puentes.js` |
+| Documentos, relevo, skill compartida | ✅ | `docs/`, `.claude/skills/` y repositorios hermanos |
+| Página web pública | ⏳ | Falta activar Pages (`docs/PUBLICAR.md`) |
+
+| Mejorar los diseños: minimalista, intuitivo, neón, colores complementarios y amables con la vista | ✅ (1.2.0) | `estilos.css`, `arte.js`, `tools/paleta.mjs` |
+| Propuestas artísticas a partir de una investigación sobre la música | ✅ (1.3.0) | `docs/INVESTIGACION-ARTISTICA.md`, `escenas.js`, `galeria.js`, `actos.js` |
+| Trabajar junto con la otra IA | ✅ (1.4.0) | `docs/COORDINACION.md`: reparto y reglas |
+| Una APK y un enlace web que funcione | ✅ APK de prueba y página de muestra · ⏳ web pública (falta el PR a `main` y activar Pages) | `tools/enlace.mjs` |
+
+## Pedidos del autor (25-dic-2026)
+El detalle, las reglas de cada plataforma y la simulación están en `docs/VISION-Y-NEGOCIO.md`.
+| Pedido | Estado | Qué se hará |
+|---|---|---|
+| Organizar las ideas, plan de negocio, ganancias, valor y visión | ✅ | `docs/VISION-Y-NEGOCIO.md`, `tools/simular-negocio.mjs` |
+| Sin ListenBrainz; base de datos propia que se actualiza sola | ✅ 1.7.0 (la renovación semanal arranca al unir el PR y activar Pages) | `tools/base.mjs` → `web/base.json`: 3.778 canciones de Wikidata, 1.646 en español |
+| Trivia de música, también de la canción que suena | ✅ 1.7.0 (falta probar en celular real) | `cultura.js`, `saber.js`, `trivia.js`. No usa nada de la API de Spotify, que lo prohíbe |
+| Cuenta con el progreso guardado | ⏳ 1.8 | Carpeta oculta del Google Drive de cada persona |
+| Escuchar en cualquier servicio desde la app | ⏳ 1.8 | «Abrir y contar». No se incrustan sus páginas |
+| «Shazam» y lista de deseos | ⏳ 1.9 | Archivos con AcoustID; micrófono con ShazamKit o AudD |
+| Leer resúmenes tipo Wrapped | ⏳ 1.9 | Texto de la captura, leído en el celular; totales aparte |
+| Conocerse: psicología, astros, filosofía | ⏳ 1.10 | Espejo, no diagnóstico; no sale del equipo ni sirve para anuncios |
+| Gratis con anuncios | ⏳ 2.0 | Nunca entre canciones |
+| Android, iPhone, Windows, Mac, Linux y web | ⏳ 2.0 y 2.1 | Android y web primero |
+
+| Retirar la conexión directa con Spotify | ✅ 1.6.0 (aceptado el 25-dic) | Queda el archivo de historial, abrir la app y el oído de Android |
+| Pago opcional de 3 dólares por quitar los anuncios | ✅ aceptado · ⏳ se construye en la 2.0 | Una vez, sin suscripción. Pide las cuentas del autor en Google Play |
+| Adoptar diferentes estéticas: novela gráfica o cómic, ruda y cambiante, inspirada en la música y artes parientes | ✅ 1.6.0 | `esteticas.js`: Viñeta, Neón, Cartel, Vitral y Cambiante |
+
+Los 10 idiomas y el documento de historia del mismo mensaje son de HILVANA (`Trivia-H`). La estética también aplica aquí, según aclaró el autor el 25-dic.
+
+## Visión
+Like Music no compite por reproducir más canciones: es **la memoria musical de una persona**, sin importar dónde escuche. Cuatro pilares:
+1. **Una sola cuenta.** Todo lo que suena, de cualquier app, sin repetir.
+2. **La canción completa.** Una obra y todas sus caras: cuáles conoces, cuál prefieres, cuáles te faltan.
+3. **Tu historia.** No solo cuánto: cuándo, con qué ánimo de vida, qué olvidaste y qué volvió.
+4. **Escuchar también es crear.** La música se interpreta: se toca con arena, luz y formas; tus escuchas se vuelven obra y cada día propone una manera nueva de oír.
+
+## Fases
+1. **La base (1.0.0).** ✅
+2. **Tu historia (1.1.0).** ✅ El Corte, calendario y diario por día, comparar con el periodo anterior, hitos, «un día como hoy», mezclas que se arman solas, colección de ediciones, ListenBrainz.
+3. **Diseño neón (1.2.0).** ✅ Cifras de capas, discos neón, reproductor inmersivo, pantallas más simples.
+4. **Arte y escucha (1.3.0).** ✅ Cuatro escenas (Arena, Partitura, Picó, Luz), Galería (tu partitura y tu clave), Actos de escucha, pulso medido del archivo real y un ejemplo para probar sin datos.
+5. **Cara a cara (1.4.0).** ✅ Dos versiones que cambian en el mismo punto, encajadas por el sonido aunque tengan otro tempo, al mismo volumen y con modo a ciegas. Museo del año y Recuerdos.
+6. **Mejor música (1.5.0).** ✅ (falta probar en celular real) Sin pausas entre canciones, ecualizador de cinco bandas, volumen parejo, letras propias (`.lrc`, dentro del archivo o pegadas) con marcado de tiempos a mano, cola editable y widget de Android.
+7. **Ordenar y vestir (1.6.0).** ✅ (falta probar en celular real) Fuera la conexión con Spotify, ListenBrainz y las carátulas de iTunes; bienvenida que se toca; pantalla y página de privacidad; borrar todo; Android 16; y cuatro estéticas más la cambiante.
+8. **Cultura (1.7.0).** ✅ (falta probar en celular real) Base propia dentro de la app; reto diario de siete preguntas; rondas de Cultura, Tu música, De oído y Lo que suena; cada respuesta enseña lo que se sabe y lo poco conocido; las falladas vuelven; nivel que se ajusta solo.
+   Ideas para volver: más vallenato, salsa y champeta escritos a mano; mano a mano entre dos personas; árbol de una canción.
+9. **Tu cuenta (1.8).** ⏳ Google Drive, celular y web al día, «Abrir y contar».
+10. **Reconocer (1.9).** ⏳ Archivos, micrófono, lista de deseos, lectura de resúmenes.
+11. **El espejo (1.10).** ⏳ Hábitos, etapas, psicología y juego de los astros.
+12. **Lanzamiento (2.0).** ⏳ Auditoría completa, anuncios, idiomas, Google Play y web pública. Después, computador y iPhone.
+
+## Banco de ideas (sin compromiso; el autor escoge)
+| Idea | Por qué | Esfuerzo |
+|---|---|---|
+| Árbol de una canción: samples, covers y quién la versionó (MusicBrainz) | Lleva la ⓘ a otro nivel | Medio |
+| Etapas: detecta épocas de tu vida musical y les pone nombre | Convierte años de datos en un relato | Medio |
+| Widget: hoy, racha e hito más cercano | Presencia diaria | Bajo |
+| Corte entre dos personas: comparan archivos, sin servidor | Social sin ceder datos | Medio |
+| Aviso de lanzamientos de tus artistas (MusicBrainz) | Utilidad semanal | Bajo |
+| Disco de hueso: grabar una nota de voz sobre una canción, como los discos en radiografías | Memoria íntima, objeto único | Medio |
+| Cadáver exquisito: varias personas pintan la misma canción por turnos y se arma una sola pieza | Arte colectivo sin servidor, por archivo | Medio |
+| Concierto de sala: la Escena en el televisor y el celular como instrumento | Performance en vivo | Alto |
+| Limpieza de biblioteca: duplicados y etiquetas malas | Ordena los archivos locales | Medio |
+| Modo carro: botones enormes | Uso real en la calle | Bajo |
+| Conciertos: marcar a cuáles fuiste | Otra capa de la historia | Bajo |
+
+## Preguntas para el autor (con lo que se decidió mientras tanto)
+- ¿El nombre definitivo es Like Music? Se usa ese; el identificador de Android es `com.likemusic.app` y **no se puede cambiar** después de publicar sin perder datos.
+- ¿Una escucha cuenta desde los 30 segundos? Se usó esa regla (la de Spotify). Se cambia en `cuenta()` de `metricas.js` y nada más.
+- ¿Un cover de otro artista es la misma canción? Hoy no: es otra obra. Se puede unir a mano.
+- ¿Edad mínima de 13 años? Se puso 13 en el texto de privacidad (`privacidad.js`).
+- ¿Viñeta como estética de entrada? Se puso esa, porque es la que pidió. Se cambia en `AJUSTES_BASE` de `estado.js`.
+- ¿Un correo público de contacto? Google Play lo pide. Mientras tanto la privacidad enlaza la página del proyecto.
