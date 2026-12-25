@@ -3,21 +3,31 @@ import { esc, huella, num } from './base.js';
 import { FAMILIAS } from './identidad.js';
 import { estratosDe } from './metricas.js';
 import { caratula, coloresDe } from './esteticas.js';
+import { CIFRAS_TIJERA, CIFRAS_PRENSA } from './trazos.js';
 
-const trazo = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const lleno = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">${d}</svg>`;
+// Íconos a pluma: el mismo trazo tres veces a lo largo de una punta inclinada, así engorda y adelgaza como la mano. Ninguna línea es recta del todo.
+const trazo = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/><path d="${d}" transform="translate(-.5 .4)"/><path d="${d}" transform="translate(.5 -.4)"/></svg>`;
+const lleno = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="${d}"/></svg>`;
 export const ICONOS = {
-  inicio: trazo('<path d="M4 6h9M4 10h14M4 14h16M4 18h11"/>'), biblioteca: trazo('<path d="M5 4v16M10 4v16M15 5l4 15"/>'),
-  metricas: trazo('<path d="M5 20v-7M10 20V5M15 20v-10M20 20v-4"/>'), puentes: trazo('<path d="M3 17h18M5 17V9M19 17V9M5 9c3 5 11 5 14 0M12 17v-4"/>'),
-  play: lleno('<path d="M7 4.6v14.8a1 1 0 0 0 1.5.86l12-7.4a1 1 0 0 0 0-1.72l-12-7.4A1 1 0 0 0 7 4.6z"/>'), pausa: lleno('<rect x="6" y="4" width="4.5" height="16" rx="1.2"/><rect x="13.5" y="4" width="4.5" height="16" rx="1.2"/>'),
-  sig: lleno('<path d="M5 5.5v13a1 1 0 0 0 1.55.83L16 13v5a1 1 0 0 0 1 1h1a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1a1 1 0 0 0-1 1v5L6.55 4.67A1 1 0 0 0 5 5.5z"/>'), ant: lleno('<path d="M19 5.5v13a1 1 0 0 1-1.55.83L8 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v5l9.45-6.33A1 1 0 0 1 19 5.5z"/>'),
-  azar: trazo('<path d="M3 7h4c5 0 5 10 10 10h4M3 17h4c1.6 0 2.7-1 3.6-2.300M14 9.300C14.8 8 15.7 7 17 7h4M18 4l3 3-3 3M18 14l3 3-3 3"/>'), repetir: trazo('<path d="M4 11V9a3 3 0 0 1 3-3h13M17 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H4M7 21l-3-3 3-3"/>'),
-  gusta: trazo('<path d="M12 20S4 15 4 9.300A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 8 2.300C20 15 12 20 12 20z"/>'), gustado: lleno('<path d="M12 20.800S3 15.5 3 9.300A5.3 5.3 0 0 1 12 5.500a5.3 5.3 0 0 1 9 3.800c0 6.2-9 11.5-9 11.500z"/>'),
-  info: trazo('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.800v.01"/>'), mas: trazo('<path d="M12 5v14M5 12h14"/>'), puntos: lleno('<circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/>'),
-  subir: trazo('<path d="M12 19V6M6 11.500l6-6 6 6"/>'), atras: trazo('<path d="M15 5l-7 7 7 7"/>'), cerrar: trazo('<path d="M6 6l12 12M18 6L6 18"/>'), compartir: trazo('<path d="M12 15V4M8 7.500L12 3.500l4 4M5 12v7h14v-7"/>'), lupa: trazo('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>'),
-  caras: trazo('<path d="M10 5H4v14h6zM14 5h6v14h-6zM12 3v18"/>'),
-  escena: trazo('<circle cx="12" cy="12" r="2.5"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.200 2.200M16.200 16.200l2.200 2.200M18.400 5.600l-2.200 2.200M7.800 16.200l-2.200 2.200"/>'),
-  cola: trazo('<path d="M4 6h16M4 11h16M4 16h8M16 15v5l4-2.500z"/>'), luna: trazo('<path d="M19.5 14.500A8 8 0 0 1 9.5 4.500a8 8 0 1 0 10 10z"/>'), ok: trazo('<path d="M5 12.500l4.5 4.500L19 7.5"/>'), afuera: trazo('<path d="M8 16L18 6M10 6h8v8"/>'),
+  inicio: trazo('M2.900 4.300L13.200 3.400L13.900 20.600L3.500 19.900zM13.800 5.900C18.600 5.300 21.600 8.200 21.500 12C21.400 15.900 18.400 18.600 14.200 18.300M13.900 10.200C15.800 10 16.900 10.900 16.900 12.100C16.900 13.400 15.800 14.100 14.100 14M5.600 7.300L10.700 6.900'),
+  biblioteca: trazo('M2.900 10.500L4.200 21L19.900 20.700L21.300 10.200zM3.500 15.600L20.600 15.300M7 10.300L6.300 5.400L10.800 4.900L11.300 10.200M11 7.200L15.300 2.900L18.700 6.300L16.600 10.200'),
+  metricas: trazo('M2.600 19.300C5 19.500 4.900 12.800 6.900 12.800S9 19.200 10.900 19.200S12.400 4.200 14.700 4.200S16.900 19.300 21.400 19.100'),
+  puentes: trazo('M2.200 18.200C5.900 17.900 6.300 5.600 12 5.600S18.200 17.800 21.800 18M2.400 13.800L21.600 13.400M9 7.200L9.100 13.500M15.100 7.100L15 13.400M12 5.800V13.500M8.200 21.300C9.700 20.100 10.700 20.200 12 21.100S14.600 21.900 16 20.900'),
+  play: lleno('M6.200 3.700L20.800 11.600L7.100 20.500z'), pausa: lleno('M5.700 4.300L10.200 3.900L10.500 20.100L6.200 19.700zM13.700 4.100L18.200 4L17.900 20L13.500 19.800z'),
+  sig: lleno('M4.300 4.800L15.200 11.800L4.900 19.400zM16.700 4.700L19.700 4.400L19.500 19.700L16.900 19.300z'), ant: lleno('M19.700 4.800L8.800 11.800L19.100 19.400zM7.300 4.700L4.300 4.400L4.500 19.700L7.100 19.300z'),
+  azar: trazo('M2.800 6.900C10.600 5.800 9.800 17.600 20.600 16.900M2.900 17.300C6.300 17.500 8 15.600 9.300 13.400M13.300 9.200C14.900 7.300 16.900 6.700 20.500 7.100M17.800 4.200L20.900 7.100L17.900 10M17.900 14.100L21 16.900L18 20'), repetir: trazo('M3.900 11.600C3.600 7.600 5.900 5.800 9.300 5.900L19.700 6.100M16.800 3.200L20 6.100L16.900 9.200M20.200 12.500C20.300 16.400 18.200 18.200 14.700 18.100L4.200 17.900M7.300 15L4 17.900L7.200 21'),
+  gusta: trazo('M12.400 19.900C7 16.300 3.500 12.800 3.700 8.900C3.900 5.700 6.600 4.200 8.900 4.900C10.600 5.400 11.600 6.900 12 8.600C12.600 6.500 14.500 4.500 17 4.800C19.700 5.100 20.900 7.500 20.300 10.300C19.500 13.700 15.800 17.300 11.200 20.900'),
+  gustado: lleno('M11.200 21.700C6.200 17.300 2.600 13.200 2.700 8.900C2.800 5.100 6 3.200 9 4C10.600 4.500 11.700 5.600 12.200 7C13.200 5 15 3.600 17.400 3.900C20.700 4.300 22.100 7.300 21.300 10.600C20.300 14.700 16.200 18.300 11.200 21.700z'),
+  info: trazo('M11.300 3.700C16.700 3.200 20.700 7 20.500 12C20.300 17 16.500 20.500 11.700 20.400C6.900 20.300 3.500 16.600 3.700 11.800C3.800 8.300 5.700 5.500 8.600 4.300M10.300 10.900L12.300 10.700L11.900 16.400M9.900 16.700L14.100 16.300M12.300 7.300L12.400 7.400'),
+  mas: trazo('M12.300 4.600L11.800 19.600M4.500 12.400L19.500 11.700'), puntos: lleno('M10.300 3.200L13.900 2.900L13.700 6.700L10.100 6.500zM10.100 10.300L13.700 10.100L13.900 13.800L10.400 13.900zM10.300 17.400L13.800 17.300L13.600 21L10.200 20.900z'),
+  subir: trazo('M12.200 19.600L11.900 5M5.800 11.100L11.900 4.800L18.400 11.300'), atras: trazo('M15.700 4.400L7.500 12.200L16.100 19.700'), cerrar: trazo('M5.600 6.100L18.500 18.200M18.200 5.500L6 18.600'),
+  compartir: trazo('M4.500 12.200L4.900 20.100L19 19.700L19.500 12.100M12.200 15.600L11.900 3.800M7.300 8.300L11.900 3.600L16.900 8'), lupa: trazo('M9.800 4C14.400 3.300 17.500 6.500 17.200 10.500C16.900 14.300 14 16.800 10.300 16.600C6.500 16.400 3.900 13.700 4.200 10.100C4.300 8.200 5.200 6.600 6.500 5.500M15.400 15.200L20.700 20.700'),
+  caras: trazo('M9.800 5.200L3.700 5.700L4 18.700L10 19M14.200 5L20.300 5.300L20.200 18.900L14.300 19.100M12.300 2.800L11.800 21.300'),
+  escena: trazo('M11.800 9.200C13.900 9 15.100 10.300 14.900 12.200C14.700 14 13.400 14.900 11.800 14.800C10.100 14.700 9 13.500 9.100 11.900C9.200 10.300 10.300 9.400 11.800 9.200M12.200 2.700L12 5.600M11.900 18.500L12.100 21.400M2.700 12.200L5.500 12M18.500 11.900L21.400 12.100M5.300 5.600L7.400 7.500M16.700 16.500L18.600 18.700M18.900 5.200L16.600 7.400M7.300 16.700L5.200 18.900'),
+  cola: trazo('M3.700 6.100L20.300 5.700M3.800 11.200L20.200 10.900M3.800 16.200L10.900 16M14.800 14.500L14.900 20.700L20.600 17.400z'), luna: trazo('M19.900 14.400C14.300 16.200 8 10.700 9.800 4.200C5.500 5.700 3.300 9.600 4.200 13.600C5.200 18.200 9.600 20.900 14 19.800C16.800 19.100 18.900 17.100 19.900 14.400z'),
+  ok: trazo('M4.700 12.900L9.300 17.700L19.600 6.500'), afuera: trazo('M6.300 17.900L17.700 6.400M9.500 6L18.100 5.900L17.900 14.600'),
+  oido: trazo('M7.800 9.600C7.400 5.600 9.900 3.200 13.200 3.500C16.700 3.800 18.700 6.600 18 9.900C17.300 13 14.800 13.600 14.300 16.400C13.900 19 12.300 20.800 10.100 20.200C8.700 19.800 8.100 18.700 8.200 17.400M10.700 10C10.500 7.600 12.900 6.300 14.500 7.700C16 9.100 15 11.300 13.200 12.200M4.400 6.200C3.500 8.500 3.600 11 4.600 13.200'),
+  espejo: trazo('M12.300 3.200C16.300 3.100 18.600 6.100 18.500 9.700C18.400 13.300 15.900 15.900 12 15.800C8.100 15.700 5.600 13.100 5.700 9.500C5.800 6.200 8.300 3.500 12.300 3.200M12.100 16L11.800 21.200M8.500 21.100L15.300 20.800M9 10.700L12.900 6.700M12 11.900L14.700 9.200'),
 };
 export const icono = (n) => ICONOS[n] || '';
 
@@ -35,7 +45,12 @@ const DIGITOS = {
   9: [56, 'M10 71V77A14 14 0 0 0 24 91H33A14 14 0 0 0 47 77V23A14 14 0 0 0 33 9H23A14 14 0 0 0 9 23V42A14 14 0 0 0 23 56H47'], '.': [24, 'M4 91H20'],
 };
 const GROSOR = 18;
-function trazarCifra(n) { let x = 0; const l = []; for (const c of num(n)) { const [w, d] = DIGITOS[c] || DIGITOS['.']; l.push([x, d]); x += w + 5; } return { l, ancho: x - 5 }; }
+// Cada estética escribe los números a su manera: recortados a tijera, en tubo doble, con tipos gordos de imprenta o partidos por el plomo.
+const RECORTADAS = { vineta: CIFRAS_TIJERA, cartel: CIFRAS_PRENSA };
+const cualLetra = () => (typeof document === 'undefined' ? 'neon' : document.documentElement.dataset.e || 'neon');
+function trazarCifra(n, e = cualLetra()) { const de = RECORTADAS[e] || DIGITOS; const aire = RECORTADAS[e] ? 3 : 5; let x = 0; const l = []; for (const c of num(n)) { const [w, d] = de[c] || de['.']; l.push([x, d, w]); x += w + aire; } return { l, ancho: x - aire, lleno: !!RECORTADAS[e], e }; }
+/** Lo que se le quita a la cifra: el hueco entre los dos tubos del neón o las tiras de plomo del vitral. */
+const cortesDe = ({ l, e }) => (e === 'neon' ? l.map(([x, d]) => [x, d, 2.6]) : e === 'vitral' ? l.map(([x, , w], i) => [x, `M-4 ${27 + (i * 17) % 13}L${w + 4} ${35 - (i * 11) % 15}M-4 ${70 - (i * 7) % 11}L${w + 4} ${60 + (i * 13) % 16}M${Math.round(w * (0.42 + (i % 3) * 0.1))} -4L${Math.round(w * (0.6 - (i % 2) * 0.15))} 31M${Math.round(w * 0.5)} 66L${Math.round(w * (0.36 + (i % 3) * 0.12))} 104`, 2.8]) : []);
 /** Dónde empieza cada capa, de arriba abajo. La original queda en el fondo, como la roca madre. Ninguna baja de 7 % para que se vea. */
 function capasDe(pares) { const t = pares.reduce((a, x) => a + x[1], 0) || 1; const g = pares.map(([f, n]) => [f, Math.max(0.07, n / t)]).reverse(); const s = g.reduce((a, x) => a + x[1], 0); let y = 0; return g.map(([f, p]) => { const r = [f, y]; y += (p / s) * 100; return r; }); }
 let serie = 0;
@@ -43,9 +58,9 @@ let serie = 0;
 const tramaCifra = (ancho) => `<g class="trama">${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${i % 2 ? 4 : 0} ${60 + i * 8}H${ancho}" stroke-width="${1.5 + i * 0.7}"/>`).join('')}</g>`;
 /** Una cifra cuyas capas son las versiones. @param {[string, number][]} pares salida de estratosDe() */
 export function cifraCapas(n, pares) {
-  const { l, ancho } = trazarCifra(n); const id = `cf${++serie}`;
+  const t = trazarCifra(n); const { l, ancho, lleno: relleno } = t; const id = `cf${++serie}`;
   const capas = capasDe(pares).map(([f, y], i) => `<path class="f-${f}" d="M-2 ${y.toFixed(1)}${i ? `Q${ancho / 4} ${(y - 5).toFixed(1)} ${ancho / 2} ${y.toFixed(1)}T${ancho + 2} ${y.toFixed(1)}` : `H${ancho + 2}`}V100H-2z"/>`).join('');
-  return `<svg class="cifra-capas" viewBox="0 0 ${ancho} 100" style="--w:${ancho}" role="img" aria-label="${num(n)}. ${esc(pares.map(([f, x]) => `${FAMILIAS[f]}: ${num(x)}`).join(', '))}"><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${ancho}" height="100"><g fill="none" stroke="#fff" stroke-width="${GROSOR}">${l.map(([x, d]) => `<path transform="translate(${x})" d="${d}"/>`).join('')}</g></mask><g mask="url(#${id})" class="capas">${capas}${tramaCifra(ancho)}</g></svg>`;
+  return `<svg class="cifra-capas" viewBox="0 0 ${ancho} 100" style="--w:${ancho}" role="img" aria-label="${num(n)}. ${esc(pares.map(([f, x]) => `${FAMILIAS[f]}: ${num(x)}`).join(', '))}"><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${ancho}" height="100"><g ${relleno ? 'fill="#fff"' : `fill="none" stroke="#fff" stroke-width="${GROSOR}"`}>${l.map(([x, d]) => `<path transform="translate(${x})" d="${d}"/>`).join('')}</g>${cortesDe(t).map(([x, d, w]) => `<path transform="translate(${x})" d="${d}" fill="none" stroke="#000" stroke-width="${w}"/>`).join('')}</mask><g mask="url(#${id})" class="capas">${capas}${tramaCifra(ancho)}</g></svg>`;
 }
 export const leyendaCapas = (pares) => `<ul class="leyenda">${pares.map(([f, n]) => `<li><i class="f-${f}"></i>${FAMILIAS[f]} <b>${num(n)}</b></li>`).join('')}</ul>`;
 
@@ -82,11 +97,15 @@ export function barras(filas, { titulo, color = () => 'neutra' }) {
 }
 
 const CSSV = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+/** Las letras de la estética, para lo que se pinta en un lienzo. */
+export const letraGrande = () => CSSV('--cond');
+export const letraTexto = () => CSSV('--cuerpo');
 const partir = (c, t, ancho) => { const r = []; let l = ''; for (const p of t.split(' ')) { const x = l ? `${l} ${p}` : p; if (l && c.measureText(x).width > ancho) { r.push(l); l = p; } else l = x; } r.push(l); return r; };
 export const comoImagen = (svg) => new Promise((ok) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = `data:image/svg+xml,${encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1080" '))}`; });
 function pintarCifra(n, pares, alto) {
-  const { l, ancho } = trazarCifra(n); const e = alto / 100; const c = document.createElement('canvas'); c.width = Math.ceil(ancho * e); c.height = alto; const g = c.getContext('2d'); g.scale(e, e); g.lineWidth = GROSOR;
-  for (const [x, d] of l) { g.save(); g.translate(x, 0); g.stroke(new Path2D(d)); g.restore(); }
+  const t = trazarCifra(n); const { l, ancho } = t; const e = alto / 100; const c = document.createElement('canvas'); c.width = Math.ceil(ancho * e); c.height = alto; const g = c.getContext('2d'); g.scale(e, e); g.lineWidth = GROSOR;
+  for (const [x, d] of l) { g.save(); g.translate(x, 0); if (t.lleno) g.fill(new Path2D(d)); else g.stroke(new Path2D(d)); g.restore(); }
+  g.globalCompositeOperation = 'destination-out'; for (const [x, d, w] of cortesDe(t)) { g.save(); g.translate(x, 0); g.lineWidth = w; g.stroke(new Path2D(d)); g.restore(); }
   g.globalCompositeOperation = 'source-atop';
   capasDe(pares).forEach(([f, y], i) => { g.fillStyle = CSSV(`--f-${f}`); g.beginPath(); g.moveTo(0, y); if (i) { g.quadraticCurveTo(ancho / 4, y - 5, ancho / 2, y); g.quadraticCurveTo((ancho * 3) / 4, y + 5, ancho, y); } else g.lineTo(ancho, y); g.lineTo(ancho, 100); g.lineTo(0, 100); g.fill(); });
   const [color, grueso, dx, dy] = CSSV('--contorno').split(' '); if (!color || color === 'no') return c;
@@ -101,12 +120,12 @@ export async function tarjeta({ antes, grande, n, tras, despues, versiones, semi
   const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d'); const cond = CSSV('--cond'); const alta = CSSV('--alta') === '1'; if (alta) grande = grande.toLocaleUpperCase('es'); const X = 80;
   g.fillStyle = CSSV('--fondo'); g.fillRect(0, 0, 1080, 1350);
   const img = await comoImagen(caratula(semilla)); if (img) g.drawImage(img, 0, 130, 1080, 400, 0, 0, 1080, 400);
-  g.fillStyle = CSSV('--suave'); g.font = '500 42px system-ui,sans-serif'; g.fillText(antes, X, 490);
+  g.fillStyle = CSSV('--suave'); g.font = `500 42px ${CSSV('--cuerpo')}`; g.fillText(antes, X, 490);
   let tam = 140; let l; do { g.font = `800 ${tam}px ${cond}`; l = partir(g, grande, 920); tam -= 6; } while (tam > 54 && (l.length > 2 || l.some((x) => g.measureText(x).width > 920)));
   let y = 500; g.fillStyle = CSSV('--tinta'); for (const x of l.slice(0, 3)) { y += tam * 1.04; g.fillText(x, X, y); }
   const dibujo = pintarCifra(n, estratosDe(versiones), 250); const w = Math.min(dibujo.width, 700); y += 50; g.drawImage(dibujo, X, y, w, (dibujo.height * w) / dibujo.width); y += (dibujo.height * w) / dibujo.width;
   g.fillStyle = CSSV('--contra'); g.font = `800 76px ${cond}`; if (X + w + 30 + g.measureText(tras).width > 1000) { y += 84; g.fillText(tras, X, y); } else g.fillText(tras, X + w + 30, y);
-  g.fillStyle = CSSV('--tinta'); g.font = '500 40px system-ui,sans-serif'; y += 80; for (const x of partir(g, despues, 920).slice(0, 4)) { g.fillText(x, X, y); y += 54; }
-  g.fillStyle = CSSV('--suave'); g.font = '600 34px system-ui,sans-serif'; g.fillText('Like Music', X, 1290);
+  g.fillStyle = CSSV('--tinta'); g.font = `500 40px ${CSSV('--cuerpo')}`; y += 80; for (const x of partir(g, despues, 920).slice(0, 4)) { g.fillText(x, X, y); y += 54; }
+  g.fillStyle = CSSV('--suave'); g.font = `600 34px ${CSSV('--cuerpo')}`; g.fillText('Like Music', X, 1290);
   return new Promise((ok) => c.toBlob(ok, 'image/png'));
 }

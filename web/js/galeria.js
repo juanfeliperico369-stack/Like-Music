@@ -8,7 +8,7 @@ import { ESCENAS } from './escenas.js';
 import { R, actual } from './reproductor.js';
 import { boton, soloIcono, periodo, ruta, gruposBib } from './vistas.js';
 import { dueloActivo, posDuelo, largoDuelo } from './versus.js';
-import { icono, cifraCapas, comoImagen } from './arte.js';
+import { icono, cifraCapas, comoImagen, letraGrande, letraTexto } from './arte.js';
 import { caratula } from './esteticas.js';
 import { nombrePeriodo } from './relatos.js';
 
@@ -28,7 +28,7 @@ const horaCorta = (h) => `${h % 12 || 12} ${h < 12 ? 'a. m.' : 'p. m.'}`;
 export function pintarTiempo(c, w, h) {
   const desde = desdePeriodo(S.ajustes.periodo) || S.escuchas[0]?.t || 0; const l = S.escuchas.filter((e) => !e.s && e.t >= desde); const ini = Math.min(desde, l[0]?.t ?? desde); const tramo = Math.max(864e5, Date.now() - ini);
   const izq = w * 0.12; const util = w - izq - w * 0.03; const alto = h * 0.94; const r0 = Math.max(1.1, Math.min(w / 62, (w / 9) / Math.sqrt(Math.max(1, l.length) / 2)));
-  c.font = `500 ${Math.max(11, w / 34)}px system-ui,sans-serif`; c.fillStyle = colorCss('--suave'); c.textBaseline = 'middle';
+  c.font = `500 ${Math.max(11, w / 34)}px ${letraTexto()}`; c.fillStyle = colorCss('--suave'); c.textBaseline = 'middle';
   for (const x of [0, 6, 12, 18]) { const y = h * 0.03 + (x / 24) * alto; c.fillText(horaCorta(x), 0, y); c.globalAlpha = 0.18; c.fillRect(izq, y, util, 1); c.globalAlpha = 1; }
   for (const e of l) { const d = new Date(e.t); const f = familiaDe(analizar(e).tipo); const y = h * 0.03 + ((d.getHours() + d.getMinutes() / 60) / 24) * alto; const x = izq + ((e.t - ini) / tramo) * util; const r = r0 * (0.65 + Math.min(1, (e.d || 180000) / 300000) * 0.6); c.fillStyle = c.strokeStyle = colorDe(f); (FORMAS[f] || FORMAS.otra)(c, x, y, r); }
 }
@@ -38,7 +38,7 @@ export function pintarClave(c, w, h, en = -1) {
   const { horas } = datos().resumen; const k = claveDe(horas); if (!k) return; const cx = w / 2; const cy = h / 2; const R = Math.min(w, h) * 0.36; const max = Math.max(...horas); const p = (i, r) => [cx + Math.cos((i / 24) * Math.PI * 2 - Math.PI / 2) * r, cy + Math.sin((i / 24) * Math.PI * 2 - Math.PI / 2) * r];
   c.fillStyle = colorCss('--accion'); c.globalAlpha = 0.2; c.beginPath(); k.golpes.forEach((g, i) => c[i ? 'lineTo' : 'moveTo'](...p(g, R))); c.closePath(); c.fill(); c.globalAlpha = 1; c.strokeStyle = colorCss('--accion'); c.lineWidth = Math.max(2, w / 130); c.lineJoin = 'round'; c.stroke();
   for (let i = 0; i < 24; i++) { const g = k.golpes.includes(i); const r = w * (0.007 + 0.024 * (horas[i] / max)) * (i === en ? 1.7 : 1); c.fillStyle = i === en ? colorCss('--tinta') : g ? colorCss('--contra') : colorCss('--suave'); c.beginPath(); c.arc(...p(i, R), r, 0, 7); c.fill(); }
-  c.font = `600 ${Math.max(12, w / 30)}px system-ui,sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; for (let i = 0; i < 24; i++) if (k.golpes.includes(i) || i % 6 === 0) { c.fillStyle = colorCss(k.golpes.includes(i) ? '--tinta' : '--suave'); c.fillText(i, ...p(i, R * 1.2)); } c.textAlign = 'start';
+  c.font = `600 ${Math.max(12, w / 30)}px ${letraTexto()}`; c.textAlign = 'center'; c.textBaseline = 'middle'; for (let i = 0; i < 24; i++) if (k.golpes.includes(i) || i % 6 === 0) { c.fillStyle = colorCss(k.golpes.includes(i) ? '--tinta' : '--suave'); c.fillText(i, ...p(i, R * 1.2)); } c.textAlign = 'start';
 }
 /** Pinta los lienzos de la galería que estén en pantalla. */
 export function pintarGaleria(raiz, en = -1) {
@@ -49,8 +49,8 @@ export function pintarGaleria(raiz, en = -1) {
 export async function cartelObra(obra) {
   const L = document.createElement('canvas'); L.width = 1080; L.height = 1350; const c = L.getContext('2d'); c.fillStyle = colorCss('--fondo'); c.fillRect(0, 0, 1080, 1350); coloresFam = {}; const { resumen: r } = datos();
   c.save(); c.translate(70, 70); if (obra === 'clave') pintarClave(c, 940, 980); else pintarTiempo(c, 940, 980); c.restore(); c.textAlign = 'start'; c.textBaseline = 'alphabetic';
-  c.fillStyle = colorCss('--tinta'); c.font = '800 84px "Roboto Condensed","Arial Narrow",sans-serif-condensed,sans-serif'; c.fillText(obra === 'clave' ? 'Mi clave' : 'Mi partitura', 70, 1180);
-  c.fillStyle = colorCss('--suave'); c.font = '500 36px system-ui,sans-serif'; c.fillText(`${plural(r.n, 'escucha', 'escuchas')} en ${nombrePeriodo().replace('toda tu', 'toda mi')}`, 70, 1236); c.fillText('Like Music', 70, 1296);
+  c.fillStyle = colorCss('--tinta'); c.font = `800 84px ${letraGrande()}`; c.fillText(obra === 'clave' ? 'Mi clave' : 'Mi partitura', 70, 1180);
+  c.fillStyle = colorCss('--suave'); c.font = `500 36px ${letraTexto()}`; c.fillText(`${plural(r.n, 'escucha', 'escuchas')} en ${nombrePeriodo().replace('toda tu', 'toda mi')}`, 70, 1236); c.fillText('Like Music', 70, 1296);
   return new Promise((ok) => L.toBlob(ok, 'image/png'));
 }
 
@@ -105,9 +105,9 @@ export function vMuseo(k) {
 /** Cartel 1080×1350 con los doce cuadros. */
 export async function cartelMuseo(anio) {
   const L = document.createElement('canvas'); L.width = 1080; L.height = 1350; const c = L.getContext('2d'); c.fillStyle = colorCss('--fondo'); c.fillRect(0, 0, 1080, 1350); const salas = salasDe(anio); const lado = 300; const alto = 265;
-  c.fillStyle = colorCss('--tinta'); c.font = '800 96px "Roboto Condensed","Arial Narrow",sans-serif-condensed,sans-serif'; c.fillText(`Mi ${anio}`, 60, 130);
-  for (let i = 0; i < 12; i++) { const s = salas[i]; const x = 60 + (i % 3) * 330; const y = 175 + Math.floor(i / 3) * 280; c.save(); c.beginPath(); c.roundRect(x, y, lado, alto - 65, 18); c.fillStyle = colorCss('--campo'); c.fill(); c.clip(); const img = s && await comoImagen(caratula(s.semilla)); if (img) c.drawImage(img, x, y - 30, lado, lado); c.restore(); c.fillStyle = colorCss('--suave'); c.font = '600 24px system-ui,sans-serif'; c.fillText(MESES_MUSEO[i], x, y + alto - 34); if (s) { c.fillStyle = colorCss('--tinta'); c.font = '600 26px system-ui,sans-serif'; let t = s.titulo; while (t.length > 3 && c.measureText(t === s.titulo ? t : `${t}…`).width > lado) t = t.slice(0, -1); c.fillText(t === s.titulo ? t : `${t.trim()}…`, x, y + alto - 5); } }
-  c.fillStyle = colorCss('--suave'); c.font = '600 32px system-ui,sans-serif'; c.fillText('Like Music', 60, 1318);
+  c.fillStyle = colorCss('--tinta'); c.font = `800 96px ${letraGrande()}`; c.fillText(`Mi ${anio}`, 60, 130);
+  for (let i = 0; i < 12; i++) { const s = salas[i]; const x = 60 + (i % 3) * 330; const y = 175 + Math.floor(i / 3) * 280; c.save(); c.beginPath(); c.roundRect(x, y, lado, alto - 65, 18); c.fillStyle = colorCss('--campo'); c.fill(); c.clip(); const img = s && await comoImagen(caratula(s.semilla)); if (img) c.drawImage(img, x, y - 30, lado, lado); c.restore(); c.fillStyle = colorCss('--suave'); c.font = `600 24px ${letraTexto()}`; c.fillText(MESES_MUSEO[i], x, y + alto - 34); if (s) { c.fillStyle = colorCss('--tinta'); c.font = `600 26px ${letraTexto()}`; let t = s.titulo; while (t.length > 3 && c.measureText(t === s.titulo ? t : `${t}…`).width > lado) t = t.slice(0, -1); c.fillText(t === s.titulo ? t : `${t.trim()}…`, x, y + alto - 5); } }
+  c.fillStyle = colorCss('--suave'); c.font = `600 32px ${letraTexto()}`; c.fillText('Like Music', 60, 1318);
   return new Promise((ok) => L.toBlob(ok, 'image/png'));
 }
 
