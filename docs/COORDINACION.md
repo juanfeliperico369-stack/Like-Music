@@ -7,6 +7,7 @@ Las versiones se numeran por orden de llegada, no por fase. Lo común (`app.js`,
 | `claude/trusting-cray-6gpc9w` | 1.1.0 «Tu historia», 1.2.0 diseño neón , 1.3.0 arte y escucha, 1.4.0 cara a cara, museo y recuerdos | `historia.js`, `relatos.js`, `actos.js`, `versus.js`, `pulso.js`, `escenas.js`, `ejemplo.js`, `galeria.js`, `paleta.mjs`, `enlace.mjs` | ✅ Unido a `claude/epic-darwin-sdneeh` |
 | `claude/epic-darwin-sdneeh` | 1.4.0: «Cara a cara» y notas | | ⏹ Queda la versión de `trusting-cray` (`versus.js`) |
 | `claude/epic-darwin-sdneeh` | 1.5.0 «Mejor música»: sin pausas, ecualizador, volumen parejo, letras `.lrc`, editar la cola, widget | `sonido.js`, `letra.js`, `reproductor.js`, `ServicioMusica.java`, `Volumen.java`, `Widget.java` | ✅ |
+| `claude/epic-rubin-683oqk` | F0: licencia, seguridad, reglas del autor y guía de skills | `LICENSE`, `SECURITY.md`, `docs/REGLAS-DE-TRABAJO.md`, `docs/SKILLS.md` | ✅ Unido. Su plan y su relevo no entraron: partían de un repositorio sin código |
 | libre (sugerida para `trusting-cray`) | Etapas de tu vida musical, árbol de una canción (samples y covers), huella acústica | | ⏳ |
 
 **Aprendido el 22-dic:** las dos IA hicieron lo mismo porque la tabla solo estaba en una rama. Antes de escribir código, trae la rama de la otra con `git fetch` y lee su tabla.

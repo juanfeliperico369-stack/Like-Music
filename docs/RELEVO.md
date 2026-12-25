@@ -13,6 +13,7 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 - Registro corto con estados. Español de Colombia, para todo público.
 
 ## Estado
+- **Desde el 25-dic manda `docs/VISION-Y-NEGOCIO.md`:** la visión del autor, lo que permite cada plataforma y el orden de las versiones. Sigue la 1.6 «Ordenar».
 - **1.5.0, comprobado en Chromium a 412×860:** 25 pruebas; cambio de canción sin silencio (2 ms entre el fin de una y el inicio de la otra), volumen parejo, ecualizador, `.lrc` que se une solo a su canción, marcado de tiempos y cola editable. La APK compila con lint limpio y va firmada. **Sin probar en un celular:** el encadenado nativo (`setNextMediaPlayer`), el ecualizador del sistema, la medición de volumen (`Volumen.java`) y el widget.
 - **Reglas de la 1.5:** la referencia es −18 dBFS y solo se baja, nunca se sube. `sonido.js` y `Volumen.java` llevan la misma regla: si cambia una, cambia la otra. Las letras las pone la persona; Like Music no las descarga (tienen derechos de autor).
 - **1.4.0, comprobado en Chromium (celular y PC):** 23 pruebas; el encaje acierta tempo (error menor a 0,2 %) y comienzo (menos de 0,15 s) con dos versiones sintéticas de la misma pieza. **Sin probar:** grabaciones reales y un celular real; cada versión se abre entera en memoria (unos 60 MB por cuatro minutos en estéreo).

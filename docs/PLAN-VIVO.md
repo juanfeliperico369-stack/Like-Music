@@ -22,6 +22,23 @@ Estados: ✅ Completado · 🔄 En proceso · ⏳ No completado. El plan cambia:
 | Trabajar junto con la otra IA | ✅ (1.4.0) | `docs/COORDINACION.md`: reparto y reglas |
 | Una APK y un enlace web que funcione | ✅ APK de prueba y página de muestra · ⏳ web pública (falta el PR a `main` y activar Pages) | `tools/enlace.mjs` |
 
+## Pedidos del autor (25-dic-2026)
+El detalle, las reglas de cada plataforma y la simulación están en `docs/VISION-Y-NEGOCIO.md`.
+| Pedido | Estado | Qué se hará |
+|---|---|---|
+| Organizar las ideas, plan de negocio, ganancias, valor y visión | ✅ | `docs/VISION-Y-NEGOCIO.md`, `tools/simular-negocio.mjs` |
+| Sin ListenBrainz; base de datos propia que se actualiza sola | ⏳ 1.7 | Fichas semanales con los datos libres de MusicBrainz y Wikidata |
+| Trivia de música, también de la canción que suena | ⏳ 1.7 | No usar datos ni sonido de la API de Spotify: lo prohíbe |
+| Cuenta con el progreso guardado | ⏳ 1.8 | Carpeta oculta del Google Drive de cada persona |
+| Escuchar en cualquier servicio desde la app | ⏳ 1.8 | «Abrir y contar». No se incrustan sus páginas |
+| «Shazam» y lista de deseos | ⏳ 1.9 | Archivos con AcoustID; micrófono con ShazamKit o AudD |
+| Leer resúmenes tipo Wrapped | ⏳ 1.9 | Texto de la captura, leído en el celular; totales aparte |
+| Conocerse: psicología, astros, filosofía | ⏳ 1.10 | Espejo, no diagnóstico; no sale del equipo ni sirve para anuncios |
+| Gratis con anuncios | ⏳ 2.0 | Nunca entre canciones |
+| Android, iPhone, Windows, Mac, Linux y web | ⏳ 2.0 y 2.1 | Android y web primero |
+
+La novela gráfica, los 10 idiomas y el documento de historia del mismo mensaje son de HILVANA (`Trivia-H`), que ya los tiene en su 2.0.0.
+
 ## Visión
 Like Music no compite por reproducir más canciones: es **la memoria musical de una persona**, sin importar dónde escuche. Cuatro pilares:
 1. **Una sola cuenta.** Todo lo que suena, de cualquier app, sin repetir.
@@ -36,9 +53,12 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 4. **Arte y escucha (1.3.0).** ✅ Cuatro escenas (Arena, Partitura, Picó, Luz), Galería (tu partitura y tu clave), Actos de escucha, pulso medido del archivo real y un ejemplo para probar sin datos.
 5. **Cara a cara (1.4.0).** ✅ Dos versiones que cambian en el mismo punto, encajadas por el sonido aunque tengan otro tempo, al mismo volumen y con modo a ciegas. Museo del año y Recuerdos.
 6. **Mejor música (1.5.0).** ✅ (falta probar en celular real) Sin pausas entre canciones, ecualizador de cinco bandas, volumen parejo, letras propias (`.lrc`, dentro del archivo o pegadas) con marcado de tiempos a mano, cola editable y widget de Android.
-7. **Reconocer por el sonido.** ⏳ Huella acústica (AcoustID/Chromaprint) para archivos sin nombre.
-8. **Sincronizar.** ⏳ Celular y web sin pasar archivos; enviar a ListenBrainz lo que se escucha.
-9. **Cierre.** ⏳ Auditoría completa, tienda, documentos y links.
+7. **Ordenar (1.6).** ⏳ Lo que falle en el celular, retirar la conexión con la API de Spotify (si el autor confirma), ListenBrainz y las carátulas de iTunes; bienvenida, privacidad y Android 16 (API 36, obligatorio en Google Play).
+8. **Cultura (1.7).** ⏳ Base de datos propia y trivia.
+9. **Tu cuenta (1.8).** ⏳ Google Drive, celular y web al día, «Abrir y contar».
+10. **Reconocer (1.9).** ⏳ Archivos, micrófono, lista de deseos, lectura de resúmenes.
+11. **El espejo (1.10).** ⏳ Hábitos, etapas, psicología y juego de los astros.
+12. **Lanzamiento (2.0).** ⏳ Auditoría completa, anuncios, idiomas, Google Play y web pública. Después, computador y iPhone.
 
 ## Banco de ideas (sin compromiso; el autor escoge)
 | Idea | Por qué | Esfuerzo |
@@ -59,4 +79,7 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 - ¿El nombre definitivo es Like Music? Se usa ese; el identificador de Android es `com.likemusic.app` y **no se puede cambiar** después de publicar sin perder datos.
 - ¿Una escucha cuenta desde los 30 segundos? Se usó esa regla (la de Spotify). Se cambia en `cuenta()` de `metricas.js` y nada más.
 - ¿Un cover de otro artista es la misma canción? Hoy no: es otra obra. Se puede unir a mano.
+- ¿Quitar los anuncios por 3 dólares, una vez? Se recomienda que sí.
+- ¿Retirar la conexión directa con Spotify? Se recomienda que sí: choca con los anuncios, la trivia y las estadísticas.
+- ¿Edad mínima de 13 años? Se recomienda que sí.
 - ListenBrainz hace públicas las escuchas. Por eso es opcional y la pantalla lo advierte antes de conectar.

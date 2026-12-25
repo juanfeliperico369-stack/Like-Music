@@ -7,3 +7,4 @@
 - **22-dic-2026 · Claude · 1.5.0.** «Mejor música»: sin pausas entre canciones, ecualizador, volumen parejo, letras propias con marcado de tiempos, cola editable y widget. Corregido: guardar la cuenta de una canción abría un silencio antes de la siguiente.
 - **22-dic-2026 · Claude · 1.4.0.** Cara a cara (`versus.js`): encaje por el sonido, mismo volumen, a ciegas y marcador por canción. Museo del año (doce cuadros y cartel). Recuerdos en cada canción. La copia de respaldo ya trae recuerdos, actos y marcadores.
 - **22-dic-2026 · Claude · 1.5.1.** Unidas las dos ramas. Las dos IA habían hecho «Cara a cara»: queda `versus.js`, que encaja aunque cambie el tempo, y se retiró `cara.js`. Los votos y notas de la otra 1.4.0 se conservan (`votosAlDia()`).
+- **25-dic-2026 · Claude · documentos.** Visión, plan y negocio del autor en `docs/VISION-Y-NEGOCIO.md`, con simulación repetible. Unida la base de `claude/epic-rubin-683oqk`. Sin cambios en la app: sigue la 1.5.1.
