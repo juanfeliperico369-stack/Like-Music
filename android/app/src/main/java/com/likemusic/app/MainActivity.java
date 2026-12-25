@@ -126,7 +126,7 @@ public final class MainActivity extends Activity {
             if (!p.equals("/index.html") && !p.equals("/")) return nada();
             try (InputStream in = getAssets().open("index.html")) {
                 ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[16384]; for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
-                String puente = "<script>(()=>{const n=window.LMNativo,k='" + clave + "';window.LMAndroid=Object.fromEntries(['listo','orden','escuchas','confirmar','abrirEn','pedir','compartir','tema','cuenta','archivo','idioma'].map(m=>[m,(...a)=>n[m](k,...a)]))})()</script>";
+                String puente = "<script>(()=>{const n=window.LMNativo,k='" + clave + "';window.LMAndroid=Object.fromEntries(['listo','orden','escuchas','confirmar','abrirEn','pedir','compartir','compartirTexto','tema','cuenta','archivo','idioma'].map(m=>[m,(...a)=>n[m](k,...a)]))})()</script>";
                 String h = o.toString("UTF-8").replaceFirst("<head>", "<head>" + java.util.regex.Matcher.quoteReplacement(puente));
                 return new WebResourceResponse("text/html", "utf-8", new ByteArrayInputStream(h.getBytes(StandardCharsets.UTF_8)));
             } catch (IOException e) { throw new IllegalStateException(e); }
@@ -263,6 +263,9 @@ public final class MainActivity extends Activity {
             if (!texto.isEmpty()) x.putExtra(Intent.EXTRA_TEXT, texto);
             x.setClipData(ClipData.newUri(getContentResolver(), nombre, u));
             runOnUiThread(() -> startActivity(Intent.createChooser(x, null)));
+        }
+        @JavascriptInterface public void compartirTexto(String k, String texto) {
+            revisar(k); Intent x = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, texto); runOnUiThread(() -> startActivity(Intent.createChooser(x, null)));
         }
         @JavascriptInterface public void idioma(String k, String v) { revisar(k); Idioma.poner(MainActivity.this, v); runOnUiThread(() -> new Widget().onUpdate(MainActivity.this, android.appwidget.AppWidgetManager.getInstance(MainActivity.this), null)); }
         @SuppressWarnings("deprecation")

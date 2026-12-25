@@ -1,5 +1,5 @@
 // Pantallas. Cada función devuelve HTML a partir del estado; ninguna lo cambia.
-import { ES_ANDROID, IDIOMA, esc, num, veces, plural, reloj, duracionLarga, fechaLarga, haceCuanto } from './base.js';
+import { ES_ANDROID, IDIOMA, esc, num, veces, plural, reloj, duracionLarga, fechaLarga, haceCuanto, horaDe } from './base.js';
 import { S, datos, resumenAnterior, fuentesOidas, todasLasObras, obraDePista, obraDe, pistasDe } from './estado.js';
 import { describir, familiaDe, FAMILIAS, TIPOS, llave, analizar } from './identidad.js';
 import { PERIODOS, hallazgos, fechaDeClave, porEscuchas, resumir, estratosDe, seguirUnion } from './metricas.js';
@@ -130,7 +130,7 @@ export function vGrupo(tipo, k) {
 }
 
 const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
-export const HORAS = [...Array(24)].map((_, h) => `${h % 12 || 12} ${h < 12 ? 'a. m.' : 'p. m.'}`);
+export const HORAS = [...Array(24)].map((_, h) => horaDe(h));
 export function vMetricas(tope = 20) {
   const fs = fuentesOidas(); const de = fs.some(([f]) => f === S.fuente) ? S.fuente : ''; const { resumen: r } = datos(undefined, de);
   const cuales = fs.length > 1 ? `<div class="corrida fuentes" role="group" aria-label="De qué app">${[['', 'Todas'], ...fs.map(([f]) => [f, nombreFuente(f)])].map(([f, n]) => `<button type="button" data-a="fuente" data-f="${esc(f)}" aria-pressed="${f === de}">${esc(n)}</button>`).join('')}</div>` : '';

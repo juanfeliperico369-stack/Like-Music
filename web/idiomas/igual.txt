@@ -274,3 +274,7 @@ Dolby Digital+
 Dolby Atmos
 Dolby AC-4
 {0}k
+Français
+Italiano
+Deutsch
+Lied

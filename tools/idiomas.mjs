@@ -4,7 +4,9 @@
 //      node tools/idiomas.mjs faltan en  → lista lo que falta, listo para completar
 import { readFileSync, readdirSync } from 'node:fs';
 const raiz = new URL('../', import.meta.url);
-export const IDIOMAS = ['en', 'pt'];
+/** Código de la página y nombre que ve la persona. Un idioma nuevo: su línea aquí y en web/js/acogida.js, su web/idiomas/xx.json y su values-xx/textos.xml en Android. */
+export const LISTA = { es: ['es-CO', 'Español'], en: ['en', 'English'], pt: ['pt-BR', 'Português'], fr: ['fr', 'Français'], it: ['it', 'Italiano'], de: ['de', 'Deutsch'] };
+export const IDIOMAS = Object.keys(LISTA).filter((i) => i !== 'es');
 const LETRA = /[A-Za-zÁÉÍÓÚÑÜáéíóúñü]/;
 const ANTES_DE_REGEX = /(?:^|[(,=:[!&|?{};+\-*%~^<>]|\b(?:return|typeof|case|in|of|await|yield))\s*$/;
 
@@ -37,7 +39,7 @@ const parece = (t) => PALABRAS.has(t) || (LETRA.test(t) && (t === 'es-CO' || /^\
 const EN_PLURAL = /(?:\b(?:tras: |unidad = )|=== 1 \? (?:\u0000 : )?|\bplural\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*,\s*(?:\u0000,\s*)?)$/;
 const PALABRAS = new Set(['ahora', 'ayer', 'lunes', 'martes', 'jueves', 'viernes', 'domingo', 'celular', 'dispositivo', 'mes', ' (aprox.)', ' (saltada)', 'a. m.', 'p. m.']);
 // Código que se parece a un texto: selectores, direcciones, atributos, medidas y nombres de error.
-const CODIGO = /:\/\/|rgba\(|registerProcessor|^\S{200,}$|^[[#]|^\.[\w-]|\{\d\}px|hsla?\(|xmlns|viewBox|data-|\b(?:style|class|stroke|transform|lang)=|aria-current|^[\w-]+:\{\d\}|\w\(\{|=\{|^\/|Error$|^[\w-]+-\{0\}|\{0\}\.\w+$|\bAND\b|prefers-|image\/|^Content-Type|Bearer|\{0\}(?:&|#|\?\w)/;
+const CODIGO = /:\/\/|rgba\(|registerProcessor|^[\w -]{400,}$|^[[#]|^\.[\w-]|\{\d\}px|hsla?\(|xmlns|viewBox|data-|\b(?:style|class|stroke|transform|lang)=|aria-current|^[\w-]+:\{\d\}|\w\(\{|=\{|^\/|Error$|^[\w-]+-\{0\}|\{0\}\.\w+$|\bAND\b|prefers-|image\/|^Content-Type|Bearer|\{0\}(?:&|#|\?\w)/;
 const CODIGO_2 = /^(?:[MLQH]|c[ft])(?:[MLQHVAZzlqhTtSs]|\{\d+\}|[\d\s.,-])+$|^\d{3} \d+px |^HTTP |^rgid:|^\{\d\}(?::00Z|T1| UTC)|^<svg$|^(?:reto|trivia|a)\{0\}$|^(?:width=device|strict-origin|body\{)|^\{0\}\/(?:files|about|\{1\}\?)/;
 const IGUAL = new Set(readFileSync(new URL('web/idiomas/igual.txt', raiz), 'utf8').split('\n').filter(Boolean));
 const ATRIBUTO = /\b(aria-label|placeholder|title|alt|content|label)="([^"]*)"/g;
@@ -129,19 +131,20 @@ export function armar(plantilla, textos, base) {
 }
 /** Lo que corre primero en la página: escoge el idioma (el elegido, el del sistema o inglés), cambia lo fijo y pone a andar la app. */
 const cargador = () => {
-  const uno = (q) => document.getElementById(q); const C = uno('codigo').textContent; const T = JSON.parse(uno('textos').textContent); uno('codigo').remove(); uno('textos').remove();
+  const uno = (q) => document.getElementById(q); const C = uno('codigo').textContent; const cajas = Object.fromEntries([...document.querySelectorAll('script[data-idioma]')].map((x) => [x.dataset.idioma, x]));
   let suyo = ''; try { suyo = localStorage.getItem('lm-idioma') || ''; } catch { /* sin permiso para guardar: manda el del sistema */ }
-  const l = [suyo, ...(navigator.languages || [navigator.language])].map((x) => String(x).slice(0, 2).toLowerCase()).find((x) => T[x]) || 'en'; const F = T[l].f;
+  const l = [suyo, ...(navigator.languages || [navigator.language])].map((x) => String(x).slice(0, 2).toLowerCase()).find((x) => cajas[x]) || 'en';
+  const [T, es] = [l, 'es'].map((i) => JSON.parse(cajas[i].textContent)); const F = T.f; for (const x of [uno('codigo'), ...Object.values(cajas)]) x.remove(); // solo se lee el idioma que se usa
   if (F) {
-    document.documentElement.lang = T[l].l; const n = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (n.nextNode()) { const x = n.currentNode; const v = F[x.data.trim()]; if (v) x.data = v; }
+    document.documentElement.lang = T.l; const n = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (n.nextNode()) { const x = n.currentNode; const v = F[x.data.trim()]; if (v) x.data = v; }
     for (const e of document.querySelectorAll('[aria-label],meta[name=description]')) { const a = e.localName === 'meta' ? 'content' : 'aria-label'; const v = F[e.getAttribute(a)]; if (v) e.setAttribute(a, v); }
     const m = document.querySelector('link[rel=manifest]'); if (m) m.href = `manifest.${l}.webmanifest`;
   }
-  const s = document.createElement('script'); s.textContent = `'use strict';(()=>{const __NOMBRES__=${JSON.stringify(T[l].n || {})};${armar(C, T[l].t, T.es.t)}})();`; document.body.append(s);
+  const s = document.createElement('script'); s.textContent = `'use strict';(()=>{const __NOMBRES__=${JSON.stringify(T.n || {})};${armar(C, T.t, es.t)}})();`; document.body.append(s);
 };
 export const CARGADOR = `(()=>{${armar.toString()}\n(${cargador.toString()})();})();`;
 /** Textos fijos, nombres de lugares y código de idioma para la página. */
-export function fijos(i) { const f = {}; for (const t of inventario().pagina) { const v = traducir(i, 'pagina', t); if (v) f[t] = v; } const n = JSON.parse(leer('web/idiomas/nombres.json')); return { l: { en: 'en', pt: 'pt-BR' }[i], f, n: Object.fromEntries(Object.entries(n).filter(([k, v]) => v[i] && v[i] !== k).map(([k, v]) => [k, v[i]])) }; }
+export function fijos(i) { const f = {}; for (const t of inventario().pagina) { const v = traducir(i, 'pagina', t); if (v) f[t] = v; } const n = JSON.parse(leer('web/idiomas/nombres.json')); return { l: LISTA[i][0], f, n: Object.fromEntries(Object.entries(n).filter(([k, v]) => v[i] && v[i] !== k).map(([k, v]) => [k, v[i]])) }; }
 
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const r = revisar(); const [, , que, i] = process.argv;

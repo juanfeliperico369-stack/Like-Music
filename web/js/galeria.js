@@ -1,5 +1,5 @@
 // Galería: obras hechas con tus escuchas, y los actos de escucha. Devuelven HTML o pintan un lienzo; no cambian el estado.
-import { enLista, esc, num, plural, claveDia, reloj, sumar } from './base.js';
+import { enLista, esc, num, plural, claveDia, horaDe, reloj, sumar } from './base.js';
 import { S, datos, todasLasObras, obraDe, pistasDe } from './estado.js';
 import { analizar, describir, familiaDe, FAMILIAS } from './identidad.js';
 import { desdePeriodo, estratosDe } from './metricas.js';
@@ -22,14 +22,14 @@ const FORMAS = {
   otra: (c, x, y, r) => c.fillRect(x - r, y - r * 0.2, r * 2, r * 0.4),
 };
 const colorCss = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-const horaCorta = (h) => `${h % 12 || 12} ${h < 12 ? 'a. m.' : 'p. m.'}`;
+
 
 /** Cada escucha es un signo: a lo ancho el tiempo, a lo alto la hora del día. */
 export function pintarTiempo(c, w, h) {
   const desde = desdePeriodo(S.ajustes.periodo) || S.escuchas[0]?.t || 0; const l = S.escuchas.filter((e) => !e.s && e.t >= desde); const ini = Math.min(desde, l[0]?.t ?? desde); const tramo = Math.max(864e5, Date.now() - ini);
   const izq = w * 0.12; const util = w - izq - w * 0.03; const alto = h * 0.94; const r0 = Math.max(1.1, Math.min(w / 62, (w / 9) / Math.sqrt(Math.max(1, l.length) / 2)));
   c.font = `500 ${Math.max(11, w / 34)}px ${letraTexto()}`; c.fillStyle = colorCss('--suave'); c.textBaseline = 'middle';
-  for (const x of [0, 6, 12, 18]) { const y = h * 0.03 + (x / 24) * alto; c.fillText(horaCorta(x), 0, y); c.globalAlpha = 0.18; c.fillRect(izq, y, util, 1); c.globalAlpha = 1; }
+  for (const x of [0, 6, 12, 18]) { const y = h * 0.03 + (x / 24) * alto; c.fillText(horaDe(x), 0, y); c.globalAlpha = 0.18; c.fillRect(izq, y, util, 1); c.globalAlpha = 1; }
   for (const e of l) { const d = new Date(e.t); const f = familiaDe(analizar(e).tipo); const y = h * 0.03 + ((d.getHours() + d.getMinutes() / 60) / 24) * alto; const x = izq + ((e.t - ini) / tramo) * util; const r = r0 * (0.65 + Math.min(1, (e.d || 180000) / 300000) * 0.6); c.fillStyle = c.strokeStyle = colorDe(f); (FORMAS[f] || FORMAS.otra)(c, x, y, r); }
 }
 let coloresFam = {}; const colorDe = (f) => coloresFam[f] ||= colorCss(`--f-${f}`);
@@ -60,7 +60,7 @@ export function vGaleria() {
   const k = claveDe(r.horas); const fam = [...r.familias].sort((a, b) => b[1] - a[1]);
   return `${cab}<div class="dos galeria"><section><h2>Tu partitura</h2><p class="entrada">Cada signo es una escucha. A lo ancho pasa el tiempo; a lo alto, la hora del día. La forma dice qué versión era.</p><canvas data-obra="tiempo" role="img" aria-label="Partitura de ${plural(r.n, 'escucha', 'escuchas')} en ${nombrePeriodo()}"></canvas>
   <ul class="leyenda signos">${fam.map(([f, n]) => `<li><i class="f-${f} s-${f}"></i>${FAMILIAS[f]} <b>${num(n)}</b></li>`).join('')}</ul><p class="acciones">${boton('compartir-obra', 'Compartir', { ic: 'compartir', d: { o: 'tiempo' } })}</p></section>
-  ${k ? `<section><h2>Tu clave</h2><p class="entrada">Tu día como un ritmo de 24 pulsos. Los golpes son las horas en que más pones música: ${enLista(k.golpes.map(String))}.</p><canvas data-obra="clave" class="redonda" role="img" aria-label="Ritmo de 24 pulsos con golpes a las ${k.golpes.map(horaCorta).join(', ')}"></canvas><p class="patron" aria-label="Intervalos en horas">${k.intervalos.map((x) => `<b>${x}</b>`).join('')}</p><p class="acciones">${boton('oir-clave', 'Oír mi clave', { ic: 'play', clase: 'principal' })}${boton('compartir-obra', 'Compartir', { ic: 'compartir', d: { o: 'clave' } })}</p></section>` : ''}</div>
+  ${k ? `<section><h2>Tu clave</h2><p class="entrada">Tu día como un ritmo de 24 pulsos. Los golpes son las horas en que más pones música: ${enLista(k.golpes.map(String))}.</p><canvas data-obra="clave" class="redonda" role="img" aria-label="Ritmo de 24 pulsos con golpes a las ${k.golpes.map(horaDe).join(', ')}"></canvas><p class="patron" aria-label="Intervalos en horas">${k.intervalos.map((x) => `<b>${x}</b>`).join('')}</p><p class="acciones">${boton('oir-clave', 'Oír mi clave', { ic: 'play', clase: 'principal' })}${boton('compartir-obra', 'Compartir', { ic: 'compartir', d: { o: 'clave' } })}</p></section>` : ''}</div>
   <section><h2>Museo del año</h2><p class="entrada">Doce salas, una por mes, con la canción que mandó en cada una.</p><a class="btn" href="#/museo">Entrar al museo</a></section>
   <section><h2>Actos de escucha</h2><p class="entrada">Pequeñas propuestas para oír de otra manera. Sale una cada día.</p><a class="btn" href="#/actos">Ver los actos</a></section>
   <details class="origen"><summary>De dónde vienen estas obras</summary><p>La partitura parte de la notación gráfica del siglo XX, que escribía la música con formas. La clave parte de la geometría del ritmo de Godfried Toussaint, que dibuja los ritmos como puntos en un círculo; la clave son, por ejemplo, tiene cinco golpes en dieciséis pulsos. Los actos parten de las <i>Sonic Meditations</i> de Pauline Oliveros, piezas escritas en palabras para cualquier persona. Los dibujos y los textos son propios.</p></details>`;

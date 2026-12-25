@@ -4,6 +4,8 @@ export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 /** Idioma de la app. tools/construir.mjs cambia «es-CO» por el de cada idioma, igual que los demás textos. */
 export const IDIOMA = 'es-CO'.slice(0, 2);
+/** La hora del día como se dice en cada idioma: 3 p. m., 15 h, 15 Uhr. */
+export const horaDe = (h) => (['es', 'en', 'pt'].includes(IDIOMA) ? `${h % 12 || 12} ${h < 12 ? 'a. m.' : 'p. m.'}` : `${h} ${'a. m.'}`);
 export const enLista = (l) => new Intl.ListFormat('es-CO').format(l);
 /** Países y ciudades de la base, que vienen en español. La tabla sale de web/idiomas/nombres.json. */
 export const lugarEn = (n) => (typeof __NOMBRES__ === 'object' && __NOMBRES__[n]) || n || '';

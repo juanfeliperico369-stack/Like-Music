@@ -119,12 +119,12 @@ export function separarDatos(texto, titulo) {
 async function wikipedia(titulo, artista) {
   for (const idioma of new Set([IDIOMA, 'en'])) {
     const api = `https://${idioma}.wikipedia.org/w/api.php?format=json&origin=*&action=query`;
-    const q = `${titulo} ${artista} ${{ es: 'canción', pt: 'canção', en: 'song' }[idioma]}`;
+    const q = `${titulo} ${artista} ${{ es: 'canción', pt: 'canção', en: 'song', fr: 'chanson', it: 'canzone', de: 'Lied' }[idioma]}`;
     const b = await pedir(`${api}&list=search&srlimit=6&srsearch=${encodeURIComponent(q)}`);
     const kt = llave(titulo); const ka = llaveArtista(artista);
     const hit = (b.query?.search || []).find((x) => {
       const t = llave(x.title.replace(/\s*\([^)]*\)$/, '')); const aparte = x.title.match(/\(([^)]*)\)$/)?.[1] || '';
-      if (t !== kt || /[aáâ]lbum|pel[ií]cula|film|serie|desambiguaci|disambiguation/i.test(aparte)) return false;
+      if (t !== kt || /[aáâ]lbum|pel[ií]cula|film|s[eé]rie|d[ei]sambigua|disambiguation|homonymie|begriffskl/i.test(aparte)) return false;
       return llave(x.snippet.replace(/<[^>]+>/g, '')).includes(ka) || llave(aparte).includes(ka);
     });
     if (!hit) continue;

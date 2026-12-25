@@ -23,7 +23,7 @@ const base = lee('web/base.json'); // las canciones de la trivia, dentro del mis
 const html = lee('web/index.html')
   .replace('<!--CABEZA-->', () => `<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono/icono-192.png"><link rel="apple-touch-icon" href="icono/icono-192.png">\n<style>${lee('web/letras.css')}${lee('web/estilos.css')}</style>`)
   .replace('<!--NAV-->', () => nav)
-  .replace('<!--CODIGO-->', () => `<script type="application/json" id="base" data-fecha="${JSON.parse(base).fecha}">${base.replaceAll('</', '<\\/')}</script>\n<script type="text/plain" id="codigo">const __VERSION__='${version}';\n${cerrar(plantilla)}\n</script>\n<script type="application/json" id="textos">${JSON.stringify(idiomas).replaceAll('</', '<\\/')}</script>\n<script>${CARGADOR}</script>`);
+  .replace('<!--CODIGO-->', () => `<script type="application/json" id="base" data-fecha="${JSON.parse(base).fecha}">${base.replaceAll('</', '<\\/')}</script>\n<script type="text/plain" id="codigo">const __VERSION__='${version}';\n${cerrar(plantilla)}\n</script>\n${Object.entries(idiomas).map(([i, x]) => `<script type="application/json" data-idioma="${i}">${JSON.stringify(x).replaceAll('</', '<\\/')}</script>\n`).join('')}<script>${CARGADOR}</script>`);
 rmSync(new URL('dist/', raiz), { recursive: true, force: true }); mkdirSync(new URL('dist/', raiz));
 writeFileSync(new URL('dist/index.html', raiz), html);
 // Página pública de privacidad en cada idioma: el mismo texto de la app, sin código ni nada de afuera.
@@ -34,7 +34,7 @@ for (const i of ['es', ...IDIOMAS]) {
   if (i !== 'es') { const m = JSON.parse(lee('web/manifest.webmanifest')); const tr = (t) => traducir(i, 'pagina', t) || t; m.lang = idiomas[i].l; m.description = tr(m.description); for (const x of m.shortcuts) x.name = tr(x.name); writeFileSync(new URL(`dist/manifest.${i}.webmanifest`, raiz), JSON.stringify(m)); }
 }
 writeFileSync(new URL('dist/base.json', raiz), base); // la que piden cada semana las apps ya instaladas
-writeFileSync(new URL('dist/sw.js', raiz), lee('web/sw.js').replace('__VERSION__', version));
+writeFileSync(new URL('dist/sw.js', raiz), lee('web/sw.js').replace('__VERSION__', version).replace('__MANIFIESTOS__', IDIOMAS.map((i) => `'manifest.${i}.webmanifest'`).join(', ')));
 cpSync(new URL('web/manifest.webmanifest', raiz), new URL('dist/manifest.webmanifest', raiz)); cpSync(new URL('web/icono/', raiz), new URL('dist/icono/', raiz), { recursive: true });
 const act = new URL('android/app/src/main/assets/', raiz); mkdirSync(act, { recursive: true }); cpSync(new URL('dist/index.html', raiz), new URL('index.html', act));
 console.log(`Like Music ${version}: dist/index.html, ${(html.length / 1024).toFixed(0)} KB`);

@@ -1,6 +1,6 @@
 // Abre sin conexión: primero la red (para tener lo último) y, si falla, la copia guardada.
 const CACHE = 'like-music-__VERSION__';
-const BASE = ['./', 'manifest.webmanifest', 'manifest.en.webmanifest', 'manifest.pt.webmanifest', 'icono/icono-192.png', 'icono/icono-512.png'];
+const BASE = ['./', 'manifest.webmanifest', __MANIFIESTOS__, 'icono/icono-192.png', 'icono/icono-512.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(BASE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((l) => Promise.all(l.filter((k) => k.startsWith('like-music-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
