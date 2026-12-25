@@ -1,12 +1,12 @@
 // La base propia: canciones, autores, años y raíces (Wikidata, dominio público), y las preguntas que salen de ella y de tu historia. Cálculo puro.
-import { claveDia, fechaLarga, huella, num, plural, veces } from './base.js';
+import { claveDia, enLista, fechaLarga, huella, lugarEn, num, plural, veces } from './base.js';
 import { analizar, llave } from './identidad.js';
 import { SABER } from './saber.js';
 
 /** Abre la base compacta que arma tools/base.mjs. Cada canción: título, artistas, año, autores, país, género, idioma, fama, código de Wikidata y raíces. */
 export function abrirBase(b) {
   if (b?.formato !== 1 || !Array.isArray(b.canciones) || !Array.isArray(b.artistas)) return null;
-  const arts = b.artistas.map(([n, p, h, a, l, r]) => ({ n, pais: b.paises[p] || '', persona: !!h, anio: a, lugar: l, real: r, k: llave(n).replace(/^the /, '') }));
+  const arts = b.artistas.map(([n, p, h, a, l, r]) => ({ n, pais: lugarEn(b.paises[p]), persona: !!h, anio: a, lugar: lugarEn(l), real: r, k: llave(n).replace(/^the /, '') }));
   const canciones = b.canciones.map(([t, a, y, au, p, g, i, f, q, r]) => ({ t, ar: a.map((x) => arts[x]), anio: y, autores: au.map((x) => b.autores[x]), genero: b.generos[g] || '', idioma: b.idiomas[i] || '', fama: f, q, raices: (r || []).map(([c, n]) => ({ usa: c === 1, n })), kt: llave(t) }));
   const porObra = new Map(); const porTitulo = new Map(); const hijas = new Map(); const porArtista = new Map();
   for (const s of canciones) {
@@ -18,15 +18,15 @@ export function abrirBase(b) {
 }
 /** La ficha de una canción de la persona en la base, si está. */
 export const fichaDe = (b, k) => b?.porObra.get(k) || null;
-const y = new Intl.ListFormat('es'); const quienes = (s) => (s.ar.length > 2 ? `${s.ar[0].n} y otros` : y.format(s.ar.map((a) => a.n))); const deQuien = (s) => `«${s.t}», de ${quienes(s)}`;
+const quienes = (s) => (s.ar.length > 2 ? `${s.ar[0].n} y otros` : enLista(s.ar.map((a) => a.n))); const deQuien = (s) => `«${s.t}», de ${quienes(s)}`;
 /** Canciones que nacieron de esta. Solo si el título no se repite: la base dice el nombre, no de quién es. */
 const nacieron = (b, s) => ((b.porTitulo.get(s.kt)?.length || 0) === 1 && s.kt.length > 5 ? (b.hijas.get(s.kt) || []).filter((x) => x !== s) : []);
 /** Lo que la base sabe de una canción, en frases. */
-export function datosDe(b, s) {
+export function datosDe(b, s, sinFirma) {
   const l = []; const cantan = new Set(s.ar.map((a) => llave(a.n))); const ajenos = s.autores.filter((n) => !cantan.has(llave(n)));
   for (const r of s.raices) if (claro(b, s, r)) l.push(r.usa ? `Usa un pedazo de «${r.n}».` : `Se basa en «${r.n}».`);
-  const h = nacieron(b, s); if (h.length) l.push(`De ella nació ${y.format(h.slice(0, 3).map(deQuien))}.`);
-  if (ajenos.length) l.push(s.autores.length === 1 ? `La firma ${ajenos[0]}.` : `Como autores figuran ${y.format(s.autores)}.`);
+  const h = nacieron(b, s); if (h.length) l.push(`De ella nació ${enLista(h.slice(0, 3).map(deQuien))}.`);
+  if (ajenos.length && !sinFirma) l.push(s.autores.length === 1 ? `La firma ${ajenos[0]}.` : `Como autores figuran ${enLista(s.autores)}.`);
   const a = s.ar[0]; if (a.real && !parecidos(a.real, a.n)) l.push(`El nombre de nacimiento de ${a.n} es ${a.real}.`);
   if (a.lugar) l.push(`${a.n} nació en ${a.lugar}${a.anio ? `, en ${a.anio}` : ''}.`); else if (!a.persona && a.anio > 1900 && a.pais) l.push(`${a.n} se formó en ${a.anio}. País: ${a.pais}.`);
   return l;
@@ -49,7 +49,7 @@ function hacer(id, q, buena, otras, az, extra = {}, orden = false) {
   if (!otras || otras.length < 3) return null; const ops = orden ? [buena, ...otras].sort((a, b) => a - b) : revolver([buena, ...otras], az);
   return { id, q, ops: ops.map((x) => String(x)), bien: ops.indexOf(buena), ...extra };
 }
-const contar = (b, s, salta) => { const d = datosDe(b, s).filter((x) => !salta?.test(x)); return { sabido: `${deQuien(s)}. La canción es de ${s.anio}.`, raro: d[0] || '', wd: s.q }; };
+const contar = (b, s, sinFirma) => { const d = datosDe(b, s, sinFirma); return { sabido: `${deQuien(s)}. La canción es de ${s.anio}.`, raro: d[0] || '', wd: s.q }; };
 const PAISES = ['Estados Unidos', 'Reino Unido', 'España', 'México', 'Argentina', 'Colombia', 'Puerto Rico', 'Cuba', 'Brasil', 'Francia', 'Italia', 'Suecia', 'Chile', 'Venezuela', 'Canadá', 'Australia', 'Alemania', 'Jamaica', 'Panamá', 'República Dominicana'];
 
 /** La fecha es de la canción, no de cada grabación: si es anterior a quien la canta, no se pregunta por ella. */
@@ -69,13 +69,13 @@ const DE_BASE = {
   },
   firma(b, s, az) {
     const cantan = s.ar.map((a) => a.n); const l = s.autores.filter((n) => !cantan.some((c) => parecidos(c, n) || parecidos(n, c))); if (!l.length || s.autores.length > 4) return null; const buena = uno(l, az);
-    const cerca = b.canciones.filter((x) => x.idioma === s.idioma && Math.abs(x.anio - s.anio) < 15).flatMap((x) => x.autores); return hacer(`firma:${s.q}`, `¿Quién figura como ${s.autores.length > 1 ? 'uno de los autores' : 'autor o autora'} de ${deQuien(s)}?`, buena, falsas(buena, [cerca, b.canciones.slice(0, 300).flatMap((x) => x.autores)], az, [...s.autores, ...cantan]), az, contar(b, s, /^(Como autores|La firma)/));
+    const cerca = b.canciones.filter((x) => x.idioma === s.idioma && Math.abs(x.anio - s.anio) < 15).flatMap((x) => x.autores); return hacer(`firma:${s.q}`, `¿Quién figura como ${s.autores.length > 1 ? 'uno de los autores' : 'autor o autora'} de ${deQuien(s)}?`, buena, falsas(buena, [cerca, b.canciones.slice(0, 300).flatMap((x) => x.autores)], az, [...s.autores, ...cantan]), az, contar(b, s, true));
   },
   pais(b, s, az) {
     const a = uno(s.ar, az); if (!PAISES.includes(a.pais)) return null; return hacer(`pais:${a.k}`, `¿De qué país es ${a.n}?`, a.pais, falsas(a.pais, [PAISES], az), az, { sabido: `${a.n}: ${a.pais}.${a.anio ? ` ${a.persona ? 'Nació' : 'El grupo se formó'} en ${a.anio}.` : ''}`, raro: a.lugar ? `Nació en ${a.lugar}.` : datosDe(b, s).find((x) => !x.startsWith(a.n)) || '', wd: s.q });
   },
   nacio(b, s, az) {
-    const a = uno(s.ar, az); const vale = (x) => x.persona && x.lugar && !/condado|provincia|departamento/i.test(x.lugar); if (!vale(a) || a.lugar === a.pais) return null; const pais = b.arts.filter((x) => vale(x) && x.pais && x.pais === a.pais);
+    const a = uno(s.ar, az); const vale = (x) => x.persona && x.lugar && !/condado|provincia|departamento|county|province|department|parish/i.test(x.lugar); if (!vale(a) || a.lugar === a.pais) return null; const pais = b.arts.filter((x) => vale(x) && x.pais && x.pais === a.pais);
     return hacer(`nacio:${a.k}`, `¿Dónde nació ${a.n}?`, a.lugar, falsas(a.lugar, [pais.map((x) => x.lugar)], az), az, { sabido: `${a.n} canta «${s.t}», de ${s.anio}.`, raro: `Nació en ${a.lugar}${a.anio ? `, en ${a.anio}` : ''}.`, wd: s.q });
   },
   real(b, s, az) {

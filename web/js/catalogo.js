@@ -1,7 +1,7 @@
 // Reconocimiento a partir del título: MusicBrainz (ediciones y años), Wikipedia (datos).
 import { S } from './estado.js';
 import { db } from './almacen.js';
-import { espera } from './base.js';
+import { IDIOMA, espera } from './base.js';
 import { llave, llaveArtista, tipoAlbum, analizar } from './identidad.js';
 
 let turno = Promise.resolve();
@@ -76,13 +76,13 @@ export async function buscarEnCatalogo(q) {
 
 // ---- Wikipedia ----
 const SENALES = [
-  [/r[eé]cord|guinness|record[- ]breaking/i, 3], [/primer[ao]?\b|first/i, 2], [/grammy|premio|award/i, 2],
-  [/inspir|bas[oó] en|based on|acerca de|se refiere/i, 3], [/origin(al|almente|ally)|en un principio|iba a/i, 2],
-  [/demanda|pol[eé]mica|controver|censur|prohib|lawsuit|banned/i, 3], [/grab(ó|ada|ación)|tomas?\b|recorded|take\b|mezcl/i, 2],
+  [/r[eé]cord|guinness|record[- ]breaking/i, 3], [/primer[ao]?\b|primeir|first/i, 2], [/grammy|pr[eê]mio|award/i, 2],
+  [/inspir|bas[oó] en|based on|acerca de|se refiere|basead/i, 3], [/origin(al|almente|ally)|en un principio|iba a/i, 2],
+  [/demanda|pol[eé]mica|controver|censur|prohib|lawsuit|banned/i, 3], [/grab(ó|ada|ación)|tomas?\b|gravad|recorded|take\b|mezcl/i, 2],
   [/bajo|guitarra|bater[ií]a|sintetizador|sampl|estudio|bass|drum|guitar/i, 2], [/n[uú]mero uno|number one|billboard|lista/i, 1],
-  [/millones|million/i, 1], [/seg[uú]n|declar[oó]|afirm[oó]|coment[oó]|dijo|claimed|said/i, 2], [/curios|an[eé]cdota|sorprend|insist/i, 4],
+  [/millones|milh[oõ]es|million/i, 1], [/seg[uú]n|declar[oó]|afirm[oó]|coment[oó]|dijo|disse|afirmou|segundo|claimed|said/i, 2], [/curios|an[eé]cdota|sorprend|insist/i, 4],
 ];
-const OMITIR = /^(v[eé]ase tambi[eé]n|referencias|enlaces externos|notas|bibliograf[ií]a|lista de canciones|listas|posicionamiento|certificaciones|sucesi[oó]n|cr[eé]ditos|personal|actuaciones|presentaciones|interpretaciones en vivo|formatos|see also|references|external links|track listing|charts|certifications|credits|notes)/i;
+const OMITIR = /^(v[eé]ase tambi[eé]n|referencias|enlaces externos|notas|bibliograf[ií]a|lista de canciones|listas|posicionamiento|certificaciones|sucesi[oó]n|cr[eé]ditos|personal|actuaciones|presentaciones|interpretaciones en vivo|formatos|ver tamb[eé]m|refer[eê]ncias|liga[cç][oõ]es externas|lista de faixas|faixas|tabelas|desempenho|cr[eé]ditos|posi[cç][oõ]es|see also|references|external links|track listing|charts|certifications|credits|notes)/i;
 
 /** Parte el artículo en lo que casi todos saben (la entrada) y lo que está escondido más abajo. */
 export function separarDatos(texto, titulo) {
@@ -117,14 +117,14 @@ export function separarDatos(texto, titulo) {
 }
 
 async function wikipedia(titulo, artista) {
-  for (const idioma of ['es', 'en']) {
+  for (const idioma of new Set([IDIOMA, 'en'])) {
     const api = `https://${idioma}.wikipedia.org/w/api.php?format=json&origin=*&action=query`;
-    const q = `${titulo} ${artista} ${idioma === 'es' ? 'canción' : 'song'}`;
+    const q = `${titulo} ${artista} ${{ es: 'canción', pt: 'canção', en: 'song' }[idioma]}`;
     const b = await pedir(`${api}&list=search&srlimit=6&srsearch=${encodeURIComponent(q)}`);
     const kt = llave(titulo); const ka = llaveArtista(artista);
     const hit = (b.query?.search || []).find((x) => {
       const t = llave(x.title.replace(/\s*\([^)]*\)$/, '')); const aparte = x.title.match(/\(([^)]*)\)$/)?.[1] || '';
-      if (t !== kt || /[aá]lbum|pel[ií]cula|film|serie|desambiguaci|disambiguation/i.test(aparte)) return false;
+      if (t !== kt || /[aáâ]lbum|pel[ií]cula|film|serie|desambiguaci|disambiguation/i.test(aparte)) return false;
       return llave(x.snippet.replace(/<[^>]+>/g, '')).includes(ka) || llave(aparte).includes(ka);
     });
     if (!hit) continue;
@@ -137,10 +137,12 @@ async function wikipedia(titulo, artista) {
 }
 
 const enCurso = new Map();
+/** ¿Ya se buscó en Wikipedia para el idioma de ahora? Lo guardado antes de la 2.0 está en español. */
+export const wikiAlDia = (cat) => cat?.wiki !== undefined && (cat.wl || 'es') === IDIOMA;
 /** Busca una obra en los catálogos y la guarda. Con «datos» también trae Wikipedia. */
 export function identificar(k, titulo, artista, { datos = false, forzar = false } = {}) {
   const ya = S.catalogo[k];
-  if (!forzar && ya && (!datos || ya.wiki !== undefined) && !((ya.falta || ya.aprox) && Date.now() - ya.cuando > 7 * 864e5)) return Promise.resolve(ya);
+  if (!forzar && ya && (!datos || wikiAlDia(ya)) && !((ya.falta || ya.aprox) && Date.now() - ya.cuando > 7 * 864e5)) return Promise.resolve(ya);
   if (!S.ajustes.enLinea || !navigator.onLine || !titulo) return Promise.resolve(ya || null);
   const clave = `${k}|${datos}`;
   if (enCurso.has(clave)) return enCurso.get(clave);
@@ -168,10 +170,10 @@ export function identificar(k, titulo, artista, { datos = false, forzar = false 
       } catch { throw new Error('sin conexión con el catálogo'); }
       cat ||= { ediciones: [], generos: [], falta: true };
       if (!cat.original) cat.falta = true;
-      if (ya?.wiki) cat.wiki = ya.wiki;
+      if (ya?.wiki) { cat.wiki = ya.wiki; cat.wl = ya.wl; }
     }
-    if (datos && cat.wiki === undefined) {
-      try { cat.wiki = await wikipedia(titulo, artista); } catch { /* se intentará de nuevo al volver a abrir la ficha */ }
+    if (datos && !wikiAlDia(cat)) {
+      try { cat.wiki = await wikipedia(titulo, artista); cat.wl = IDIOMA; } catch { /* se intentará de nuevo al volver a abrir la ficha */ }
     }
     cat.k = k; cat.cuando = Date.now();
     S.catalogo[k] = cat;

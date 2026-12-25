@@ -2,6 +2,11 @@
 export const ES_ANDROID = typeof window !== 'undefined' && !!window.LMAndroid;
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+/** Idioma de la app. tools/construir.mjs cambia «es-CO» por el de cada idioma, igual que los demás textos. */
+export const IDIOMA = 'es-CO'.slice(0, 2);
+export const enLista = (l) => new Intl.ListFormat('es-CO').format(l);
+/** Países y ciudades de la base, que vienen en español. La tabla sale de web/idiomas/nombres.json. */
+export const lugarEn = (n) => (typeof __NOMBRES__ === 'object' && __NOMBRES__[n]) || n || '';
 const ESCAPES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ESCAPES[c]);
 export const num = (n) => Math.round(n || 0).toLocaleString('es-CO');
@@ -35,3 +40,5 @@ export const huella = (s) => { let h = 2166136261; for (let i = 0; i < s.length;
 export const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 export const sumar = (mapa, k, n = 1) => mapa.set(k, (mapa.get(k) || 0) + n);
 export const mayores = (mapa, n = Infinity) => [...mapa].sort((a, b) => b[1] - a[1]).slice(0, n);
+/** Un porcentaje como se escribe en cada idioma: 42 % en español, 42% en los otros. */
+export const porciento = (x) => `${Math.round(x * 100)}${IDIOMA === 'es' ? ' ' : ''}%`;

@@ -25,10 +25,10 @@ public final class Widget extends AppWidgetProvider {
         AppWidgetManager m = AppWidgetManager.getInstance(c); if (m == null) return;
         ComponentName yo = new ComponentName(c, Widget.class); if (m.getAppWidgetIds(yo).length == 0) return;
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
-        v.setTextViewText(R.id.w_titulo, p == null ? c.getString(R.string.app) : p.optString("ti"));
-        v.setTextViewText(R.id.w_artista, p == null ? c.getString(R.string.w_vacio) : p.optString("ar"));
+        v.setTextViewText(R.id.w_titulo, p == null ? Idioma.texto(c, R.string.app) : p.optString("ti"));
+        v.setTextViewText(R.id.w_artista, p == null ? Idioma.texto(c, R.string.w_vacio) : p.optString("ar"));
         if (arte == null) v.setImageViewResource(R.id.w_arte, R.mipmap.icono); else v.setImageViewBitmap(R.id.w_arte, Bitmap.createScaledBitmap(arte, 160, 160, true)); // chica: el sistema limita lo que se le manda
-        v.setImageViewResource(R.id.w_play, suena ? R.drawable.ic_pausa : R.drawable.ic_play); v.setContentDescription(R.id.w_play, c.getString(suena ? R.string.w_pausar : R.string.w_play));
+        v.setImageViewResource(R.id.w_play, suena ? R.drawable.ic_pausa : R.drawable.ic_play); v.setContentDescription(R.id.w_play, Idioma.texto(c, suena ? R.string.w_pausar : R.string.w_play));
         int mandos = p == null ? View.GONE : View.VISIBLE; v.setViewVisibility(R.id.w_ant, mandos); v.setViewVisibility(R.id.w_play, mandos); v.setViewVisibility(R.id.w_sig, mandos);
         v.setOnClickPendingIntent(R.id.w_todo, PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE));
         v.setOnClickPendingIntent(R.id.w_ant, orden(c, "anterior")); v.setOnClickPendingIntent(R.id.w_play, orden(c, "alternar")); v.setOnClickPendingIntent(R.id.w_sig, orden(c, "siguiente"));

@@ -37,6 +37,7 @@ El detalle, las reglas de cada plataforma y la simulación están en `docs/VISIO
 | Que no parezca hecho por una IA: letras nuevas y dibujos más propios, detallando sin cambiar todo | ✅ 1.9.0 | `docs/LETRAS.md`, `esteticas.js`, `arte.js`, marcos de `estilos.css` |
 | Terminar lo que falta y optimizar | ✅ 1.9.0 lo que no depende de cuentas · ⏳ lo demás en la 2.0 | Lista en `docs/RELEVO.md`, «Qué falta de verdad» |
 | Diez repositorios de motores de juego que compartió el autor (25‑dic) | ✅ Revisados · ⏹ Ninguno entra aquí | Son de gráficos y física 3D. Lo útil para los juegos: `motorcity/docs/SKILLS-Y-PLUGINS.md`, § 4 |
+| Empezar la 2.0 por el inglés y el portugués (25‑dic) | ✅ 1.10.0 (falta probar en celular real) | `web/idiomas/`, `tools/idiomas.mjs`. Un solo HTML; el código sigue en español |
 | Gratis con anuncios | ⏳ 2.0 | Nunca entre canciones |
 | Android, iPhone, Windows, Mac, Linux y web | ⏳ 2.0 y 2.1 | Android y web primero |
 
@@ -65,7 +66,8 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
    Ideas para volver: más vallenato, salsa y champeta escritos a mano; mano a mano entre dos personas; árbol de una canción.
 9. **Tu cuenta (1.8.0).** ✅ (falta el identificador de Google y probar en celular real) Copia que se mantiene sola en el Drive o en un archivo de la persona; varios equipos se juntan sin repetir ni perder; «Abrir y contar» con la app de siempre.
 10. **Reconocer y mirarse (1.9.0).** ✅ (falta probar en celular real) «¿Qué suena?» con huella propia, «Por oír», resúmenes, El espejo, letras y dibujos propios, arranque inmediato y cuentas tres veces más rápidas. Recoge lo que era la 1.10.
-11. **Lanzamiento (2.0).** ⏳ Auditoría completa, anuncios, idiomas, Google Play y web pública. Después, computador y iPhone.
+11. **Idiomas (1.10.0).** ✅ (falta probar en celular real) Toda la app, la notificación, el widget y la privacidad en español, inglés y portugués.
+12. **Lanzamiento (2.0).** ⏳ Auditoría completa, anuncios, pago único, Google Play y web pública. Después, computador y iPhone.
 
 ## Banco de ideas (sin compromiso; el autor escoge)
 | Idea | Por qué | Esfuerzo |
