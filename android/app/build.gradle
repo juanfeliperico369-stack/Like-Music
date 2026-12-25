@@ -31,6 +31,8 @@ android {
         }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    // Play reparte solo el idioma del celular; la app deja escoger otro, así que van los tres.
+    bundle { language { enableSplit = false } }
     lint { checkReleaseBuilds false; checkOnly "NewApi", "InlinedApi", "MissingPermission", "ForegroundServiceType", "UnspecifiedImmutableFlag"; abortOnError true }
 }
 // La única librería: el permiso de Google para la cuenta (Cuenta.java). No hay otra forma oficial sin servidor.

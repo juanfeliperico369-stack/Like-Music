@@ -37,6 +37,7 @@ El detalle, las reglas de cada plataforma y la simulación están en `docs/VISIO
 | Que no parezca hecho por una IA: letras nuevas y dibujos más propios, detallando sin cambiar todo | ✅ 1.9.0 | `docs/LETRAS.md`, `esteticas.js`, `arte.js`, marcos de `estilos.css` |
 | Terminar lo que falta y optimizar | ✅ 1.9.0 lo que no depende de cuentas · ⏳ lo demás en la 2.0 | Lista en `docs/RELEVO.md`, «Qué falta de verdad» |
 | Diez repositorios de motores de juego que compartió el autor (25‑dic) | ✅ Revisados · ⏹ Ninguno entra aquí | Son de gráficos y física 3D. Lo útil para los juegos: `motorcity/docs/SKILLS-Y-PLUGINS.md`, § 4 |
+| Informe, plan de lanzamiento y de comunidad (25‑dic) | ✅ plan; 🔄 lo ejecuta el autor | `docs/LANZAMIENTO-Y-COMUNIDAD.md` |
 | Empezar la 2.0 por el inglés y el portugués (25‑dic) | ✅ 1.10.0 (falta probar en celular real) | `web/idiomas/`, `tools/idiomas.mjs`. Un solo HTML; el código sigue en español |
 | Gratis con anuncios | ⏳ 2.0 | Nunca entre canciones |
 | Android, iPhone, Windows, Mac, Linux y web | ⏳ 2.0 y 2.1 | Android y web primero |

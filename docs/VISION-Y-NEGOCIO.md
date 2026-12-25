@@ -145,6 +145,8 @@ Son 4.000 corridas por caso, gastando por etapas. Se muestra el resultado del me
 
 Para repetirla o cambiar los supuestos: `node tools/simular-negocio.mjs`.
 
+**El orden de la plata (25-dic):** se lanza gratis y sin anuncios. Los anuncios y el pago de 3 dólares entran con unos 1.000 usuarios al mes. El calendario y la comunidad: `docs/LANZAMIENTO-Y-COMUNIDAD.md`.
+
 ## Cuánto vale
 
 | Momento | Valor aproximado |
@@ -175,7 +177,7 @@ Solo con anuncios, un millón de personas al mes dejaría entre 30.000 y 90.000 
 
 ## Lo que decides tú
 
-- [ ] Probar la 1.5.1 en tu celular: tocar archivos y ver si cuenta lo que suena en otra app.
+- [ ] Probar la 1.10.0 en tu celular: tocar archivos y ver si cuenta lo que suena en otra app.
 - [x] Pago opcional de 3 dólares por quitar los anuncios: **aceptado el 25-dic**. Se construye en la 2.0.
 - [x] Retirar la conexión directa con Spotify: **aceptado el 25-dic**, hecho en la 1.6.0.
 - [ ] ¿Edad mínima de 13 años? Recomiendo que sí: con niños hay reglas más estrictas para los anuncios.

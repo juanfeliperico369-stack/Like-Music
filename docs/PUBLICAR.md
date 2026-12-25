@@ -12,6 +12,8 @@ cd android && LM_LLAVE=/ruta/like-music.p12 LM_CLAVE='…' gradle assembleReleas
 ```
 Queda en `android/app/build/outputs/apk/release/`.
 
+**AAB para Google Play.** Igual, con `gradle bundleRelease`; queda en `android/app/build/outputs/bundle/release/`. Lleva los tres idiomas juntos (`bundle.language` en `build.gradle`): si no, Play deja solo el del celular. Los pasos de la tienda: `docs/LANZAMIENTO-Y-COMUNIDAD.md`.
+
 **APK de prueba (sin llave).** `gradle assembleDebug` arma «Like Music prueba», que se instala al lado de la oficial con sus propios datos. Si otra máquina arma la siguiente, hay que desinstalar la de prueba primero: guarda antes una copia desde Puentes.
 
 **La llave.** El autor tiene `like-music.p12` y su clave. Si se pierde, las APK nuevas no se podrán instalar encima y habrá que desinstalar, con lo que se borran las escuchas del celular (salvo una copia guardada).
