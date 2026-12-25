@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs'
 const raiz = new URL('../', import.meta.url); const lee = (r) => readFileSync(new URL(r, raiz), 'utf8');
 const { version } = JSON.parse(lee('package.json'));
 // El orden importa: cada archivo solo usa al cargar lo que ya está arriba.
-const ORDEN = ['base', 'identidad', 'metricas', 'historia', 'actos', 'saber', 'cultura', 'almacen', 'estado', 'nube', 'catalogo', 'etiquetas', 'importar', 'trazos', 'esteticas', 'arte', 'sonido', 'reproductor', 'pulso', 'versus', 'escenas', 'ejemplo', 'puentes', 'privacidad', 'acogida', 'vistas', 'relatos', 'galeria', 'letra', 'trivia', 'cuenta', 'salida', 'app'];
+const ORDEN = ['base', 'identidad', 'metricas', 'historia', 'actos', 'saber', 'cultura', 'rastro', 'almacen', 'estado', 'nube', 'catalogo', 'etiquetas', 'importar', 'trazos', 'esteticas', 'arte', 'sonido', 'reproductor', 'pulso', 'versus', 'escenas', 'ejemplo', 'puentes', 'privacidad', 'acogida', 'vistas', 'relatos', 'galeria', 'letra', 'trivia', 'deseos', 'oido', 'espejo', 'cuenta', 'salida', 'app'];
 const vistos = new Map(); let js = '';
 for (const n of ORDEN) {
   let t = lee(`web/js/${n}.js`);

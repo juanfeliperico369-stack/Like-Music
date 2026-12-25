@@ -1,4 +1,4 @@
-# Relevo · Like Music (25-dic-2026, versión 1.8.0)
+# Relevo · Like Music (25-dic-2026, versión 1.9.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -13,7 +13,8 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 - Registro corto con estados. Español de Colombia, para todo público.
 
 ## Estado
-- **Desde el 25-dic manda `docs/VISION-Y-NEGOCIO.md`:** la visión del autor, lo que permite cada plataforma y el orden de las versiones. Sigue la 1.9 «Reconocer». Desde el 25-dic el código está en `main` (PR #1).
+- **Desde el 25-dic manda `docs/VISION-Y-NEGOCIO.md`:** la visión del autor, lo que permite cada plataforma y el orden de las versiones. Sigue la 2.0. En `main` está la 1.8.0 (PR #1 y #2); la 1.9.0 está en `claude/epic-darwin-sdneeh`.
+- **1.9.0, comprobado en Chromium a 412×860:** 35 pruebas; las cuatro estéticas en claro y oscuro sin desbordes ni botones pequeños; con un micrófono simulado reconoce una canción con ruido y no inventa con una ajena; lo compartido por la web, los resúmenes y el espejo; se repitieron las rondas de cuenta, archivo propio, trivia, uniones y sonido, sin errores. Con 100.000 escuchas, y el procesador frenado cuatro veces, la primera pantalla sale en 0,3 s y las cuentas terminan a los 7 s; rehacerlas tras una escucha nueva pasó de 1 s a 0,3 s en PC. La APK compila y pasa lint. **Sin probar:** el micrófono y «Compartir» en un celular real, y grabaciones reales con ruido de calle.
 - **1.8.0, comprobado en Chromium a 412×860:** 31 pruebas; con un Google Drive simulado, dos equipos se ponen al día, juntan cambios hechos a la vez, pasan los borrados, sobreviven a una copia que retrocede, a un permiso vencido y a una copia dañada, y no suben nada si nada cambió. También el archivo propio en la web y con el puente de Android simulado, y «Abrir y contar». **Sin probar:** la entrada real a Google, el archivo dentro de Drive en un celular y la búsqueda directa en Spotify con título y artista.
 - **La opción de Google está hecha pero apagada:** se enciende al poner el identificador en `CLIENTE_WEB` (`web/js/cuenta.js`). Los pasos del autor están en `docs/PUBLICAR.md`. Mientras tanto sirve «En un archivo tuyo», que en Android puede quedar en su Drive.
 - **1.7.0, comprobado en Chromium a 412×860:** 29 pruebas (1.500 preguntas de cultura y 600 de historia propia, con cuatro opciones distintas y la buena calculada aparte); reto, Cultura, Tu música, De oído y Lo que suena en cuatro estéticas; el reto sigue donde iba al cerrar; copia y vuelta; la base nueva se baja una sola vez. **Sin probar:** «De oído» en un celular y la renovación semanal en GitHub, que solo empieza cuando el PR esté en `main` y Pages activo.
@@ -28,6 +29,18 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 - **1.0.0, comprobado:** construir, 13 pruebas, recorrido en Chromium a 412×860 (importar, métricas, ficha, reproducir, contar 30 s), consultas reales a MusicBrainz y Wikipedia, y la APK compila sin avisos de compatibilidad (lint NewApi, mínimo Android 7).
 - **No se ha probado:** la APK en un celular (aquí no hay emulador), YouTube dentro de la app, un archivo Takeout real.
 - Una APK nueva solo reemplaza a la anterior si va firmada con la **misma llave**. La tiene el autor, nunca el repositorio. Ver `docs/PUBLICAR.md`.
+
+## Qué falta de verdad
+| Falta | De quién depende | Estado |
+|---|---|---|
+| Probar la APK en un celular | Autor | ⏳ |
+| Web pública: Settings → Pages → Source: GitHub Actions | Autor, un clic | ⏳ |
+| Entrar con Google: identificador web (`docs/PUBLICAR.md`) | Autor | ⏳ |
+| Anuncios y pago único de 3 dólares | Cuentas de AdMob y Google Play del autor; después, desarrollo | ⏳ 2.0 |
+| Google Play: cuenta, ficha y prueba con 12 personas durante 14 días | Autor y desarrollo | ⏳ 2.0 |
+| Inglés y portugués | Desarrollo | ⏳ 2.0 |
+| Reconocer cualquier canción del mundo dentro de la app | Un servicio pago (AudD o ShazamKit) | ⏳ Decisión del autor |
+| iPhone, Windows, Mac y Linux | Mientras tanto se instala desde la web, cuando esté pública | ⏳ 2.1 |
 
 ## Lo que se investigó
 - **Pano Scrobbler:** en Android se puede saber qué suena leyendo las sesiones multimedia con acceso a notificaciones. Corrige títulos con reglas de texto, pero no junta versiones ya contadas. Ahí está lo propio de Like Music.

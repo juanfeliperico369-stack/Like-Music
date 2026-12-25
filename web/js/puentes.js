@@ -17,7 +17,7 @@ export const SERVICIOS = {
   tidal: { n: 'Tidal', pkg: 'com.aspiro.tidal', url: (t) => `https://listen.tidal.com/search?q=${q(t)}` },
   soundcloud: { n: 'SoundCloud', pkg: 'com.soundcloud.android', url: (t) => `https://soundcloud.com/search?q=${q(t)}` },
   amazon: { n: 'Amazon Music', pkg: 'com.amazon.mp3', url: (t) => `https://music.amazon.com/search/${q(t)}` },
-  lastfm: { n: 'Last.fm' },
+  lastfm: { n: 'Last.fm' }, aire: { n: 'En el ambiente' },
   // Ya no se conecta, pero quien trajo escuchas de ahí las conserva con su nombre.
   lb: { n: 'ListenBrainz' },
 };

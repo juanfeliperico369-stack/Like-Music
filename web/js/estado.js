@@ -5,7 +5,7 @@ import { construirObras, desdePeriodo, resumir, seguirUnion } from './metricas.j
 import { claveDia } from './base.js';
 import { tramoAnterior } from './historia.js';
 
-export const AJUSTES_BASE = { tema: 'propia', estetica: 'vineta', fotos: true, visto: 0, estilo: 3, periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, notas: {}, duelos: {}, eq: { si: false, g: [0, 0, 0, 0, 0] }, parejo: false, repetir: 'no', azar: false, acto: null, actos: {}, trivia: null, casa: '', contarIda: true, ejemplo: false };
+export const AJUSTES_BASE = { tema: 'propia', estetica: 'vineta', fotos: true, visto: 0, estilo: 3, periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, notas: {}, duelos: {}, eq: { si: false, g: [0, 0, 0, 0, 0] }, parejo: false, repetir: 'no', azar: false, acto: null, actos: {}, trivia: null, deseos: {}, resumenes: {}, casa: '', contarIda: true, ejemplo: false };
 export const S = { escuchas: [], pistas: [], catalogo: {}, ajustes: { ...AJUSTES_BASE }, externa: null, permisos: {}, busqueda: '', filtroBib: 'canciones' };
 
 /** La primera 1.4.0 guardaba cada voto suelto; ahora es un marcador por versión. */
@@ -38,7 +38,7 @@ export function datos(periodo = S.ajustes.periodo) {
   if (!memo[periodo]) {
     const desde = desdePeriodo(periodo);
     const lista = desde ? S.escuchas.filter((e) => e.t >= desde) : S.escuchas;
-    const obras = construirObras(lista, { catalogo: S.catalogo, uniones: S.ajustes.uniones });
+    const obras = !desde ? todasLasObras() : construirObras(lista, { catalogo: S.catalogo, uniones: S.ajustes.uniones });
     memo[periodo] = { obras, resumen: resumir(lista, obras, S.catalogo) };
   }
   return memo[periodo];

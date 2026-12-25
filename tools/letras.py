@@ -14,7 +14,7 @@ SIGNOS = ''.join(map(chr, range(32, 127))) + ''.join(map(chr, range(160, 256))) 
 # archivo, nombre dentro de la app, uso
 TITULOS = [('londrina-solid', 'LM Tijera'), ('erica-one', 'LM Prensa'), ('unica-one', 'LM Tubo'), ('almendra', 'LM Plomo')]
 TEXTO = [('rosario', 'LM Rosario'), ('chivo', 'LM Chivo')]
-css = '/* Hecho por tools/letras.py. Letras de Brasil, Argentina y Chile con licencia libre (SIL OFL 1.1): créditos en docs/LETRAS.md */\n'
+css = '/* Hecho por tools/letras.py. Letras de Brasil, Argentina y Chile con licencia libre (SIL OFL 1.1): créditos en docs/LETRAS.md.\nCopyright 2011 The Londrina Solid Authors; 2011 LatinoType Limitada (Erica One); 2012 The Unica One Project Authors; 2011-2012 Ana Sanfelippo (Almendra); 2019 The Rosario Project Authors; 2019 The Chivo Project Authors; 2011 Fontstage (Chango).\nLicensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org. Recortadas y con otro nombre. */\n'
 for arch, nombre in TITULOS + TEXTO:
     f = TTFont(F / f'{arch}.woff2'); variable = 'fvar' in f
     if variable: f = instancer.instantiateVariableFont(f, {'wght': (400, 700)}); b = io.BytesIO(); f.save(b); b.seek(0); f = TTFont(b)  # se relee para que las variaciones queden completas

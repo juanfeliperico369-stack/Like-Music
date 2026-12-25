@@ -31,9 +31,11 @@ El detalle, las reglas de cada plataforma y la simulación están en `docs/VISIO
 | Trivia de música, también de la canción que suena | ✅ 1.7.0 (falta probar en celular real) | `cultura.js`, `saber.js`, `trivia.js`. No usa nada de la API de Spotify, que lo prohíbe |
 | Cuenta con el progreso guardado | ✅ 1.8.0 en un archivo propio · 🔄 con Google: falta el identificador del autor | `nube.js` junta, `cuenta.js` guarda. Carpeta oculta del Drive de cada persona, o el archivo que ella escoja |
 | Escuchar en cualquier servicio desde la app | ✅ 1.8.0 (falta probar en celular real) | «Abrir y contar» (`salida.js`). No se incrustan sus páginas |
-| «Shazam» y lista de deseos | ⏳ 1.9 | Archivos con AcoustID; micrófono con ShazamKit o AudD |
-| Leer resúmenes tipo Wrapped | ⏳ 1.9 | Texto de la captura, leído en el celular; totales aparte |
-| Conocerse: psicología, astros, filosofía | ⏳ 1.10 | Espejo, no diagnóstico; no sale del equipo ni sirve para anuncios |
+| «Shazam» y lista de deseos | ✅ 1.9.0 con tus canciones (falta probar en celular real) · ⏳ cualquier canción del mundo pide un servicio pago | `rastro.js` y `oido.js` reconocen tus archivos sin internet; «Por oír» en `deseos.js` recibe lo que compartes desde Shazam, Spotify o YouTube |
+| Leer resúmenes tipo Wrapped | ✅ 1.9.0 | Se pega o se comparte el texto (el celular lo saca de la captura); quedan aparte |
+| Conocerse: psicología, astros, filosofía | ✅ 1.9.0 | `espejo.js`: costumbres, etapas, preguntas, luna e ideas. No es un diagnóstico; el año y las respuestas no salen del equipo |
+| Que no parezca hecho por una IA: letras nuevas y dibujos más propios, detallando sin cambiar todo | ✅ 1.9.0 | `docs/LETRAS.md`, `esteticas.js`, `arte.js`, marcos de `estilos.css` |
+| Terminar lo que falta y optimizar | ✅ 1.9.0 lo que no depende de cuentas · ⏳ lo demás en la 2.0 | Lista en `docs/RELEVO.md`, «Qué falta de verdad» |
 | Gratis con anuncios | ⏳ 2.0 | Nunca entre canciones |
 | Android, iPhone, Windows, Mac, Linux y web | ⏳ 2.0 y 2.1 | Android y web primero |
 
@@ -61,15 +63,13 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 8. **Cultura (1.7.0).** ✅ (falta probar en celular real) Base propia dentro de la app; reto diario de siete preguntas; rondas de Cultura, Tu música, De oído y Lo que suena; cada respuesta enseña lo que se sabe y lo poco conocido; las falladas vuelven; nivel que se ajusta solo.
    Ideas para volver: más vallenato, salsa y champeta escritos a mano; mano a mano entre dos personas; árbol de una canción.
 9. **Tu cuenta (1.8.0).** ✅ (falta el identificador de Google y probar en celular real) Copia que se mantiene sola en el Drive o en un archivo de la persona; varios equipos se juntan sin repetir ni perder; «Abrir y contar» con la app de siempre.
-10. **Reconocer (1.9).** ⏳ Archivos, micrófono, lista de deseos, lectura de resúmenes.
-11. **El espejo (1.10).** ⏳ Hábitos, etapas, psicología y juego de los astros.
-12. **Lanzamiento (2.0).** ⏳ Auditoría completa, anuncios, idiomas, Google Play y web pública. Después, computador y iPhone.
+10. **Reconocer y mirarse (1.9.0).** ✅ (falta probar en celular real) «¿Qué suena?» con huella propia, «Por oír», resúmenes, El espejo, letras y dibujos propios, arranque inmediato y cuentas tres veces más rápidas. Recoge lo que era la 1.10.
+11. **Lanzamiento (2.0).** ⏳ Auditoría completa, anuncios, idiomas, Google Play y web pública. Después, computador y iPhone.
 
 ## Banco de ideas (sin compromiso; el autor escoge)
 | Idea | Por qué | Esfuerzo |
 |---|---|---|
 | Árbol de una canción: samples, covers y quién la versionó (MusicBrainz) | Lleva la ⓘ a otro nivel | Medio |
-| Etapas: detecta épocas de tu vida musical y les pone nombre | Convierte años de datos en un relato | Medio |
 | Widget: hoy, racha e hito más cercano | Presencia diaria | Bajo |
 | Corte entre dos personas: comparan archivos, sin servidor | Social sin ceder datos | Medio |
 | Aviso de lanzamientos de tus artistas (MusicBrainz) | Utilidad semanal | Bajo |

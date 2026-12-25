@@ -6,7 +6,7 @@ import { LETRAS_CARTEL } from './trazos.js';
 
 export const ESTETICAS = {
   vineta: { n: 'Viñeta', d: 'Novela gráfica: tinta gruesa, trama de puntos y dos colores que cambian con cada canción.', noche: false },
-  neon: { n: 'Neón', d: 'Capas de roca que brillan en la oscuridad.', noche: true },
+  neon: { n: 'Neón', d: 'Avisos de tubo sobre la cordillera, con uno siempre fundido.', noche: true },
   cartel: { n: 'Cartel', d: 'Afiche de concierto: papel rosado, dos tintas y una letra enorme.', noche: false },
   vitral: { n: 'Vitral', d: 'Vidrio de colores, líneas de plomo y luz por detrás.', noche: true },
 };
