@@ -73,6 +73,7 @@ ListenBrainz sale de la pantalla principal, como pediste. Ojo con el nombre pare
 3. Las respuestas dudosas y los errores que reporten las personas corrigen la base.
 
 **Trivia, tres formas de jugar:**
+
 - **Mientras suena:** una pregunta discreta sobre esa canción. Nunca la interrumpe.
 - **Tu música:** preguntas sobre tu propia historia. «¿Cuál oíste primero?»
 - **Cultura:** quién la escribió, de qué país salió un ritmo, qué canción nació de otra.
