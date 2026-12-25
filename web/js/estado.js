@@ -5,7 +5,7 @@ import { construirObras, desdePeriodo, resumir, seguirUnion } from './metricas.j
 import { claveDia } from './base.js';
 import { tramoAnterior } from './historia.js';
 
-export const AJUSTES_BASE = { tema: 'propia', estetica: 'vineta', fotos: true, visto: 0, estilo: 3, periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, notas: {}, duelos: {}, eq: { si: false, g: [0, 0, 0, 0, 0] }, parejo: false, repetir: 'no', azar: false, acto: null, actos: {}, trivia: null, ejemplo: false };
+export const AJUSTES_BASE = { tema: 'propia', estetica: 'vineta', fotos: true, visto: 0, estilo: 3, periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, notas: {}, duelos: {}, eq: { si: false, g: [0, 0, 0, 0, 0] }, parejo: false, repetir: 'no', azar: false, acto: null, actos: {}, trivia: null, casa: '', contarIda: true, ejemplo: false };
 export const S = { escuchas: [], pistas: [], catalogo: {}, ajustes: { ...AJUSTES_BASE }, externa: null, permisos: {}, busqueda: '', filtroBib: 'canciones' };
 
 /** La primera 1.4.0 guardaba cada voto suelto; ahora es un marcador por versión. */
@@ -23,7 +23,9 @@ export async function cargarEstado() {
   // Desde la 1.6 la luz la pone la estética. «Oscuro» era lo que venía puesto; quien escogió claro o el sistema lo conserva.
   if (ajustes && !(ajustes.estilo >= 3)) { if (S.ajustes.tema === 'oscuro' || !ajustes.estilo) S.ajustes.tema = 'propia'; S.ajustes.estilo = 3; await guardarAjustes(); }
 }
-export const guardarAjustes = () => db.guardar('varios', S.ajustes, 'ajustes');
+/** cuenta.js se engancha aquí para saber que hay algo nuevo por guardar en la cuenta. */
+export const ENGANCHE = { cambio() {} };
+export const guardarAjustes = () => { ENGANCHE.cambio(); return db.guardar('varios', S.ajustes, 'ajustes'); };
 
 let memo = {};
 let version = 0;
@@ -79,18 +81,18 @@ async function sumarEscuchas(nuevas) {
   const ids = new Set(S.escuchas.map((e) => e.id));
   const momentos = new Map();
   for (const e of S.escuchas) { const k = analizar(e).obra.split('|')[1]; let l = momentos.get(k); if (!l) momentos.set(k, l = []); l.push(e); }
-  const entran = [];
+  const entran = []; const gemelas = [];
   for (const e of nuevas) {
     if (ids.has(e.id)) continue;
     const k = analizar(e).obra.split('|')[1];
-    const cerca = (momentos.get(k) || []).some((x) => mismaEscucha(x, e));
-    if (cerca) continue;
+    const cerca = (momentos.get(k) || []).find((x) => mismaEscucha(x, e));
+    if (cerca) { gemelas.push([e, cerca]); continue; }
     ids.add(e.id); entran.push(e);
   }
   if (entran.length) {
     await db.guardarVarias('escuchas', entran);
     S.escuchas = S.escuchas.concat(entran).sort((a, b) => a.t - b.t);
-    invalidar();
+    invalidar(); ENGANCHE.cambio();
   }
-  return { entran: entran.length, repetidas: nuevas.length - entran.length };
+  return { entran: entran.length, repetidas: nuevas.length - entran.length, gemelas };
 }

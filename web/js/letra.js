@@ -1,6 +1,6 @@
 // Letras propias: las que trae el archivo, un .lrc o lo que la persona pega. Like Music no las busca ni las baja de ningún lado.
 import { $, $$, esc, reloj } from './base.js';
-import { S } from './estado.js';
+import { S, ENGANCHE } from './estado.js';
 import { db } from './almacen.js';
 import { analizar } from './identidad.js';
 import { leerEtiquetas } from './etiquetas.js';
@@ -29,8 +29,10 @@ let guardadas = null; const adentro = new Map(); let marcando = null; let ultima
 const claveLetra = (p) => { const a = analizar({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' }); return [`${a.obra}#${a.version}`, `${a.obra}#`]; };
 const guardarLetras = () => db.guardar('varios', guardadas, 'letras');
 export const cargarLetras = async () => (guardadas ||= (await db.leer('varios', 'letras').catch(() => null)) || {});
-export async function ponerLetra(p, x) { await cargarLetras(); const [k] = claveLetra(p); if (x.trim()) guardadas[k] = x.slice(0, 60000); else delete guardadas[k]; await guardarLetras(); }
+export async function ponerLetra(p, x) { await cargarLetras(); const [k] = claveLetra(p); if (x.trim()) guardadas[k] = x.slice(0, 60000); else delete guardadas[k]; ENGANCHE.cambio(); await guardarLetras(); }
 export async function sumarLetras(otras) { await cargarLetras(); for (const [k, x] of Object.entries(otras || {})) if (typeof x === 'string' && !Object.hasOwn(guardadas, k)) guardadas[k] = x.slice(0, 60000); await guardarLetras(); }
+/** Las letras tal como quedan después de juntar equipos. */
+export async function reponerLetras(todas) { guardadas = Object.fromEntries(Object.entries(todas).map(([k, x]) => [k, x.slice(0, 60000)])); await guardarLetras(); }
 function buscarLetra(p, pintar) {
   if (!guardadas) { cargarLetras().then(pintar); return { espera: true }; }
   const [k, obra] = claveLetra(p); if (guardadas[k]) return { x: guardadas[k], mia: true };

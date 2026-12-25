@@ -31,8 +31,8 @@ const T0 = () => ({ n: 0, bien: 0, nivel: 1, seguidas: 0, mejor: 0, sube: 0, dia
 export const cuenta1 = () => (S.ajustes.trivia ||= T0());
 /** Al abrir una copia: se queda la cuenta más larga y se juntan los días y lo descartado. */
 export function unirTrivia(a) {
-  if (!a || !Number.isFinite(a.n)) return; const m = cuenta1(); const lista = (l) => (Array.isArray(l) ? l : []).filter((x) => typeof x === 'string'); if (a.n > m.n) for (const k of ['n', 'bien', 'nivel', 'mejor']) m[k] = Math.max(+a[k] || 0, k === 'nivel' ? 1 : 0);
-  m.malas = [...new Set([...m.malas, ...lista(a.malas)])]; m.vistas = [...new Set([...lista(a.vistas), ...m.vistas])].slice(-300); for (const [d, x] of Object.entries(a.dias || {})) if (Array.isArray(x) && x.length === 2 && x.every(Number.isFinite)) m.dias[d] ||= x;
+  if (!a || !Number.isFinite(a.n)) return; const m = cuenta1(); const lista = (l) => (Array.isArray(l) ? l : []).filter((x) => typeof x === 'string'); const peso = (x) => [x.bien, x.nivel, x.mejor].map((v) => String(+v || 0).padStart(6, '0')).join(); if (a.n > m.n || (a.n === m.n && peso(a) > peso(m))) for (const k of ['n', 'bien', 'nivel', 'mejor']) m[k] = Math.max(+a[k] || 0, k === 'nivel' ? 1 : 0);
+  m.malas = [...new Set([...m.malas, ...lista(a.malas)])]; m.vistas = [...new Set([...lista(a.vistas), ...m.vistas])].slice(-300); for (const [d, x] of Object.entries(a.dias || {})) if (Array.isArray(x) && x.length === 2 && x.every(Number.isFinite) && (!m.dias[d] || String(x) > String(m.dias[d]))) m.dias[d] = x;
 }
 
 // ---- Rondas ----

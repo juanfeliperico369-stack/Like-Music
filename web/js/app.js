@@ -8,7 +8,7 @@ import { identificar, buscarEnCatalogo } from './catalogo.js';
 import { leerEtiquetas } from './etiquetas.js';
 import { leerHistorial } from './importar.js';
 import { R, actual, alCambiar, tocar, alternar, avanzar, buscar, irA, ponerDespues, cambiarRepetir, cambiarAzar, dormirEn, agregarPistas, quitarDeCola, subirEnCola, vaciarCola, refrescarSonido } from './reproductor.js';
-import { SERVICIOS, YT, abrirEn, conectarNativo, drenarNativo, idYouTube, abrirYouTube, cerrarYouTube, mandoExterno } from './puentes.js';
+import { SERVICIOS, YT, conectarNativo, drenarNativo, idYouTube, abrirYouTube, cerrarYouTube, mandoExterno } from './puentes.js';
 import { tarjeta, portada, icono, tonoDe } from './arte.js';
 import { ESTETICAS, esteticaDe } from './esteticas.js';
 import { vEstetica, vPrivacidad, vPresenta, JUNTAR } from './acogida.js';
@@ -20,6 +20,8 @@ import { mezcla, MEZCLAS, ROCAS } from './historia.js';
 import { ACTOS, actoDe, claveDe } from './actos.js';
 import { pulsoDe } from './pulso.js';
 import { ESCENAS, abrirEscena, cerrarEscena, escenaActiva, cartelEscena } from './escenas.js';
+import { recibirRegreso, iniciarCuenta, cuentaActiva, desconectar, copiaDePaquete, vCuenta, avisoCuenta, resumenCuenta, ACCIONES_CUENTA } from './cuenta.js';
+import { iniciarSalida, salirA, faltaOido } from './salida.js';
 import { ponerEjemplo, quitarEjemplo } from './ejemplo.js';
 import { vGaleria, vActos, vEscena, mandoEscena, tarjetaActo, pintarGaleria, cartelObra, hoyClave, vMuseo, cartelMuseo, salasDe, vVersus, caraDe } from './galeria.js';
 import { vTrivia, accionesTrivia, tarjetaReto, fichaCultura, salirRonda, rondaVieja, unirTrivia, renovarBase } from './trivia.js';
@@ -33,7 +35,7 @@ function leerRuta() {
   let clave = ''; try { clave = decodeURIComponent(k.join('/')); } catch { /* enlace dañado: se va al inicio */ }
   return { tipo, k: clave, info: extra === 'info' };
 }
-const PRINCIPALES = { inicio: () => vInicio(tarjetaActo(), tarjetaReto()), galeria: vGaleria, actos: vActos, museo: vMuseo, biblioteca: vBiblioteca, metricas: () => vMetricas(topeMetricas), puentes: vPuentes, sonando: vSonando, sonido: vSonido, letra: vLetra, corte: vCorte, calendario: vCalendario, estetica: vEstetica, privacidad: vPrivacidad, bienvenida: vPresenta, trivia: vTrivia };
+const PRINCIPALES = { inicio: () => vInicio(tarjetaActo(), tarjetaReto(), avisoCuenta()), galeria: vGaleria, actos: vActos, museo: vMuseo, biblioteca: vBiblioteca, metricas: () => vMetricas(topeMetricas), puentes: () => vPuentes(resumenCuenta()), sonando: vSonando, sonido: vSonido, letra: vLetra, corte: vCorte, calendario: vCalendario, estetica: vEstetica, privacidad: vPrivacidad, bienvenida: vPresenta, trivia: vTrivia, cuenta: vCuenta };
 /** El acto del día se escoge una vez y no cambia aunque sigas escuchando. */
 function escogerActo() {
   const dia = hoyClave(); if (S.ajustes.acto?.dia === dia && todasLasObras().has(S.ajustes.acto.k)) return;
@@ -84,7 +86,7 @@ function pintar() {
   else if (['lista', 'artista-bib', 'album-bib'].includes(tipo)) h = vGrupo(tipo, k);
   else h = PRINCIPALES.inicio();
   vista.innerHTML = h; document.documentElement.dataset.v = tipo;
-  const madre = { estetica: 'puentes', privacidad: 'puentes', bienvenida: 'inicio', trivia: 'inicio', sonido: 'biblioteca', letra: 'biblioteca', cancion: 'metricas', artista: 'metricas', corte: 'metricas', calendario: 'metricas', galeria: 'metricas', museo: 'metricas', actos: 'metricas', dia: 'metricas', mezcla: 'biblioteca', lista: 'biblioteca', 'artista-bib': 'biblioteca', 'album-bib': 'biblioteca' }[tipo] || tipo;
+  const madre = { cuenta: 'puentes', estetica: 'puentes', privacidad: 'puentes', bienvenida: 'inicio', trivia: 'inicio', sonido: 'biblioteca', letra: 'biblioteca', cancion: 'metricas', artista: 'metricas', corte: 'metricas', calendario: 'metricas', galeria: 'metricas', museo: 'metricas', actos: 'metricas', dia: 'metricas', mezcla: 'biblioteca', lista: 'biblioteca', 'artista-bib': 'biblioteca', 'album-bib': 'biblioteca' }[tipo] || tipo;
   for (const a of $$('#nav a')) a.toggleAttribute('aria-current', a.dataset.r === madre);
   if (foco) document.getElementById(foco)?.focus({ preventScroll: true });
   scrollTo(0, y); pintarMini(); if (tipo === 'galeria') pintarGaleria(vista);
@@ -174,6 +176,7 @@ async function importarHistorial(archivos) {
 }
 $('#f-historial').onchange = (e) => importarHistorial([...e.target.files]);
 async function abrirCopia(c) {
+  if (c.formato > 1) c = copiaDePaquete(c); // la que mantiene sola la cuenta
   const validas = (Array.isArray(c.escuchas) ? c.escuchas : []).filter((e) => typeof e.id === 'string' && Number.isFinite(e.t) && typeof e.ti === 'string').map((e) => ({ id: e.id, t: e.t, d: +e.d || 0, dur: +e.dur || 0, ti: e.ti, ar: String(e.ar || ''), al: String(e.al || ''), f: String(e.f || 'local'), via: String(e.via || 'importe'), ...(e.s ? { s: 1 } : {}) }));
   const a = c.ajustes || {}; const m = S.ajustes; await sumarLetras(c.letras);
   m.gustan = { ...m.gustan, ...a.gustan }; m.uniones = { ...a.uniones, ...m.uniones }; m.actos = { ...a.actos, ...m.actos };
@@ -202,6 +205,8 @@ const gruposDe = (tipo, k) => {
 const textoDe = (k) => { const { ti, ar } = nombres(k); return `${ti} ${ar}`.trim(); };
 const opcion = (a, t, d = {}) => `<li><button type="button" data-a="${a}"${Object.entries(d).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}>${t}</button></li>`;
 
+const cerrarSiAbierta = () => { if ($('#hoja').open) cerrarHoja(); };
+const salirYa = async (d) => { await salirA(d.s, { k: d.k, texto: d.t || textoDe(d.k), ...(d.t ? {} : nombres(d.k)) }); pintar(); };
 const ACCIONES = {
   volver: () => (history.length > 1 ? history.back() : (location.hash = '#/inicio')), 'cerrar-hoja': cerrarHoja,
   periodo: (d) => { S.ajustes.periodo = d.p; guardarAjustes(); pintar(); }, filtro: (d) => { S.filtroBib = d.f; pintar(); },
@@ -215,7 +220,9 @@ const ACCIONES = {
   dormir: () => abrirHoja('Apagar la música en', `<ul class="opciones">${[15, 30, 45, 60, 90].map((m) => opcion('dormir-en', `${m} minutos`, { m })).join('')}${R.dormir ? opcion('dormir-en', 'No apagar', { m: 0 }) : ''}</ul>`),
   'dormir-en': (d) => { dormirEn(+d.m); cerrarHoja(); avisar(+d.m ? `La música se apaga en ${d.m} minutos.` : 'La música no se apagará sola.'); },
   gusta: (d) => { if (S.ajustes.gustan[d.k]) delete S.ajustes.gustan[d.k]; else S.ajustes.gustan[d.k] = Date.now(); guardarAjustes(); pintar(); },
-  'abrir-en': (d) => abrirEn(d.s, d.t || textoDe(d.k)),
+  'abrir-en': (d) => { cerrarSiAbierta(); if (faltaOido()) return abrirHoja('Para contarla, un permiso', `<p>Like Music puede anotar lo que suena en ${esc(SERVICIOS[d.s].n)}. Android lo permite con el «acceso a notificaciones»; solo mira los controles de música.</p><p class="acciones"><button type="button" class="principal" data-a="permiso-oido">Activar</button><button type="button" data-a="abrir-sin" data-s="${esc(d.s)}" data-k="${esc(d.k || '')}" data-t="${esc(d.t || '')}">Abrir sin contar</button></p>`); return salirYa(d); },
+  'abrir-sin': async (d) => { S.ajustes.contarIda = false; await guardarAjustes(); cerrarSiAbierta(); return salirYa(d); },
+  escuchar: (d) => ACCIONES['abrir-en']({ ...d, s: S.ajustes.casa }),
   'otros-servicios': (d) => abrirHoja('Escuchar en', `<ul class="opciones">${Object.entries(SERVICIOS).filter(([, s]) => s.url).map(([s, x]) => opcion('abrir-en', esc(x.n), { s, k: d.k, t: d.t || '' })).join('')}</ul>`),
   ext: (d) => mandoExterno(d.o),
   menu: (d) => {
@@ -263,15 +270,15 @@ const ACCIONES = {
   'ver-tienda': (d) => { const x = S.tienda.get(d.k); S.vistaSuelta = { k: d.k, ti: x.ti, ar: x.ar }; location.hash = `${ruta('cancion', d.k)}?info`; },
   'cerrar-yt': async () => { $('#yt').hidden = true; await cerrarYouTube(); $('#yt-caja').innerHTML = ''; repintar(); },
   exportar: async () => { const letras = await cargarLetras(); entregar(new Blob([JSON.stringify({ app: 'Like Music', formato: 1, cuando: new Date().toISOString(), escuchas: S.escuchas, ajustes: S.ajustes, letras })], { type: 'application/json' }), `like-music-${new Date().toISOString().slice(0, 10)}.json`); },
-  'borrar-todo': () => abrirHoja('¿Borrar todas tus escuchas?', `<p>Se borran ${plural(S.escuchas.length, 'escucha', 'escuchas')} de este dispositivo. No se puede deshacer si no tienes una copia.</p><p class="acciones"><button type="button" data-a="exportar">Guardar copia primero</button><button type="button" class="peligro" data-a="borrar-seguro">Borrar escuchas</button></p>`),
+  'borrar-todo': () => abrirHoja('¿Borrar todas tus escuchas?', `<p>Se borran ${plural(S.escuchas.length, 'escucha', 'escuchas')} de este dispositivo. ${cuentaActiva() ? 'También se desconecta de tu cuenta, para que la copia de allá quede intacta.' : 'No se puede deshacer si no tienes una copia.'}</p><p class="acciones"><button type="button" data-a="exportar">Guardar copia primero</button><button type="button" class="peligro" data-a="borrar-seguro">Borrar escuchas</button></p>`),
   estetica: async (d) => { S.ajustes.estetica = d.cual; vestir(); await guardarAjustes(); pintar(); $(`[data-cual="${d.cual}"]`)?.focus({ preventScroll: true }); },
   visto: async () => { S.ajustes.visto = 1; await guardarAjustes(); pintar(); avisar('La cambias cuando quieras en Puentes, Ajustes.'); },
   juntar: (d) => { const i = +d.i; S.juntas = S.juntas.includes(i) ? (i ? S.juntas.filter((x) => x !== i) : S.juntas) : [...S.juntas, i]; pintar(); $(`[data-a=juntar][data-i="${i}"]`)?.focus({ preventScroll: true }); if (S.juntas.length === JUNTAR.length) navigator.vibrate?.(20); },
   empezar: async () => { S.ajustes.visto = 1; await guardarAjustes(); if (leerRuta().tipo === 'bienvenida') location.hash = '#/inicio'; else { pintar(); scrollTo(0, 0); $('#vista').focus({ preventScroll: true }); } },
   'ver-bienvenida': () => { S.juntas = [0]; location.hash = '#/bienvenida'; },
   'borrar-app': () => abrirHoja('¿Borrar todo?', '<p>No se puede deshacer si no tienes una copia.</p><p class="acciones"><button type="button" data-a="exportar">Guardar copia primero</button><button type="button" class="peligro" data-a="borrar-app-si">Borrar todo</button></p>'),
-  'borrar-app-si': async () => { if (R.sonando) alternar(); for (const a of ['escuchas', 'pistas', 'catalogo', 'varios']) await db.vaciar(a); location.hash = '#/inicio'; location.reload(); },
-  'borrar-seguro': async () => { await db.vaciar('escuchas'); S.escuchas = []; invalidar(); cerrarHoja(); pintar(); avisar('Escuchas borradas.'); },
+  'borrar-app-si': async () => { if (R.sonando) alternar(); await desconectar(); for (const a of ['escuchas', 'pistas', 'catalogo', 'varios']) await db.vaciar(a); location.hash = '#/inicio'; location.reload(); },
+  'borrar-seguro': async () => { await desconectar(); await db.vaciar('escuchas'); S.escuchas = []; invalidar(); cerrarHoja(); pintar(); avisar('Escuchas borradas.'); },
 };
 Object.assign(ACCIONES, ACCIONES_LETRA, accionesTrivia({ pintar, abrirHoja, cerrarHoja, entregar, tarjeta, avisar }), {
   'editar-cola': () => { S.editaCola = !S.editaCola; pintar(); }, 'quitar-cola': (d) => quitarDeCola(+d.i), 'subir-cola': (d) => subirEnCola(+d.i), 'vaciar-cola': () => { S.editaCola = false; vaciarCola(); },
@@ -345,13 +352,16 @@ alCambiar((que) => {
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', vestir);
 
 async function arrancar() {
+  const regreso = recibirRegreso();
   try { await cargarEstado(); } catch { S.ajustes = { ...AJUSTES_BASE }; avisar('Este navegador no deja guardar datos. Sal del modo privado para conservar tus escuchas.'); }
   vestir(); db.borrar('varios', 'spotify').catch(() => {}); // la llave que guardaban las versiones 1.0 a 1.5
   conectarLetra(() => { if (leerRuta().tipo === 'letra') { pintar(); seguirLetra(); } }); if (ES_ANDROID) refrescarSonido();
   addEventListener('hashchange', alNavegar); rutaActual = location.hash; if (leerRuta().info) pestana = 'info'; pintar();
   const r = leerRuta(); if (r.tipo === 'cancion' && r.k) informar(r.k);
+  Object.assign(ACCIONES, ACCIONES_CUENTA, iniciarSalida({ avisar, abrirHoja, pintar }));
   conectarNativo((que) => { if (que === 'atras') { if ($('#hoja').open) return cerrarHoja(); if (['', '#/inicio'].includes(location.hash)) return window.LMAndroid.orden('{"o":"salir"}'); return history.length > 1 ? history.back() : (location.hash = '#/inicio'); } if (que === 'biblioteca') avisar(`${plural(S.pistas.length, 'canción', 'canciones')} en tu biblioteca.`); if (que !== 'externa' || leerRuta().tipo === 'inicio') repintar(); });
   navigator.storage?.persist?.(); reconocerFondo(); renovarBase().catch(() => {});
+  iniciarCuenta({ avisar, abrirHoja, cerrarHoja, pintar: (soloCuenta) => { if (!soloCuenta || leerRuta().tipo === 'cuenta') repintar(); } }, regreso).catch(() => {});
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !ES_ANDROID) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 arrancar();

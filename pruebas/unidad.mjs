@@ -160,4 +160,23 @@ await prueba('trivia: las preguntas de tu música dicen la verdad', async () => 
   for (let i = 0; i < 600; i++) { const p = preguntaTuya(obras, az); if (!p) continue; cuantas++; const [t, k] = [p.id.split(':')[0], p.id]; tipos.add(t); assert.equal(new Set(p.ops).size, 4, k); const os = p.ops.map(de); if (t === 'mas') assert.equal(os[p.bien].n, Math.max(...os.map((o) => o.n))); if (t === 'antes') assert.equal(os[p.bien].primera, Math.min(...os.map((o) => o.primera))); if (t === 'olvido') assert.equal(os[p.bien].ultima, Math.min(...os.map((o) => o.ultima))); if (t === 'veces') assert.ok(p.ops.map(Number).every((x, j, m) => !j || x > m[j - 1])); }
   assert.ok(cuantas > 300 && tipos.size >= 6, [...tipos].join()); assert.ok(preguntasDe(obras[0].k, obras, null, az).length >= 1); assert.equal(preguntaTuya(obras.slice(0, 3), az), null);
 });
+await prueba('cuenta: empacar y desempacar devuelve lo mismo, y dos equipos llegan a la misma copia', async () => {
+  const { empacar, desempacar, aplanar, desplegar, registrar, unirReg, firmaDe, mejorGemela } = await import('../web/js/nube.js');
+  const l = [{ id: 'a:1700000000000:7', t: 1700000000000, d: 180000, dur: 200000, ti: 'My Way', ar: 'Frank Sinatra', al: '', f: 'spotify', via: 'escucha' }, { id: 'i:lastfm:1700000500000:zz', t: 1700000500000, d: 0, dur: 0, ti: 'Ojalá', ar: 'Silvio Rodríguez', al: 'X', f: 'lastfm', via: 'importe', s: 1 }, { id: 'raro~1', t: 1700000600000, d: 5, dur: 0, ti: 'a', ar: 'b', al: '', f: 'local', via: 'escucha' }];
+  assert.deepEqual(desempacar(JSON.parse(JSON.stringify(empacar({ escuchas: [l[2], l[0], l[1]] })))).escuchas, l);
+  assert.throws(() => desempacar({ app: 'Like Music', formato: 9, filas: [], canciones: [] }), /nueva/); assert.throws(() => desempacar({}), /dañada/);
+  const base = () => ({ gustan: { 'a|b': 1, 'c|d': 2 }, uniones: {}, actos: {}, notas: { 'a|b': [{ t: 5, x: 'hola' }] }, listas: [{ id: 'l1', n: 'Una', ks: ['z|z', 'a|b'] }] });
+  assert.deepEqual(desplegar(aplanarYa(base())), { ...base(), letras: { q: 'la' } }); function aplanarYa(a) { return registrar(null, aplanar(a, { q: 'la' }), new Set(), [], 10); }
+  const cero = aplanarYa(base()); const A = base(); const B = base(); delete A.gustan['c|d']; A.listas[0].ks.push('nueva|a'); B.gustan['e|f'] = 9; B.listas[0].ks.push('nueva|b'); B.listas[0].ks.shift(); B.notas = {};
+  const ra = registrar(cero, aplanar(A, { q: 'la' }, cero), new Set(['e1']), ['e1', 'e2'], 100); const rb = registrar(cero, aplanar(B, {}, cero), new Set(['e1', 'e2']), ['e1', 'e2'], 90);
+  const x = desplegar(unirReg(ra, rb)); assert.deepEqual(x, desplegar(unirReg(rb, ra))); assert.deepEqual(x.gustan, { 'a|b': 1, 'e|f': 9 }); assert.deepEqual([...x.listas[0].ks].sort(), ['a|b', 'nueva|a', 'nueva|b']); assert.deepEqual([x.notas, x.letras], [{}, {}]); assert.equal(unirReg(ra, rb)['e:e2'].length, 1);
+  assert.deepEqual(registrar(ra, aplanar(A, { q: 'la' }, ra), new Set(['e1']), ['e1'], 200), ra); // sin cambios no se mueve nada
+  assert.equal(registrar(ra, aplanar(A, { q: 'la' }, ra), new Set(['e1', 'e2']), ['e1'], 200)['e:e2'][1], 1); // volver a traerla la revive
+  const u = [{ id: 'x', d: 9, via: 'abrir' }, { id: 'y', d: 5, via: 'escucha' }]; assert.equal(mejorGemela(u[0], u[1]).id, 'y'); assert.equal(mejorGemela(u[1], u[0]).id, 'y');
+  const p = empacar({ escuchas: l, reg: ra, apps: { b: 'B', a: 'A' } }); assert.equal(firmaDe(p), firmaDe(JSON.parse(JSON.stringify(p))));
+});
+await prueba('cuenta: diez años de escuchas caben en poco', async () => {
+  const { empacar } = await import('../web/js/nube.js'); const { gzipSync } = await import('node:zlib'); let h = 7; const az = () => (h = Math.imul(h ^ (h >>> 15), 2246822507) + 1 >>> 0) / 4294967296; const l = []; let t = 1.4e12; for (let i = 0; i < 109500; i++) { t += Math.floor(az() * 5.7e6); const c = Math.floor(az() ** 2 * 4000); l.push({ id: `a:${t}:${i}`, t, d: Math.floor(az() * 240000), dur: 240000, ti: `Canción ${c}`, ar: `Artista ${c % 700}`, al: `Disco ${c % 1500}`, f: 'spotify', via: 'escucha' }); }
+  const x = JSON.stringify(empacar({ escuchas: l })); const kb = gzipSync(x).length / 1024; console.log(`  diez años: ${Math.round(x.length / 1024)} KB, comprimido ${Math.round(kb)} KB`); assert.ok(kb < 2000);
+});
 console.log(`${n} pruebas bien${process.exitCode ? ', con fallas' : ''}`);

@@ -50,7 +50,7 @@ import org.json.JSONObject;
 /** La pantalla: muestra la web empacada en la app y le presta lo que un navegador no puede hacer. */
 public final class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
-    private static final int PIDE_AUDIO = 1, PIDE_ARCHIVO = 2;
+    private static final int PIDE_AUDIO = 1, PIDE_ARCHIVO = 2, PIDE_CUENTA = 3, PIDE_COPIA = 4;
     private static WeakReference<MainActivity> visible = new WeakReference<>(null);
 
     /** Solo la página propia conoce esta clave: un marco ajeno (YouTube) no puede usar el puente. */
@@ -104,7 +104,7 @@ public final class MainActivity extends Activity {
             if (!p.equals("/index.html") && !p.equals("/")) return nada();
             try (InputStream in = getAssets().open("index.html")) {
                 ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[16384]; for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
-                String puente = "<script>(()=>{const n=window.LMNativo,k='" + clave + "';window.LMAndroid=Object.fromEntries(['listo','orden','escuchas','confirmar','abrirEn','pedir','compartir','tema'].map(m=>[m,(...a)=>n[m](k,...a)]))})()</script>";
+                String puente = "<script>(()=>{const n=window.LMNativo,k='" + clave + "';window.LMAndroid=Object.fromEntries(['listo','orden','escuchas','confirmar','abrirEn','pedir','compartir','tema','cuenta','archivo'].map(m=>[m,(...a)=>n[m](k,...a)]))})()</script>";
                 String h = o.toString("UTF-8").replaceFirst("<head>", "<head>" + java.util.regex.Matcher.quoteReplacement(puente));
                 return new WebResourceResponse("text/html", "utf-8", new ByteArrayInputStream(h.getBytes(StandardCharsets.UTF_8)));
             } catch (IOException e) { throw new IllegalStateException(e); }
@@ -138,6 +138,8 @@ public final class MainActivity extends Activity {
     }
     @SuppressWarnings("deprecation")
     @Override protected void onActivityResult(int q, int r, Intent d) {
+        if (q == PIDE_CUENTA) { Cuenta.volver(this, r, d); return; }
+        if (q == PIDE_COPIA) { Archivo.volver(this, r, d); return; }
         if (q != PIDE_ARCHIVO || eleccion == null) return;
         List<Uri> l = new ArrayList<>();
         if (r == RESULT_OK && d != null) { ClipData c = d.getClipData(); if (c != null) for (int j = 0; j < c.getItemCount(); j++) l.add(c.getItemAt(j).getUri()); else if (d.getData() != null) l.add(d.getData()); }
@@ -191,14 +193,18 @@ public final class MainActivity extends Activity {
                 }
             });
         }
-        @JavascriptInterface public void abrirEn(String k, String app, String texto, String url) {
+        @JavascriptInterface public void abrirEn(String k, String app, String texto, String url, String ti, String ar) {
             revisar(k); runOnUiThread(() -> {
                 boolean yt = app.equals("com.google.android.youtube");
                 Intent directo = new Intent(yt ? Intent.ACTION_SEARCH : MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).setPackage(app).putExtra(SearchManager.QUERY, texto);
-                if (!yt) directo.putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*");
+                if (!yt && ti.isEmpty()) directo.putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*");
+                // Con título y artista por separado, la app abre esa canción y no una parecida.
+                else if (!yt) directo.putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/audio").putExtra(MediaStore.EXTRA_MEDIA_TITLE, ti).putExtra(MediaStore.EXTRA_MEDIA_ARTIST, ar);
                 if (!abrir(directo) && !abrir(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(app))) abrir(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
             });
         }
+        @JavascriptInterface public void cuenta(String k, String orden, String dato) { revisar(k); runOnUiThread(() -> Cuenta.pedir(MainActivity.this, orden, dato, PIDE_CUENTA)); }
+        @JavascriptInterface public void archivo(String k, String orden, String dato) { revisar(k); Archivo.pedir(MainActivity.this, orden, dato, PIDE_COPIA); }
         @JavascriptInterface public void compartir(String k, String b64, String nombre, String mime, String texto) throws IOException {
             revisar(k); File f = new File(Compartidos.carpeta(MainActivity.this), new File(nombre).getName());
             try (FileOutputStream o = new FileOutputStream(f)) { o.write(Base64.decode(b64, Base64.DEFAULT)); }
