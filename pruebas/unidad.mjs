@@ -8,10 +8,11 @@ import { medir, nivelEn } from '../web/js/pulso.js';
 import { placa, MODOS } from '../web/js/escenas.js';
 import { construirObras, resumir, cuenta } from '../web/js/metricas.js';
 import { leerSpotify, leerYouTube, leerYouTubeHtml, leerLastfm, fechaTakeout, abrirZip } from '../web/js/importar.js';
-import { leerMusicBrainz, separarDatos } from '../web/js/catalogo.js';
+import { leerMusicBrainz, leerBusqueda, separarDatos } from '../web/js/catalogo.js';
 import { tramoAnterior, cambio, hitos, comoHoy, mezcla, coleccion, mesDe, capitulos } from '../web/js/historia.js';
 import { mismaEscucha } from '../web/js/estado.js';
-import { leerListenBrainz } from '../web/js/puentes.js';
+import { caratula, ESTETICAS, esteticaDe, coloresDe } from '../web/js/esteticas.js';
+import { S, limpiarAjustes } from '../web/js/estado.js';
 import { leerEtiquetas } from '../web/js/etiquetas.js';
 import { deflateRawSync } from 'node:zlib';
 let n = 0; const prueba = async (t, f) => { try { await f(); n++; } catch (e) { console.error(`FALLA: ${t}\n${e.message}`); process.exitCode = 1; } };
@@ -96,11 +97,21 @@ await prueba('YouTube: qué es música', () => { assert.ok(pareceMusica('Juanes 
     const m = mesDe(r.dias, 2026, 11); assert.equal(m.celdas.filter(Boolean).length, 31); assert.equal(m.celdas.findIndex(Boolean), 1); // 1-dic-2026 es martes
     assert.equal(capitulos(r, obras, ahora - 30 * D).nuevas.length, 3);
   });
-  await prueba('ListenBrainz no duplica', () => {
-    const [x] = leerListenBrainz([{ listened_at: 1000200, recording_msid: 'a', track_metadata: { track_name: 'T', artist_name: 'X', release_name: 'R', additional_info: { music_service: 'spotify.com', duration_ms: 200000 } } }]);
-    assert.equal(x.f, 'spotify'); assert.ok(mismaEscucha({ via: 'escucha', t: 1000000000, d: 200000 }, x)); assert.ok(!mismaEscucha({ via: 'escucha', t: 990000000, d: 200000 }, x)); assert.ok(!mismaEscucha({ ...x }, x));
+  await prueba('escuchas viejas de ListenBrainz no se duplican', () => {
+    const x = { via: 'lb', t: 1000200000, d: 0, dur: 200000 };
+    assert.ok(mismaEscucha({ via: 'escucha', t: 1000000000, d: 200000 }, x)); assert.ok(!mismaEscucha({ via: 'escucha', t: 990000000, d: 200000 }, x)); assert.ok(!mismaEscucha({ ...x }, x));
   });
 }
+await prueba('búsqueda en MusicBrainz: una fila por canción, la más editada primero', () => {
+  const rec = (title, ar, score, n, f) => ({ title, score, 'artist-credit': [{ name: ar }], releases: new Array(n).fill({}), 'first-release-date': f });
+  const l = leerBusqueda({ recordings: [rec('Imagine (karaoke)', 'Otro', 100, 1), rec('Imagine', 'John Lennon', 100, 9, '1988'), rec('Imagine (Remastered 2010)', 'John Lennon', 97, 4, '1971-10-11'), { score: 100 }] });
+  assert.equal(l.filter((x) => x.ar === 'John Lennon').length, 1); assert.deepEqual([l[0].ar, l[0].a, l[0].discos], ['John Lennon', 1971, 13]);
+});
+await prueba('estéticas: dibujos estables y distintos; la cambiante sigue al artista', () => {
+  const vistos = new Set(); for (const e of Object.keys(ESTETICAS)) for (const k of ['a|uno', 'a|dos', 'b|tres', '?|<', '|']) { const x = caratula(k, e); assert.equal(x.replace(/ct\d+/g, ''), caratula(k, e).replace(/ct\d+/g, '')); assert.ok(!/NaN|undefined/.test(x), `${e} ${k}`); assert.ok(x.length < 9000, `${e} pesa ${x.length}`); vistos.add(x); assert.equal(coloresDe(k, e).length, 5); }
+  assert.equal(vistos.size, 20); S.ajustes.estetica = 'cambia'; assert.equal(esteticaDe('a|uno'), esteticaDe('a|dos')); assert.equal(new Set([...'abcdefghijklmnop'].map((x) => esteticaDe(`${x}|z`))).size, 4); S.ajustes.estetica = 'vineta'; assert.equal(esteticaDe('a|uno'), 'vineta');
+  assert.deepEqual(limpiarAjustes({ spotifyId: 'x', lb: { u: 'y' }, azar: true }), { azar: true });
+});
 await prueba('pulso: encuentra los golpes graves y no confunde los agudos', () => {
   const hz = 11025; const x = new Float32Array(hz * 4); for (let i = 0; i < x.length; i++) { const t = i / hz; const enGolpe = t % 0.5; x[i] = Math.sin(2 * Math.PI * 60 * t) * Math.exp(-enGolpe * 18) + 0.1 * Math.sin(2 * Math.PI * 4000 * t) * (t > 2 ? 1 : 0); }
   const p = medir(x, hz); assert.equal(p.n, 80); assert.ok(p.golpes.length >= 6 && p.golpes.length <= 8); for (let i = 1; i < p.golpes.length; i++) assert.ok(Math.abs(p.golpes[i] - p.golpes[i - 1] - 10) <= 1);

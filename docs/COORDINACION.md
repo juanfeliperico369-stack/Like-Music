@@ -8,6 +8,7 @@ Las versiones se numeran por orden de llegada, no por fase. Lo común (`app.js`,
 | `claude/epic-darwin-sdneeh` | 1.4.0: «Cara a cara» y notas | | ⏹ Queda la versión de `trusting-cray` (`versus.js`) |
 | `claude/epic-darwin-sdneeh` | 1.5.0 «Mejor música»: sin pausas, ecualizador, volumen parejo, letras `.lrc`, editar la cola, widget | `sonido.js`, `letra.js`, `reproductor.js`, `ServicioMusica.java`, `Volumen.java`, `Widget.java` | ✅ |
 | `claude/epic-rubin-683oqk` | F0: licencia, seguridad, reglas del autor y guía de skills | `LICENSE`, `SECURITY.md`, `docs/REGLAS-DE-TRABAJO.md`, `docs/SKILLS.md` | ✅ Unido. Su plan y su relevo no entraron: partían de un repositorio sin código |
+| `claude/epic-darwin-sdneeh` | 1.6.0 «Ordenar y vestir»: retiros, bienvenida, privacidad, Android 16 y estéticas | `esteticas.js`, `acogida.js`, `privacidad.js` | ✅ |
 | libre (sugerida para `trusting-cray`) | Etapas de tu vida musical, árbol de una canción (samples y covers), huella acústica | | ⏳ |
 
 **Aprendido el 22-dic:** las dos IA hicieron lo mismo porque la tabla solo estaba en una rama. Antes de escribir código, trae la rama de la otra con `git fetch` y lee su tabla.

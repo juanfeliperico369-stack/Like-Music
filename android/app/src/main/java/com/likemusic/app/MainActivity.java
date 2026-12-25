@@ -30,6 +30,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
+import android.window.OnBackInvokedDispatcher;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -67,7 +68,7 @@ public final class MainActivity extends Activity {
     @SuppressLint("SetJavaScriptEnabled")
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b); visible = new WeakReference<>(this);
-        marco = new FrameLayout(this); web = new WebView(this); web.setBackgroundColor(Color.TRANSPARENT); marco.addView(web); setContentView(marco);
+        marco = new FrameLayout(this); marco.setBackgroundColor(getPreferences(MODE_PRIVATE).getInt("fondo", Color.parseColor("#0C0F22"))); web = new WebView(this); web.setBackgroundColor(Color.TRANSPARENT); marco.addView(web); setContentView(marco);
         marco.setOnApplyWindowInsetsListener((v, x) -> {
             if (Build.VERSION.SDK_INT >= 30) { Insets s = x.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime()); v.setPadding(s.left, s.top, s.right, s.bottom); return WindowInsets.CONSUMED; }
             v.setPadding(x.getSystemWindowInsetLeft(), x.getSystemWindowInsetTop(), x.getSystemWindowInsetRight(), x.getSystemWindowInsetBottom()); return x.consumeSystemWindowInsets();
@@ -78,12 +79,15 @@ public final class MainActivity extends Activity {
         web.addJavascriptInterface(new Puente(), "LMNativo");
         web.setWebViewClient(new Cliente()); web.setWebChromeClient(new Cromo());
         web.loadUrl("https://" + HOST + "/index.html");
+        if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::atras);
     }
 
     @Override protected void onResume() { super.onResume(); visible = new WeakReference<>(this); web.onResume(); if (lista) contarTodo(); }
     @Override protected void onDestroy() { if (visible.get() == this) visible.clear(); marco.removeView(web); web.destroy(); web = null; super.onDestroy(); }
+    /** Desde Android 16 el botón atrás ya no pasa por onBackPressed: llega por el despachador (API 33 en adelante). */
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() { if (lista) emitir("atras", null); else super.onBackPressed(); }
+    private void atras() { if (lista) emitir("atras", null); else moveTaskToBack(true); }
 
     private void contarTodo() {
         try { emitir("permisos", new JSONObject().put("oido", EscuchaExterna.permitida(this)).put("audio", tieneAudio())); } catch (JSONException e) { throw new IllegalStateException(e); }
@@ -204,9 +208,10 @@ public final class MainActivity extends Activity {
             runOnUiThread(() -> startActivity(Intent.createChooser(x, null)));
         }
         @SuppressWarnings("deprecation")
-        @JavascriptInterface public void tema(String k, boolean oscuro) {
-            revisar(k); runOnUiThread(() -> {
-                int c = Color.parseColor(oscuro ? "#0C0F22" : "#F6F7FF"); marco.setBackgroundColor(c); getWindow().setStatusBarColor(c); getWindow().setNavigationBarColor(c);
+        @JavascriptInterface public void tema(String k, boolean oscuro, String fondo) {
+            revisar(k); int c = Color.parseColor(fondo); getPreferences(MODE_PRIVATE).edit().putInt("fondo", c).apply();
+            runOnUiThread(() -> {
+                marco.setBackgroundColor(c); getWindow().setStatusBarColor(c); getWindow().setNavigationBarColor(c);
                 int f = oscuro ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (Build.VERSION.SDK_INT >= 26 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
                 getWindow().getDecorView().setSystemUiVisibility(f);
             });

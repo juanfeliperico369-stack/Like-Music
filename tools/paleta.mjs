@@ -10,7 +10,8 @@ export function distancia(a, b, vista) { const v = (h) => lab(VISTAS[vista].map(
 export function peor(l) { let r = Infinity; let par = ''; for (const v of Object.keys(VISTAS)) for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) { const d = distancia(l[i], l[j], v); if (d < r) { r = d; par = `${l[i]} y ${l[j]} (${v})`; } } return [r, par]; }
 if (process.argv[1] === new URL(import.meta.url).pathname) {
   const css = readFileSync(new URL('../web/estilos.css', import.meta.url), 'utf8');
-  for (const [n, re] of [['claro', /:root\{([\s\S]*?)\}/], ['oscuro', /:root\.oscuro\{([\s\S]*?)\}/]]) {
+  const juegos = ['neon', 'vineta', 'cartel', 'vitral'].flatMap((e) => [[`${e} claro`, new RegExp(`\\n(?::root,)?\\[data-e=${e}\\]\\{([\\s\\S]*?)\\}`)], [`${e} oscuro`, new RegExp(`\\n(?:\\.oscuro,)?\\.oscuro\\[data-e=${e}\\]\\{([\\s\\S]*?)\\}`)]]);
+  for (const [n, re] of juegos) {
     const b = css.match(re)[1]; const v = (k) => b.match(new RegExp(`--${k}:(#\\w{6})`))[1]; const l = ['original', 'video', 'reedicion', 'envivo', 'colaboracion', 'recopilatorio'].map((k) => v(`f-${k}`));
     const c = Math.min(...l.map((x) => contraste(x, v('fondo')))); const [d, par] = peor(l); const t = [['tinta', 'fondo'], ['suave', 'fondo'], ['suave', 'campo'], ['accion', 'fondo'], ['contra', 'fondo'], ['sobre', 'accion']].map(([a, f]) => [`${a}/${f}`, contraste(v(a), v(f))]); const mal = t.filter((x) => x[1] < 4.5);
     console.log(`${n}: contraste mínimo ${c.toFixed(1)}; distancia mínima ${d.toFixed(1)}, ${par}; textos ${t.map((x) => `${x[0]} ${x[1].toFixed(1)}`).join(', ')}`); if (c < 3 || d < 8 || mal.length) process.exitCode = 1;

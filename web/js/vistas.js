@@ -7,7 +7,8 @@ import { portadaDe } from './catalogo.js';
 import { tramoAnterior, cambio, hitos, comoHoy, mezcla, coleccion, MEZCLAS } from './historia.js';
 import { barraEstratos, portada, icono, columnas, barras, cifraCapas, leyendaCapas, tonoDe } from './arte.js';
 import { R, actual } from './reproductor.js';
-import { SERVICIOS, nombreFuente, spotifyDisponible, regresoSpotify, appActiva } from './puentes.js';
+import { SERVICIOS, nombreFuente, appActiva } from './puentes.js';
+import { vPresenta, filaEsteticas } from './acogida.js';
 
 const urlsArte = new Map();
 export function artePista(p) {
@@ -15,7 +16,7 @@ export function artePista(p) {
   if (!urlsArte.has(p.id)) urlsArte.set(p.id, URL.createObjectURL(p.arte)); return urlsArte.get(p.id);
 }
 import { BANDAS, CURVAS, curvaActual } from './sonido.js';
-export const arteObra = (k, t) => artePista(gruposBib().mapa.get(k)?.pistas[0]) || (S.ajustes.enLinea ? portadaDe(S.catalogo[k], t) : '');
+export const arteObra = (k, t) => artePista(gruposBib().mapa.get(k)?.pistas[0]) || (S.ajustes.enLinea && S.ajustes.fotos ? portadaDe(S.catalogo[k], t) : '');
 export const ruta = (tipo, k) => `#/${tipo}/${encodeURIComponent(k)}`;
 export const boton = (a, txt, { ic = '', clase = '', d = {} } = {}) => `<button type="button" class="${clase}" data-a="${a}"${Object.entries(d).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}>${ic ? icono(ic) : ''}<span>${txt}</span></button>`;
 export const soloIcono = (a, ic, nombre, d = {}, clase = '') => `<button type="button" class="ic ${clase}" data-a="${a}" aria-label="${esc(nombre)}" title="${esc(nombre)}"${Object.entries(d).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}>${icono(ic)}</button>`;
@@ -40,7 +41,6 @@ function externa() {
   return `<section class="externa"><p class="sobre">${e.sonando ? 'Sonando' : 'En pausa'} en ${esc(e.nombre)}</p><div class="exfila"><a class="txt" href="${ruta('cancion', k)}"><strong>${esc(e.ti)}</strong><small>${esc(e.ar)}${o ? ` · ${veces(o.n)} antes` : ' · primera vez'}</small></a><span class="mandos">${soloIcono('ext', 'ant', 'Anterior', { o: 'anterior' })}${soloIcono('ext', e.sonando ? 'pausa' : 'play', e.sonando ? 'Pausar' : 'Reproducir', { o: 'alternar' })}${soloIcono('ext', 'sig', 'Siguiente', { o: 'siguiente' })}</span></div></section>`;
 }
 
-const EJEMPLO = [['original', 68], ['video', 31], ['reedicion', 17], ['envivo', 9]];
 function bienvenida() {
   const pasos = ES_ANDROID ? [
     ['Pon tu música del celular', S.pistas.length ? `Listo: ${plural(S.pistas.length, 'canción', 'canciones')} en tu biblioteca.` : 'Like Music lee los audios guardados y junta las versiones de cada canción.', S.pistas.length ? '' : boton('permiso-audio', 'Leer mi música', { clase: 'principal' })],
@@ -51,7 +51,7 @@ function bienvenida() {
     ['Trae tu historial', 'Años de Spotify, YouTube o Last.fm desde el archivo que ellos te entregan.', '<a class="btn" href="#/puentes">Ver cómo</a>'],
     ['Escucha un video de YouTube aquí', 'Pega el enlace y la escucha también cuenta.', '<a class="btn" href="#/puentes">Pegar enlace</a>'],
   ];
-  return `<section class="bienvenida"><h1>Toda tu música, contada en un solo lugar</h1><figure class="muestra">${cifraCapas(125, EJEMPLO)}<figcaption>Un ejemplo: 125 escuchas de una canción. Cada capa es una versión.${leyendaCapas(EJEMPLO)}</figcaption></figure><p class="entrada">La original, el video, la remasterizada y la del recopilatorio son la misma canción. Aquí suman juntas y sabes cuál prefieres.</p><ol class="pasos">${pasos.map(([t, d, b]) => `<li><div><h2>${t}</h2><p>${d}</p></div>${b}</li>`).join('')}</ol><p class="acciones">${boton('poner-ejemplo', 'Probar con un ejemplo', { clase: 'leve' })}</p></section>`;
+  return `<section class="bienvenida"><h1>Empieza por tu música</h1><p class="entrada">Haz el primer paso y lo demás puede esperar.</p><ol class="pasos">${pasos.map(([t, d, b]) => `<li><div><h2>${t}</h2><p>${d}</p></div>${b}</li>`).join('')}</ol><p class="acciones">${boton('poner-ejemplo', 'Probar con un ejemplo', { clase: 'leve' })}</p></section>`;
 }
 
 /** Cifras del periodo; con datos del periodo anterior muestra cuánto cambió cada una. */
@@ -70,10 +70,10 @@ function momentos() {
 
 const avisoEjemplo = () => (S.ajustes.ejemplo ? `<section class="prueba"><p>Estás viendo un ejemplo con música inventada.</p>${boton('quitar-ejemplo', 'Quitar')}</section>` : '');
 export function vInicio(acto = '') {
-  if (!S.escuchas.length) return externa() + bienvenida();
+  if (!S.escuchas.length) return externa() + (S.ajustes.visto || S.pistas.length ? bienvenida() : vPresenta());
   const { resumen: r } = datos(); const o = r.lista[0];
   const rec = S.escuchas.filter((e) => !e.s).slice(-5).reverse();
-  return `${externa()}${avisoEjemplo()}${periodo()}${o ? `<section class="heroe">${frase(o)}${fraseVersion(o)}</section>
+  return `${externa()}${avisoEjemplo()}${S.ajustes.visto || S.ajustes.ejemplo ? '' : `<section><div class="cab chica"><h2>Nuevo: escoge su estética</h2>${boton('visto', 'Listo', { clase: 'leve' })}</div>${filaEsteticas()}</section>`}${periodo()}${o ? `<section class="heroe">${frase(o)}${fraseVersion(o)}</section>
   ${cifras(r, [['Escuchas', num(r.n), 'n'], ['Tiempo', duracionLarga(r.ms), 'ms'], ['Canciones', num(r.canciones), 'canciones']], 'tres')}${r.n >= 10 ? entradaCorte() : ''}`
     : '<section class="vacio"><h1>Nada en este periodo</h1><p>Elige uno más largo o pon a sonar algo.</p></section>'}
   ${acto}${momentos()}
@@ -188,7 +188,7 @@ function infoCancion(k, titulo, cat, o, artista) {
   const ocultos = [cat.grabaciones > 1 && `MusicBrainz tiene registradas al menos ${num(cat.grabaciones)} grabaciones de esta canción por el mismo artista.`, ed.length > 3 && `Aparece en ${ed.length >= 80 ? 'más de 80' : num(ed.length)} lanzamientos distintos${cu.recopilatorio ? `; ${num(cu.recopilatorio)} son recopilatorios` : ''}${cu.envivo ? ` y ${num(cu.envivo)} en vivo` : ''}.`].filter(Boolean);
   return `<div class="dos"><div><section><h2>Lo que casi todos saben</h2>${w?.sabido ? `<p class="lectura"${w.idioma === 'en' ? ' lang="en"' : ''}>${esc(w.sabido)}</p>` : ''}${datosCat.map((x) => `<p class="lectura">${esc(x)}</p>`).join('')}</section>
   <section class="raro"><h2>Lo poco conocido</h2>${(w?.raros || []).length || ocultos.length ? `<ul>${(w?.raros || []).map((x) => `<li${w.idioma === 'en' ? ' lang="en"' : ''}>${esc(x.t)}<small>${esc(x.s)}</small></li>`).join('')}${ocultos.map((x) => `<li>${esc(x)}<small>Catálogo</small></li>`).join('')}</ul>` : '<p class="nota">No hay datos escondidos sobre esta canción todavía.</p>'}
-  <p class="nota">${w ? `Texto de <a href="${esc(w.url)}" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA 4.0)${w.idioma === 'en' ? ', solo disponible en inglés' : ''}, escogido automáticamente. ` : ''}Ediciones: ${cat.original ? 'MusicBrainz' : 'iTunes'}.</p></section></div>
+  <p class="nota">${w ? `Texto de <a href="${esc(w.url)}" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA 4.0)${w.idioma === 'en' ? ', solo disponible en inglés' : ''}, escogido automáticamente. ` : ''}Ediciones: MusicBrainz.</p></section></div>
   <section><h2>Tu colección de ediciones</h2>${ed.length ? `<p class="entrada">Has escuchado <strong>${num(col.oidas)}</strong> de ${num(col.lista.length)}.${col.oidas < col.lista.length ? ' Toca una que te falte para buscarla.' : ' Están todas.'}</p><ol class="ediciones">${col.lista.slice(0, 40).map((e) => `<li class="${e.n ? 'oida' : ''}"><b>${e.a || '—'}</b>${e.n ? '<span>' : `<button type="button" data-a="otros-servicios" data-k="${esc(k)}" data-t="${esc(`${titulo} ${artista} ${e.t}`)}">`}<strong>${esc(e.t)}</strong><small>${NOMBRE_ED[e.k] || 'Álbum'}${e.v ? ', varios artistas' : ''}${e.n ? ` · escuchada ${veces(e.n)}` : ''}</small>${e.n ? '</span>' : '</button>'}</li>`).join('')}</ol>` : '<p class="nota">El catálogo no lista ediciones.</p>'}<p class="acciones">${boton('reintentar-info', 'Actualizar', { clase: 'leve', d: { k } })}</p></section></div>`;
 }
 
@@ -219,23 +219,20 @@ export function vSonido() {
 }
 export const signo = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)} dB`;
 export function vPuentes() {
-  const apps = Object.entries(S.ajustes.apps); const sp = S.spotify;
-  return `<header class="cab"><h1>Puentes</h1></header><p class="entrada">Por aquí entra lo que escuchas en otros lados. Todo queda guardado en este dispositivo.</p>${window.LM_ENLACE ? '<p class="prueba">Este enlace es una muestra y no puede salir a internet: aquí no funcionan YouTube, Spotify, ListenBrainz ni la información de las canciones. Tus archivos, el historial y las copias sí.</p>' : ''}<div class="dos"><div>
+  const apps = Object.entries(S.ajustes.apps);
+  return `<header class="cab"><h1>Puentes</h1></header><p class="entrada">Por aquí entra lo que escuchas en otros lados. Todo queda guardado en este dispositivo.</p>${window.LM_ENLACE ? '<p class="prueba">Este enlace es una muestra y no puede salir a internet: aquí no funcionan YouTube ni la información de las canciones. Tus archivos, el historial y las copias sí.</p>' : ''}<div class="dos"><div>
   ${ES_ANDROID ? `<section class="bloque"><h2>Lo que suena en este celular</h2><p>${S.permisos.oido ? 'Activo. Se anota título, artista y tiempo escuchado de cada app de música.' : 'Android lo permite con el «acceso a notificaciones». Like Music solo mira los controles de música: no lee ni guarda tus mensajes.'}</p>${boton('permiso-oido', S.permisos.oido ? 'Ver el permiso' : 'Activar', { clase: S.permisos.oido ? '' : 'principal' })}
   ${S.permisos.oido ? '' : `<details><summary>El permiso sale en gris o dice «ajuste restringido»</summary><p>Pasa en Android 13 o más con las apps instaladas desde un archivo. Primero toca «Activar» una vez. Después abre la información de la app, toca los tres puntos de arriba, elige «Permitir ajustes restringidos» y vuelve a intentar.</p>${boton('info-app', 'Abrir información de la app')}</details>`}
   ${boton('bateria', 'Evitar que el celular lo apague', { clase: 'leve' })}${apps.length ? `<h3>Apps encontradas</h3>${apps.map(([p, a]) => casilla('app', appActiva(p), esc(a.n), '', `data-p="${esc(p)}"`)).join('')}` : ''}</section>`
-    : `<section class="bloque"><h2>Tu cuenta de Spotify</h2>${sp ? `<p>Conectada. Trae tus últimas 50 canciones cada vez que abres Like Music y muestra lo que suena.</p><p class="acciones">${boton('spotify-traer', 'Traer ahora')}${boton('spotify-salir', 'Desconectar', { clase: 'leve' })}</p>`
-      : spotifyDisponible() ? `<p>Spotify pide que cada persona use su propia llave gratuita, y la cuenta que la crea debe ser Premium.</p><details><summary>Cómo sacar la llave</summary><ol><li>Entra a <a href="https://developer.spotify.com/dashboard" target="_blank" rel="noopener">developer.spotify.com/dashboard</a> y crea una app.</li><li>En «Redirect URI» pega: <code>${esc(regresoSpotify())}</code></li><li>Marca «Web API», guarda y copia el «Client ID».</li></ol></details><form data-f="spotify" class="enlinea"><label class="oculto" for="spid">Client ID</label><input id="spid" name="id" placeholder="Client ID" value="${esc(S.ajustes.spotifyId)}" autocomplete="off" required pattern="[0-9a-fA-F]{32}" title="32 letras y números"><button class="principal">Conectar</button></form>` : '<p>Abre Like Music desde su página web para conectar Spotify. Desde un archivo suelto, Spotify no lo permite.</p>'}</section>
-    <section class="bloque"><h2>Lo que suena en tu celular</h2><p>Un navegador no puede ver lo que suena en otras apps. La versión de Android sí: cuenta Spotify, YouTube Music, Deezer y las demás sin llaves. Después pasas la cuenta aquí con una copia.</p></section>`}
-  <section class="bloque"><h2>ListenBrainz</h2>${S.ajustes.lb?.u ? `<p>Conectado a <strong>${esc(S.ajustes.lb.u)}</strong>. Lo nuevo entra solo cada vez que abres Like Music.</p><p class="acciones">${boton('lb-traer', 'Traer ahora')}${boton('lb-salir', 'Desconectar', { clase: 'leve' })}</p>` : `<p>El camino más fácil para traer Spotify o Last.fm sin llaves ni Premium. ListenBrainz es un servicio libre y sin ánimo de lucro que anota lo que escuchas; Like Music lee de ahí.</p><details><summary>Cómo se conecta</summary><ol><li>Crea una cuenta en <a href="https://listenbrainz.org/login/" target="_blank" rel="noopener">listenbrainz.org</a>.</li><li>En <a href="https://listenbrainz.org/settings/music-services/details/" target="_blank" rel="noopener">sus servicios de música</a> enlaza tu Spotify.</li><li>Escribe aquí tu nombre de usuario.</li></ol><p>Ten en cuenta que en ListenBrainz las escuchas son públicas: cualquiera que sepa tu usuario puede verlas.</p></details><form data-f="lb" class="enlinea"><label class="oculto" for="lbu">Usuario de ListenBrainz</label><input id="lbu" name="u" placeholder="Tu usuario" autocomplete="off" autocapitalize="off" spellcheck="false" required maxlength="64"><button class="principal">Conectar</button></form>`}<p id="avance-lb" class="nota" aria-live="polite">${esc(S.avanceLb || '')}</p></section>
+    : `<section class="bloque"><h2>Lo que suena en tu celular</h2><p>Un navegador no puede ver lo que suena en otras apps. La versión de Android sí: cuenta Spotify, YouTube Music, Deezer y las demás sin llaves. Después pasas todo aquí con una copia.</p></section>`}
   <section class="bloque"><h2>YouTube aquí mismo</h2><p>Pega el enlace de un video. Suena en el reproductor oficial y cuenta como versión de video.</p><form data-f="youtube" class="enlinea"><label class="oculto" for="yturl">Enlace de YouTube</label><input id="yturl" name="url" placeholder="Enlace del video" autocomplete="off" inputmode="url" required><button>Escuchar</button></form></section>
   <section class="bloque"><h2>Trae tu historial</h2><p>Elige el ZIP tal como te lo entregan, o los archivos de adentro.</p>${boton('elegir-historial', 'Elegir archivos', { clase: 'principal' })}<p id="avance-importe" class="nota" aria-live="polite">${esc(S.importe || '')}</p>
   <details><summary>Spotify</summary><p>En <a href="https://www.spotify.com/account/privacy/" target="_blank" rel="noopener">tu privacidad de Spotify</a> pide el «historial de reproducción ampliado». Trae todo desde que abriste la cuenta. Llega al correo; puede tardar hasta 30 días.</p></details>
   <details><summary>YouTube y YouTube Music</summary><p>En <a href="https://takeout.google.com/" target="_blank" rel="noopener">Google Takeout</a> deja marcado solo «YouTube y YouTube Music», y adentro solo «historial». YouTube no dice cuánto escuchaste, así que suma veces y no tiempo.</p></details>
   <details><summary>Last.fm</summary><p>Baja tus scrobbles en CSV con una herramienta como <a href="https://benjaminbenben.com/lastfm-to-csv/" target="_blank" rel="noopener">lastfm-to-csv</a> y elígelo aquí.</p></details></section></div><div>
   <section class="bloque"><h2>Copia y traspaso</h2><p>Un archivo con tus escuchas, listas y ajustes. Sirve de respaldo y para pasar la cuenta entre el celular y la web: al abrirlo se suma, sin repetir.</p><p class="acciones">${boton('exportar', 'Guardar copia')}${boton('elegir-historial', 'Abrir copia')}</p></section>
-  <section class="bloque"><h2>Ajustes</h2>${casilla('enLinea', S.ajustes.enLinea, 'Reconocer canciones en línea', 'Consulta títulos y artistas en MusicBrainz, Wikipedia e iTunes. Nada más sale del dispositivo.')}${casilla('soloMusicaYT', S.ajustes.soloMusicaYT, 'De YouTube, solo la música', 'Deja por fuera tutoriales, noticias y videos que no parecen canciones.')}
-  <label class="casilla"><strong>Apariencia</strong><select data-c="tema">${[['auto', 'Como el sistema'], ['claro', 'Clara'], ['oscuro', 'Oscura']].map(([v, n]) => `<option value="${v}" ${S.ajustes.tema === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+  <section class="bloque"><h2>Ajustes</h2>${casilla('enLinea', S.ajustes.enLinea, 'Reconocer canciones en línea', 'Consulta títulos y artistas en MusicBrainz y Wikipedia. Nada más sale del dispositivo.')}${casilla('soloMusicaYT', S.ajustes.soloMusicaYT, 'De YouTube, solo la música', 'Deja por fuera tutoriales, noticias y videos que no parecen canciones.')}
+  <a class="al-corte" href="#/estetica"><span aria-hidden="true"><i class="f-original"></i><i class="f-video"></i><i class="f-reedicion"></i><i class="f-envivo"></i><i class="f-colaboracion"></i></span><b>Estética</b><small>Viñeta, Neón, Cartel, Vitral o la cambiante</small></a>
   ${boton('borrar-todo', 'Borrar todas mis escuchas', { clase: 'leve peligro' })}</section>
-  <p class="nota">Like Music ${esc(typeof __VERSION__ === 'string' ? __VERSION__ : 'en desarrollo')}. Una escucha cuenta desde los 30 segundos. No está afiliada a Spotify, YouTube ni a los otros servicios.</p></div></div>`;
+  <p class="nota">Like Music ${esc(typeof __VERSION__ === 'string' ? __VERSION__ : 'en desarrollo')}. Una escucha cuenta desde los 30 segundos. No está afiliada a Spotify, YouTube ni a los otros servicios.</p><p class="acciones"><a class="btn" href="#/privacidad">Tus datos</a>${boton('ver-bienvenida', 'Ver la bienvenida', { clase: 'leve' })}</p></div></div>`;
 }

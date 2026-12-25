@@ -21,3 +21,6 @@ Queda en `android/app/build/outputs/apk/release/`.
 - `LM_CLAVE`: la clave.
 
 Sin esos secretos el flujo no publica ninguna APK. Para una versión nueva se sube `version` en `package.json`; de ahí salen el nombre y el número de Android.
+
+## Privacidad (Google Play la pide)
+`npm run construir` deja la página en `dist/privacidad.html`; con Pages activo queda en `…/Like-Music/privacidad.html`, y ese es el enlace que va en Play Console. El texto se cambia en `web/js/privacidad.js`. Falta que el autor escoja un correo público de contacto.

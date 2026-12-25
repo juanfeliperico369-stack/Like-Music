@@ -1,4 +1,4 @@
-# Relevo · Like Music (21-dic-2026, versión 1.5.1)
+# Relevo · Like Music (25-dic-2026, versión 1.6.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -13,7 +13,8 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 - Registro corto con estados. Español de Colombia, para todo público.
 
 ## Estado
-- **Desde el 25-dic manda `docs/VISION-Y-NEGOCIO.md`:** la visión del autor, lo que permite cada plataforma y el orden de las versiones. Sigue la 1.6 «Ordenar».
+- **Desde el 25-dic manda `docs/VISION-Y-NEGOCIO.md`:** la visión del autor, lo que permite cada plataforma y el orden de las versiones. Sigue la 1.7 «Cultura»: base propia y trivia.
+- **1.6.0, comprobado en Chromium a 412×860:** 27 pruebas; las cinco estéticas en once pantallas sin desbordes ni botones pequeños; paso de los ajustes de la 1.5 (borra la llave de Spotify y conserva lo demás); borrar todo; página de privacidad; tarjetas en tres estéticas. APK firmada con la misma llave, `targetSdk 36`, lint limpio. **Sin probar en un celular:** el botón atrás de Android 16 y el color de las barras por estética.
 - **1.5.0, comprobado en Chromium a 412×860:** 25 pruebas; cambio de canción sin silencio (2 ms entre el fin de una y el inicio de la otra), volumen parejo, ecualizador, `.lrc` que se une solo a su canción, marcado de tiempos y cola editable. La APK compila con lint limpio y va firmada. **Sin probar en un celular:** el encadenado nativo (`setNextMediaPlayer`), el ecualizador del sistema, la medición de volumen (`Volumen.java`) y el widget.
 - **Reglas de la 1.5:** la referencia es −18 dBFS y solo se baja, nunca se sube. `sonido.js` y `Volumen.java` llevan la misma regla: si cambia una, cambia la otra. Las letras las pone la persona; Like Music no las descarga (tienen derechos de autor).
 - **1.4.0, comprobado en Chromium (celular y PC):** 23 pruebas; el encaje acierta tempo (error menor a 0,2 %) y comienzo (menos de 0,15 s) con dos versiones sintéticas de la misma pieza. **Sin probar:** grabaciones reales y un celular real; cada versión se abre entera en memoria (unos 60 MB por cuatro minutos en estéreo).
@@ -21,12 +22,11 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 - **1.2.0, comprobado:** 18 pruebas, recorrido en claro y oscuro, y paleta con contraste y daltonismo (`node tools/paleta.mjs`). La APK compila; no se ha abierto en un celular.
 - **1.1.0, comprobado:** 18 pruebas; recorrido en Chromium a 412×860 y 1280×800 sin errores; historial de 120.000 escuchas (cambiar de periodo toma hasta 0,12 s); ListenBrainz con un usuario público real (11.000 escuchas traídas); la APK compila con lint limpio.
 - **1.0.0, comprobado:** construir, 13 pruebas, recorrido en Chromium a 412×860 (importar, métricas, ficha, reproducir, contar 30 s), consultas reales a MusicBrainz y Wikipedia, y la APK compila sin avisos de compatibilidad (lint NewApi, mínimo Android 7).
-- **No se ha probado:** la APK en un celular (aquí no hay emulador), Spotify con una cuenta real, una descarga de ListenBrainz hasta el final, YouTube dentro de la app, un archivo Takeout real.
+- **No se ha probado:** la APK en un celular (aquí no hay emulador), YouTube dentro de la app, un archivo Takeout real.
 - Una APK nueva solo reemplaza a la anterior si va firmada con la **misma llave**. La tiene el autor, nunca el repositorio. Ver `docs/PUBLICAR.md`.
 
 ## Lo que se investigó
 - **Pano Scrobbler:** en Android se puede saber qué suena leyendo las sesiones multimedia con acceso a notificaciones. Corrige títulos con reglas de texto, pero no junta versiones ya contadas. Ahí está lo propio de Like Music.
 - **Last.fm / ListenBrainz:** cuentan cada edición como otra canción. Los duplicados por dos fuentes a la vez son la queja más común; aquí se descartan si coinciden canción y momento (90 s).
-- **ListenBrainz:** enlaza Spotify desde su lado y se lee sin llaves por nombre de usuario (1.000 por página). Es el puente recomendado para la web. A veces anota la hora en que la canción terminó: `mismaEscucha()` lo tiene en cuenta. No trae tiempo escuchado y sus datos son públicos.
-- **Spotify (2026):** desde febrero la llave de desarrollo exige Premium y admite 5 personas; por eso cada quien usa la suya. `recently-played` da máximo 50 y no dice cuánto se escuchó.
+- **ListenBrainz y la API de Spotify:** retirados en la 1.6. Spotify prohíbe anuncios, trivias y estadísticas a quien se conecte a su sistema. Las escuchas que ya habían llegado por ahí se conservan.
 - **YouTube:** el historial no trae duración; el reproductor incrustado debe estar visible y no funciona desde un archivo suelto.

@@ -1,8 +1,8 @@
-// Reconocimiento a partir del título: MusicBrainz (ediciones y años), Wikipedia (datos), iTunes (respaldo y búsqueda).
+// Reconocimiento a partir del título: MusicBrainz (ediciones y años), Wikipedia (datos).
 import { S } from './estado.js';
 import { db } from './almacen.js';
 import { espera } from './base.js';
-import { llave, llaveArtista, llaveAlbum, tipoAlbum, analizar } from './identidad.js';
+import { llave, llaveArtista, tipoAlbum, analizar } from './identidad.js';
 
 let turno = Promise.resolve();
 /** MusicBrainz pide máximo una consulta por segundo: todas pasan por esta fila. */
@@ -59,9 +59,19 @@ export function leerMusicBrainz(respuestas, kObra, fechas = new Map()) {
   return { ediciones: ediciones.slice(0, 80), original: original && { t: original.t, a: original.a, id: original.id, k: original.k }, anio: Number.isFinite(salida) ? salida : original?.a || 0, dur, grabaciones, generos: [...generos].sort((a, b) => b[1] - a[1]).slice(0, 4).map((x) => x[0]) };
 }
 
-export async function buscarEnTienda(q, limite = 25) {
-  const r = await pedir(`https://itunes.apple.com/search?term=${encodeURIComponent(q)}&entity=song&limit=${limite}&country=CO`, 2);
-  return (r.results || []).filter((x) => x.trackName).map((x) => ({ ti: x.trackName, ar: x.artistName, al: x.collectionName || '', a: anioDe(x.releaseDate), arte: (x.artworkUrl100 || '').replace('100x100', '300x300'), genero: x.primaryGenreName, dur: x.trackTimeMillis }));
+/** Canciones que casan con lo escrito, sin repetir versiones. Pesa el parecido y en cuántos discos salió: así la conocida va antes que un homenaje. */
+export function leerBusqueda(r) {
+  const vistos = new Map();
+  for (const rec of r.recordings || []) {
+    const ar = (rec['artist-credit'] || [])[0]?.name || ''; if (!rec.title || !ar) continue;
+    const a = analizar({ ti: rec.title, ar }); const y = vistos.get(a.obra); const d = (rec.releases || []).length;
+    if (y) { y.discos += d; y.a = Math.min(y.a || 9999, anioDe(rec['first-release-date']) || 9999) % 9999; } else vistos.set(a.obra, { k: a.obra, ti: a.titulo, ar, a: anioDe(rec['first-release-date']), p: rec.score || 0, discos: d });
+  }
+  const peso = (x) => x.p + 18 * Math.log2(1 + x.discos); return [...vistos.values()].sort((x, y) => peso(y) - peso(x));
+}
+export async function buscarEnCatalogo(q) {
+  const limpio = q.replace(/[+\-&|!(){}[\]^"~*?:\\/]/g, ' ').trim(); if (!limpio) return [];
+  return leerBusqueda(await enFila(() => pedir(`https://musicbrainz.org/ws/2/recording?fmt=json&dismax=true&limit=100&query=${encodeURIComponent(limpio)}`, 2)));
 }
 
 // ---- Wikipedia ----
@@ -153,19 +163,11 @@ export function identificar(k, titulo, artista, { datos = false, forzar = false 
           cat = leerMusicBrainz([estudio, todo], k, fechas);
           if (!fechas.size) cat.aprox = true;
         }
-      } catch { cat = null; }
-      if (!cat?.original) {
-        try {
-          const [ka, kt] = k.split('|');
-          const t = (await buscarEnTienda(`${titulo} ${artista}`)).filter((x) => { const o = analizar({ ti: x.ti, ar: x.ar }).obra.split('|'); return o[1] === kt && (ka === '?' || o[0] === ka); });
-          const porAnio = new Map(); for (const x of t) if (x.a) porAnio.set(x.a, (porAnio.get(x.a) || 0) + 1);
-          // La tienda mezcla años de reediciones y hasta errores: vale el más repetido y se marca como aproximado.
-          const mejor = t.filter((x) => x.a).sort((a, b) => porAnio.get(b.a) - porAnio.get(a.a) || a.a - b.a)[0];
-          if (mejor) cat = { ...(cat || { ediciones: [], grabaciones: 0, generos: [] }), arte: mejor.arte, anio: mejor.a, dur: mejor.dur, aprox: true, generos: [mejor.genero].filter(Boolean), ediciones: [...new Map(t.map((x) => [llaveAlbum(x.al), { t: x.al.replace(/\s+-\s+(Single|EP)$/i, ''), a: x.a, k: tipoAlbum(x.al) || 'original' }])).values()] };
-        } catch { if (!cat) throw new Error('sin conexión con los catálogos'); }
-      }
+        // Segundo intento, más abierto: el título o el artista pueden venir mal escritos en el archivo.
+        if (!cat.original) { const otra = await enFila(() => pedir(url(`${llave(titulo)} ${k[0] !== '?' ? llaveArtista(artista) : ''}`.trim()).replace('fmt=json', 'fmt=json&dismax=true'))).catch(() => ({})); const c2 = leerMusicBrainz([otra], k); if (c2.original) cat = { ...c2, aprox: true }; }
+      } catch { throw new Error('sin conexión con el catálogo'); }
       cat ||= { ediciones: [], generos: [], falta: true };
-      if (!cat.original && !cat.arte) cat.falta = true;
+      if (!cat.original) cat.falta = true;
       if (ya?.wiki) cat.wiki = ya.wiki;
     }
     if (datos && cat.wiki === undefined) {
@@ -179,4 +181,4 @@ export function identificar(k, titulo, artista, { datos = false, forzar = false 
   enCurso.set(clave, p);
   return p;
 }
-export const portadaDe = (cat, t = 250) => (cat?.original?.id ? `https://coverartarchive.org/release-group/${cat.original.id}/front-${t}` : cat?.arte || '');
+export const portadaDe = (cat, t = 250) => (cat?.original?.id ? `https://coverartarchive.org/release-group/${cat.original.id}/front-${t}` : '');

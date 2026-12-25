@@ -8,7 +8,8 @@ import { ESCENAS } from './escenas.js';
 import { R, actual } from './reproductor.js';
 import { boton, soloIcono, periodo, ruta, gruposBib } from './vistas.js';
 import { dueloActivo, posDuelo, largoDuelo } from './versus.js';
-import { icono, caratula, cifraCapas, comoImagen } from './arte.js';
+import { icono, cifraCapas, comoImagen } from './arte.js';
+import { caratula } from './esteticas.js';
 import { nombrePeriodo } from './relatos.js';
 
 const FORMAS = {

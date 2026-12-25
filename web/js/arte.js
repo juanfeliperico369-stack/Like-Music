@@ -2,6 +2,7 @@
 import { esc, huella, num } from './base.js';
 import { FAMILIAS } from './identidad.js';
 import { estratosDe } from './metricas.js';
+import { caratula, coloresDe } from './esteticas.js';
 
 const trazo = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const lleno = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">${d}</svg>`;
@@ -21,29 +22,9 @@ export const ICONOS = {
 export const icono = (n) => ICONOS[n] || '';
 
 const FAM = Object.keys(FAMILIAS);
-// Pares neón de las carátulas: un tono en cuatro profundidades y, al final, su complementario para el disco.
-const MINERALES = [
-  ['#0B1030', '#14365C', '#1A7A94', '#2DE2D0', '#FF6F91'], ['#140E33', '#34207A', '#6A3FD1', '#A98BFF', '#C8F550'],
-  ['#0A1436', '#173A8A', '#2F6BE0', '#5FB4FF', '#FFA24D'], ['#1D0B30', '#5A1A6E', '#B02FA8', '#FF6BD6', '#5CF2B8'],
-  ['#210D26', '#6B1F4A', '#D43C63', '#FF7F7A', '#4FE3F5'], ['#07201F', '#0E4F4A', '#17977A', '#4DEBA0', '#FF7FC2'],
-  ['#1B1230', '#5A2C52', '#C85A3C', '#FFB84D', '#7C8CFF'], ['#0F0F38', '#2C2C8C', '#5050E0', '#8E9BFF', '#FFE066'],
-];
-export const mineralDe = (semilla) => MINERALES[huella(`${semilla || '?'}·`) % MINERALES.length];
+export const mineralDe = coloresDe;
 /** Variables de color para las pantallas que toman el tono de la canción. */
-export const tonoDe = (semilla) => { const m = mineralDe(semilla); return `--p0:${m[0]};--p3:${m[3]};--p4:${m[4]}`; };
-/** Carátula propia: un disco enterrado entre capas, como un fósil. Cada nombre da siempre el mismo paisaje. */
-export function caratula(semilla) {
-  let h = huella(semilla || '?'); const az = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) + 1 >>> 0; return h / 4294967296; };
-  const m = mineralDe(semilla); const f = (n) => n.toFixed(1); const cx = 22 + az() * 56; const r = 21 + az() * 13; const cy = 30 + az() * 16; const hondo = Math.floor(az() * 2.6);
-  const disco = `<g transform="translate(${f(cx)} ${f(cy + hondo * 9)})"><circle r="${f(r * 1.13)}" fill="${m[4]}" opacity=".2"/><circle r="${f(r)}" fill="${m[4]}"/>${[0.86, 0.72, 0.58].map((k) => `<circle r="${f(r * k)}" fill="none" stroke="${m[0]}" stroke-width=".7" opacity=".55"/>`).join('')}<circle r="${f(r * 0.38)}" fill="${m[0]}"/><circle r="1.8" fill="${m[4]}"/></g>`;
-  let s = `<rect width="100" height="100" fill="${m[0]}"/>`; const izq = az() * 16 - 8;
-  for (let i = 0; i < 4; i++) {
-    if (i === hondo) s += disco;
-    const y = 42 + i * 15 + az() * 4; const a = 3 + az() * 7; const inc = izq * (1 - i / 5);
-    s += `<path d="M0 ${f(y + inc)}C22 ${f(y + inc - a)} 34 ${f(y + a)} 55 ${f(y)}S84 ${f(y - inc - a)} 100 ${f(y - inc)}V100H0z" fill="${m[3 - i]}"/>`;
-  }
-  return `<svg class="arte-propia" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`;
-}
+export const tonoDe = (semilla) => { const m = mineralDe(semilla); return `--p0:${m[0]};--p1:${m[1]};--p2:${m[2]};--p3:${m[3]};--p4:${m[4]}`; };
 
 // ---- Cifras de Like Music: dígitos propios que son, a la vez, la gráfica de las versiones ----
 const ARO = 'M23 9H33A14 14 0 0 1 47 23V77A14 14 0 0 1 33 91H23A14 14 0 0 1 9 77V23A14 14 0 0 1 23 9z';
@@ -58,11 +39,13 @@ function trazarCifra(n) { let x = 0; const l = []; for (const c of num(n)) { con
 /** Dónde empieza cada capa, de arriba abajo. La original queda en el fondo, como la roca madre. Ninguna baja de 7 % para que se vea. */
 function capasDe(pares) { const t = pares.reduce((a, x) => a + x[1], 0) || 1; const g = pares.map(([f, n]) => [f, Math.max(0.07, n / t)]).reverse(); const s = g.reduce((a, x) => a + x[1], 0); let y = 0; return g.map(([f, p]) => { const r = [f, y]; y += (p / s) * 100; return r; }); }
 let serie = 0;
+/** Puntos de imprenta sobre la cifra: solo se ven en Viñeta (estilos.css). */
+const tramaCifra = (ancho) => `<g class="trama">${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M${i % 2 ? 4 : 0} ${60 + i * 8}H${ancho}" stroke-width="${1.5 + i * 0.7}"/>`).join('')}</g>`;
 /** Una cifra cuyas capas son las versiones. @param {[string, number][]} pares salida de estratosDe() */
 export function cifraCapas(n, pares) {
   const { l, ancho } = trazarCifra(n); const id = `cf${++serie}`;
   const capas = capasDe(pares).map(([f, y], i) => `<path class="f-${f}" d="M-2 ${y.toFixed(1)}${i ? `Q${ancho / 4} ${(y - 5).toFixed(1)} ${ancho / 2} ${y.toFixed(1)}T${ancho + 2} ${y.toFixed(1)}` : `H${ancho + 2}`}V100H-2z"/>`).join('');
-  return `<svg class="cifra-capas" viewBox="0 0 ${ancho} 100" style="--w:${ancho}" role="img" aria-label="${num(n)}. ${esc(pares.map(([f, x]) => `${FAMILIAS[f]}: ${num(x)}`).join(', '))}"><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${ancho}" height="100"><g fill="none" stroke="#fff" stroke-width="${GROSOR}">${l.map(([x, d]) => `<path transform="translate(${x})" d="${d}"/>`).join('')}</g></mask><g mask="url(#${id})">${capas}</g></svg>`;
+  return `<svg class="cifra-capas" viewBox="0 0 ${ancho} 100" style="--w:${ancho}" role="img" aria-label="${num(n)}. ${esc(pares.map(([f, x]) => `${FAMILIAS[f]}: ${num(x)}`).join(', '))}"><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${ancho}" height="100"><g fill="none" stroke="#fff" stroke-width="${GROSOR}">${l.map(([x, d]) => `<path transform="translate(${x})" d="${d}"/>`).join('')}</g></mask><g mask="url(#${id})" class="capas">${capas}${tramaCifra(ancho)}</g></svg>`;
 }
 export const leyendaCapas = (pares) => `<ul class="leyenda">${pares.map(([f, n]) => `<li><i class="f-${f}"></i>${FAMILIAS[f]} <b>${num(n)}</b></li>`).join('')}</ul>`;
 
@@ -79,8 +62,8 @@ export function dibujoRoca(id) {
   else for (let i = 0; i < 90; i++) s += `<polygon points="${poli(az() * 100, az() * 100, 5 + az() * 7, 5, az() * 6, 0.4)}" ${col(Math.floor(az() * 6))}/>`;
   return `<svg viewBox="0 0 100 100" aria-hidden="true">${s}</svg>`;
 }
-export function portada(semilla, url, clase = '') {
-  return `<span class="portada ${clase}">${caratula(semilla)}${url ? `<img src="${esc(url)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>`;
+export function portada(semilla, url, clase = '', e = undefined) {
+  return `<span class="portada ${clase}">${caratula(semilla, e)}${url ? `<img src="${esc(url)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>`;
 }
 export function barraEstratos(versiones, { leyenda = false, clase = '' } = {}) {
   const p = estratosDe(versiones); const total = p.reduce((a, x) => a + x[1], 0) || 1;
@@ -106,11 +89,16 @@ function pintarCifra(n, pares, alto) {
   for (const [x, d] of l) { g.save(); g.translate(x, 0); g.stroke(new Path2D(d)); g.restore(); }
   g.globalCompositeOperation = 'source-atop';
   capasDe(pares).forEach(([f, y], i) => { g.fillStyle = CSSV(`--f-${f}`); g.beginPath(); g.moveTo(0, y); if (i) { g.quadraticCurveTo(ancho / 4, y - 5, ancho / 2, y); g.quadraticCurveTo((ancho * 3) / 4, y + 5, ancho, y); } else g.lineTo(ancho, y); g.lineTo(ancho, 100); g.lineTo(0, 100); g.fill(); });
-  return c;
+  const [color, grueso, dx, dy] = CSSV('--contorno').split(' '); if (!color || color === 'no') return c;
+  // El mismo contorno que en pantalla hace el filtro de estilos.css: la silueta en tinta, corrida alrededor y hacia un lado.
+  const s = document.createElement('canvas'); s.width = c.width; s.height = c.height; const q = s.getContext('2d'); q.drawImage(c, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = CSSV(`--${color}`); q.fillRect(0, 0, s.width, s.height);
+  const r = document.createElement('canvas'); const b = Math.ceil(+grueso + Math.max(Math.abs(dx), Math.abs(dy))); r.width = c.width + b * 2; r.height = c.height + b * 2; const o = r.getContext('2d');
+  for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2; for (const k of [0, 1]) o.drawImage(s, b + Math.cos(a) * grueso + k * dx, b + Math.sin(a) * grueso + k * dy); }
+  o.drawImage(c, b, b); return r;
 }
 /** Tarjeta 1080×1350 para compartir. @returns {Promise<Blob>} */
 export async function tarjeta({ antes, grande, n, tras, despues, versiones, semilla }) {
-  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d'); const cond = '"Roboto Condensed","Arial Narrow",sans-serif-condensed,sans-serif'; const X = 80;
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const g = c.getContext('2d'); const cond = CSSV('--cond'); const alta = CSSV('--alta') === '1'; if (alta) grande = grande.toLocaleUpperCase('es'); const X = 80;
   g.fillStyle = CSSV('--fondo'); g.fillRect(0, 0, 1080, 1350);
   const img = await comoImagen(caratula(semilla)); if (img) g.drawImage(img, 0, 130, 1080, 400, 0, 0, 1080, 400);
   g.fillStyle = CSSV('--suave'); g.font = '500 42px system-ui,sans-serif'; g.fillText(antes, X, 490);

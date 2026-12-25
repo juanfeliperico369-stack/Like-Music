@@ -12,6 +12,15 @@ Sirve de inspiración, nunca de material: todos los dibujos, sonidos y textos de
 | **Color y sonido**, *Prometeo* de Scriabin (1911) | Un teclado de luces. Los estudios recientes rechazan que fuera sinestesia: fue decisión artística | Cada canción tiene un par de colores contrarios, escogido, sin fingir que «suena» a ese color | Carátulas, reproductor, Luz |
 | **Discos de hueso** (URSS, hasta 1959) | Música prohibida grabada en radiografías: el soporte también cuenta | Idea en el banco: grabar una nota propia sobre una canción | Banco de ideas |
 
+## Las estéticas (1.6)
+| Estética | Oficio del que aprende | Qué es propio |
+|---|---|---|
+| **Viñeta** | Novela gráfica: mancha de tinta, trama de puntos de la imprenta barata, caja del narrador | Cuatro viñetas de objetos que suenan: el golpe, el parlante, la aguja y la cinta. Dos colores que cambian con la canción |
+| **Cartel** | Afiche de concierto en papel de color, con dos tintas que nunca caen exactas | La inicial del título contra una figura; donde se cruzan sale un tercer color |
+| **Vitral** | Vidriera emplomada | Un rosetón por canción: pétalos y vidrios salen de su nombre |
+| **Neón** | Las capas de una roca y el letrero de luz | El disco fósil de la 1.2 |
+| **Cambiante** | | Cada artista tiene siempre la misma y la app se viste de lo que suena |
+
 ## Principios que salen de aquí
 1. **Lo que se ve tiene causa.** El dibujo sale del archivo medido o de tus escuchas; nunca es adorno al azar.
 2. **La persona interpreta.** Toca, arrastra, grita, pinta. Mirar es solo el comienzo.

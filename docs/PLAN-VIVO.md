@@ -37,7 +37,11 @@ El detalle, las reglas de cada plataforma y la simulación están en `docs/VISIO
 | Gratis con anuncios | ⏳ 2.0 | Nunca entre canciones |
 | Android, iPhone, Windows, Mac, Linux y web | ⏳ 2.0 y 2.1 | Android y web primero |
 
-La novela gráfica, los 10 idiomas y el documento de historia del mismo mensaje son de HILVANA (`Trivia-H`), que ya los tiene en su 2.0.0.
+| Retirar la conexión directa con Spotify | ✅ 1.6.0 (aceptado el 25-dic) | Queda el archivo de historial, abrir la app y el oído de Android |
+| Pago opcional de 3 dólares por quitar los anuncios | ✅ aceptado · ⏳ se construye en la 2.0 | Una vez, sin suscripción. Pide las cuentas del autor en Google Play |
+| Adoptar diferentes estéticas: novela gráfica o cómic, ruda y cambiante, inspirada en la música y artes parientes | ✅ 1.6.0 | `esteticas.js`: Viñeta, Neón, Cartel, Vitral y Cambiante |
+
+Los 10 idiomas y el documento de historia del mismo mensaje son de HILVANA (`Trivia-H`). La estética también aplica aquí, según aclaró el autor el 25-dic.
 
 ## Visión
 Like Music no compite por reproducir más canciones: es **la memoria musical de una persona**, sin importar dónde escuche. Cuatro pilares:
@@ -53,7 +57,7 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 4. **Arte y escucha (1.3.0).** ✅ Cuatro escenas (Arena, Partitura, Picó, Luz), Galería (tu partitura y tu clave), Actos de escucha, pulso medido del archivo real y un ejemplo para probar sin datos.
 5. **Cara a cara (1.4.0).** ✅ Dos versiones que cambian en el mismo punto, encajadas por el sonido aunque tengan otro tempo, al mismo volumen y con modo a ciegas. Museo del año y Recuerdos.
 6. **Mejor música (1.5.0).** ✅ (falta probar en celular real) Sin pausas entre canciones, ecualizador de cinco bandas, volumen parejo, letras propias (`.lrc`, dentro del archivo o pegadas) con marcado de tiempos a mano, cola editable y widget de Android.
-7. **Ordenar (1.6).** ⏳ Lo que falle en el celular, retirar la conexión con la API de Spotify (si el autor confirma), ListenBrainz y las carátulas de iTunes; bienvenida, privacidad y Android 16 (API 36, obligatorio en Google Play).
+7. **Ordenar y vestir (1.6.0).** ✅ (falta probar en celular real) Fuera la conexión con Spotify, ListenBrainz y las carátulas de iTunes; bienvenida que se toca; pantalla y página de privacidad; borrar todo; Android 16; y cuatro estéticas más la cambiante.
 8. **Cultura (1.7).** ⏳ Base de datos propia y trivia.
 9. **Tu cuenta (1.8).** ⏳ Google Drive, celular y web al día, «Abrir y contar».
 10. **Reconocer (1.9).** ⏳ Archivos, micrófono, lista de deseos, lectura de resúmenes.
@@ -79,7 +83,6 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 - ¿El nombre definitivo es Like Music? Se usa ese; el identificador de Android es `com.likemusic.app` y **no se puede cambiar** después de publicar sin perder datos.
 - ¿Una escucha cuenta desde los 30 segundos? Se usó esa regla (la de Spotify). Se cambia en `cuenta()` de `metricas.js` y nada más.
 - ¿Un cover de otro artista es la misma canción? Hoy no: es otra obra. Se puede unir a mano.
-- ¿Quitar los anuncios por 3 dólares, una vez? Se recomienda que sí.
-- ¿Retirar la conexión directa con Spotify? Se recomienda que sí: choca con los anuncios, la trivia y las estadísticas.
-- ¿Edad mínima de 13 años? Se recomienda que sí.
-- ListenBrainz hace públicas las escuchas. Por eso es opcional y la pantalla lo advierte antes de conectar.
+- ¿Edad mínima de 13 años? Se puso 13 en el texto de privacidad (`privacidad.js`).
+- ¿Viñeta como estética de entrada? Se puso esa, porque es la que pidió. Se cambia en `AJUSTES_BASE` de `estado.js`.
+- ¿Un correo público de contacto? Google Play lo pide. Mientras tanto la privacidad enlaza la página del proyecto.

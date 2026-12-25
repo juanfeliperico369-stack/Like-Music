@@ -45,7 +45,7 @@
 
 **Lo que casi todos saben:** esas apps existen y mucha gente las usa. **Lo poco conocido:** viven por fuera de Google Play, y desde 2027 Android también le pone más trabas a instalar apps de desarrolladores sin verificar.
 
-**Consecuencia para lo que ya existe:** la app tiene hoy una conexión directa con Spotify, y con anuncios y trivia chocaría con esas reglas. Recomiendo retirarla en la próxima versión.
+**Consecuencia:** la conexión directa con Spotify que tenía la app se retiró en la 1.6.0, porque chocaba con los anuncios y la trivia.
 
 ## «Abrir y contar»: el reemplazo
 
@@ -172,8 +172,8 @@ Solo con anuncios, un millón de personas al mes dejaría entre 30.000 y 90.000 
 ## Lo que decides tú
 
 - [ ] Probar la 1.5.1 en tu celular: tocar archivos y ver si cuenta lo que suena en otra app.
-- [ ] ¿Aceptas el pago opcional de 3 dólares por quitar los anuncios?
-- [ ] ¿Retiramos la conexión directa con Spotify?
+- [x] Pago opcional de 3 dólares por quitar los anuncios: **aceptado el 25-dic**. Se construye en la 2.0.
+- [x] Retirar la conexión directa con Spotify: **aceptado el 25-dic**, hecho en la 1.6.0.
 - [ ] ¿Edad mínima de 13 años? Recomiendo que sí: con niños hay reglas más estrictas para los anuncios.
 - [ ] ¿El nombre final es Like Music? Es fácil de recordar, pero difícil de registrar y de encontrar.
 

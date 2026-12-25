@@ -4,11 +4,11 @@ def partes = pkg.version.tokenize('.')*.toInteger()
 def llave = System.getenv('LM_LLAVE')
 android {
     namespace 'com.likemusic.app'
-    compileSdk 35
+    compileSdk 36
     defaultConfig {
         applicationId 'com.likemusic.app'
         minSdk 24
-        targetSdk 35
+        targetSdk 36
         versionName pkg.version
         versionCode partes[0] * 10000 + partes[1] * 100 + partes[2]
     }
