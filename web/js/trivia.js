@@ -3,6 +3,7 @@ import { $, ES_ANDROID, esc, espera, num, plural } from './base.js';
 import { S, guardarAjustes, todasLasObras, obraDePista, obraDe } from './estado.js';
 import { db } from './almacen.js';
 import { porEscuchas } from './metricas.js';
+import { analizar } from './identidad.js';
 import { cifraCapas, icono } from './arte.js';
 import { R, alternar, audioDe } from './reproductor.js';
 import { SERVICIOS } from './puentes.js';
@@ -90,7 +91,7 @@ const FAMILIA = ['original', 'video', 'reedicion', 'envivo', 'colaboracion', 're
 const capas = () => `<ol class="capas-t" aria-label="Pregunta ${Math.min(J.i + 1, J.lista.length)} de ${J.lista.length}">${J.lista.map((p, i) => `<li class="${i < J.resp.length ? (J.resp[i] === p.bien ? `f-${FAMILIA[i % 7]}` : 'no') : i === J.i ? 'va' : ''}"></li>`).join('')}</ol>`;
 export function tarjetaReto() {
   const hecho = cuenta1().dias[hoyClave()]; const empezado = cuenta1().reto?.dia === hoyClave() && cuenta1().reto.resp.length; const n = racha();
-  return `<section class="acto reto"><p class="sobre">Trivia${n > 1 ? ` · ${num(n)} días seguidos` : ''}</p><h2>${hecho ? `Hoy acertaste ${hecho[0]} de ${hecho[1]}` : 'Siete preguntas para hoy'}</h2><p>${hecho ? 'Mañana hay otras siete.' : mias().length > 7 ? 'Unas de cultura y otras sobre tu propia historia.' : 'De dónde viene la música, quién la escribe y qué nació de qué.'}</p><p class="acciones"><a class="btn" href="#/trivia/reto">${hecho ? 'Ver mis respuestas' : empezado ? 'Seguir' : 'Jugar'}</a><a class="btn leve" href="#/trivia">Más trivia</a></p></section>`;
+  return `<section class="acto reto"><p class="sobre">Trivia${n > 1 ? ` · ${num(n)} días seguidos` : ''}</p><h2>${hecho ? `Hoy acertaste ${hecho[0]} de ${hecho[1]}` : 'Siete preguntas para hoy'}</h2><p>${hecho ? 'Mañana hay otras siete.' : mias().length > 7 ? 'Unas de cultura y otras sobre tu propia historia.' : 'De dónde viene la música, quién la escribe y qué nació de qué.'}</p><p class="acciones"><a class="btn" href="#/trivia/reto">${hecho ? 'Ver mis respuestas' : empezado ? 'Seguir' : 'Jugar'}</a><a class="btn" href="#/trivia">Más trivia</a></p></section>`;
 }
 function vPortada() {
   const c = cuenta1(); const b = laBase(); const n = conArchivo().length; const k = loQueSuena(); const falta = { tuya: mias().filter((o) => o.n >= 2).length < 6 && 'Se abre cuando tengas seis canciones con dos escuchas o más.', oido: n < 4 && `Se abre con cuatro canciones en tu biblioteca. ${n ? `Van ${n}.` : ''}` };
@@ -106,7 +107,7 @@ function vPregunta() {
   const p = J.lista[J.i]; const r = J.resp[J.i]; const ya = r !== undefined; const bien = r === p.bien;
   return `<div class="trivia">${barra()}<section>${p.vuelve ? '<p class="sobre">Esta ya la fallaste una vez</p>' : ''}<h2 class="pregunta" id="pregunta" tabindex="-1">${esc(p.q)}</h2>${p.oir && !ya ? `<p class="acciones"><button type="button" id="oir" class="principal" data-a="t-oir">${icono('play')}Oír ocho segundos</button></p><p class="error" id="fallo-oir" role="status"></p>` : ''}
   <ul class="respuestas">${p.ops.map((o, i) => `<li><button type="button" data-a="t-responder" data-i="${i}" ${ya ? 'disabled' : ''} class="${ya ? (i === p.bien ? 'si' : i === r ? 'no' : 'resto') : ''}"><span>${esc(o)}</span>${ya && i === p.bien ? icono('ok') : ya && i === r ? icono('cerrar') : ''}</button></li>`).join('')}</ul></section>
-  ${ya ? `<section class="revela"><p class="fallo-t" role="status">${bien ? ['Eso es.', 'Exacto.', 'Correcto.'][J.i % 3] : `Era: ${esc(p.ops[p.bien])}.`}</p><h3>Lo que se sabe</h3><p>${esc(p.sabido)}</p>${p.raro ? `<h3>Lo poco conocido</h3><p>${esc(p.raro)}</p>` : ''}<p class="acciones"><button type="button" class="principal" data-a="t-seguir">${J.i + 1 < J.lista.length ? 'Siguiente' : 'Ver cómo me fue'}</button>${p.k && todasLasObras().has(p.k) ? `<a class="btn" href="${ruta('cancion', p.k)}">Ver la canción</a>` : ''}${p.k ? '' : boton('t-mala', '¿Algo está mal?', { clase: 'leve' })}</p></section>` : ''}</div>`;
+  ${ya ? `<section class="revela"><p class="fallo-t" role="status">${bien ? ['Eso es.', 'Exacto.', 'Correcto.'][J.i % 3] : `Era: ${esc(p.ops[p.bien])}.`}</p><h3>Lo que se sabe</h3><p>${esc(p.sabido)}</p>${p.raro ? `<h3>Lo poco conocido</h3><p>${esc(p.raro)}</p>` : ''}<p class="acciones"><button type="button" class="principal" data-a="t-seguir">${J.i + 1 < J.lista.length ? 'Siguiente' : 'Ver cómo me fue'}</button>${p.k && todasLasObras().has(p.k) ? `<a class="btn" href="${ruta('cancion', p.k)}">Ver la canción</a>` : ''}${oirla(p)}${p.k ? '' : boton('t-mala', '¿Algo está mal?', { clase: 'leve' })}</p></section>` : ''}</div>`;
 }
 function vFinal() {
   const n = aciertos(); const t = J.lista.length; const pares = J.lista.map((p, i) => [FAMILIA[i % 6], J.resp[i] === p.bien ? 1 : 0]).filter((x) => x[1]); const junto = [...pares.reduce((m, [f, x]) => m.set(f, (m.get(f) || 0) + x), new Map())]; const reto = J.modo === 'reto';
@@ -127,6 +128,8 @@ export function fichaCultura(k) {
 /** Si hay una canción nueva sonando, la ronda de «Lo que suena» deja de servir. */
 export const rondaVieja = () => J?.modo === 'suena' && J.i >= J.lista.length && J.de !== loQueSuena();
 
+/** Una respuesta que no has oído se puede guardar para después. */
+const oirla = (p) => { const s = p.wd && laBase()?.canciones.find((x) => x.q === p.wd); if (!s) return ''; const k = analizar({ ti: s.t, ar: s.ar[0].n }).obra; return todasLasObras().has(k) || S.ajustes.deseos[k] ? '' : boton('deseo-de', 'Guardar para oír', { d: { ti: s.t, ar: s.ar[0].n, de: 'Trivia' } }); };
 export const accionesTrivia = ({ pintar, abrirHoja, cerrarHoja, entregar, tarjeta, avisar }) => {
   const alInicio = async (id) => { pintar(); scrollTo(0, 0); await espera(0); $(id)?.focus({ preventScroll: true }); };
   return {

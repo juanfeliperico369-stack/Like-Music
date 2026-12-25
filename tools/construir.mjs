@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs'
 const raiz = new URL('../', import.meta.url); const lee = (r) => readFileSync(new URL(r, raiz), 'utf8');
 const { version } = JSON.parse(lee('package.json'));
 // El orden importa: cada archivo solo usa al cargar lo que ya está arriba.
-const ORDEN = ['base', 'identidad', 'metricas', 'historia', 'actos', 'saber', 'cultura', 'almacen', 'estado', 'nube', 'catalogo', 'etiquetas', 'importar', 'esteticas', 'arte', 'sonido', 'reproductor', 'pulso', 'versus', 'escenas', 'ejemplo', 'puentes', 'privacidad', 'acogida', 'vistas', 'relatos', 'galeria', 'letra', 'trivia', 'cuenta', 'salida', 'app'];
+const ORDEN = ['base', 'identidad', 'metricas', 'historia', 'actos', 'saber', 'cultura', 'rastro', 'almacen', 'estado', 'nube', 'catalogo', 'etiquetas', 'importar', 'trazos', 'esteticas', 'arte', 'sonido', 'reproductor', 'pulso', 'versus', 'escenas', 'ejemplo', 'puentes', 'privacidad', 'acogida', 'vistas', 'relatos', 'galeria', 'letra', 'trivia', 'deseos', 'oido', 'espejo', 'cuenta', 'salida', 'app'];
 const vistos = new Map(); let js = '';
 for (const n of ORDEN) {
   let t = lee(`web/js/${n}.js`);
@@ -17,7 +17,7 @@ const { ICONOS } = await import('../web/js/arte.js');
 const nav = [['inicio', 'Inicio'], ['biblioteca', 'Biblioteca'], ['metricas', 'Métricas'], ['puentes', 'Puentes']].map(([r, t]) => `<a href="#/${r}" data-r="${r}">${ICONOS[r]}<span>${t}</span></a>`).join('');
 const base = lee('web/base.json'); // las canciones de la trivia, dentro del mismo archivo para que sirvan sin internet
 const html = lee('web/index.html')
-  .replace('<!--CABEZA-->', () => `<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono/icono-192.png"><link rel="apple-touch-icon" href="icono/icono-192.png">\n<style>${lee('web/estilos.css')}</style>`)
+  .replace('<!--CABEZA-->', () => `<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono/icono-192.png"><link rel="apple-touch-icon" href="icono/icono-192.png">\n<style>${lee('web/letras.css')}${lee('web/estilos.css')}</style>`)
   .replace('<!--NAV-->', () => nav)
   .replace('<!--CODIGO-->', () => `<script type="application/json" id="base" data-fecha="${JSON.parse(base).fecha}">${base.replaceAll('</', '<\\/')}</script>\n<script>\n'use strict';(()=>{const __VERSION__='${version}';\n${js}\n})();\n</script>`);
 rmSync(new URL('dist/', raiz), { recursive: true, force: true }); mkdirSync(new URL('dist/', raiz));

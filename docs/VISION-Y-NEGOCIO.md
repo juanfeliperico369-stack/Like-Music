@@ -1,6 +1,6 @@
 # Like Music: visión, plan y negocio
 
-*25 de diciembre de 2026 · versión 1.5.1. Las cifras de dinero son simulaciones para decidir, no promesas. Dólar a $3.445,69 (TRM del 21 de diciembre).*
+*25 de diciembre de 2026 · versión 1.9.0. Las cifras de dinero son simulaciones para decidir, no promesas. Dólar a $3.445,69 (TRM del 21 de diciembre).*
 
 ## Lo esencial
 
@@ -20,7 +20,8 @@
 | Traer el historial de Spotify, YouTube y Last.fm desde sus archivos oficiales | Completado, sin probar con archivos reales |
 | Base de datos propia (3.778 canciones) y trivia | Completado en la 1.7.0; se renueva sola cuando la web esté publicada |
 | Tu cuenta y «Abrir y contar» | Completado en la 1.8.0; la entrada con Google espera el permiso en Google Cloud |
-| Reconocer canciones, espejo personal | No completado |
+| Reconocer tus canciones, «Por oír», resúmenes y El espejo | Completado en la 1.9.0, sin probar en celular |
+| Reconocer cualquier canción del mundo dentro de la app | No completado: pide un servicio pago. Mientras tanto se pregunta a Shazam y se comparte de vuelta |
 | Anuncios, otros idiomas, Windows, Mac, Linux y iPhone | No completado |
 
 ## Tus ideas, organizadas

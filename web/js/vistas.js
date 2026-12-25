@@ -78,11 +78,14 @@ export function vInicio(acto = '', reto = '', cuenta = '') {
   return `${externa()}${cuenta}${avisoEjemplo()}${S.ajustes.visto || S.ajustes.ejemplo ? '' : `<section><div class="cab chica"><h2>Nuevo: escoge su estética</h2>${boton('visto', 'Listo', { clase: 'leve' })}</div>${filaEsteticas()}</section>`}${periodo()}${o ? `<section class="heroe">${frase(o)}${fraseVersion(o)}</section>
   ${cifras(r, [['Escuchas', num(r.n), 'n'], ['Tiempo', duracionLarga(r.ms), 'ms'], ['Canciones', num(r.canciones), 'canciones']], 'tres')}${r.n >= 10 ? entradaCorte() : ''}`
     : '<section class="vacio"><h1>Nada en este periodo</h1><p>Elige uno más largo o pon a sonar algo.</p></section>'}
-  ${acto}${reto}${momentos()}
+  ${atajos()}${acto}${reto}${momentos()}
   <div class="dos"><section><h2>Más escuchadas</h2><ol class="lista">${r.lista.slice(1, 6).map((x, i) => filaObra(x, i + 1)).join('') || '<li class="nota">Con más canciones, aquí sale tu lista.</li>'}</ol>${r.lista.length > 1 ? '<a class="ver" href="#/metricas">Ver todas las métricas</a>' : ''}</section>
   <section><h2>Lo último que sonó</h2><ul class="lista simple">${rec.map((e) => { const a = analizar(e); const k = obraDe(e); return `<li class="fila"><a href="${ruta('cancion', k)}"><i class="punto f-${familiaDe(a.tipo)}" title="${TIPOS[a.tipo].nombre}"></i><span class="txt"><strong>${esc(a.titulo)}</strong><small>${esc(a.artista)} · ${esc(nombreFuente(e.f))}</small></span><small class="cuando">${haceCuanto(e.t)}</small></a></li>`; }).join('')}</ul></section></div>`;
 }
 
+const porOir = () => { const obras = todasLasObras(); const n = Object.entries(S.ajustes.deseos).filter(([k, x]) => !(obras.get(k)?.ultima > x[0])).length; return n ? plural(n, 'pendiente', 'pendientes') : 'Lo que quieres escuchar'; };
+const filaIr = (r, t, d) => `<a class="fila ir" href="#/${r}"><b>${t}</b><small>${d}</small></a>`;
+const atajos = () => `<nav class="atajos" aria-label="Atajos"><a href="#/que-suena">${icono('oido')}<b>¿Qué suena?</b></a><a href="#/deseos">${icono('cola')}<b>Por oír</b></a><a href="#/espejo">${icono('espejo')}<b>El espejo</b></a></nav>`;
 const entradaCorte = () => '<a class="al-corte" href="#/corte"><span aria-hidden="true"><i class="f-original"></i><i class="f-video"></i><i class="f-reedicion"></i><i class="f-envivo"></i><i class="f-colaboracion"></i></span><b>El Corte</b><small>Baja por tu música, capa por capa</small></a>';
 
 const TOPE = 150;
@@ -104,7 +107,7 @@ export function vResultados(tope = TOPE) {
   const { lista, mapa } = gruposBib(); const q = S.busqueda.trim() ? llave(S.busqueda) : '';
   const enLinea = q && S.ajustes.enLinea ? `<section class="catalogo"><h2>En el catálogo mundial</h2><div id="tienda">${boton('buscar-tienda', `Buscar «${esc(S.busqueda.trim())}»`, { ic: 'lupa' })}</div></section>` : '';
   if (S.filtroBib === 'listas') {
-    return `<h2>Se arman solas</h2><ul class="mezclas">${Object.entries(MEZCLAS).map(([id, m]) => { const ks = mezcla(id, todasLasObras(), lista.map((g) => g.k)); return ks.length ? `<li><a href="${ruta('mezcla', id)}"><span class="abanico">${ks.slice(0, 4).map((k) => portada(k, arteObra(k))).join('')}</span><strong>${m.n}</strong><small>${m.d}</small></a></li>` : ''; }).join('') || '<li class="nota">Aparecen cuando tengas algunas escuchas.</li>'}</ul><h2>Tuyas</h2>${boton('nueva-lista', 'Nueva lista', { ic: 'mas' })}<ul class="lista">${S.ajustes.listas.map((l) => `<li class="fila"><a href="${ruta('lista', l.id)}">${portada(l.id)}<span class="txt"><strong>${esc(l.n)}</strong><small>${plural(l.ks.length, 'canción', 'canciones')}</small></span></a></li>`).join('') || '<li class="nota">Todavía no hay listas.</li>'}</ul>`;
+    return `<h2>Se arman solas</h2><ul class="mezclas">${Object.entries(MEZCLAS).map(([id, m]) => { const ks = mezcla(id, todasLasObras(), lista.map((g) => g.k)); return ks.length ? `<li><a href="${ruta('mezcla', id)}"><span class="abanico">${ks.slice(0, 4).map((k) => portada(k, arteObra(k))).join('')}</span><strong>${m.n}</strong><small>${m.d}</small></a></li>` : ''; }).join('') || '<li class="nota">Aparecen cuando tengas algunas escuchas.</li>'}</ul>${filaIr('deseos', 'Por oír', porOir())}<h2>Tuyas</h2>${boton('nueva-lista', 'Nueva lista', { ic: 'mas' })}<ul class="lista">${S.ajustes.listas.map((l) => `<li class="fila"><a href="${ruta('lista', l.id)}">${portada(l.id)}<span class="txt"><strong>${esc(l.n)}</strong><small>${plural(l.ks.length, 'canción', 'canciones')}</small></span></a></li>`).join('') || '<li class="nota">Todavía no hay listas.</li>'}</ul>`;
   }
   if (S.filtroBib === 'artistas' || S.filtroBib === 'albumes') {
     const m = new Map(); const esArt = S.filtroBib === 'artistas';
@@ -136,8 +139,8 @@ export function vMetricas(tope = 20) {
   const h = hallazgos(r); const v = r.lista.filter((o) => o.versiones.length > 1).length;
   return `<header class="cab"><h1>Métricas</h1>${boton('compartir-resumen', 'Compartir', { ic: 'compartir' })}</header>${periodo()}
   ${cifras(r, [['Escuchas', num(r.n), 'n'], ['Tiempo', duracionLarga(r.ms), 'ms'], ['Canciones', num(r.canciones), 'canciones'], ['Con varias versiones', num(v)], ['Artistas', num(r.artistas.length)], ['Mejor racha', plural(r.racha, 'día', 'días')]])}
-  <p class="acciones"><a class="btn" href="#/corte">Ver el Corte</a><a class="btn" href="#/galeria">Galería</a><a class="btn" href="#/calendario">Calendario</a></p>
-  ${r.sinDur ? `<p class="nota">${plural(r.sinDur, 'escucha importada no trae', 'escuchas importadas no traen')} duración: suman en veces, no en tiempo.</p>` : ''}
+  <p class="acciones"><a class="btn" href="#/corte">Ver el Corte</a><a class="btn" href="#/galeria">Galería</a><a class="btn" href="#/calendario">Calendario</a><a class="btn" href="#/espejo">El espejo</a><a class="btn" href="#/resumenes">Resúmenes</a></p>
+  ${r.sinDur ? `<p class="nota">${plural(r.sinDur, 'escucha no trae', 'escuchas no traen')} duración: suman en veces, no en tiempo.</p>` : ''}
   ${h.length ? `<section><h2>Lo que no se ve a simple vista</h2><ul class="hallazgos">${h.map((x) => `<li><a href="${ruta('cancion', x.k)}"><strong>${esc(x.t)}</strong><span>${esc(x.d)}</span></a></li>`).join('')}</ul></section>` : ''}
   <div class="dos"><section><h2>Canciones</h2><ol class="lista">${r.lista.slice(0, tope).map((o, i) => filaObra(o, i)).join('')}</ol>${r.lista.length > tope ? boton('mas-metricas', 'Mostrar más', { d: { n: tope + 50 } }) : ''}</section>
   <div><section>${barras([...r.familias].sort((a, b) => b[1] - a[1]).map(([f, n]) => ({ t: FAMILIAS[f], n, f })), { titulo: 'Qué versiones prefieres', color: (x) => `f-${x.f}` })}</section>
@@ -153,8 +156,10 @@ export function vArtista(ka) {
   return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>${esc(nombre)}</h1></header><dl class="cifras"><div><dt>Escuchas</dt><dd>${num(r.n)}</dd></div><div><dt>Tiempo</dt><dd>${duracionLarga(r.ms)}</dd></div><div><dt>Canciones</dt><dd>${num(r.canciones)}</dd></div><div><dt>Versiones</dt><dd>${num(r.versiones)}</dd></div></dl><div class="dos"><section><h2>Tus canciones</h2><ol class="lista">${r.lista.slice(0, 100).map(filaObra).join('')}</ol></section><section>${columnas(r.horas, HORAS, { titulo: 'A qué hora', cada: 6 })}${barras([...r.fuentes].map(([f, n]) => ({ t: nombreFuente(f), n })), { titulo: 'Dónde' })}</section></div>`;
 }
 
+/** Nombre de una canción que todavía no se ha oído: viene del catálogo o de «Por oír». */
+export const suelta = (k) => (S.vistaSuelta?.k === k ? S.vistaSuelta : S.ajustes.deseos[k] ? { k, ti: S.ajustes.deseos[k][1], ar: S.ajustes.deseos[k][2] } : null);
 export function vCancion(k, pestana = 'metricas', cultura = '') {
-  const o = todasLasObras().get(k); const cat = S.catalogo[k]; const p = pistasDe(k); const g = gruposBib().mapa.get(k); const x = S.vistaSuelta?.k === k ? S.vistaSuelta : null;
+  const o = todasLasObras().get(k); const cat = S.catalogo[k]; const p = pistasDe(k); const g = gruposBib().mapa.get(k); const x = suelta(k);
   const titulo = o?.titulo || g?.titulo || x?.ti || k.split('|')[1]; const artista = o?.artista || (g?.pistas[0].ar && g.artista) || x?.ar || '';
   const anio = cat?.anio;
   return `<header class="cab sobre-arte">${soloIcono('volver', 'atras', 'Volver')}<span class="aire"></span>${soloIcono('gusta', S.ajustes.gustan[k] ? 'gustado' : 'gusta', S.ajustes.gustan[k] ? 'Quitar de Me gusta' : 'Me gusta', { k }, S.ajustes.gustan[k] ? 'activo' : '')}${soloIcono('compartir', 'compartir', 'Compartir', { k })}${soloIcono('menu', 'puntos', 'Más opciones', { k })}</header>

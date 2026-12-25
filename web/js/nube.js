@@ -10,14 +10,14 @@ const orden = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a 
 /** Los ajustes que viajan, en llaves sueltas: «tipo:clave» → valor. `reg` conserva el puesto que ya tenía cada canción en su lista. */
 export function aplanar(a, letras = {}, reg = {}) {
   const r = {};
-  for (const [tipo, o] of [['g', a.gustan], ['u', a.uniones], ['a', a.actos], ['t', letras]]) for (const [k, v] of Object.entries(o || {})) r[`${tipo}:${k}`] = v;
+  for (const [tipo, o] of [['g', a.gustan], ['u', a.uniones], ['a', a.actos], ['t', letras], ['d', a.deseos], ['w', a.resumenes]]) for (const [k, v] of Object.entries(o || {})) r[`${tipo}:${k}`] = v;
   for (const [k, l] of Object.entries(a.notas || {})) for (const x of l) r[`n:${x.t}:${k}`] = x.x;
   for (const l of a.listas || []) { r[`l:${l.id}`] = l.n; let va = 0; for (const k of l.ks) { const p = reg[`m:${l.id}:${k}`]?.[1]; va = Number.isFinite(p) && p >= va ? p : va + 1; r[`m:${l.id}:${k}`] = va; } }
   return r;
 }
 /** Lo contrario de aplanar. */
 export function desplegar(reg) {
-  const a = { gustan: {}, uniones: {}, actos: {}, notas: {}, listas: [] }; const letras = {}; const miembros = {}; const casa = { g: a.gustan, u: a.uniones, a: a.actos, t: letras };
+  const a = { gustan: {}, uniones: {}, actos: {}, notas: {}, listas: [], deseos: {}, resumenes: {} }; const letras = {}; const miembros = {}; const casa = { g: a.gustan, u: a.uniones, a: a.actos, t: letras, d: a.deseos, w: a.resumenes };
   for (const [ll, [, v]] of Object.entries(reg)) {
     if (v === undefined) continue; const i = ll.indexOf(':'); const tipo = ll.slice(0, i); const k = ll.slice(i + 1);
     if (casa[tipo]) casa[tipo][k] = v;
@@ -55,6 +55,8 @@ export function empacar({ escuchas, reg = {}, duelos = {}, trivia = null, apps =
   });
   return { app: 'Like Music', formato: FORMATO, cuando: new Date().toISOString(), canciones, filas, reg: orden(reg), duelos: orden(Object.fromEntries(Object.entries(duelos).map(([k, d]) => [k, orden(d)]))), trivia, apps: orden(apps), equipos };
 }
+export const deseoValido = (x) => Array.isArray(x) && Number.isFinite(x[0]) && x.length === 4 && x.slice(1).every((y) => typeof y === 'string') && !!x[1];
+export const resumenValido = (r) => !!r && typeof r === 'object' && typeof r.app === 'string' && Number.isFinite(r.anio) && Number.isFinite(r.minutos) && Array.isArray(r.canciones) && r.canciones.every((c) => Array.isArray(c) && c.length === 2 && c.every((y) => typeof y === 'string')) && Array.isArray(r.artistas) && r.artistas.every((y) => typeof y === 'string');
 const objeto = (o) => (o && typeof o === 'object' && !Array.isArray(o) ? o : {});
 export function desempacar(p) {
   if (p?.app !== 'Like Music' || !Array.isArray(p.filas) || !Array.isArray(p.canciones)) throw new Error('copia dañada');
@@ -62,7 +64,7 @@ export function desempacar(p) {
   const escuchas = []; let t = 0;
   for (const [dt, i, d, id, s] of p.filas) { t += dt; const c = p.canciones[i]; if (!c || !Number.isFinite(t) || typeof id !== 'string') throw new Error('copia dañada'); escuchas.push({ id: id[0] === '=' ? id.slice(1) : id.replace('~', String(t)), t, d: +d || 0, dur: +c[3] || 0, ti: String(c[0]), ar: String(c[1]), al: String(c[2]), f: String(c[4]), via: String(c[5]), ...(s ? { s: 1 } : {}) }); }
   const tipo = { m: 'number' }; const reg = {};
-  for (const [k, x] of Object.entries(objeto(p.reg))) if (Array.isArray(x) && Number.isFinite(x[0]) && (x[1] === undefined || x[1] === null || k.startsWith('e:') || k.startsWith('g:') || typeof x[1] === (tipo[k[0]] || 'string'))) reg[k] = x[1] === undefined || x[1] === null ? [x[0]] : [x[0], x[1]];
+  for (const [k, x] of Object.entries(objeto(p.reg))) if (Array.isArray(x) && Number.isFinite(x[0]) && (x[1] === undefined || x[1] === null || k.startsWith('e:') || k.startsWith('g:') || (k.startsWith('d:') && deseoValido(x[1])) || (k.startsWith('w:') && resumenValido(x[1])) || typeof x[1] === (tipo[k[0]] || 'string'))) reg[k] = x[1] === undefined || x[1] === null ? [x[0]] : [x[0], x[1]];
   return { escuchas, reg, duelos: objeto(p.duelos), trivia: p.trivia, apps: objeto(p.apps), equipos: objeto(p.equipos) };
 }
 /** Lo que distingue a una copia de otra, sin la fecha ni los equipos: si no cambia, no se vuelve a subir. */

@@ -13,6 +13,9 @@ Reproductor y contador de música para Android y web. Junta todas las versiones 
 | El Corte, calendario, hitos y mezclas automáticas | Sí | Sí |
 | Copia que se mantiene sola en un lugar tuyo, y varios equipos al día | Sí | Sí, en Chrome y Edge de computador |
 | Trivia con base propia, también sin internet | Sí | Sí |
+| «¿Qué suena?»: reconoce tus archivos por el micrófono, sin internet | Sí | Sí |
+| «Por oír»: guarda lo que compartes desde Shazam, Spotify o YouTube | Sí | Sí, instalada en Android |
+| Resúmenes tipo Wrapped y El espejo | Sí | Sí |
 | Métricas, ⓘ información y tarjetas para compartir | Sí | Sí |
 
 **Usarla:** `npm run construir` y abre `dist/index.html`. La APK se arma con `docs/PUBLICAR.md`.

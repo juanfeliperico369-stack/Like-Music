@@ -22,6 +22,7 @@ import android.util.Base64;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
+import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -50,7 +51,7 @@ import org.json.JSONObject;
 /** La pantalla: muestra la web empacada en la app y le presta lo que un navegador no puede hacer. */
 public final class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
-    private static final int PIDE_AUDIO = 1, PIDE_ARCHIVO = 2, PIDE_CUENTA = 3, PIDE_COPIA = 4;
+    private static final int PIDE_AUDIO = 1, PIDE_ARCHIVO = 2, PIDE_CUENTA = 3, PIDE_COPIA = 4, PIDE_MICROFONO = 5;
     private static WeakReference<MainActivity> visible = new WeakReference<>(null);
 
     /** Solo la página propia conoce esta clave: un marco ajeno (YouTube) no puede usar el puente. */
@@ -59,6 +60,9 @@ public final class MainActivity extends Activity {
     private FrameLayout marco;
     private boolean lista;
     private ValueCallback<Uri[]> eleccion;
+    private PermissionRequest microfono;
+    /** Lo que otra app compartió antes de que la página estuviera lista. */
+    private JSONObject compartido;
 
     static void emitir(String que, JSONObject datos) {
         MainActivity a = visible.get(); if (a == null) return;
@@ -79,8 +83,19 @@ public final class MainActivity extends Activity {
         web.addJavascriptInterface(new Puente(), "LMNativo");
         web.setWebViewClient(new Cliente()); web.setWebChromeClient(new Cromo());
         web.loadUrl("https://" + HOST + "/index.html");
+        if (b == null) recibir(getIntent());
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::atras);
     }
+
+    @Override protected void onNewIntent(Intent x) { super.onNewIntent(x); setIntent(x); recibir(x); }
+    /** «Compartir» desde Shazam, Spotify, YouTube o una nota: solo texto. La página muestra lo que entendió antes de guardar. */
+    private void recibir(Intent x) {
+        if (x == null || !Intent.ACTION_SEND.equals(x.getAction()) || (x.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
+        CharSequence t = x.getCharSequenceExtra(Intent.EXTRA_TEXT); String a = x.getStringExtra(Intent.EXTRA_SUBJECT); if (t == null) return;
+        try { compartido = new JSONObject().put("texto", t.length() > 20000 ? t.toString().substring(0, 20000) : t.toString()).put("asunto", a == null ? "" : a); } catch (JSONException e) { throw new IllegalStateException(e); }
+        entregarCompartido();
+    }
+    private void entregarCompartido() { if (lista && compartido != null) { JSONObject c = compartido; compartido = null; emitir("compartido", c); } }
 
     @Override protected void onResume() { super.onResume(); visible = new WeakReference<>(this); web.onResume(); if (lista) contarTodo(); }
     @Override protected void onDestroy() { if (visible.get() == this) visible.clear(); marco.removeView(web); web.destroy(); web = null; super.onDestroy(); }
@@ -129,6 +144,13 @@ public final class MainActivity extends Activity {
         }
     }
     private final class Cromo extends WebChromeClient {
+        /** Solo la página propia y solo el micrófono, para «¿Qué suena?». Android pregunta la primera vez. */
+        @Override public void onPermissionRequest(PermissionRequest r) {
+            String[] q = r.getResources(); if (!HOST.equals(r.getOrigin().getHost()) || q.length != 1 || !PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(q[0])) { r.deny(); return; }
+            if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) { r.grant(q); return; }
+            if (microfono != null) microfono.deny(); microfono = r; requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, PIDE_MICROFONO);
+        }
+        @Override public void onPermissionRequestCanceled(PermissionRequest r) { if (microfono == r) microfono = null; }
         @SuppressWarnings("deprecation")
         @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> c, FileChooserParams p) {
             if (eleccion != null) eleccion.onReceiveValue(null); eleccion = c;
@@ -153,6 +175,11 @@ public final class MainActivity extends Activity {
     private void ajustesApp() { abrir(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getPackageName(), null))); }
 
     @Override public void onRequestPermissionsResult(int q, String[] p, int[] r) {
+        if (q == PIDE_MICROFONO) {
+            PermissionRequest m = microfono; microfono = null; if (m == null) return;
+            if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) m.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); else m.deny();
+            return;
+        }
         if (q != PIDE_AUDIO) return;
         if (tieneAudio()) leerBiblioteca(); else if (!shouldShowRequestPermissionRationale(permisoAudio())) ajustesApp();
     }
@@ -173,7 +200,7 @@ public final class MainActivity extends Activity {
     private final class Puente {
         private void revisar(String k) { if (!clave.equals(k)) throw new SecurityException("puente"); }
 
-        @JavascriptInterface public void listo(String k) { revisar(k); runOnUiThread(() -> { lista = true; contarTodo(); if (tieneAudio()) leerBiblioteca(); }); }
+        @JavascriptInterface public void listo(String k) { revisar(k); runOnUiThread(() -> { lista = true; contarTodo(); if (tieneAudio()) leerBiblioteca(); entregarCompartido(); }); }
         @JavascriptInterface public String escuchas(String k, int n) { revisar(k); return Registro.de(MainActivity.this).leer(n); }
         @JavascriptInterface public void confirmar(String k, double id) { revisar(k); Registro.de(MainActivity.this).confirmar((long) id); }
 
@@ -195,6 +222,8 @@ public final class MainActivity extends Activity {
         }
         @JavascriptInterface public void abrirEn(String k, String app, String texto, String url, String ti, String ar) {
             revisar(k); runOnUiThread(() -> {
+                // Sin texto se abre la app a secas; si no está instalada, su página.
+                if (texto.isEmpty()) { Intent a = getPackageManager().getLaunchIntentForPackage(app); if (a == null || !abrir(a)) abrir(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); return; }
                 boolean yt = app.equals("com.google.android.youtube");
                 Intent directo = new Intent(yt ? Intent.ACTION_SEARCH : MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).setPackage(app).putExtra(SearchManager.QUERY, texto);
                 if (!yt && ti.isEmpty()) directo.putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*");

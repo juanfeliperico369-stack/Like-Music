@@ -165,7 +165,7 @@ await prueba('cuenta: empacar y desempacar devuelve lo mismo, y dos equipos lleg
   const l = [{ id: 'a:1700000000000:7', t: 1700000000000, d: 180000, dur: 200000, ti: 'My Way', ar: 'Frank Sinatra', al: '', f: 'spotify', via: 'escucha' }, { id: 'i:lastfm:1700000500000:zz', t: 1700000500000, d: 0, dur: 0, ti: 'Ojalá', ar: 'Silvio Rodríguez', al: 'X', f: 'lastfm', via: 'importe', s: 1 }, { id: 'raro~1', t: 1700000600000, d: 5, dur: 0, ti: 'a', ar: 'b', al: '', f: 'local', via: 'escucha' }];
   assert.deepEqual(desempacar(JSON.parse(JSON.stringify(empacar({ escuchas: [l[2], l[0], l[1]] })))).escuchas, l);
   assert.throws(() => desempacar({ app: 'Like Music', formato: 9, filas: [], canciones: [] }), /nueva/); assert.throws(() => desempacar({}), /dañada/);
-  const base = () => ({ gustan: { 'a|b': 1, 'c|d': 2 }, uniones: {}, actos: {}, notas: { 'a|b': [{ t: 5, x: 'hola' }] }, listas: [{ id: 'l1', n: 'Una', ks: ['z|z', 'a|b'] }] });
+  const base = () => ({ gustan: { 'a|b': 1, 'c|d': 2 }, uniones: {}, actos: {}, notas: { 'a|b': [{ t: 5, x: 'hola' }] }, listas: [{ id: 'l1', n: 'Una', ks: ['z|z', 'a|b'] }], deseos: { 'x|y': [7, 'Y', 'X', 'Shazam'] }, resumenes: { 'spotify-2025': { app: 'Spotify', anio: 2025, minutos: 9000, canciones: [['Y', 'X']], artistas: ['X'] } } });
   assert.deepEqual(desplegar(aplanarYa(base())), { ...base(), letras: { q: 'la' } }); function aplanarYa(a) { return registrar(null, aplanar(a, { q: 'la' }), new Set(), [], 10); }
   const cero = aplanarYa(base()); const A = base(); const B = base(); delete A.gustan['c|d']; A.listas[0].ks.push('nueva|a'); B.gustan['e|f'] = 9; B.listas[0].ks.push('nueva|b'); B.listas[0].ks.shift(); B.notas = {};
   const ra = registrar(cero, aplanar(A, { q: 'la' }, cero), new Set(['e1']), ['e1', 'e2'], 100); const rb = registrar(cero, aplanar(B, {}, cero), new Set(['e1', 'e2']), ['e1', 'e2'], 90);
@@ -178,5 +178,33 @@ await prueba('cuenta: empacar y desempacar devuelve lo mismo, y dos equipos lleg
 await prueba('cuenta: diez años de escuchas caben en poco', async () => {
   const { empacar } = await import('../web/js/nube.js'); const { gzipSync } = await import('node:zlib'); let h = 7; const az = () => (h = Math.imul(h ^ (h >>> 15), 2246822507) + 1 >>> 0) / 4294967296; const l = []; let t = 1.4e12; for (let i = 0; i < 109500; i++) { t += Math.floor(az() * 5.7e6); const c = Math.floor(az() ** 2 * 4000); l.push({ id: `a:${t}:${i}`, t, d: Math.floor(az() * 240000), dur: 240000, ti: `Canción ${c}`, ar: `Artista ${c % 700}`, al: `Disco ${c % 1500}`, f: 'spotify', via: 'escucha' }); }
   const x = JSON.stringify(empacar({ escuchas: l })); const kb = gzipSync(x).length / 1024; console.log(`  diez años: ${Math.round(x.length / 1024)} KB, comprimido ${Math.round(kb)} KB`); assert.ok(kb < 2000);
+});
+await prueba('compartir: entiende lo que mandan Shazam, Spotify y YouTube', async () => {
+  const { leerCompartido: L } = await import('../web/js/deseos.js'); const v = (t, a, f) => { const x = L(t, a, f); return [x.ti, x.ar]; };
+  assert.deepEqual(v('He usado Shazam para descubrir La Tierra del Olvido de Carlos Vives. https://www.shazam.com/track/1', '', (n) => n === 'Carlos Vives'), ['La Tierra del Olvido', 'Carlos Vives']);
+  assert.deepEqual(v('I used Shazam to discover Bohemian Rhapsody by Queen. https://shz.am/t1'), ['Bohemian Rhapsody', 'Queen']);
+  assert.deepEqual(v('https://youtu.be/dQw4w9WgXcQ', 'Rick Astley - Never Gonna Give You Up (Official Video)'), ['Never Gonna Give You Up', 'Rick Astley']);
+  assert.deepEqual(v('Queen - Radio Ga Ga', '', (n) => n === 'Queen'), ['Radio Ga Ga', 'Queen']); assert.deepEqual(v('Radio Ga Ga - Queen', '', (n) => n === 'Queen'), ['Radio Ga Ga', 'Queen']);
+  assert.deepEqual(v('“Ojalá” de Silvio Rodríguez'), ['Ojalá', 'Silvio Rodríguez']); assert.deepEqual(v('https://open.spotify.com/track/abc'), ['', '']);
+});
+await prueba('resúmenes: lee canciones, artistas y minutos', async () => {
+  const { leerResumen: L } = await import('../web/js/deseos.js');
+  const a = L('Tu Wrapped 2025\nMinutos escuchados\n45.678\nTus artistas principales\n1 Bad Bunny\n2 Queen\n3. Carlos Vives\nTus canciones principales\n1. DtMF\nBad Bunny\n2. Radio Ga Ga\nQueen\nGénero principal\nReguetón'); assert.equal(a.app, 'Spotify'); assert.equal(a.anio, 2025); assert.equal(a.minutos, 45678); assert.deepEqual(a.artistas, ['Bad Bunny', 'Queen', 'Carlos Vives']); assert.deepEqual(a.canciones, [['DtMF', 'Bad Bunny'], ['Radio Ga Ga', 'Queen']]);
+  const b = L('Apple Music Replay 2024\n12,345 minutes\nTop Songs\n1\nHello\nAdele\n2\nOne\nU2\nTop Artists\n1\nAdele\n2\nU2'); assert.equal(b.minutos, 12345); assert.deepEqual(b.canciones, [['Hello', 'Adele'], ['One', 'U2']]); assert.deepEqual(b.artistas, ['Adele', 'U2']);
+  assert.equal(L('Queen - Radio Ga Ga'), null); assert.equal(L('hola\nqué tal'), null);
+});
+await prueba('rastro: reconoce una grabación con ruido y no inventa', async () => {
+  const { rastroDe, reconocer, HZ_RASTRO: H } = await import('../web/js/rastro.js'); let z = 1; const az = () => (z = (z * 16807) % 2147483647) / 2147483647;
+  const tema = (s, seg = 24) => { z = s * 7919 + 3; const x = new Float32Array(seg * H); for (let t = 0; t < seg; t += 0.22) { const f = 130 * 2 ** (Math.floor(az() * 34) / 12); const i0 = Math.floor(t * H); for (let i = 0; i < H * 0.6 && i0 + i < x.length; i++) { const e = Math.exp(-i / 1800) * 0.2; x[i0 + i] += e * (Math.sin((6.2832 * f * i) / H) + 0.5 * Math.sin((12.5664 * f * i) / H)); } } return x; };
+  const temas = [1, 2, 3, 4].map((s) => tema(s)); const todos = temas.map((x, i) => ({ id: `${i}`, grupo: `${i}`, ...rastroDe(x) })); const q = temas[2].slice(6 * H, 14 * H).map((v) => v * 0.4 + (az() - 0.5) * 0.08); const r = reconocer(rastroDe(q), todos); assert.equal(r?.id, '2'); assert.ok(Math.abs(r.ms - 6000) < 200, String(r.ms)); assert.equal(reconocer(rastroDe(tema(99, 8)), todos), null);
+});
+await prueba('espejo: etapas, lealtad, edades y luna', async () => {
+  const { etapasDe, lealtadDe, faseDe, cuartoDe, signoSol, edadesDe, ratosDe, puntajeE, ritmoDe } = await import('../web/js/espejo.js'); const D = 864e5; const t0 = new Date(2024, 0, 5, 20).getTime(); const l = []; for (let i = 0; i < 360; i++) { const ka = i < 180 ? 'a' : 'b'; l.push({ t: t0 + i * D, d: 2e5, k: `${ka}|${i % 9}`, ka, nombre: ka.toUpperCase() }); }
+  const e = etapasDe(l); assert.equal(e.length, 2); assert.deepEqual(e.map((x) => x.quienes[0].nombre), ['A', 'B']); assert.equal(e[0].n + e[1].n, 360);
+  const q = lealtadDe([...l, { t: t0 + 700 * D, k: 'a|1' }, { t: t0 + 701 * D, k: 'a|1' }]); assert.equal(q.vuelven[0].k, 'a|1'); assert.ok(q.nuevo > 0 && q.nuevo < 0.2);
+  assert.ok(Math.abs(faseDe(Date.UTC(2025, 2, 14, 6, 55)) - 0.5) < 0.03); assert.equal(cuartoDe(Date.UTC(2025, 2, 14, 7)), 2); assert.equal(cuartoDe(Date.UTC(2025, 2, 29, 11)), 0);
+  assert.equal(signoSol(new Date(2025, 11, 25)), 'Capricornio'); assert.equal(signoSol(new Date(2025, 6, 23)), 'Leo'); assert.equal(signoSol(new Date(2025, 0, 1)), 'Capricornio');
+  const o = new Map([['a|1', { k: 'a|1', n: 4 }], ['b|1', { k: 'b|1', n: 6 }]]); assert.deepEqual(edadesDe(o, { 'a|1': { original: { a: 2007 } }, 'b|1': { original: { a: 1986 } } }, 1990).tramos, [[-5, 6], [15, 4]]);
+  assert.equal(ratosDe([{ t: 0, d: 1e5 }, { t: 2e5, d: 1e5 }, { t: 9e6, d: 1 }]).length, 2); assert.equal(puntajeE([5, 1, 1, 5, 1, 1, 5, 1, 1])[0][0], 'sentir'); assert.equal(ritmoDe(l).partes[3], 360);
 });
 console.log(`${n} pruebas bien${process.exitCode ? ', con fallas' : ''}`);

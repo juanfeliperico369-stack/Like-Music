@@ -27,11 +27,11 @@ export function construirObras(escuchas, { catalogo = {}, uniones = {} } = {}) {
   const obras = new Map();
   for (const [k, lista] of crudas) {
     const o = { k, titulo: '', artista: '', n: 0, ms: 0, saltos: 0, versiones: new Map(), fuentes: new Map(), dias: new Map(), horas: new Array(24).fill(0), primera: Infinity, ultima: 0, sinDur: 0, muestra: null };
-    const titulos = new Map(); const artistas = new Map();
+    const titulos = new Map(); const artistas = new Map(); const afinadas = new Map();
     for (const e of lista) {
-      const v = afinar(analizar(e), catalogo[k]);
+      const cruda = analizar(e); let v = afinadas.get(cruda); if (!v) afinadas.set(cruda, v = afinar(cruda, catalogo[k]));
       // Si la obra es una unión manual, mandan los nombres de la obra destino.
-      const peso = analizar(e).obra === k ? 1000 : 1;
+      const peso = cruda.obra === k ? 1000 : 1;
       sumar(titulos, v.titulo, peso); if (v.artista) sumar(artistas, v.artista, peso);
       o.ms += e.d || 0;
       if (esSalto(e)) { o.saltos++; continue; }

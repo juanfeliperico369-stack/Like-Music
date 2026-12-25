@@ -1,6 +1,6 @@
 // Escenas: cuatro maneras de interpretar la canción que suena. Dibujo propio en un lienzo, movido por el pulso medido del archivo.
 import { huella, num } from './base.js';
-import { mineralDe } from './arte.js';
+import { mineralDe, letraGrande, letraTexto } from './arte.js';
 import { PASO, nivelEn } from './pulso.js';
 
 export const ESCENAS = {
@@ -61,7 +61,6 @@ function hacerPartitura(o) {
   };
 }
 
-const LETRA = '"Roboto Condensed","Arial Narrow",sans-serif-condensed,sans-serif';
 function hacerPico(o) {
   const az = semilla(`${o.k}picó`); const puntas = 14 + Math.floor(az() * 5) * 2; const gritos = []; let giro = az() * TAU; let antes = 0; let cola = 0;
   const cono = (c, x, y, r, e, color) => {
@@ -80,11 +79,11 @@ function hacerPico(o) {
       const alto = al - r1 * 2 - an * 0.1; const r2 = Math.min(an * 0.15, alto * 0.4); const yb = y0 + alto * 0.56; cono(c, x0 + an * 0.22, yb, r2, cola * 0.7, o.m[3]); cono(c, x0 + an * 0.78, yb, r2, cola * 0.7, o.m[3]);
       for (const k of [0.42, 0.58]) cono(c, x0 + an * k, yb, r2 * 0.42, t.a, o.m[4]);
       // El nombre, pintado en la frente del picó: relleno y contorno que se corre con el bajo.
-      const techo = y0 - 64; const lineas = []; let tam = Math.min(w * 0.24, 150); const cabe = () => { c.font = `900 ${tam}px ${LETRA}`; lineas.length = 0; let l = ''; for (const p of o.titulo.toUpperCase().split(' ')) { const s = l ? `${l} ${p}` : p; if (l && c.measureText(s).width > w * 0.9) { lineas.push(l); l = p; } else l = s; } lineas.push(l); return lineas.every((s) => c.measureText(s).width <= w * 0.9) && lineas.length * tam * 0.95 <= techo - 12; };
+      const techo = y0 - 64; const lineas = []; let tam = Math.min(w * 0.24, 150); const cabe = () => { c.font = `900 ${tam}px ${letraGrande()}`; lineas.length = 0; let l = ''; for (const p of o.titulo.toUpperCase().split(' ')) { const s = l ? `${l} ${p}` : p; if (l && c.measureText(s).width > w * 0.9) { lineas.push(l); l = p; } else l = s; } lineas.push(l); return lineas.every((s) => c.measureText(s).width <= w * 0.9) && lineas.length * tam * 0.95 <= techo - 12; };
       while (!cabe() && tam > 20) tam -= 4;
       c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.lineJoin = 'round'; let y = 64 + (techo - lineas.length * tam * 0.95) / 2 + tam * 0.78; const d = tam * (0.05 + cola * 0.05);
       for (const s of lineas) { c.fillStyle = o.m[4]; c.fillText(s, cx + d, y + d); c.lineWidth = tam * 0.09; c.strokeStyle = o.m[0]; c.strokeText(s, cx, y); c.fillStyle = o.m[3]; c.fillText(s, cx, y); y += tam * 0.95; }
-      for (let i = gritos.length - 1; i >= 0; i--) { const q = gritos[i]; const e = (t.ahora - q.t) / 1100; if (e > 1) { gritos.splice(i, 1); continue; } const z = w * (0.1 + 0.07 * Math.sqrt(e)); c.globalAlpha = Math.min(1, (1 - e) * 2.4); c.font = `900 ${z}px ${LETRA}`; const an2 = c.measureText(q.s).width / 2; const gx = Math.min(w - an2 - 8, Math.max(an2 + 8, q.x)); c.lineWidth = z * 0.2; c.strokeStyle = o.m[0]; c.strokeText(q.s, gx, q.y - e * 60); c.fillStyle = '#fff'; c.fillText(q.s, gx, q.y - e * 60); c.globalAlpha = 1; }
+      for (let i = gritos.length - 1; i >= 0; i--) { const q = gritos[i]; const e = (t.ahora - q.t) / 1100; if (e > 1) { gritos.splice(i, 1); continue; } const z = w * (0.1 + 0.07 * Math.sqrt(e)); c.globalAlpha = Math.min(1, (1 - e) * 2.4); c.font = `900 ${z}px ${letraGrande()}`; const an2 = c.measureText(q.s).width / 2; const gx = Math.min(w - an2 - 8, Math.max(an2 + 8, q.x)); c.lineWidth = z * 0.2; c.strokeStyle = o.m[0]; c.strokeText(q.s, gx, q.y - e * 60); c.fillStyle = '#fff'; c.fillText(q.s, gx, q.y - e * 60); c.globalAlpha = 1; }
       c.textAlign = 'start';
     },
   };
@@ -137,7 +136,7 @@ export function abrirEscena(lienzo, id, { k, titulo, veces, gesto = [], leer, bu
 export async function cartelEscena({ titulo, artista }) {
   const { id, o, pulso, dibujar } = activa; const L = document.createElement('canvas'); L.width = 1080; L.height = 1350; const c = L.getContext('2d'); c.fillStyle = o.m[0]; c.fillRect(0, 0, 1080, 1350);
   if (id === 'partitura' && pulso) { const f = 6; const por = pulso.n / f; for (let i = 0; i < f; i++) trazarPartitura(c, pulso, o.m, 70, 60 + i * 172, 940, 165, i * por, (i + 1) * por); } else { const T = document.createElement('canvas'); T.width = 1080; T.height = 1090; dibujar(T.getContext('2d'), 1080, 1090); c.drawImage(T, 0, 0); }
-  c.fillStyle = '#fff'; let z = 84; do { c.font = `800 ${z}px ${LETRA}`; z -= 4; } while (z > 30 && c.measureText(titulo).width > 940); c.fillText(titulo, 70, 1195);
-  c.fillStyle = '#ffffffc9'; c.font = '500 36px system-ui,sans-serif'; c.fillText(artista.slice(0, 46), 70, 1250); c.fillText(`${ESCENAS[id].n}, Like Music`, 70, 1300);
+  c.fillStyle = '#fff'; let z = 84; do { c.font = `800 ${z}px ${letraGrande()}`; z -= 4; } while (z > 30 && c.measureText(titulo).width > 940); c.fillText(titulo, 70, 1195);
+  c.fillStyle = '#ffffffc9'; c.font = `500 36px ${letraTexto()}`; c.fillText(artista.slice(0, 46), 70, 1250); c.fillText(`${ESCENAS[id].n}, Like Music`, 70, 1300);
   return new Promise((ok) => L.toBlob(ok, 'image/png'));
 }

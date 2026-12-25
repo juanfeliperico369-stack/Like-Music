@@ -94,7 +94,10 @@ const memoria = new Map();
 
 /** Analiza lo que dice la fuente y devuelve la obra, la versión y sus nombres limpios.
  *  @param {{ti:string, ar?:string, al?:string, f?:string, arch?:boolean}} e */
-export function analizar(e) {
+/** La misma escucha se consulta muchas veces: la segunda ya no arma ni la llave. */
+const vistas_ = new WeakMap();
+export function analizar(e) { let r = vistas_.get(e); if (!r) vistas_.set(e, r = analizarNueva(e)); return r; }
+function analizarNueva(e) {
   const kMemo = `${e.ti}\u0001${e.ar || ''}\u0001${e.al || ''}\u0001${e.f || ''}`;
   const hecho = memoria.get(kMemo);
   if (hecho) return hecho;
