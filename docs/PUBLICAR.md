@@ -27,3 +27,15 @@ Sin esos secretos el flujo no publica ninguna APK. Para una versión nueva se su
 
 ## La base de canciones se renueva sola
 Con el PR en `main` y Pages activo, cada lunes el flujo corre `tools/base.mjs` y publica `base.json` con la web. Las apps ya instaladas la bajan una vez por semana. No hace commits. Si Wikidata no contesta, sale la que está en el repositorio. GitHub apaga los flujos programados cuando un repositorio público pasa 60 días sin cambios: se vuelven a encender en Actions.
+
+## Encender la entrada con Google (una sola vez, gratis)
+Hace falta que la web esté publicada en Pages, porque Google pide las direcciones de la página y de la privacidad.
+1. En https://console.cloud.google.com crea un proyecto llamado «Like Music».
+2. En «API y servicios», Biblioteca, busca **Google Drive API** y habilítala.
+3. En «Google Auth Platform» llena la marca: nombre, correo de ayuda, página `https://juanfeliperico369-stack.github.io/Like-Music/` y privacidad `https://juanfeliperico369-stack.github.io/Like-Music/privacidad.html`. Público: **Externo**.
+4. En «Acceso a los datos» agrega solo `https://www.googleapis.com/auth/drive.appdata`. Google lo clasifica como no sensible: no pide la revisión larga.
+5. En «Clientes» crea dos, en el mismo proyecto para que compartan la carpeta:
+   - **Aplicación web.** Origen: `https://juanfeliperico369-stack.github.io`. Redirección: `https://juanfeliperico369-stack.github.io/Like-Music/`, con la barra final.
+   - **Android.** Paquete: `com.likemusic.app`. Huella SHA-1: `6E:44:D6:9A:1B:DD:EE:84:73:49:E3:82:FC:AC:1E:51:83:E4:56:9A`. Al publicar en Google Play, crea otro con la huella que muestra Play en «Integridad de la app».
+6. En «Público» toca **Publicar la app**. En modo de prueba Google corta el permiso cada siete días.
+7. Copia el identificador del cliente **web** (termina en `.apps.googleusercontent.com`) y ponlo en `CLIENTE_WEB`, en `web/js/cuenta.js`. Es público, no es una llave. El «secreto» que muestra Google no se usa: no lo copies a ninguna parte.

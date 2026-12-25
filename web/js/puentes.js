@@ -28,9 +28,9 @@ export const fuenteDe = (pkg) => POR_PAQUETE[pkg] || `app:${pkg}`;
 export const appActiva = (pkg) => S.ajustes.apps[pkg]?.si ?? !NO_MUSICA.test(pkg);
 export function nombreFuente(f) { if (SERVICIOS[f]) return SERVICIOS[f].n; if (f?.startsWith('app:')) return S.ajustes.apps[f.slice(4)]?.n || f.slice(4); return f || ''; }
 
-export function abrirEn(servicio, texto) {
+export function abrirEn(servicio, texto, ti = '', ar = '') {
   const s = SERVICIOS[servicio];
-  if (ES_ANDROID) window.LMAndroid.abrirEn(s.pkg, texto, s.url(texto)); else window.open(s.url(texto), '_blank', 'noopener');
+  if (ES_ANDROID) window.LMAndroid.abrirEn(s.pkg, texto, s.url(texto), ti, ar); else window.open(s.url(texto), '_blank', 'noopener');
 }
 
 // ---- Android: lo que suena en cualquier aplicación ----
@@ -58,10 +58,12 @@ export async function traerBiblioteca(lista) {
   S.pistas = lista.map((p) => ({ ...p, id: `a${p.id}`, nid: p.id }));
   invalidar(); await db.vaciar('pistas'); await db.guardarVarias('pistas', S.pistas);
 }
+/** Otros archivos anotan aquí qué hacer con los avisos de Android que les tocan. */
+export const OYENTES = {};
 export function conectarNativo(repintar) {
   if (!ES_ANDROID) return;
   window.LMEvento = async (e) => {
-    if (e.k === 'estado') desdeNativo(e);
+    if (OYENTES[e.k]) OYENTES[e.k](e); else if (e.k === 'estado') desdeNativo(e);
     else if (e.k === 'externa') { const era = S.externa && `${S.externa.ti}|${S.externa.sonando}`; S.externa = e.ti && appActiva(e.app) ? e : null; if (era !== (S.externa && `${S.externa.ti}|${S.externa.sonando}`)) repintar('externa'); } else if (e.k === 'biblioteca') { await traerBiblioteca(e.pistas); repintar('biblioteca'); } else if (e.k === 'permisos') { S.permisos = e; repintar('permisos'); } else if (e.k === 'registro') { if (await drenarNativo()) repintar('escucha'); } else if (e.k === 'atras') repintar('atras');
   };
   window.LMAndroid.listo();

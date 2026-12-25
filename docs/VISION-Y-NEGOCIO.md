@@ -19,7 +19,8 @@
 | Estadísticas, calendario, museo del año, escenas, cara a cara | Completado |
 | Traer el historial de Spotify, YouTube y Last.fm desde sus archivos oficiales | Completado, sin probar con archivos reales |
 | Base de datos propia (3.778 canciones) y trivia | Completado en la 1.7.0; se renueva sola cuando la web esté publicada |
-| Reconocer canciones, cuenta, espejo personal | No completado |
+| Tu cuenta y «Abrir y contar» | Completado en la 1.8.0; la entrada con Google espera el permiso en Google Cloud |
+| Reconocer canciones, espejo personal | No completado |
 | Anuncios, otros idiomas, Windows, Mac, Linux y iPhone | No completado |
 
 ## Tus ideas, organizadas
@@ -101,7 +102,7 @@ ListenBrainz sale de la pantalla principal, como pediste. Ojo con el nombre pare
 
 Cada persona entra con su cuenta de Google y la app guarda su progreso en una carpeta oculta de su propio Drive. Nosotros no lo vemos ni pagamos por guardarlo.
 
-**Pesa muy poco.** Lo simulé: diez años oyendo 30 canciones diarias, con 4.000 canciones distintas, caben en menos de 400 KB. Es menos que una foto.
+**Pesa muy poco.** Lo simulé: diez años oyendo 30 canciones diarias, con 4.000 canciones distintas, caben en 1,4 MB con la fecha exacta de cada escucha. Es menos que una foto.
 
 ## Plan por versiones
 
@@ -109,7 +110,7 @@ Cada persona entra con su cuenta de Google y la app guarda su progreso en una ca
 |---|---|---|
 | **1.6 · Ordenar** | Corregir lo que falle en tu celular, retirar la conexión de Spotify, ListenBrainz y las carátulas de iTunes, bienvenida, privacidad y Android 16 | La usas una semana sin fallas |
 | **1.7 · Cultura** ✅ | Base de datos propia y trivia | Hay preguntas buenas para la música que oyes |
-| **1.8 · Tu cuenta** | Google Drive, celular y web al día, y «Abrir y contar» | Cambias de equipo sin perder nada |
+| **1.8 · Tu cuenta** ✅ | Google Drive, celular y web al día, y «Abrir y contar» | Cambias de equipo sin perder nada |
 | **1.9 · Reconocer** | Archivos sin nombre, micrófono, lista de deseos y lectura de resúmenes | Acierta con tu propia biblioteca |
 | **1.10 · El espejo** | Etapas, hábitos, psicología y juego de los astros | Se siente cierto y no invade |
 | **2.0 · Lanzamiento** | Anuncios, inglés y portugués, Google Play y web pública | 12 personas la probaron 14 días |

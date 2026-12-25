@@ -33,3 +33,5 @@ android {
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     lint { checkReleaseBuilds false; checkOnly "NewApi", "InlinedApi", "MissingPermission", "ForegroundServiceType", "UnspecifiedImmutableFlag"; abortOnError true }
 }
+// La única librería: el permiso de Google para la cuenta (Cuenta.java). No hay otra forma oficial sin servidor.
+dependencies { implementation 'com.google.android.gms:play-services-auth:21.4.0' }

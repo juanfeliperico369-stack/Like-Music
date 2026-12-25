@@ -1,4 +1,4 @@
-# Relevo · Like Music (25-dic-2026, versión 1.7.0)
+# Relevo · Like Music (25-dic-2026, versión 1.8.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -13,7 +13,9 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 - Registro corto con estados. Español de Colombia, para todo público.
 
 ## Estado
-- **Desde el 25-dic manda `docs/VISION-Y-NEGOCIO.md`:** la visión del autor, lo que permite cada plataforma y el orden de las versiones. Sigue la 1.8 «Tu cuenta»: Google Drive y «Abrir y contar».
+- **Desde el 25-dic manda `docs/VISION-Y-NEGOCIO.md`:** la visión del autor, lo que permite cada plataforma y el orden de las versiones. Sigue la 1.9 «Reconocer». Desde el 25-dic el código está en `main` (PR #1).
+- **1.8.0, comprobado en Chromium a 412×860:** 31 pruebas; con un Google Drive simulado, dos equipos se ponen al día, juntan cambios hechos a la vez, pasan los borrados, sobreviven a una copia que retrocede, a un permiso vencido y a una copia dañada, y no suben nada si nada cambió. También el archivo propio en la web y con el puente de Android simulado, y «Abrir y contar». **Sin probar:** la entrada real a Google, el archivo dentro de Drive en un celular y la búsqueda directa en Spotify con título y artista.
+- **La opción de Google está hecha pero apagada:** se enciende al poner el identificador en `CLIENTE_WEB` (`web/js/cuenta.js`). Los pasos del autor están en `docs/PUBLICAR.md`. Mientras tanto sirve «En un archivo tuyo», que en Android puede quedar en su Drive.
 - **1.7.0, comprobado en Chromium a 412×860:** 29 pruebas (1.500 preguntas de cultura y 600 de historia propia, con cuatro opciones distintas y la buena calculada aparte); reto, Cultura, Tu música, De oído y Lo que suena en cuatro estéticas; el reto sigue donde iba al cerrar; copia y vuelta; la base nueva se baja una sola vez. **Sin probar:** «De oído» en un celular y la renovación semanal en GitHub, que solo empieza cuando el PR esté en `main` y Pages activo.
 - **La base:** `node tools/base.mjs` arma `web/base.json` con Wikidata (CC0); tarda unos 5 minutos. No se edita a mano: un dato malo se corrige en Wikidata.
 - **1.6.0, comprobado en Chromium a 412×860:** 27 pruebas; las cinco estéticas en once pantallas sin desbordes ni botones pequeños; paso de los ajustes de la 1.5 (borra la llave de Spotify y conserva lo demás); borrar todo; página de privacidad; tarjetas en tres estéticas. APK firmada con la misma llave, `targetSdk 36`, lint limpio. **Sin probar en un celular:** el botón atrás de Android 16 y el color de las barras por estética.

@@ -11,6 +11,7 @@ Reproductor y contador de música para Android y web. Junta todas las versiones 
 | Ver un video de YouTube y contarlo | Sí | Sí |
 | Traer el historial de Spotify, YouTube o Last.fm | Sí | Sí |
 | El Corte, calendario, hitos y mezclas automáticas | Sí | Sí |
+| Copia que se mantiene sola en un lugar tuyo, y varios equipos al día | Sí | Sí, en Chrome y Edge de computador |
 | Trivia con base propia, también sin internet | Sí | Sí |
 | Métricas, ⓘ información y tarjetas para compartir | Sí | Sí |
 

@@ -10,6 +10,7 @@ Las versiones se numeran por orden de llegada, no por fase. Lo común (`app.js`,
 | `claude/epic-rubin-683oqk` | F0: licencia, seguridad, reglas del autor y guía de skills | `LICENSE`, `SECURITY.md`, `docs/REGLAS-DE-TRABAJO.md`, `docs/SKILLS.md` | ✅ Unido. Su plan y su relevo no entraron: partían de un repositorio sin código |
 | `claude/epic-darwin-sdneeh` | 1.6.0 «Ordenar y vestir»: retiros, bienvenida, privacidad, Android 16 y estéticas | `esteticas.js`, `acogida.js`, `privacidad.js` | ✅ |
 | `claude/epic-darwin-sdneeh` | 1.7.0 «Cultura»: base propia y trivia | `saber.js`, `cultura.js`, `trivia.js`, `tools/base.mjs`, `web/base.json` | ✅ |
+| `claude/epic-darwin-sdneeh` | 1.8.0 «Tu cuenta» y «Abrir y contar» | `nube.js`, `cuenta.js`, `salida.js`, `Cuenta.java`, `Archivo.java` | ✅ |
 | libre (sugerida para `trusting-cray`) | Etapas de tu vida musical, árbol de una canción (las raíces ya están en `web/base.json`), huella acústica | | ⏳ |
 
 **Aprendido el 22-dic:** las dos IA hicieron lo mismo porque la tabla solo estaba en una rama. Antes de escribir código, trae la rama de la otra con `git fetch` y lee su tabla.
