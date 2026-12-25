@@ -27,8 +27,8 @@ El detalle, las reglas de cada plataforma y la simulación están en `docs/VISIO
 | Pedido | Estado | Qué se hará |
 |---|---|---|
 | Organizar las ideas, plan de negocio, ganancias, valor y visión | ✅ | `docs/VISION-Y-NEGOCIO.md`, `tools/simular-negocio.mjs` |
-| Sin ListenBrainz; base de datos propia que se actualiza sola | ⏳ 1.7 | Fichas semanales con los datos libres de MusicBrainz y Wikidata |
-| Trivia de música, también de la canción que suena | ⏳ 1.7 | No usar datos ni sonido de la API de Spotify: lo prohíbe |
+| Sin ListenBrainz; base de datos propia que se actualiza sola | ✅ 1.7.0 (la renovación semanal arranca al unir el PR y activar Pages) | `tools/base.mjs` → `web/base.json`: 3.778 canciones de Wikidata, 1.646 en español |
+| Trivia de música, también de la canción que suena | ✅ 1.7.0 (falta probar en celular real) | `cultura.js`, `saber.js`, `trivia.js`. No usa nada de la API de Spotify, que lo prohíbe |
 | Cuenta con el progreso guardado | ⏳ 1.8 | Carpeta oculta del Google Drive de cada persona |
 | Escuchar en cualquier servicio desde la app | ⏳ 1.8 | «Abrir y contar». No se incrustan sus páginas |
 | «Shazam» y lista de deseos | ⏳ 1.9 | Archivos con AcoustID; micrófono con ShazamKit o AudD |
@@ -58,7 +58,8 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 5. **Cara a cara (1.4.0).** ✅ Dos versiones que cambian en el mismo punto, encajadas por el sonido aunque tengan otro tempo, al mismo volumen y con modo a ciegas. Museo del año y Recuerdos.
 6. **Mejor música (1.5.0).** ✅ (falta probar en celular real) Sin pausas entre canciones, ecualizador de cinco bandas, volumen parejo, letras propias (`.lrc`, dentro del archivo o pegadas) con marcado de tiempos a mano, cola editable y widget de Android.
 7. **Ordenar y vestir (1.6.0).** ✅ (falta probar en celular real) Fuera la conexión con Spotify, ListenBrainz y las carátulas de iTunes; bienvenida que se toca; pantalla y página de privacidad; borrar todo; Android 16; y cuatro estéticas más la cambiante.
-8. **Cultura (1.7).** ⏳ Base de datos propia y trivia.
+8. **Cultura (1.7.0).** ✅ (falta probar en celular real) Base propia dentro de la app; reto diario de siete preguntas; rondas de Cultura, Tu música, De oído y Lo que suena; cada respuesta enseña lo que se sabe y lo poco conocido; las falladas vuelven; nivel que se ajusta solo.
+   Ideas para volver: más vallenato, salsa y champeta escritos a mano; mano a mano entre dos personas; árbol de una canción.
 9. **Tu cuenta (1.8).** ⏳ Google Drive, celular y web al día, «Abrir y contar».
 10. **Reconocer (1.9).** ⏳ Archivos, micrófono, lista de deseos, lectura de resúmenes.
 11. **El espejo (1.10).** ⏳ Hábitos, etapas, psicología y juego de los astros.

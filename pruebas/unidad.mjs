@@ -144,4 +144,20 @@ await prueba('cara a cara: encaja dos versiones con otro tempo y otro comienzo, 
   assert.ok(m.seguro); assert.ok(Math.abs(m.r - 100 / 92) < 0.002, `r ${m.r}`); assert.ok(Math.abs(m.d - 4) < 0.15, `d ${m.d}`);
   let h = 7; const az = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) + 1 >>> 0; return h / 4294967296; }; const otra = { n: 1400, g: Uint8Array.from({ length: 1400 }, () => az() * 255), a: Uint8Array.from({ length: 1400 }, () => az() * 255) }; assert.equal(alinear(a, otra).seguro, false);
 });
+await prueba('trivia: la base abre y cada pregunta tiene cuatro opciones distintas y una sola buena', async () => {
+  const { readFileSync } = await import('node:fs'); const { abrirBase, preguntaCultura, preguntaSaber, azarDe, armarRonda, fichaDe, datosDe, gusta } = await import('../web/js/cultura.js'); const { SABER } = await import('../web/js/saber.js');
+  const b = abrirBase(JSON.parse(readFileSync(new URL('../web/base.json', import.meta.url), 'utf8'))); assert.ok(b.canciones.length > 1500); const vale = (p) => { assert.equal(p.ops.length, 4, p.id); assert.equal(new Set(p.ops.map((x) => x.toLowerCase())).size, 4, `${p.id}: ${p.ops}`); assert.ok(p.bien >= 0 && p.bien < 4 && p.sabido, p.id); assert.ok(!/undefined|null|NaN/.test(JSON.stringify([p.q, p.ops, p.sabido, p.raro])), p.id); };
+  const az = azarDe('x'); const tipos = new Set(); const suyas = gusta(b, new Map([['shakira|estoy aqui', { k: 'shakira|estoy aqui' }]])); assert.ok(suyas.length > 20);
+  for (let i = 0; i < 1500; i++) { const p = preguntaCultura(b, az, { nivel: 1 + (i % 20), suyas }); if (p) { vale(p); tipos.add(p.id.split(':')[0]); } } assert.equal(tipos.size, 8);
+  assert.equal(new Set(SABER.map((x) => x[0])).size, SABER.length); for (const x of SABER) { assert.equal(x.length, 5); vale(preguntaSaber(az, x)); }
+  const s = fichaDe(b, analizar({ ti: 'My Way', ar: 'Frank Sinatra' }).obra); assert.equal(s.anio, 1969); assert.ok(datosDe(b, s).some((x) => x.includes("Comme d'habitude")));
+  const r = armarRonda([() => preguntaSaber(az)], 7); assert.equal(new Set(r.map((p) => p.id)).size, 7); assert.equal(armarRonda([() => null], 7).length, 0);
+  assert.equal(abrirBase({ formato: 2 }), null); const uno = azarDe('reto1'); const dos = azarDe('reto1'); assert.deepEqual([uno(), uno()], [dos(), dos()]);
+});
+await prueba('trivia: las preguntas de tu música dicen la verdad', async () => {
+  const { preguntaTuya, preguntasDe, azarDe } = await import('../web/js/cultura.js'); const l = []; const hoy = Date.now(); for (let c = 0; c < 12; c++) for (let i = 0; i < 4 + c * 5; i++) l.push({ id: `${c}:${i}`, t: hoy - (c * 9 + 20) * 864e5 - i * 36e5 * 24, d: 2e5, ti: `Canción ${c}${i % 3 ? '' : ' (En Vivo)'}`, ar: `Grupo ${c}`, f: 'local' });
+  const obras = [...construirObras(l).values()].sort((a, b) => b.n - a.n); const az = azarDe('y'); const tipos = new Set(); let cuantas = 0; const de = (t) => obras.find((o) => t.startsWith(`${o.titulo}, de `));
+  for (let i = 0; i < 600; i++) { const p = preguntaTuya(obras, az); if (!p) continue; cuantas++; const [t, k] = [p.id.split(':')[0], p.id]; tipos.add(t); assert.equal(new Set(p.ops).size, 4, k); const os = p.ops.map(de); if (t === 'mas') assert.equal(os[p.bien].n, Math.max(...os.map((o) => o.n))); if (t === 'antes') assert.equal(os[p.bien].primera, Math.min(...os.map((o) => o.primera))); if (t === 'olvido') assert.equal(os[p.bien].ultima, Math.min(...os.map((o) => o.ultima))); if (t === 'veces') assert.ok(p.ops.map(Number).every((x, j, m) => !j || x > m[j - 1])); }
+  assert.ok(cuantas > 300 && tipos.size >= 6, [...tipos].join()); assert.ok(preguntasDe(obras[0].k, obras, null, az).length >= 1); assert.equal(preguntaTuya(obras.slice(0, 3), az), null);
+});
 console.log(`${n} pruebas bien${process.exitCode ? ', con fallas' : ''}`);

@@ -22,6 +22,7 @@ import { pulsoDe } from './pulso.js';
 import { ESCENAS, abrirEscena, cerrarEscena, escenaActiva, cartelEscena } from './escenas.js';
 import { ponerEjemplo, quitarEjemplo } from './ejemplo.js';
 import { vGaleria, vActos, vEscena, mandoEscena, tarjetaActo, pintarGaleria, cartelObra, hoyClave, vMuseo, cartelMuseo, salasDe, vVersus, caraDe } from './galeria.js';
+import { vTrivia, accionesTrivia, tarjetaReto, fichaCultura, salirRonda, rondaVieja, unirTrivia, renovarBase } from './trivia.js';
 import { abrirDuelo, cerrarDuelo, dueloActivo, posDuelo, alternarDuelo, irDuelo, pasarA } from './versus.js';
 
 const vista = $('#vista'); let pestana = 'metricas'; let rutaActual = ''; const alturas = new Map();
@@ -32,7 +33,7 @@ function leerRuta() {
   let clave = ''; try { clave = decodeURIComponent(k.join('/')); } catch { /* enlace dañado: se va al inicio */ }
   return { tipo, k: clave, info: extra === 'info' };
 }
-const PRINCIPALES = { inicio: () => vInicio(tarjetaActo()), galeria: vGaleria, actos: vActos, museo: vMuseo, biblioteca: vBiblioteca, metricas: () => vMetricas(topeMetricas), puentes: vPuentes, sonando: vSonando, sonido: vSonido, letra: vLetra, corte: vCorte, calendario: vCalendario, estetica: vEstetica, privacidad: vPrivacidad, bienvenida: vPresenta };
+const PRINCIPALES = { inicio: () => vInicio(tarjetaActo(), tarjetaReto()), galeria: vGaleria, actos: vActos, museo: vMuseo, biblioteca: vBiblioteca, metricas: () => vMetricas(topeMetricas), puentes: vPuentes, sonando: vSonando, sonido: vSonido, letra: vLetra, corte: vCorte, calendario: vCalendario, estetica: vEstetica, privacidad: vPrivacidad, bienvenida: vPresenta, trivia: vTrivia };
 /** El acto del día se escoge una vez y no cambia aunque sigas escuchando. */
 function escogerActo() {
   const dia = hoyClave(); if (S.ajustes.acto?.dia === dia && todasLasObras().has(S.ajustes.acto.k)) return;
@@ -70,19 +71,20 @@ function pintar() {
   if (tipo === 'versus') { cerrarEscena(); return pintarVersus(k); }
   cerrarVersus();
   if (tipo === 'escena') return pintarEscena(k);
+  if (tipo !== 'trivia' || !k || rondaVieja()) salirRonda();
   cerrarEscena(); if (tipo === 'inicio' || tipo === 'actos') escogerActo();
   const y = scrollY; const foco = document.activeElement?.id;
   let h;
   if (PRINCIPALES[tipo]) h = PRINCIPALES[tipo](k);
   else if (!k) h = PRINCIPALES.inicio();
-  else if (tipo === 'cancion') h = vCancion(k, pestana);
+  else if (tipo === 'cancion') h = vCancion(k, pestana, pestana === 'info' ? fichaCultura(k) : '');
   else if (tipo === 'artista') h = vArtista(k);
   else if (tipo === 'dia') h = vDia(k);
   else if (tipo === 'mezcla') h = vMezcla(k);
   else if (['lista', 'artista-bib', 'album-bib'].includes(tipo)) h = vGrupo(tipo, k);
   else h = PRINCIPALES.inicio();
   vista.innerHTML = h; document.documentElement.dataset.v = tipo;
-  const madre = { estetica: 'puentes', privacidad: 'puentes', bienvenida: 'inicio', sonido: 'biblioteca', letra: 'biblioteca', cancion: 'metricas', artista: 'metricas', corte: 'metricas', calendario: 'metricas', galeria: 'metricas', museo: 'metricas', actos: 'metricas', dia: 'metricas', mezcla: 'biblioteca', lista: 'biblioteca', 'artista-bib': 'biblioteca', 'album-bib': 'biblioteca' }[tipo] || tipo;
+  const madre = { estetica: 'puentes', privacidad: 'puentes', bienvenida: 'inicio', trivia: 'inicio', sonido: 'biblioteca', letra: 'biblioteca', cancion: 'metricas', artista: 'metricas', corte: 'metricas', calendario: 'metricas', galeria: 'metricas', museo: 'metricas', actos: 'metricas', dia: 'metricas', mezcla: 'biblioteca', lista: 'biblioteca', 'artista-bib': 'biblioteca', 'album-bib': 'biblioteca' }[tipo] || tipo;
   for (const a of $$('#nav a')) a.toggleAttribute('aria-current', a.dataset.r === madre);
   if (foco) document.getElementById(foco)?.focus({ preventScroll: true });
   scrollTo(0, y); pintarMini(); if (tipo === 'galeria') pintarGaleria(vista);
@@ -177,7 +179,7 @@ async function abrirCopia(c) {
   m.gustan = { ...m.gustan, ...a.gustan }; m.uniones = { ...a.uniones, ...m.uniones }; m.actos = { ...a.actos, ...m.actos };
   for (const [k, l] of Object.entries(a.notas || {})) if (Array.isArray(l)) { const mias = m.notas[k] ||= []; for (const x of l) if (Number.isFinite(x?.t) && typeof x.x === 'string' && !mias.some((y) => y.t === x.t)) mias.push({ t: x.t, x: x.x.slice(0, 240) }); }
   for (const [k, d] of Object.entries(votosAlDia(a.duelos))) for (const [v, x] of Object.entries(d || {})) if (Number.isFinite(x?.n)) { const mio = m.duelos[k] ||= {}; if (!(mio[v]?.n >= x.n)) mio[v] = { t: String(x.t), n: x.n }; }
-  m.apps = { ...a.apps, ...m.apps };
+  m.apps = { ...a.apps, ...m.apps }; unirTrivia(a.trivia);
   for (const l of Array.isArray(a.listas) ? a.listas : []) if (!Array.isArray(l.ks)) continue; else { const ya = m.listas.find((x) => x.id === l.id); if (ya) ya.ks = [...new Set([...ya.ks, ...l.ks])]; else m.listas.push({ id: String(l.id), n: String(l.n), ks: l.ks }); }
   await guardarAjustes(); return agregarEscuchas(validas);
 }
@@ -271,7 +273,7 @@ const ACCIONES = {
   'borrar-app-si': async () => { if (R.sonando) alternar(); for (const a of ['escuchas', 'pistas', 'catalogo', 'varios']) await db.vaciar(a); location.hash = '#/inicio'; location.reload(); },
   'borrar-seguro': async () => { await db.vaciar('escuchas'); S.escuchas = []; invalidar(); cerrarHoja(); pintar(); avisar('Escuchas borradas.'); },
 };
-Object.assign(ACCIONES, ACCIONES_LETRA, {
+Object.assign(ACCIONES, ACCIONES_LETRA, accionesTrivia({ pintar, abrirHoja, cerrarHoja, entregar, tarjeta, avisar }), {
   'editar-cola': () => { S.editaCola = !S.editaCola; pintar(); }, 'quitar-cola': (d) => quitarDeCola(+d.i), 'subir-cola': (d) => subirEnCola(+d.i), 'vaciar-cola': () => { S.editaCola = false; vaciarCola(); },
   curva: async (d) => { await cambiarEq({ si: true, g: CURVAS[d.k][1].slice() }); refrescarSonido(); pintar(); },
   'saltar-a': (d) => { buscar(+d.t); if (!R.sonando) alternar(); setTimeout(seguirLetra, 60); },
@@ -349,7 +351,7 @@ async function arrancar() {
   addEventListener('hashchange', alNavegar); rutaActual = location.hash; if (leerRuta().info) pestana = 'info'; pintar();
   const r = leerRuta(); if (r.tipo === 'cancion' && r.k) informar(r.k);
   conectarNativo((que) => { if (que === 'atras') { if ($('#hoja').open) return cerrarHoja(); if (['', '#/inicio'].includes(location.hash)) return window.LMAndroid.orden('{"o":"salir"}'); return history.length > 1 ? history.back() : (location.hash = '#/inicio'); } if (que === 'biblioteca') avisar(`${plural(S.pistas.length, 'canción', 'canciones')} en tu biblioteca.`); if (que !== 'externa' || leerRuta().tipo === 'inicio') repintar(); });
-  navigator.storage?.persist?.(); reconocerFondo();
+  navigator.storage?.persist?.(); reconocerFondo(); renovarBase().catch(() => {});
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !ES_ANDROID) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 arrancar();

@@ -5,7 +5,7 @@ import { construirObras, desdePeriodo, resumir, seguirUnion } from './metricas.j
 import { claveDia } from './base.js';
 import { tramoAnterior } from './historia.js';
 
-export const AJUSTES_BASE = { tema: 'propia', estetica: 'vineta', fotos: true, visto: 0, estilo: 3, periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, notas: {}, duelos: {}, eq: { si: false, g: [0, 0, 0, 0, 0] }, parejo: false, repetir: 'no', azar: false, acto: null, actos: {}, ejemplo: false };
+export const AJUSTES_BASE = { tema: 'propia', estetica: 'vineta', fotos: true, visto: 0, estilo: 3, periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, notas: {}, duelos: {}, eq: { si: false, g: [0, 0, 0, 0, 0] }, parejo: false, repetir: 'no', azar: false, acto: null, actos: {}, trivia: null, ejemplo: false };
 export const S = { escuchas: [], pistas: [], catalogo: {}, ajustes: { ...AJUSTES_BASE }, externa: null, permisos: {}, busqueda: '', filtroBib: 'canciones' };
 
 /** La primera 1.4.0 guardaba cada voto suelto; ahora es un marcador por versión. */

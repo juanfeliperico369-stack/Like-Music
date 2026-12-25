@@ -3,6 +3,8 @@ name: Like Music
 on:
   push:
   workflow_dispatch:
+  schedule: # cada lunes se renueva la base de canciones y se publica con la web
+    - cron: '17 9 * * 1'
 permissions:
   contents: read
 concurrency:
@@ -11,11 +13,15 @@ concurrency:
 jobs:
   web:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: Renovar la base de canciones
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true # si Wikidata no contesta, sale la que está en el repositorio
+        run: node tools/base.mjs
       - run: npm run construir && npm run prueba
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
@@ -30,6 +36,7 @@ jobs:
       - id: p
         uses: actions/deploy-pages@v4
   apk:
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

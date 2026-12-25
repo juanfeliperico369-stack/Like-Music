@@ -18,7 +18,8 @@
 | Una canción con todas sus versiones, y datos curiosos | Completado |
 | Estadísticas, calendario, museo del año, escenas, cara a cara | Completado |
 | Traer el historial de Spotify, YouTube y Last.fm desde sus archivos oficiales | Completado, sin probar con archivos reales |
-| Trivia, base de datos propia, reconocer canciones, cuenta, espejo personal | No completado |
+| Base de datos propia (3.778 canciones) y trivia | Completado en la 1.7.0; se renueva sola cuando la web esté publicada |
+| Reconocer canciones, cuenta, espejo personal | No completado |
 | Anuncios, otros idiomas, Windows, Mac, Linux y iPhone | No completado |
 
 ## Tus ideas, organizadas
@@ -107,7 +108,7 @@ Cada persona entra con su cuenta de Google y la app guarda su progreso en una ca
 | Versión | Qué trae | Listo cuando |
 |---|---|---|
 | **1.6 · Ordenar** | Corregir lo que falle en tu celular, retirar la conexión de Spotify, ListenBrainz y las carátulas de iTunes, bienvenida, privacidad y Android 16 | La usas una semana sin fallas |
-| **1.7 · Cultura** | Base de datos propia y trivia | Hay preguntas buenas para la música que oyes |
+| **1.7 · Cultura** ✅ | Base de datos propia y trivia | Hay preguntas buenas para la música que oyes |
 | **1.8 · Tu cuenta** | Google Drive, celular y web al día, y «Abrir y contar» | Cambias de equipo sin perder nada |
 | **1.9 · Reconocer** | Archivos sin nombre, micrófono, lista de deseos y lectura de resúmenes | Acierta con tu propia biblioteca |
 | **1.10 · El espejo** | Etapas, hábitos, psicología y juego de los astros | Se siente cierto y no invade |

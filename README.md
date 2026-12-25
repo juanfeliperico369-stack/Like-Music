@@ -11,9 +11,10 @@ Reproductor y contador de música para Android y web. Junta todas las versiones 
 | Ver un video de YouTube y contarlo | Sí | Sí |
 | Traer el historial de Spotify, YouTube o Last.fm | Sí | Sí |
 | El Corte, calendario, hitos y mezclas automáticas | Sí | Sí |
+| Trivia con base propia, también sin internet | Sí | Sí |
 | Métricas, ⓘ información y tarjetas para compartir | Sí | Sí |
 
 **Usarla:** `npm run construir` y abre `dist/index.html`. La APK se arma con `docs/PUBLICAR.md`.
 **Seguir el desarrollo:** `CLAUDE.md`, y de ahí `docs/RELEVO.md`.
 
-Todo se guarda en el dispositivo. Solo salen títulos y artistas para consultar MusicBrainz, Wikipedia y Cover Art Archive, y se puede apagar. No está afiliada a los servicios que menciona.
+Todo se guarda en el dispositivo. Solo salen títulos y artistas para consultar MusicBrainz, Wikipedia y Cover Art Archive, y se puede apagar. La base de la trivia viene de Wikidata (dominio público). No está afiliada a los servicios que menciona.

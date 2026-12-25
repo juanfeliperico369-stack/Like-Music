@@ -5,7 +5,7 @@
 2. Al unir a `main`, `.github/workflows/publicar.yml` prueba, construye y publica.
 
 ## La APK
-En una terminal con el SDK de Android 35 y Java 17 o más:
+En una terminal con el SDK de Android 36 y Java 17 o más:
 ```bash
 npm run construir
 cd android && LM_LLAVE=/ruta/like-music.p12 LM_CLAVE='…' gradle assembleRelease
@@ -24,3 +24,6 @@ Sin esos secretos el flujo no publica ninguna APK. Para una versión nueva se su
 
 ## Privacidad (Google Play la pide)
 `npm run construir` deja la página en `dist/privacidad.html`; con Pages activo queda en `…/Like-Music/privacidad.html`, y ese es el enlace que va en Play Console. El texto se cambia en `web/js/privacidad.js`. Falta que el autor escoja un correo público de contacto.
+
+## La base de canciones se renueva sola
+Con el PR en `main` y Pages activo, cada lunes el flujo corre `tools/base.mjs` y publica `base.json` con la web. Las apps ya instaladas la bajan una vez por semana. No hace commits. Si Wikidata no contesta, sale la que está en el repositorio. GitHub apaga los flujos programados cuando un repositorio público pasa 60 días sin cambios: se vuelven a encender en Actions.
