@@ -1,5 +1,5 @@
 // La sala de sonido: qué aparato suena, cómo se ajusta, qué partes de la canción se oyen y qué tanto llega a las otras apps.
-import { $, ES_ANDROID, IDIOMA, esc } from './base.js';
+import { $, ES_ANDROID, IDIOMA, enMedio, esc } from './base.js';
 import { S, guardarAjustes } from './estado.js';
 import { BANDAS, CURVAS, CLASES, MANDOS, RECOMENDADOS, curvaDeOido, curvaEn } from './perfiles.js';
 import { MEZCLA, salidaAhora, perfilActivo, moverPerfil, curvaActual, guardarSonido, oirCrudo, aplicarMezcla, mezclaMovida, tonoOido, callarTono } from './sonido.js';
@@ -33,7 +33,7 @@ export function vSonido() {
   return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Sonido</h1><button type="button" id="comparar" ${s.si ? '' : 'disabled'}>Oír sin cambios</button></header><div class="dos"><div>
   ${aparato()}
   <section><label class="casilla"><span><strong>Ajustar el sonido</strong><small>${sale.id ? 'Cada aparato guarda lo suyo y vuelve solo al conectarlo.' : 'Se guarda para la próxima vez.'}</small></span><input type="checkbox" data-sonido="si" ${s.si ? 'checked' : ''}></label>${alcance()}
-  <div class="recomienda"><h3>Para ${CLASES[sale.clase].toLowerCase()}</h3><p>${razon}</p>${boton('sonido-recomendado', ya ? 'Puesto' : 'Usar este ajuste', { clase: ya && s.si ? '' : 'principal' })}</div></section>
+  <div class="recomienda"><h3>Para ${enMedio(CLASES[sale.clase])}</h3><p>${razon}</p>${boton('sonido-recomendado', ya ? 'Puesto' : 'Usar este ajuste', { clase: ya && s.si ? '' : 'principal' })}</div></section>
   <section class="${s.si ? '' : 'quietas'}">${sale.max ? `<label class="dial"><span>Volumen</span><input type="range" min="0" max="${sale.max}" value="${sale.vol}" data-vol aria-label="Volumen"><output>${Math.round((sale.vol / sale.max) * 100)} %</output></label>` : ''}${Object.entries(DIALES).map(([k, [n, d]]) => dial('data-pf', k, n, d, MANDOS[k], p[k], valorDial(k, p[k]))).join('')}<p class="nota">Más volumen cansa el oído sin que se note. Si al apagar la música te zumban los oídos, estaba muy alta.</p>${casilla_('parejo', S.ajustes.parejo, 'Volumen parejo', 'Tus archivos que suenan más fuerte se bajan para no estar cuadrando el volumen.')}</section></div>
   <div><section><h2>Ecualizador</h2><div id="curva-viva">${curvaSvg(p)}</div><div class="curvas" role="group" aria-label="Curvas">${Object.entries(CURVAS).map(([k, [n]]) => `<button type="button" data-a="curva" data-k="${k}" aria-pressed="${s.si && cual === k}">${n}</button>`).join('')}</div>
   <div class="faders${s.si ? '' : ' quietas'}">${BANDAS.map((hz, i) => `<label><output>${signo(p.g[i]).replace(' dB', '')}</output><input type="range" min="-12" max="12" step="1" value="${p.g[i]}" data-pg="${i}" aria-label="${hzTexto(hz)}" orient="vertical"><span>${hz < 1000 ? hz : `${hz / 1000}k`}</span></label>`).join('')}</div><p class="acciones">${boton('oido-prueba', 'Ajustarlo a mi oído', { ic: 'oido' })}</p></section>

@@ -1,6 +1,6 @@
 # Like Music: visión, plan y negocio
 
-*25 de diciembre de 2026 · versión 1.10.0. Las cifras de dinero son simulaciones para decidir, no promesas. Dólar a $3.445,69 (TRM del 21 de diciembre).*
+*25 de diciembre de 2026 · versión 2.0.0. Las cifras de dinero son simulaciones para decidir, no promesas. Dólar a $3.445,69 (TRM del 21 de diciembre).*
 
 ## Lo esencial
 
@@ -22,8 +22,8 @@
 | Tu cuenta y «Abrir y contar» | Completado en la 1.8.0; la entrada con Google espera el permiso en Google Cloud |
 | Reconocer tus canciones, «Por oír», resúmenes y El espejo | Completado en la 1.9.0, sin probar en celular |
 | Reconocer cualquier canción del mundo dentro de la app | No completado: pide un servicio pago. Mientras tanto se pregunta a Shazam y se comparte de vuelta |
-| Inglés y portugués | Completado en la 1.10.0, sin probar en celular |
-| Anuncios, más idiomas, Windows, Mac, Linux y iPhone | No completado |
+| Nueve idiomas, mando de todas las apps, sonido por aparato, radio y karaoke | Completado en la 2.0.0, sin probar en celular |
+| Anuncios, idiomas de otras escrituras, Windows, Mac, Linux y iPhone | No completado |
 
 ## Tus ideas, organizadas
 
@@ -115,8 +115,9 @@ Cada persona entra con su cuenta de Google y la app guarda su progreso en una ca
 | **1.8 · Tu cuenta** ✅ | Google Drive, celular y web al día, y «Abrir y contar» | Cambias de equipo sin perder nada |
 | **1.9 · Reconocer** | Archivos sin nombre, micrófono, lista de deseos y lectura de resúmenes | Acierta con tu propia biblioteca |
 | **1.10 · El espejo** | Etapas, hábitos, psicología y juego de los astros | Se siente cierto y no invade |
-| **2.0 · Lanzamiento** | Inglés y portugués (listos en la 1.10.0), anuncios, Google Play y web pública | 12 personas la probaron 14 días |
-| **2.1 en adelante** | Windows, Linux y Mac; iPhone; más idiomas | Los usuarios vuelven |
+| **2.0 · Todo suena aquí** | Mando, sonido, radio, karaoke y nueve idiomas (hecha) | Se nota el sonido en un celular real |
+| **2.1 · Lanzamiento** | Anuncios, Google Play y web pública | 12 personas la probaron 14 días |
+| **2.2 en adelante** | Windows, Linux y Mac; iPhone; idiomas de otras escrituras | Los usuarios vuelven |
 
 **Android y web primero.** Windows, Mac y Linux salen del mismo código, con un programa pequeño para contar otras apps. El iPhone va de último porque pide una Mac, 99 dólares al año y es donde menos se puede contar.
 
@@ -177,7 +178,7 @@ Solo con anuncios, un millón de personas al mes dejaría entre 30.000 y 90.000 
 
 ## Lo que decides tú
 
-- [ ] Probar la 1.10.0 en tu celular: tocar archivos y ver si cuenta lo que suena en otra app.
+- [ ] Probar la 2.0.0 en tu celular: tocar archivos y ver si cuenta lo que suena en otra app.
 - [x] Pago opcional de 3 dólares por quitar los anuncios: **aceptado el 25-dic**. Se construye en la 2.0.
 - [x] Retirar la conexión directa con Spotify: **aceptado el 25-dic**, hecho en la 1.6.0.
 - [ ] ¿Edad mínima de 13 años? Recomiendo que sí: con niños hay reglas más estrictas para los anuncios.

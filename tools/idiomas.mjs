@@ -5,7 +5,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 const raiz = new URL('../', import.meta.url);
 /** Código de la página y nombre que ve la persona. Un idioma nuevo: su línea aquí y en web/js/acogida.js, su web/idiomas/xx.json y su values-xx/textos.xml en Android. */
-export const LISTA = { es: ['es-CO', 'Español'], en: ['en', 'English'], pt: ['pt-BR', 'Português'], fr: ['fr', 'Français'], it: ['it', 'Italiano'], de: ['de', 'Deutsch'] };
+export const LISTA = { es: ['es-CO', 'Español'], en: ['en', 'English'], pt: ['pt-BR', 'Português'], fr: ['fr', 'Français'], it: ['it', 'Italiano'], de: ['de', 'Deutsch'], nl: ['nl', 'Nederlands'], ca: ['ca', 'Català'], id: ['id', 'Bahasa Indonesia'] };
 export const IDIOMAS = Object.keys(LISTA).filter((i) => i !== 'es');
 const LETRA = /[A-Za-zÁÉÍÓÚÑÜáéíóúñü]/;
 const ANTES_DE_REGEX = /(?:^|[(,=:[!&|?{};+\-*%~^<>]|\b(?:return|typeof|case|in|of|await|yield))\s*$/;

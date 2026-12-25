@@ -48,6 +48,25 @@ El detalle, las reglas de cada plataforma y la simulación están en `docs/VISIO
 
 Los 10 idiomas y el documento de historia del mismo mensaje son de HILVANA (`Trivia-H`). La estética también aplica aquí, según aclaró el autor el 25-dic.
 
+## Pedidos tras probar la 1.10 en su celular (25-dic-2026) → 2.0.0
+«Probado» aquí es en el navegador y con un Android simulado; falta el celular real.
+| Pedido | Estado | Dónde quedó |
+|---|---|---|
+| Muchos más idiomas | ✅ nueve: español, inglés, portugués, francés, italiano, alemán, neerlandés, catalán e indonesio · ⏳ japonés, coreano, chino, árabe, hindi | `web/idiomas/`, `LISTA` en `tools/idiomas.mjs` |
+| Sonido que de verdad se note | ✅ diez bandas, volumen extra con freno, golpe, voz, claridad, espacio, nivelar, balance y prueba de oído | `sala.js`, `perfiles.js`, `sonido.js`, `Efectos.java` |
+| Ajuste que siga sobre Spotify, YouTube y TikTok | ✅ (depende del celular; si no deja, va app por app) | `ServicioSonido` y `Efectos.java` |
+| Reconocer aparatos, recomendar y guardar un perfil por cada uno | ✅ · ⏹ el códec de Bluetooth: Android no lo dice | `perfiles.js`, `sala.js` |
+| Bajar o aislar voz e instrumentos | ✅ con archivos propios, aproximado · ⏹ en otras apps no se puede | `capas.js`, `Capas.java` |
+| Radio del mundo y FM | ✅ globo con miles de emisoras; suma a métricas, gustos y guardadas · ⏹ la antena FM: se abre la app del celular si existe | `mundo.js`, `radio.js` |
+| Nada de pegar enlaces; controlar todo desde un lugar | ✅ | `mando.js`, `puentes.js` (`enFoco()`), `EscuchaExterna.java` |
+| Reconocer descargas, ponerles nombre, carátula y letra solas | ✅ solo cuando hay seguridad; si duda, no cambia nada | `reconocer.js` |
+| Métricas por app y todas juntas | ✅ | `vistas.js`, chips de fuente |
+| Tamaños en pantalla | ✅ hasta 360×640 | `estilos.css` |
+| Más escenas y más reales | ✅ siete nuevas: Vinilo, Agua, Agujas, Casete, Cuerdas, Ladera y Aurora | `escenas2.js` |
+| Mapa de la música, inspirado en MusicMap | ✅ textos y dibujo propios | `mapa.js` |
+| Karaoke en cada canción | ✅ entradas con cuenta atrás, tono y afinación; quitar la voz solo con archivos propios | `karaoke.js`, `letra.js` |
+| Red social completa | ⏳ pide servidor, moderación y presupuesto · ✅ comparar gustos con un código | `amigos.js` |
+
 ## Visión
 Like Music no compite por reproducir más canciones: es **la memoria musical de una persona**, sin importar dónde escuche. Cuatro pilares:
 1. **Una sola cuenta.** Todo lo que suena, de cualquier app, sin repetir.
@@ -68,7 +87,8 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 9. **Tu cuenta (1.8.0).** ✅ (falta el identificador de Google y probar en celular real) Copia que se mantiene sola en el Drive o en un archivo de la persona; varios equipos se juntan sin repetir ni perder; «Abrir y contar» con la app de siempre.
 10. **Reconocer y mirarse (1.9.0).** ✅ (falta probar en celular real) «¿Qué suena?» con huella propia, «Por oír», resúmenes, El espejo, letras y dibujos propios, arranque inmediato y cuentas tres veces más rápidas. Recoge lo que era la 1.10.
 11. **Idiomas (1.10.0).** ✅ (falta probar en celular real) Toda la app, la notificación, el widget y la privacidad en español, inglés y portugués.
-12. **Lanzamiento (2.0).** ⏳ Auditoría completa, anuncios, pago único, Google Play y web pública. Después, computador y iPhone.
+12. **Todo suena aquí (2.0.0).** ✅ (falta probar en celular real) Mando, sonido por aparato, radio, karaoke, nombres y letras solos, mapa, escenas nuevas y nueve idiomas.
+13. **Lanzamiento (2.1).** ⏳ Auditoría completa, anuncios, pago único, Google Play y web pública. Después, computador y iPhone.
 
 ## Banco de ideas (sin compromiso; el autor escoge)
 | Idea | Por qué | Esfuerzo |

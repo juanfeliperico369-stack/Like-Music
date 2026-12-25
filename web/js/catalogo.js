@@ -119,7 +119,7 @@ export function separarDatos(texto, titulo) {
 async function wikipedia(titulo, artista) {
   for (const idioma of new Set([IDIOMA, 'en'])) {
     const api = `https://${idioma}.wikipedia.org/w/api.php?format=json&origin=*&action=query`;
-    const q = `${titulo} ${artista} ${{ es: 'canción', pt: 'canção', en: 'song', fr: 'chanson', it: 'canzone', de: 'Lied' }[idioma]}`;
+    const q = `${titulo} ${artista} ${{ es: 'canción', pt: 'canção', en: 'song', fr: 'chanson', it: 'canzone', de: 'Lied', nl: 'lied', ca: 'cançó', id: 'lagu' }[idioma]}`;
     const b = await pedir(`${api}&list=search&srlimit=6&srsearch=${encodeURIComponent(q)}`);
     const kt = llave(titulo); const ka = llaveArtista(artista);
     const hit = (b.query?.search || []).find((x) => {

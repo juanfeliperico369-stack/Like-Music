@@ -1,4 +1,4 @@
-# Relevo · Like Music (25-dic-2026, versión 1.10.0)
+# Relevo · Like Music (25-dic-2026, versión 2.0.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -13,6 +13,13 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 - Registro corto con estados. Español de Colombia, para todo público.
 
 ## Estado
+- **2.0.0 (25-dic):** responde al primer uso del autor en un celular real. Rama `claude/epic-darwin-sdneeh`, **sin PR** (el autor no lo ha pedido). Cada pedido con su estado está en `docs/PLAN-VIVO.md`, «Pedidos tras probar la 1.10».
+  - **Comprobado:** 42 pruebas; los nueve idiomas completos (1.769 textos) en Chromium a 393×801 por 20 pantallas, sin errores ni desbordes; pantalla de 360×640 con título largo; Mando, karaoke, letras y reconocer con un Android simulado y LRCLIB y Radio Browser reales; el separador de capas da lo mismo en Java y JavaScript; lint limpio y APK firmada.
+  - **Sin probar en un celular:** el sonido global (depende de cada fabricante), los controles sobre cada app, el perfil por aparato, la radio en segundo plano, las capas y el tono en vivo, y el karaoke con micrófono.
+  - **Límites reales:** Android no da la antena FM a otras apps (solo se abre la app de radio si existe) ni dice el códec de Bluetooth; bajar voz o instrumentos sirve solo con archivos propios; TikTok puede no publicar lo que suena.
+  - **Antes de cobrar o anunciar:** revisar con quien corresponda el uso de las letras de LRCLIB.
+  - **Red social completa:** ⏳ pide servidor, moderación y dinero. Mientras tanto, «Gustos en común» compara dos personas con un código, sin servidor.
+  - **No construir sin permiso nuevo:** pantalla «Fundadores», «Contar un fallo» y reto igual para todos (el autor dijo que no).
 - **Desde el 25-dic manda `docs/VISION-Y-NEGOCIO.md`:** la visión del autor, lo que permite cada plataforma y el orden de las versiones. Va la 2.0: su primera parte es la 1.10.0 (inglés y portugués), unida a `main` con permiso del autor (PR #1 a #4).
 - **Lanzamiento y comunidad:** 🔄 plan, fichas de Play en tres idiomas, catorce videos y catorce misiones en `docs/LANZAMIENTO-Y-COMUNIDAD.md`. AAB firmado y las imágenes de la tienda entregados al autor. Ideas propuestas, sin aprobar: pantalla «Fundadores», botón «Contar un fallo» y reto del día igual para todos.
 - **Dato por corregir:** la base pone 2006 a «Llorando se fue» (Los Kjarkas); es de comienzos de los ochenta.
@@ -36,12 +43,13 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 ## Qué falta de verdad
 | Falta | De quién depende | Estado |
 |---|---|---|
-| Probar la APK en un celular | Autor | ⏳ |
+| Probar la 2.0 en el celular (la 1.10 ya se probó y le gustó) | Autor | 🔄 |
 | Web pública: Settings → Pages → Source: GitHub Actions | Autor, un clic | ⏳ |
 | Entrar con Google: identificador web (`docs/PUBLICAR.md`) | Autor | ⏳ |
 | Anuncios y pago único de 3 dólares | Cuentas de AdMob y Google Play del autor; después, desarrollo | ⏳ 2.0 |
 | Google Play: cuenta, ficha y prueba con 12 personas durante 14 días | Autor y desarrollo | ⏳ 2.0 |
-| Inglés y portugués | Desarrollo | ✅ 1.10.0 (falta una lectura de hablantes nativos) |
+| Nueve idiomas | Desarrollo | ✅ 2.0.0 (falta una lectura de hablantes nativos) |
+| Japonés, coreano, chino, árabe, hindi | Desarrollo | ⏳ Piden rehacer las frases que se arman por pedazos; el árabe, además, toda la pantalla al revés |
 | Reconocer cualquier canción del mundo dentro de la app | Un servicio pago (AudD o ShazamKit) | ⏳ Decisión del autor |
 | iPhone, Windows, Mac y Linux | Mientras tanto se instala desde la web, cuando esté pública | ⏳ 2.1 |
 

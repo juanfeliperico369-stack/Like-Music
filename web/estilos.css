@@ -255,7 +255,7 @@ textarea{font:inherit;color:inherit;display:block;width:100%;margin-top:.3rem;pa
 .idiomas{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.4rem 0 .4rem}.idiomas button[aria-pressed=true]{background:var(--tinta);color:var(--fondo)}
 
 /* 2.0: tamaños del reproductor, escenas a pantalla completa, sonido, mando, radio, karaoke, mapa */
-.sonando{grid-template-columns:minmax(0,1fr)}.sonido .portada.enorme{width:min(100%,34svh,440px)}.titulos{gap:.4rem;margin-top:1rem}.titulos h1{font-size:clamp(1.7rem,7.4vw,2.7rem);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-top:.06em;text-wrap:pretty}.titulos h1.larga{font-size:clamp(1.3rem,5.6vw,2.1rem);line-height:1.08}.titulos p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sonando{grid-template-columns:minmax(0,1fr)}.sonido .portada.enorme{width:min(100%,34svh,440px)}.titulos{gap:.4rem;margin-top:1rem}.titulos h1{font-size:clamp(1.7rem,7.4vw,2.7rem);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;padding-top:.06em;text-wrap:pretty}.titulos h1.larga{font-size:clamp(1.3rem,5.6vw,2.1rem);line-height:1.2;padding-top:0}.titulos p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mandos.grandes{max-width:min(420px,100%)}.mandos.grandes .ic{flex:0 1 52px;min-width:44px}.mandos.grandes .central{flex:none}
 .cabos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem;margin:1rem 0 .3rem}.cabos a{display:flex;flex-direction:column;align-items:center;gap:.25rem;padding:.6rem .2rem;min-height:60px;border-radius:12px;background:var(--campo);text-decoration:none;font-size:.86rem}.cabos svg{width:22px;height:22px}.cabos b{font-weight:600;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 :root .tablas .corrida .btn{--papel:var(--p0);--linea:#ffffff40;background:none!important;color:#ffffffc9;border-color:transparent}:root .tablas .corrida .btn[aria-current]{--papel:var(--p2);background:var(--p2)!important;color:#fff}:root[data-e=vineta] .tablas .corrida .btn[aria-current]{background:none!important}
@@ -282,3 +282,4 @@ html[data-v=karaoke] #nav{display:none}html[data-v=karaoke]{--nav:0px}html[data-
 .volumen .dial{min-height:44px}
 @media(max-width:379px){#nav a:not(.marca){font-size:.7rem}.cabos b,.atajos b{font-size:.78rem}}
 @media(min-width:900px){html[data-v=karaoke] body{padding-left:0}.mapa,.mundo{margin-inline:0;border-radius:18px}.mundo canvas{height:min(60svh,600px)}.sonido .portada.enorme{width:min(100%,48svh,460px)}.corrida.fuentes{margin-inline:0}}
+@media(max-height:700px) and (max-width:899px){.sonido .portada.enorme{width:min(100%,25svh)}.titulos{margin-top:.5rem}.sonando .titulos h1{font-size:clamp(1.3rem,5.6vw,2.1rem);line-height:1.2;padding-top:0}}
