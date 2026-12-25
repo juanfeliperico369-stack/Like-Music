@@ -1,7 +1,7 @@
 // Escenas: cuatro maneras de interpretar la canción que suena. Dibujo propio en un lienzo, movido por el pulso medido del archivo.
 import { huella, num } from './base.js';
 import { mineralDe, letraGrande, letraTexto } from './arte.js';
-import { PASO, nivelEn } from './pulso.js';
+import { PASO, nivelEn, vivoAhora } from './pulso.js';
 
 export const ESCENAS = {
   arena: { n: 'Arena', d: 'Cada canción hace vibrar una placa y la arena busca las líneas quietas. Los granos de otro color son tus escuchas. Toca para esparcirla.', de: 'Parte de las figuras acústicas de Ernst Chladni, de 1787: arena sobre una placa que vibra.' },
@@ -9,14 +9,16 @@ export const ESCENAS = {
   pico: { n: 'Picó', d: 'Una torre de parlantes pintada para tu canción. Los conos se mueven con el sonido. Toca para gritar cuántas veces va.', de: 'Homenaje a los picós del Caribe colombiano: parlantes enormes, pintura neón y brillo.' },
   luz: { n: 'Luz', d: 'Toca la pantalla y pinta con luz mientras suena. Tu gesto queda guardado en este dispositivo y vuelve cuando pongas la canción otra vez.', de: 'Parte del Lumigraph de Oskar Fischinger, un instrumento de luz que se tocaba con las manos.' },
 };
-const TAU = Math.PI * 2;
-const semilla = (s) => { let h = huella(s); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) + 1 >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; return h / 4294967296; }; };
+export const TAU = Math.PI * 2;
+export const semilla = (s) => { let h = huella(s); return () => { h = Math.imul(h ^ (h >>> 15), 2246822507) + 1 >>> 0; h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0; return h / 4294967296; }; };
 
 /** Placa cuadrada: onda estacionaria de modo (n, m). Es cero en las líneas donde la arena descansa. */
 export const placa = (x, y, n, m) => Math.cos(n * Math.PI * x) * Math.cos(m * Math.PI * y) - Math.cos(m * Math.PI * x) * Math.cos(n * Math.PI * y);
 export const MODOS = [[1, 2], [1, 3], [2, 3], [1, 4], [2, 5], [3, 4], [3, 5], [2, 7], [4, 5], [3, 7], [5, 6], [4, 7]];
 
 const LADO = 96;
+/** La placa ocupa la pantalla: deja libres los botones de arriba y el aviso de abajo. */
+const caja = (w, h) => [16, 70, w - 32, Math.max(60, h - 112)];
 function hacerArena(o) {
   const az = semilla(o.k); const total = 4200; const mios = Math.min(o.veces, 2100); const g = new Float32Array(total * 2); for (let i = 0; i < g.length; i++) g[i] = az();
   const campo = new Float32Array(LADO * LADO); const giro = Math.floor(az() * MODOS.length); let modo = -1; let desde = 0;
@@ -24,15 +26,17 @@ function hacerArena(o) {
   const mover = (fuerza) => { for (let i = 0; i < total; i++) { const x = g[i * 2]; const y = g[i * 2 + 1]; const f = campo[Math.min(LADO - 1, Math.floor(y * LADO)) * LADO + Math.min(LADO - 1, Math.floor(x * LADO))]; const s = f * fuerza; let nx = x + (az() - 0.5) * s; let ny = y + (az() - 0.5) * s; if (nx < 0) nx = -nx; if (nx > 1) nx = 2 - nx; if (ny < 0) ny = -ny; if (ny > 1) ny = 2 - ny; g[i * 2] = nx; g[i * 2 + 1] = ny; } };
   poner(giro); for (let i = 0; i < 260; i++) mover(0.07);
   return {
-    toque(x, y, w, h) { const l = Math.min(w, h) * 0.88; const cx = (x - (w - l) / 2) / l; const cy = (y - (h - l) / 2) / l; for (let i = 0; i < total; i++) { const dx = g[i * 2] - cx; const dy = g[i * 2 + 1] - cy; const d = Math.hypot(dx, dy) || 0.001; if (d < 0.22) { const e = (0.22 - d) * 0.9; g[i * 2] = Math.min(1, Math.max(0, g[i * 2] + (dx / d) * e)); g[i * 2 + 1] = Math.min(1, Math.max(0, g[i * 2 + 1] + (dy / d) * e)); } } },
+    toque(x, y, w, h) { const [x0, y0, lx, ly] = caja(w, h); const cx = (x - x0) / lx; const cy = (y - y0) / ly; for (let i = 0; i < total; i++) { const dx = g[i * 2] - cx; const dy = g[i * 2 + 1] - cy; const d = Math.hypot(dx, dy) || 0.001; if (d < 0.22) { const e = (0.22 - d) * 0.9; g[i * 2] = Math.min(1, Math.max(0, g[i * 2] + (dx / d) * e)); g[i * 2 + 1] = Math.min(1, Math.max(0, g[i * 2 + 1] + (dy / d) * e)); } } },
     pintar(c, w, h, t) {
       // Sonido más agudo, figura más compleja: igual que en una placa de verdad. Sin pulso medido, cambia con el tiempo de la canción.
       if (t.ms < desde) desde = 0;
       if (t.suena && t.ms - desde > 7000) { desde = t.ms; const p = t.pulso; let q; if (p) { const i = Math.floor(t.ms / PASO); let sg = 1; let sa = 1; for (let j = i; j < Math.min(p.n, i + 120); j++) { sg += p.g[j]; sa += p.a[j]; } q = Math.floor((sa / (sa + sg)) * MODOS.length); if (q === modo) q = (q + 1) % MODOS.length; } else q = (modo + 5) % MODOS.length; poner(Math.min(MODOS.length - 1, q)); }
       if (t.suena || t.quieto) mover(t.pulso ? 0.012 + t.g * 0.075 : 0.03);
-      const l = Math.min(w, h) * 0.88; const x0 = (w - l) / 2; const y0 = (h - l) / 2; const r = Math.max(1.1, l / 330);
-      c.fillStyle = o.m[0]; c.fillRect(0, 0, w, h); c.fillStyle = o.m[1]; c.globalAlpha = 0.35; c.beginPath(); c.roundRect(x0 - 10, y0 - 10, l + 20, l + 20, 22); c.fill(); c.globalAlpha = 1;
-      for (const [de, a, color, k] of [[mios, total, o.m[3], 1], [0, mios, o.m[4], 1.45]]) { c.fillStyle = color; c.beginPath(); for (let i = de; i < a; i++) { const x = x0 + g[i * 2] * l; const y = y0 + g[i * 2 + 1] * l; c.moveTo(x + r * k, y); c.arc(x, y, r * k, 0, TAU); } c.fill(); }
+      const [x0, y0, lx, ly] = caja(w, h); const r = Math.max(1.1, Math.sqrt(lx * ly) / 330);
+      c.fillStyle = o.m[0]; c.fillRect(0, 0, w, h); c.fillStyle = '#0008'; c.beginPath(); c.roundRect(x0 - 5, y0, lx + 14, ly + 16, 14); c.fill();
+      // Metal cepillado: luz que cruza en diagonal, borde claro arriba y tornillo en el centro.
+      const f = c.createLinearGradient(x0, y0, x0 + lx, y0 + ly); f.addColorStop(0, o.m[1]); f.addColorStop(0.35, o.m[0]); f.addColorStop(0.55, o.m[1]); f.addColorStop(1, o.m[0]); c.fillStyle = f; c.beginPath(); c.roundRect(x0 - 8, y0 - 8, lx + 16, ly + 16, 14); c.fill(); c.strokeStyle = '#ffffff30'; c.lineWidth = 1.5; c.stroke();
+      for (const [de, a, color, k, s] of [[0, total, '#0009', 1.1, r * 1.1], [mios, total, o.m[3], 1, 0], [0, mios, o.m[4], 1.45, 0], [0, total, '#ffffff90', 0.4, -r * 0.35]]) { c.fillStyle = color; c.beginPath(); for (let i = de; i < a; i++) { const x = x0 + g[i * 2] * lx + s; const y = y0 + g[i * 2 + 1] * ly + s; c.moveTo(x + r * k, y); c.arc(x, y, r * k, 0, TAU); } c.fill(); }
     },
   };
 }
@@ -112,23 +116,24 @@ function hacerLuz(o) {
     },
   };
 }
-const HACER = { arena: hacerArena, partitura: hacerPartitura, pico: hacerPico, luz: hacerLuz };
+export const HACER = { arena: hacerArena, partitura: hacerPartitura, pico: hacerPico, luz: hacerLuz };
 
 let activa = null;
 export const escenaActiva = () => activa;
 export function cerrarEscena() { if (!activa) return; cancelAnimationFrame(activa.raf); activa.medida.disconnect(); activa.dejar?.(); activa = null; }
 /** Monta una escena en un lienzo. leer() devuelve { ms, suena }. */
 export function abrirEscena(lienzo, id, { k, titulo, veces, gesto = [], leer, buscar, alGrabar = () => {}, dejar }) {
+  let agarrada = false;
   cerrarEscena(); const o = { k, titulo, veces, gesto, alGrabar, m: mineralDe(k) }; const e = HACER[id](o); const c = lienzo.getContext('2d'); let w = 1; let h = 1; const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const ajustar = () => { const r = lienzo.getBoundingClientRect(); const z = Math.min(2, devicePixelRatio || 1); w = r.width || 1; h = r.height || 1; lienzo.width = Math.round(w * z); lienzo.height = Math.round(h * z); c.setTransform(z, 0, 0, z, 0, 0); };
   const medida = new ResizeObserver(ajustar); medida.observe(lienzo); ajustar();
   const yo = { id, k, e, o, lienzo, medida, dejar, pulso: null, raf: 0, dibujar: (g, an, al) => e.pintar(g, an, al, { ...estado(performance.now()), quieto: true }) };
-  const estado = (ahora) => { const { ms, suena } = leer(); const q = suena ? nivelEn(yo.pulso, ms) : { g: 0, a: 0 }; return { ms, suena, ahora, pulso: yo.pulso, quieto, ...q }; };
+  const estado = (ahora) => { const { ms, suena, dur = 0 } = leer(); const v = suena && !yo.pulso ? vivoAhora() : null; const q = v || (suena ? nivelEn(yo.pulso, ms) : { g: 0, a: 0 }); return { ms, dur, suena, ahora, pulso: yo.pulso, quieto, ...q }; };
   let previo = 0; const paso = (ahora) => { yo.raf = requestAnimationFrame(paso); if (document.hidden || (quieto && ahora - previo < 500)) return; previo = ahora; e.pintar(c, w, h, estado(ahora)); }; yo.raf = requestAnimationFrame(paso);
   let agarre = null; const donde = (ev) => { const r = lienzo.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
-  lienzo.onpointerdown = (ev) => { lienzo.setPointerCapture(ev.pointerId); const [x, y] = donde(ev); if (e.mueve) agarre = { x, ms: leer().ms }; else e.toque?.(x, y, w, h, estado(performance.now())); };
-  lienzo.onpointermove = (ev) => { if (!lienzo.hasPointerCapture(ev.pointerId)) return; const [x, y] = donde(ev); if (agarre) buscar(Math.max(0, agarre.ms - ((x - agarre.x) / w) * (w > h ? 14000 : 8000))); else if (id !== 'pico') e.toque?.(x, y, w, h, estado(performance.now())); };
-  lienzo.onpointerup = lienzo.onpointercancel = () => { agarre = null; };
+  lienzo.onpointerdown = (ev) => { lienzo.setPointerCapture(ev.pointerId); const [x, y] = donde(ev); if (e.arrastra) { agarrada = true; e.arrastra(x, y, w, h, true, estado(performance.now())); } else if (e.mueve) agarre = { x, ms: leer().ms }; else e.toque?.(x, y, w, h, estado(performance.now())); };
+  lienzo.onpointermove = (ev) => { if (!lienzo.hasPointerCapture(ev.pointerId)) return; const [x, y] = donde(ev); if (agarrada) { const ms = e.arrastra(x, y, w, h, false, estado(performance.now())); if (ms !== null) buscar(ms); } else if (agarre) buscar(Math.max(0, agarre.ms - ((x - agarre.x) / w) * (w > h ? 14000 : 8000))); else if (id !== 'pico') e.toque?.(x, y, w, h, estado(performance.now())); };
+  lienzo.onpointerup = lienzo.onpointercancel = () => { agarre = null; agarrada = false; e.suelta?.(); };
   return activa = yo;
 }
 

@@ -80,11 +80,11 @@ export function vActos() {
 
 /** Escenario a pantalla completa. */
 export function vEscena(id) {
-  const p = actual(); const e = ESCENAS[id]; if (!p || !e) return '<section class="vacio"><h1>No hay nada sonando</h1><p>Pon una canción de tu biblioteca y vuelve a la escena.</p><a class="btn" href="#/biblioteca">Ir a la biblioteca</a></section>';
+  const p = enFoco(); const e = ESCENAS[id]; if (!p || !e) return '<section class="vacio"><h1>No hay nada sonando</h1><p>Pon una canción aquí o en otra app y vuelve a la escena.</p><a class="btn" href="#/biblioteca">Ir a la biblioteca</a></section>';
   return `<div class="tablas" data-escena="${id}"><canvas id="lienzo" role="img" aria-label="${e.n}: ${e.d}"></canvas><header>${soloIcono('volver-escena', 'atras', 'Volver a la canción')}<span class="aire"></span>${id === 'luz' ? boton('borrar-luz', 'Borrar mi luz', { clase: 'leve' }) : ''}${soloIcono('sobre-escena', 'info', 'Qué es esta escena', { id })}${soloIcono('compartir-escena', 'compartir', 'Compartir una imagen')}</header>
   <p id="pie-escena" class="pie"></p><footer><div class="corrida" role="group" aria-label="Escenas">${Object.entries(ESCENAS).map(([k, x]) => `<a href="${ruta('escena', k)}" class="btn"${k === id ? ' aria-current="true"' : ''}>${x.n}</a>`).join('')}</div>${mandoEscena()}</footer></div>`;
 }
-export const mandoEscena = () => `<button type="button" class="ic central" id="mando-escena" data-a="alternar" aria-label="${R.sonando ? 'Pausar' : 'Reproducir'}">${icono(R.sonando ? 'pausa' : 'play')}</button>`;
+export const mandoEscena = () => `<button type="button" class="ic central" id="mando-escena" data-a="foco-alternar" aria-label="${enFoco()?.suena ? 'Pausar' : 'Reproducir'}">${icono(enFoco()?.suena ? 'pausa' : 'play')}</button>`;
 export const hoyClave = () => claveDia(Date.now());
 
 // ---- Museo del año ----

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://coverartarchive.org https://archive.org https://*.archive.org; media-src 'self' blob:; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://juanfeliperico369-stack.github.io https://musicbrainz.org https://es.wikipedia.org https://en.wikipedia.org https://pt.wikipedia.org; frame-src https://www.youtube-nocookie.com https://www.youtube.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; style-src 'self' 'unsafe-inline'; font-src data:; img-src 'self' data: blob: https://coverartarchive.org https://archive.org https://*.archive.org; media-src 'self' blob: https:; connect-src 'self' https://www.googleapis.com https://oauth2.googleapis.com https://juanfeliperico369-stack.github.io https://musicbrainz.org https://*.wikipedia.org https://lrclib.net https://*.api.radio-browser.info; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0C0F22">
 <meta name="description" content="Reproductor y contador de música: junta todas las versiones de una canción y todo lo que escuchas, en un solo lugar.">
@@ -15,7 +15,6 @@
 <nav id="nav" aria-label="Principal"><a class="marca" href="#/inicio" aria-label="Like Music, inicio"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="8" y="5" width="13" height="6" class="f-original"/><rect x="8" y="13" width="25" height="6" class="f-video"/><rect x="8" y="21" width="34" height="6" class="f-reedicion"/><rect x="8" y="29" width="25" height="6" class="f-envivo"/><rect x="8" y="37" width="13" height="6" class="f-recopilatorio"/></svg><b>Like Music</b></a>
 <!--NAV--></nav>
 <main id="vista" tabindex="-1"></main>
-<aside id="yt" hidden aria-label="YouTube"><div id="yt-caja"></div><p><span id="yt-nombre">Cargando video…</span><button type="button" data-a="cerrar-yt">Cerrar</button></p></aside>
 <div id="mini" hidden></div>
 <dialog id="hoja"></dialog>
 <div id="aviso" role="status" aria-live="polite"></div>

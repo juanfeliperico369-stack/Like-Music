@@ -1,9 +1,9 @@
-// Puentes con otros servicios: enlaces, el reproductor oficial de YouTube y el oído de Android.
+// Puentes con otros servicios: abrirlos con la cuenta de siempre, saber qué suena en ellos y manejarlos.
 import { ES_ANDROID } from './base.js';
-import { S, agregarEscuchas, guardarAjustes, invalidar } from './estado.js';
+import { S, agregarEscuchas, guardarAjustes, invalidar, obraDe } from './estado.js';
 import { cuenta } from './metricas.js';
-import { pareceMusica } from './identidad.js';
-import { Contador, pausar, desdeNativo } from './reproductor.js';
+import { pareceMusica, analizar } from './identidad.js';
+import { R, actual, posAhora, buscar, alternar, avanzar, desdeNativo } from './reproductor.js';
 import { db } from './almacen.js';
 
 const q = encodeURIComponent;
@@ -17,13 +17,15 @@ export const SERVICIOS = {
   tidal: { n: 'Tidal', pkg: 'com.aspiro.tidal', url: (t) => `https://listen.tidal.com/search?q=${q(t)}` },
   soundcloud: { n: 'SoundCloud', pkg: 'com.soundcloud.android', url: (t) => `https://soundcloud.com/search?q=${q(t)}` },
   amazon: { n: 'Amazon Music', pkg: 'com.amazon.mp3', url: (t) => `https://music.amazon.com/search/${q(t)}` },
-  lastfm: { n: 'Last.fm' }, aire: { n: 'En el ambiente' },
+  lastfm: { n: 'Last.fm' }, aire: { n: 'En el ambiente' }, radio: { n: 'Radio' },
   // Ya no se conecta, pero quien trajo escuchas de ahí las conserva con su nombre.
   lb: { n: 'ListenBrainz' },
 };
 const POR_PAQUETE = Object.fromEntries(Object.entries(SERVICIOS).filter(([, s]) => s.pkg).map(([k, s]) => [s.pkg, k]));
 /** Aplicaciones que usan controles multimedia pero no son música: apagadas de entrada. */
-const NO_MUSICA = /chrome|firefox|browser|opera|brave|netflix|disney|hbo|primevideo|avod|whatsapp|telegram|instagram|facebook|tiktok|musically|twitch|podcast|audible|audiobook|castbox|ivoox|plex|vlc|mxtech|com\.twitter|snapchat|gallery/i;
+const NO_MUSICA = /netflix|disney|hbo|primevideo|avod|whatsapp|telegram|facebook|podcast|audible|audiobook|castbox|ivoox|plex|vlc|mxtech|com\.twitter|snapchat|gallery/i;
+/** Un navegador dice el título de la página y el sitio: solo cuenta cuando parece una canción. */
+export const NAVEGADOR = /chrome|firefox|browser|opera|brave|emmx|duckduckgo|vivaldi|sbrowser/i;
 export const fuenteDe = (pkg) => POR_PAQUETE[pkg] || `app:${pkg}`;
 export const appActiva = (pkg) => S.ajustes.apps[pkg]?.si ?? !NO_MUSICA.test(pkg);
 export function nombreFuente(f) { if (SERVICIOS[f]) return SERVICIOS[f].n; if (f?.startsWith('app:')) return S.ajustes.apps[f.slice(4)]?.n || f.slice(4); return f || ''; }
@@ -41,12 +43,14 @@ export async function drenarNativo() {
     const filas = JSON.parse(window.LMAndroid.escuchas(500)); if (!filas.length) break;
     const buenas = []; let cambio = false;
     for (const x of filas) {
-      const local = x.app === 'local';
+      const local = x.app === 'local' || x.app === 'radio';
+      if (x.app === 'radio-tiempo') { sumarRadio(x.nombre, x.ti, x.d); cambio = true; continue; }
       if (!local && !S.ajustes.apps[x.app]) { S.ajustes.apps[x.app] = { n: x.nombre, si: !NO_MUSICA.test(x.app) }; cambio = true; }
       if (!local && !appActiva(x.app)) continue;
-      const f = local ? 'local' : fuenteDe(x.app);
+      const f = local ? x.app : fuenteDe(x.app);
       if (f === 'youtube' && S.ajustes.soloMusicaYT && !pareceMusica(x.ti, x.ar)) continue;
-      buenas.push({ id: `a:${x.t}:${x.id}`, t: x.t, d: x.d, dur: x.dur, ti: x.ti, ar: x.ar, al: x.al, f, via: 'escucha', ...(cuenta(x.d, x.dur) ? {} : { s: 1 }) });
+      const n = local || x.app === 'radio' ? x : nombreExterno(x); if (!n) continue;
+      buenas.push({ id: `a:${x.t}:${x.id}`, t: x.t, d: x.d, dur: x.dur, ti: n.ti, ar: n.ar, al: x.al, f, ...(x.app === 'radio' ? { em: x.nombre } : {}), via: 'escucha', ...(cuenta(x.d, x.dur) ? {} : { s: 1 }) });
     }
     if (cambio) await guardarAjustes();
     total += (await agregarEscuchas(buenas)).entran;
@@ -55,7 +59,7 @@ export async function drenarNativo() {
   return total;
 }
 export async function traerBiblioteca(lista) {
-  S.pistas = lista.map((p) => ({ ...p, id: `a${p.id}`, nid: p.id }));
+  S.pistas = lista.map((p) => ({ ...p, id: `a${p.id}`, nid: p.id })); OYENTES.pistas?.();
   invalidar(); await db.vaciar('pistas'); await db.guardarVarias('pistas', S.pistas);
 }
 /** Otros archivos anotan aquí qué hacer con los avisos de Android que les tocan. */
@@ -64,40 +68,34 @@ export function conectarNativo(repintar) {
   if (!ES_ANDROID) return;
   window.LMEvento = async (e) => {
     if (OYENTES[e.k]) OYENTES[e.k](e); else if (e.k === 'estado') desdeNativo(e);
-    else if (e.k === 'externa') { const era = S.externa && `${S.externa.ti}|${S.externa.sonando}`; S.externa = e.ti && appActiva(e.app) ? e : null; if (era !== (S.externa && `${S.externa.ti}|${S.externa.sonando}`)) repintar('externa'); } else if (e.k === 'biblioteca') { await traerBiblioteca(e.pistas); repintar('biblioteca'); } else if (e.k === 'permisos') { S.permisos = e; repintar('permisos'); } else if (e.k === 'registro') { if (await drenarNativo()) repintar('escucha'); } else if (e.k === 'atras') repintar('atras');
+    else if (e.k === 'externa') {
+      const huella_ = (l) => l.map((x) => `${x.app}|${x.ti}|${x.sonando}`).join('/'); const era = huella_(S.externas); const ya = performance.now();
+      S.externas = (e.todas || []).flatMap((x) => { const n = appActiva(x.app) && nombreExterno(x); return n ? [{ ...x, ...n, visto: ya }] : []; }).sort((a, b) => b.sonando - a.sonando); [S.externa = null] = S.externas; if (era !== huella_(S.externas)) repintar('externa');
+    } else if (e.k === 'biblioteca') { await traerBiblioteca(e.pistas); repintar('biblioteca'); } else if (e.k === 'permisos') { S.permisos = e; repintar('permisos'); } else if (e.k === 'registro') { if (await drenarNativo()) repintar('escucha'); } else if (e.k === 'atras') repintar('atras');
   };
   window.LMAndroid.listo();
 }
 
-// ---- YouTube dentro de la app (reproductor oficial incrustado, siempre visible) ----
-export const YT = { id: '', titulo: '', canal: '', activo: false };
-let yt = null; let cYT = null; let apiYT = null;
-export function idYouTube(s) {
-  s = s.trim(); if (/^[\w-]{11}$/.test(s)) return s;
-  try { const u = new URL(/^https?:/.test(s) ? s : `https://${s}`); if (/(^|\.)youtu\.be$/.test(u.hostname)) return u.pathname.slice(1, 12); if (!/(^|\.)youtube\.com$/.test(u.hostname)) return ''; return u.searchParams.get('v') || u.pathname.match(/\/(?:shorts|embed|live)\/([\w-]{11})/)?.[1] || ''; } catch { return ''; }
+/** Título y artista limpios de lo que suena en otra app, o null si no parece música. */
+export function nombreExterno(x) {
+  if (!NAVEGADOR.test(x.app)) return { ti: x.ti, ar: x.ar }; const sitio = !x.ar || /^[\w.-]+\.[a-z]{2,}(\/|$)/i.test(x.ar); if (!sitio) return { ti: x.ti, ar: x.ar };
+  const t = x.ti.replace(/^\(\d+\)\s*/, '').replace(/\s+[-|·•]\s+(YouTube( Music)?|Spotify|SoundCloud|Deezer|TIDAL|Apple Music)$/i, ''); if (!/\s[-–—]\s/.test(t) && !pareceMusica(t, '')) return null; const a = analizar({ ti: t, ar: '', f: 'youtube' }); return a.artista ? { ti: a.titulo, ar: a.artista } : null;
 }
-function cargarApiYT() {
-  return apiYT ||= new Promise((ok, mal) => {
-    window.onYouTubeIframeAPIReady = () => ok(window.YT);
-    const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { apiYT = null; s.remove(); mal(new Error('No se pudo conectar con YouTube.')); }; document.head.append(s);
-  });
-}
-export async function abrirYouTube(id, nodo, avisar) {
-  const api = await cargarApiYT(); await cerrarYouTube(); pausar();
-  Object.assign(YT, { id, activo: true, titulo: '', canal: '' });
-  nodo.innerHTML = '<div id="yt-marco"></div>';
-  const nuevo = () => { const d = yt.getVideoData?.() || {}; YT.titulo = d.title || ''; YT.canal = d.author || ''; cYT = new Contador({ ti: YT.titulo, ar: YT.canal, f: 'youtube' }); };
-  yt = new api.Player('yt-marco', { videoId: id, width: '100%', height: '100%', host: 'https://www.youtube-nocookie.com', playerVars: { autoplay: 1, playsinline: 1, rel: 0, origin: location.origin },
-    events: {
-      onStateChange: async (e) => {
-        if (e.data === 1) { pausar(); if (!cYT) nuevo(); cYT.suena(true); avisar(); } else cYT?.suena(false);
-        if (e.data === 0 && cYT) { const c = cYT; cYT = null; await c.cerrar(yt.getDuration() * 1000); }
-      },
-      onError: (e) => avisar([101, 150].includes(e.data) ? 'El dueño de este video no permite verlo fuera de YouTube.' : 'YouTube no pudo reproducir este video.'),
-    } });
-}
-export async function cerrarYouTube() { const c = cYT; cYT = null; const d = yt?.getDuration?.() || 0; try { yt?.destroy(); } catch { /* ya no existe */ } yt = null; YT.activo = false; if (c) await c.cerrar(d * 1000); }
-if (typeof window !== 'undefined') window.addEventListener('lm-toca-local', () => { try { yt?.pauseVideo?.(); } catch { /* cargando */ } });
+/** Tiempo de radio por emisora: cuenta aunque la emisora no diga qué canción pone. */
+export function sumarRadio(id, n, ms) { const r = S.ajustes.radio; const x = r.tiempo[id] ||= { n, ms: 0 }; x.n = n || x.n; x.ms += ms; }
 
 /** Android maneja la app que esté sonando con sus controles de siempre; una página web no puede. */
-export function mandoExterno(orden) { if (ES_ANDROID) window.LMAndroid.orden(JSON.stringify({ o: `ext-${orden}` })); }
+export function mandoExterno(orden, app = '', x = {}) { if (ES_ANDROID) window.LMAndroid.orden(JSON.stringify({ o: `ext-${orden}`, app, ...x })); }
+
+// ---- Lo que está sonando, venga de donde venga ----
+/** Una sola respuesta para la letra, el karaoke, las escenas y el mando: { tipo, k, p, dur, suena, mueve }. */
+export function enFoco() {
+  const p = actual(); const e = S.externa;
+  if (e && (!p || (e.sonando && !R.sonando))) { const f = fuenteDe(e.app); const q = { id: `ext:${e.app}:${e.ti}`, ti: e.ti, ar: e.ar, al: e.al, dur: e.dur, ajena: true }; return { tipo: 'ext', app: e.app, nombre: e.nombre, p: q, k: obraDe({ ti: e.ti, ar: e.ar, al: e.al, f: f === 'youtube' ? f : 'ext' }), dur: e.dur, suena: e.sonando, mueve: e.mueve }; }
+  if (!p) return null; if (!p.url) return { tipo: 'local', p, k: obraDe({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' }), dur: R.dur, suena: R.sonando, mueve: true };
+  const c = R.radio?.ti ? R.radio : null; return { tipo: 'radio', emisora: p, nombre: p.ti, p: { id: `radio:${p.id}:${c?.ti || ''}`, ti: c?.ti || p.ti, ar: c?.ar || p.ar, al: '', dur: 0, ajena: true }, k: c ? obraDe({ ti: c.ti, ar: c.ar, al: '', f: 'radio' }) : `radio|${p.id}`, dur: 0, suena: R.sonando, mueve: false, cancion: !!c };
+}
+export function posFoco() { const f = enFoco(); if (!f) return 0; if (f.tipo !== 'ext') return posAhora(); const e = S.externa; return e.pos + (e.sonando ? performance.now() - e.visto : 0); }
+export function buscarFoco(ms) { const f = enFoco(); if (!f?.mueve) return; if (f.tipo === 'ext') { mandoExterno('buscar', f.app, { ms: Math.round(ms) }); S.externa.pos = ms; S.externa.visto = performance.now(); } else buscar(ms); }
+export function alternarFoco() { const f = enFoco(); if (f?.tipo === 'ext') mandoExterno('alternar', f.app); else alternar(); }
+export function avanzarFoco(n) { const f = enFoco(); if (f?.tipo === 'ext') mandoExterno(n > 0 ? 'siguiente' : 'anterior', f.app); else avanzar(n); }

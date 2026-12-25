@@ -4,7 +4,7 @@ import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs'
 const raiz = new URL('../', import.meta.url); const lee = (r) => readFileSync(new URL(r, raiz), 'utf8');
 const { version } = JSON.parse(lee('package.json'));
 // El orden importa: cada archivo solo usa al cargar lo que ya está arriba.
-const ORDEN = ['base', 'identidad', 'metricas', 'historia', 'actos', 'saber', 'cultura', 'rastro', 'almacen', 'estado', 'nube', 'catalogo', 'etiquetas', 'importar', 'trazos', 'esteticas', 'arte', 'sonido', 'reproductor', 'pulso', 'versus', 'escenas', 'ejemplo', 'puentes', 'privacidad', 'acogida', 'vistas', 'relatos', 'galeria', 'letra', 'trivia', 'deseos', 'oido', 'espejo', 'cuenta', 'salida', 'app'];
+const ORDEN = ['base', 'identidad', 'perfiles', 'capas', 'metricas', 'historia', 'actos', 'saber', 'cultura', 'rastro', 'almacen', 'estado', 'nube', 'catalogo', 'etiquetas', 'importar', 'trazos', 'esteticas', 'arte', 'sonido', 'reproductor', 'pulso', 'versus', 'escenas', 'escenas2', 'ejemplo', 'puentes', 'reconocer', 'privacidad', 'acogida', 'vistas', 'relatos', 'galeria', 'letra', 'sala', 'karaoke', 'mundo', 'radio', 'mando', 'mapa', 'amigos', 'trivia', 'deseos', 'oido', 'espejo', 'cuenta', 'salida', 'app'];
 const vistos = new Map(); let js = ''; let plantilla = ''; const paquete = empacar(); const cerrar = (s) => s.replaceAll('</script', '<\\/script');
 for (const n of ORDEN) {
   let t = lee(`web/js/${n}.js`);
@@ -18,7 +18,7 @@ if (armar(plantilla, paquete.t.es, paquete.t.es) !== js) throw new Error('El có
 new Function(js); for (const i of IDIOMAS) new Function(armar(plantilla, paquete.t[i], paquete.t.es)); // falla aquí si una traducción rompe el código
 const idiomas = { es: { t: paquete.t.es }, ...Object.fromEntries(IDIOMAS.map((i) => [i, { ...fijos(i), t: paquete.t[i] }])) };
 const { ICONOS } = await import('../web/js/arte.js');
-const nav = ['inicio', 'biblioteca', 'metricas', 'puentes'].map((r, i) => [r, NAV[i]]).map(([r, t]) => `<a href="#/${r}" data-r="${r}">${ICONOS[r]}<span>${t}</span></a>`).join('');
+const nav = ['inicio', 'biblioteca', 'mando', 'metricas', 'puentes'].map((r, i) => [r, NAV[i]]).map(([r, t]) => `<a href="#/${r}" data-r="${r}">${ICONOS[r]}<span>${t}</span></a>`).join('');
 const base = lee('web/base.json'); // las canciones de la trivia, dentro del mismo archivo para que sirvan sin internet
 const html = lee('web/index.html')
   .replace('<!--CABEZA-->', () => `<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono/icono-192.png"><link rel="apple-touch-icon" href="icono/icono-192.png">\n<style>${lee('web/letras.css')}${lee('web/estilos.css')}</style>`)

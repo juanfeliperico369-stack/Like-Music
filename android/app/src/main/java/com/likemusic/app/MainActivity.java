@@ -51,7 +51,7 @@ import org.json.JSONObject;
 /** La pantalla: muestra la web empacada en la app y le presta lo que un navegador no puede hacer. */
 public final class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
-    private static final int PIDE_AUDIO = 1, PIDE_ARCHIVO = 2, PIDE_CUENTA = 3, PIDE_COPIA = 4, PIDE_MICROFONO = 5;
+    private static final int PIDE_AUDIO = 1, PIDE_ARCHIVO = 2, PIDE_CUENTA = 3, PIDE_COPIA = 4, PIDE_MICROFONO = 5, PIDE_VISTA = 6;
     private static WeakReference<MainActivity> visible = new WeakReference<>(null);
 
     /** Solo la página propia conoce esta clave: un marco ajeno (YouTube) no puede usar el puente. */
@@ -62,7 +62,7 @@ public final class MainActivity extends Activity {
     private ValueCallback<Uri[]> eleccion;
     private PermissionRequest microfono;
     /** Lo que otra app compartió antes de que la página estuviera lista. */
-    private JSONObject compartido;
+    private JSONObject compartido; private String destino;
 
     static void emitir(String que, JSONObject datos) {
         MainActivity a = visible.get(); if (a == null) return;
@@ -90,14 +90,19 @@ public final class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent x) { super.onNewIntent(x); setIntent(x); recibir(x); }
     /** «Compartir» desde Shazam, Spotify, YouTube o una nota: solo texto. La página muestra lo que entendió antes de guardar. */
     private void recibir(Intent x) {
+        if (x != null && x.getStringExtra("ir") != null) { destino = x.getStringExtra("ir"); entregarCompartido(); }
         if (x == null || !Intent.ACTION_SEND.equals(x.getAction()) || (x.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
         CharSequence t = x.getCharSequenceExtra(Intent.EXTRA_TEXT); String a = x.getStringExtra(Intent.EXTRA_SUBJECT); if (t == null) return;
         try { compartido = new JSONObject().put("texto", t.length() > 20000 ? t.toString().substring(0, 20000) : t.toString()).put("asunto", a == null ? "" : a); } catch (JSONException e) { throw new IllegalStateException(e); }
         entregarCompartido();
     }
-    private void entregarCompartido() { if (lista && compartido != null) { JSONObject c = compartido; compartido = null; emitir("compartido", c); } }
+    private void entregarCompartido() {
+        if (lista && destino != null) { try { emitir("ir", new JSONObject().put("a", destino)); } catch (JSONException e) { throw new IllegalStateException(e); } destino = null; }
+        if (lista && compartido != null) { JSONObject c = compartido; compartido = null; emitir("compartido", c); }
+    }
 
     @Override protected void onResume() { super.onResume(); visible = new WeakReference<>(this); web.onResume(); if (lista) contarTodo(); }
+    @Override protected void onPause() { Vista.poner(false); emitir("vista", null); super.onPause(); }
     @Override protected void onDestroy() { if (visible.get() == this) visible.clear(); marco.removeView(web); web.destroy(); web = null; super.onDestroy(); }
     /** Desde Android 16 el botón atrás ya no pasa por onBackPressed: llega por el despachador (API 33 en adelante). */
     @SuppressWarnings("deprecation")
@@ -106,7 +111,7 @@ public final class MainActivity extends Activity {
 
     private void contarTodo() {
         try { emitir("permisos", new JSONObject().put("oido", EscuchaExterna.permitida(this)).put("audio", tieneAudio())); } catch (JSONException e) { throw new IllegalStateException(e); }
-        ServicioMusica.avisarPantalla(this); EscuchaExterna.avisarPantalla(); emitir("registro", null);
+        ServicioMusica.avisarPantalla(this); EscuchaExterna.avisarPantalla(); Sonido.de(this).avisar(); Apps.avisar(this); emitir("registro", null);
     }
 
     // ---- La página ----
@@ -116,6 +121,8 @@ public final class MainActivity extends Activity {
             String p = String.valueOf(u.getPath());
             if (p.startsWith("/arte/")) return arte(p.substring(6));
             if (p.startsWith("/sonido/")) return sonido(p.substring(8));
+            if (p.startsWith("/icono/")) return imagen(Apps.icono(MainActivity.this, p.substring(7)), "image/png", "max-age=86400");
+            if (p.startsWith("/arte-ext/")) { Bitmap b = EscuchaExterna.arte(p.substring(10)); if (b == null) return nada(); ByteArrayOutputStream o = new ByteArrayOutputStream(); b.compress(Bitmap.CompressFormat.JPEG, 85, o); return imagen(o.toByteArray(), "image/jpeg", "no-store"); }
             if (!p.equals("/index.html") && !p.equals("/")) return nada();
             try (InputStream in = getAssets().open("index.html")) {
                 ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[16384]; for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
@@ -125,6 +132,7 @@ public final class MainActivity extends Activity {
             } catch (IOException e) { throw new IllegalStateException(e); }
         }
         private WebResourceResponse nada() { return new WebResourceResponse("text/plain", "utf-8", 404, "No existe", Collections.emptyMap(), new ByteArrayInputStream(new byte[0])); }
+        private WebResourceResponse imagen(byte[] b, String tipo, String guarda) { return b == null ? nada() : new WebResourceResponse(tipo, null, 200, "OK", Collections.singletonMap("Cache-Control", guarda), new ByteArrayInputStream(b)); }
         /** El archivo de una canción, para que la página mida su pulso o compare dos versiones. No sale del celular. */
         private WebResourceResponse sonido(String id) {
             try {
@@ -136,7 +144,7 @@ public final class MainActivity extends Activity {
             Bitmap b; try { b = Arte.leer(MainActivity.this, Long.parseLong(id), 500); } catch (NumberFormatException e) { return nada(); }
             if (b == null) return nada();
             ByteArrayOutputStream o = new ByteArrayOutputStream(); b.compress(Bitmap.CompressFormat.JPEG, 85, o);
-            return new WebResourceResponse("image/jpeg", null, 200, "OK", Collections.singletonMap("Cache-Control", "max-age=86400"), new ByteArrayInputStream(o.toByteArray()));
+            return imagen(o.toByteArray(), "image/jpeg", "max-age=86400");
         }
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             if (HOST.equals(r.getUrl().getHost()) || !r.isForMainFrame()) return false;
@@ -180,16 +188,18 @@ public final class MainActivity extends Activity {
             if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) m.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); else m.deny();
             return;
         }
+        if (q == PIDE_VISTA) { if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) mirar(true); return; }
         if (q != PIDE_AUDIO) return;
         if (tieneAudio()) leerBiblioteca(); else if (!shouldShowRequestPermissionRationale(permisoAudio())) ajustesApp();
     }
+    private void mirar(boolean si) { if (si && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, PIDE_VISTA); return; } Vista.poner(si); }
     private void leerBiblioteca() {
         new Thread(() -> {
-            JSONArray l = new JSONArray(); String[] c = {MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM, MediaStore.Audio.Media.DURATION, MediaStore.Audio.Media.YEAR};
+            JSONArray l = new JSONArray(); String[] c = {MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM, MediaStore.Audio.Media.DURATION, MediaStore.Audio.Media.YEAR, MediaStore.Audio.Media.DISPLAY_NAME};
             // Música, y también audios largos que Android no marcó como música; nunca tonos ni alarmas.
             String w = "is_music!=0 OR (duration>=90000 AND is_ringtone=0 AND is_alarm=0 AND is_notification=0)";
             try (Cursor k = getContentResolver().query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, c, w, null, MediaStore.Audio.Media.TITLE)) {
-                while (k != null && k.moveToNext()) l.put(new JSONObject().put("id", k.getLong(0)).put("ti", Registro.texto(k.getString(1))).put("ar", conocido(k.getString(2))).put("al", conocido(k.getString(3))).put("dur", k.getLong(4)).put("a", k.getInt(5)));
+                while (k != null && k.moveToNext()) l.put(new JSONObject().put("id", k.getLong(0)).put("ti", Registro.texto(k.getString(1))).put("ar", conocido(k.getString(2))).put("al", conocido(k.getString(3))).put("dur", k.getLong(4)).put("a", k.getInt(5)).put("fn", Registro.texto(k.getString(6))));
                 emitir("biblioteca", new JSONObject().put("pistas", l));
             } catch (JSONException e) { throw new IllegalStateException(e); }
         }).start();
@@ -206,7 +216,17 @@ public final class MainActivity extends Activity {
 
         @JavascriptInterface public void orden(String k, String j) throws JSONException {
             revisar(k); JSONObject o = new JSONObject(j); String q = o.optString("o");
-            runOnUiThread(() -> { if (q.equals("salir")) moveTaskToBack(true); else if (q.startsWith("ext-")) EscuchaExterna.mandar(q); else ServicioMusica.mandar(MainActivity.this, o); });
+            runOnUiThread(() -> {
+                Sonido s = Sonido.de(MainActivity.this);
+                switch (q) {
+                    case "salir": moveTaskToBack(true); return;
+                    case "sonido": s.poner(o); ServicioMusica.mandar(MainActivity.this, o); return;
+                    case "crudo": s.crudo(o.optBoolean("si")); return;
+                    case "volumen": s.volumen(o.optInt("v")); return;
+                    case "vista": mirar(o.optBoolean("si")); return;
+                    default: if (q.startsWith("ext-")) EscuchaExterna.mandar(o); else ServicioMusica.mandar(MainActivity.this, o);
+                }
+            });
         }
         @JavascriptInterface public void pedir(String k, String q) {
             revisar(k); runOnUiThread(() -> {
@@ -215,6 +235,8 @@ public final class MainActivity extends Activity {
                         if (tieneAudio()) { leerBiblioteca(); break; }
                         requestPermissions(Build.VERSION.SDK_INT >= 33 ? new String[]{permisoAudio(), Manifest.permission.POST_NOTIFICATIONS} : new String[]{permisoAudio()}, PIDE_AUDIO); break;
                     case "oido": abrir(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); break;
+                    case "bluetooth": abrir(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); break;
+                    case "salidas": abrir(Sonido.panel()); break;
                     case "bateria": if (!abrir(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) ajustesApp(); break;
                     default: ajustesApp();
                 }

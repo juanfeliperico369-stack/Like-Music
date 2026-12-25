@@ -106,3 +106,171 @@ Sonic Meditations
 Español
 English
 Português
+{0}agua
+{0}ladera
+{0}aurora
+ hidden
+{0} dB
+LRCLIB
+Bluetooth
+Blues
+delta blues
+electric blues
+chicago blues
+Ragtime
+Tango
+nuevo tango
+Vallenato
+Cumbia
+cumbia villera
+cumbia sonidera
+digital cumbia
+Samba
+samba de roda
+Bolero
+Ranchera
+regional mexicano
+regional mexican
+norteño
+Flamenco
+nuevo flamenco
+rumba flamenca
+modern classical
+Jazz
+cool jazz
+vocal jazz
+big band
+jazz fusion
+Country
+country pop
+Mambo
+cha cha cha
+Merengue
+merengue típico
+rhythm and blues
+contemporary r&b
+alternative r&b
+rhythm & blues
+Rock and roll
+rock and roll
+rock 'n' roll
+Soul
+northern soul
+neo soul
+Bossa nova
+bossa nova
+Ska
+ska punk
+Rock
+classic rock
+pop rock
+hard rock
+soft rock
+blues rock
+folk rock
+rock en español
+latin rock
+arena rock
+psychedelic rock
+garage rock
+Pop
+latin pop
+teen pop
+adult contemporary
+indie pop
+art pop
+pop latino
+Funk
+funk rock
+Rocksteady
+Reggae
+roots reggae
+reggae fusion
+Salsa
+salsa romántica
+salsa dura
+Metal
+heavy metal
+thrash metal
+death metal
+nu metal
+progressive metal
+black metal
+progressive rock
+art rock
+prog rock
+Disco
+euro disco
+Hip hop
+hip hop
+gangsta rap
+boom bap
+conscious hip hop
+pop rap
+Punk
+pop punk
+punk rock
+hardcore punk
+Ambient
+new age
+Bachata
+Salsa choke
+Soca
+Champeta
+Soukous
+congolese rumba
+New wave
+new wave
+gothic rock
+House
+deep house
+tropical house
+french house
+electro house
+Techno
+minimal techno
+detroit techno
+Dancehall
+Indie
+indie rock
+alternative rock
+dream pop
+Grunge
+Trance
+progressive trance
+Drum and bass
+drum and bass
+drum & bass
+Trip hop
+trip hop
+Tropipop
+reggaetón
+latin urban
+urbano latino
+Trap
+latin trap
+cloud rap
+Dubstep
+korean pop
+Afrobeats
+afro pop
+Afrobeat
+Amapiano
+Corridos tumbados
+corridos tumbados
+sierreño
+Hyperpop
+pc music
+bubblegum bass
+ oido
+Radio Browser
+radio|{0}
+radio {0}
+url/{0}
+LRCLIB {0}
+Opus
+Vorbis
+Dolby Digital+
+Dolby Atmos
+Dolby AC-4
+{0}k

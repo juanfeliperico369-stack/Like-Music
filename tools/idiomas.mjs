@@ -37,7 +37,7 @@ const parece = (t) => PALABRAS.has(t) || (LETRA.test(t) && (t === 'es-CO' || /^\
 const EN_PLURAL = /(?:\b(?:tras: |unidad = )|=== 1 \? (?:\u0000 : )?|\bplural\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*,\s*(?:\u0000,\s*)?)$/;
 const PALABRAS = new Set(['ahora', 'ayer', 'lunes', 'martes', 'jueves', 'viernes', 'domingo', 'celular', 'dispositivo', 'mes', ' (aprox.)', ' (saltada)', 'a. m.', 'p. m.']);
 // Código que se parece a un texto: selectores, direcciones, atributos, medidas y nombres de error.
-const CODIGO = /:\/\/|^[[#]|^\.[\w-]|\{\d\}px|hsla?\(|xmlns|viewBox|data-|\b(?:style|class|stroke|transform|lang)=|aria-current|^[\w-]+:\{\d\}|\w\(\{|=\{|^\/|Error$|^[\w-]+-\{0\}|\{0\}\.\w+$|\bAND\b|prefers-|image\/|^Content-Type|Bearer|\{0\}(?:&|#|\?\w)/;
+const CODIGO = /:\/\/|rgba\(|registerProcessor|^\S{200,}$|^[[#]|^\.[\w-]|\{\d\}px|hsla?\(|xmlns|viewBox|data-|\b(?:style|class|stroke|transform|lang)=|aria-current|^[\w-]+:\{\d\}|\w\(\{|=\{|^\/|Error$|^[\w-]+-\{0\}|\{0\}\.\w+$|\bAND\b|prefers-|image\/|^Content-Type|Bearer|\{0\}(?:&|#|\?\w)/;
 const CODIGO_2 = /^(?:[MLQH]|c[ft])(?:[MLQHVAZzlqhTtSs]|\{\d+\}|[\d\s.,-])+$|^\d{3} \d+px |^HTTP |^rgid:|^\{\d\}(?::00Z|T1| UTC)|^<svg$|^(?:reto|trivia|a)\{0\}$|^(?:width=device|strict-origin|body\{)|^\{0\}\/(?:files|about|\{1\}\?)/;
 const IGUAL = new Set(readFileSync(new URL('web/idiomas/igual.txt', raiz), 'utf8').split('\n').filter(Boolean));
 const ATRIBUTO = /\b(aria-label|placeholder|title|alt|content|label)="([^"]*)"/g;
@@ -78,7 +78,7 @@ export const igual = (codigo) => recorrer(trocear(codigo), () => null) === codig
 const PAGINAS = ['web/index.html', 'web/privacidad.html'];
 export function cambiarHtml(html, unidad) { const cuerpo = html.replace(/<!--[\s\S]*?-->/g, (x) => x.replace(/./g, '\uE010')); const f = segmentar(cuerpo, [], '\uE011', (t) => { const r = unidad(t); return r ?? null; }); let i = 0; const notas = html.match(/<!--[\s\S]*?-->/g) || []; return f.replace(/\uE010+/g, () => notas[i++]); }
 const deHtml = (html) => { const l = new Set(); cambiarHtml(html, (t) => { l.add(t); return null; }); return [...l]; };
-export const NAV = ['Inicio', 'Biblioteca', 'Métricas', 'Puentes'];
+export const NAV = ['Inicio', 'Biblioteca', 'Mando', 'Métricas', 'Puentes'];
 const deManifiesto = (m) => [m.description, ...m.shortcuts.map((x) => x.name)];
 
 /** { archivo: [textos] } de toda la app. */

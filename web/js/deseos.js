@@ -3,7 +3,7 @@ import { ES_ANDROID, esc, fechaLarga, haceCuanto, num, plural, veces } from './b
 import { S, ENGANCHE, guardarAjustes, todasLasObras, datos } from './estado.js';
 import { analizar, llave, llaveArtista } from './identidad.js';
 import { portada, icono } from './arte.js';
-import { SERVICIOS, idYouTube, abrirYouTube } from './puentes.js';
+import { SERVICIOS } from './puentes.js';
 import { arteObra, boton, soloIcono, ruta } from './vistas.js';
 import { laBase } from './trivia.js';
 
@@ -77,7 +77,7 @@ export function accionesDeseos({ pintar, avisar, abrirHoja, cerrarHoja }) {
   /** Todo lo compartido entra por aquí: un resumen, un video o una canción. */
   const recibir = (texto, asunto = '') => {
     const r = leerResumen(texto); if (r) return formaResumen(r);
-    const x = leerCompartido(texto, asunto, deArtista(laBase())); const id = idYouTube(x.url); if (id && !x.ti) return abrirYouTube(id); if (!x.ti) return avisar(x.url ? 'Ese enlace no trae el nombre de la canción. Escríbelo en Por oír.' : 'No había una canción ahí.');
+    const x = leerCompartido(texto, asunto, deArtista(laBase())); if (!x.ti) return avisar(x.url ? 'Ese enlace no trae el nombre de la canción. Escríbelo en Por oír.' : 'No había una canción ahí.');
     formaDeseo(x, /shazam/i.test(`${texto}`) ? 'Shazam' : Object.values(SERVICIOS).find((s) => s.url && x.url && new URL(s.url('x')).hostname.split('.').slice(-2)[0] === new URL(x.url).hostname.split('.').slice(-2)[0])?.n || '');
   };
   return { recibir, acciones: {
