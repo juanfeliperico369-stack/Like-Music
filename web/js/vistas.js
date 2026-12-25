@@ -1,5 +1,5 @@
 // Pantallas. Cada función devuelve HTML a partir del estado; ninguna lo cambia.
-import { ES_ANDROID, esc, num, veces, plural, reloj, duracionLarga, fechaLarga, haceCuanto } from './base.js';
+import { ES_ANDROID, IDIOMA, esc, num, veces, plural, reloj, duracionLarga, fechaLarga, haceCuanto } from './base.js';
 import { S, datos, resumenAnterior, todasLasObras, obraDePista, obraDe, pistasDe } from './estado.js';
 import { describir, familiaDe, FAMILIAS, TIPOS, llave, analizar } from './identidad.js';
 import { PERIODOS, hallazgos, fechaDeClave, porEscuchas, resumir, estratosDe, seguirUnion } from './metricas.js';
@@ -8,7 +8,7 @@ import { tramoAnterior, cambio, hitos, comoHoy, mezcla, coleccion, MEZCLAS } fro
 import { barraEstratos, portada, icono, columnas, barras, cifraCapas, leyendaCapas, tonoDe } from './arte.js';
 import { R, actual } from './reproductor.js';
 import { SERVICIOS, nombreFuente, appActiva } from './puentes.js';
-import { vPresenta, filaEsteticas } from './acogida.js';
+import { vPresenta, filaEsteticas, selectorIdioma } from './acogida.js';
 
 const urlsArte = new Map();
 export function artePista(p) {
@@ -193,9 +193,9 @@ function infoCancion(k, titulo, cat, o, artista) {
     cat.dur && `Dura ${reloj(cat.dur)}.`, cat.generos?.length && `Género: ${cat.generos.join(', ')}.`,
   ].filter(Boolean);
   const ocultos = [cat.grabaciones > 1 && `MusicBrainz tiene registradas al menos ${num(cat.grabaciones)} grabaciones de esta canción por el mismo artista.`, ed.length > 3 && `Aparece en ${ed.length >= 80 ? 'más de 80' : num(ed.length)} lanzamientos distintos${cu.recopilatorio ? `; ${num(cu.recopilatorio)} son recopilatorios` : ''}${cu.envivo ? ` y ${num(cu.envivo)} en vivo` : ''}.`].filter(Boolean);
-  return `<div class="dos"><div><section><h2>Lo que casi todos saben</h2>${w?.sabido ? `<p class="lectura"${w.idioma === 'en' ? ' lang="en"' : ''}>${esc(w.sabido)}</p>` : ''}${datosCat.map((x) => `<p class="lectura">${esc(x)}</p>`).join('')}</section>
-  <section class="raro"><h2>Lo poco conocido</h2>${(w?.raros || []).length || ocultos.length ? `<ul>${(w?.raros || []).map((x) => `<li${w.idioma === 'en' ? ' lang="en"' : ''}>${esc(x.t)}<small>${esc(x.s)}</small></li>`).join('')}${ocultos.map((x) => `<li>${esc(x)}<small>Catálogo</small></li>`).join('')}</ul>` : '<p class="nota">No hay datos escondidos sobre esta canción todavía.</p>'}
-  <p class="nota">${w ? `Texto de <a href="${esc(w.url)}" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA 4.0)${w.idioma === 'en' ? ', solo disponible en inglés' : ''}, escogido automáticamente. ` : ''}Ediciones: MusicBrainz.</p></section></div>
+  return `<div class="dos"><div><section><h2>Lo que casi todos saben</h2>${w?.sabido ? `<p class="lectura"${w.idioma !== IDIOMA ? ` lang="${w.idioma}"` : ''}>${esc(w.sabido)}</p>` : ''}${datosCat.map((x) => `<p class="lectura">${esc(x)}</p>`).join('')}</section>
+  <section class="raro"><h2>Lo poco conocido</h2>${(w?.raros || []).length || ocultos.length ? `<ul>${(w?.raros || []).map((x) => `<li${w.idioma !== IDIOMA ? ` lang="${w.idioma}"` : ''}>${esc(x.t)}<small>${esc(x.s)}</small></li>`).join('')}${ocultos.map((x) => `<li>${esc(x)}<small>Catálogo</small></li>`).join('')}</ul>` : '<p class="nota">No hay datos escondidos sobre esta canción todavía.</p>'}
+  <p class="nota">${w ? `Texto de <a href="${esc(w.url)}" target="_blank" rel="noopener">Wikipedia</a> (CC BY-SA 4.0)${w.idioma !== IDIOMA ? ', solo disponible en inglés' : ''}, escogido automáticamente. ` : ''}Ediciones: MusicBrainz.</p></section></div>
   <section><h2>Tu colección de ediciones</h2>${ed.length ? `<p class="entrada">Has escuchado <strong>${num(col.oidas)}</strong> de ${num(col.lista.length)}.${col.oidas < col.lista.length ? ' Toca una que te falte para buscarla.' : ' Están todas.'}</p><ol class="ediciones">${col.lista.slice(0, 40).map((e) => `<li class="${e.n ? 'oida' : ''}"><b>${e.a || '—'}</b>${e.n ? '<span>' : `<button type="button" data-a="otros-servicios" data-k="${esc(k)}" data-t="${esc(`${titulo} ${artista} ${e.t}`)}">`}<strong>${esc(e.t)}</strong><small>${NOMBRE_ED[e.k] || 'Álbum'}${e.v ? ', varios artistas' : ''}${e.n ? ` · escuchada ${veces(e.n)}` : ''}</small>${e.n ? '</span>' : '</button>'}</li>`).join('')}</ol>` : '<p class="nota">El catálogo no lista ediciones.</p>'}<p class="acciones">${boton('reintentar-info', 'Actualizar', { clase: 'leve', d: { k } })}</p></section></div>`;
 }
 
@@ -239,7 +239,7 @@ export function vPuentes(resumen = '') {
   <details><summary>Last.fm</summary><p>Baja tus scrobbles en CSV con una herramienta como <a href="https://benjaminbenben.com/lastfm-to-csv/" target="_blank" rel="noopener">lastfm-to-csv</a> y elígelo aquí.</p></details></section></div><div>
   <section class="bloque"><h2>Tu cuenta</h2><p>${resumen}</p><p class="acciones"><a class="btn" href="#/cuenta">Abrir tu cuenta</a></p></section>
   <section class="bloque"><h2>Ajustes</h2>${casilla('enLinea', S.ajustes.enLinea, 'Reconocer canciones en línea', 'Consulta títulos y artistas en MusicBrainz y Wikipedia. Nada más sale del dispositivo.')}${casilla('soloMusicaYT', S.ajustes.soloMusicaYT, 'De YouTube, solo la música', 'Deja por fuera tutoriales, noticias y videos que no parecen canciones.')}${casilla('contarIda', S.ajustes.contarIda, 'Contar lo que abro en otras apps', ES_ANDROID ? 'Al abrir una canción en Spotify u otra, Like Music anota lo que sonó.' : 'Al volver, Like Music te pregunta si la escuchaste.')}
-  <a class="al-corte" href="#/estetica"><span aria-hidden="true"><i class="f-original"></i><i class="f-video"></i><i class="f-reedicion"></i><i class="f-envivo"></i><i class="f-colaboracion"></i></span><b>Estética</b><small>Viñeta, Neón, Cartel, Vitral o la cambiante</small></a>
+  <a class="al-corte" href="#/estetica"><span aria-hidden="true"><i class="f-original"></i><i class="f-video"></i><i class="f-reedicion"></i><i class="f-envivo"></i><i class="f-colaboracion"></i></span><b>Estética</b><small>Viñeta, Neón, Cartel, Vitral o la cambiante</small></a>${selectorIdioma()}
   ${boton('borrar-todo', 'Borrar todas mis escuchas', { clase: 'leve peligro' })}</section>
   <p class="nota">Like Music ${esc(typeof __VERSION__ === 'string' ? __VERSION__ : 'en desarrollo')}. Una escucha cuenta desde los 30 segundos. No está afiliada a Spotify, YouTube ni a los otros servicios.</p><p class="acciones"><a class="btn" href="#/privacidad">Tus datos</a>${boton('ver-bienvenida', 'Ver la bienvenida', { clase: 'leve' })}</p></div></div>`;
 }

@@ -252,3 +252,4 @@ textarea{font:inherit;color:inherit;display:block;width:100%;margin-top:.3rem;pa
 .signos{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.2rem 1rem;margin:1rem 0}.signos li{padding:.45rem 0;border-bottom:1px solid var(--linea)}.signos small,.signos a{display:block}
 
 .entrada+form{margin-top:1.2rem}:root[data-e=vineta] :is(.acciones,.modos-t,.hallazgos,.atajos){gap:.85rem}:root[data-e=vineta] .escala{gap:.6rem}:root[data-e] .atajos a{margin:0}
+.idiomas{display:flex;flex-wrap:wrap;gap:.5rem;margin:1.4rem 0 .4rem}.idiomas button[aria-pressed=true]{background:var(--tinta);color:var(--fondo)}

@@ -15,6 +15,8 @@ import { caratula, ESTETICAS, esteticaDe, coloresDe } from '../web/js/esteticas.
 import { S, limpiarAjustes } from '../web/js/estado.js';
 import { leerEtiquetas } from '../web/js/etiquetas.js';
 import { deflateRawSync } from 'node:zlib';
+import { readdirSync, readFileSync } from 'node:fs';
+import { IDIOMAS, igual, revisar } from '../tools/idiomas.mjs';
 let n = 0; const prueba = async (t, f) => { try { await f(); n++; } catch (e) { console.error(`FALLA: ${t}\n${e.message}`); process.exitCode = 1; } };
 const A = (ti, ar = '', al = '', f = 'spotify') => analizar({ ti, ar, al, f });
 
@@ -206,5 +208,9 @@ await prueba('espejo: etapas, lealtad, edades y luna', async () => {
   assert.equal(signoSol(new Date(2025, 11, 25)), 'Capricornio'); assert.equal(signoSol(new Date(2025, 6, 23)), 'Leo'); assert.equal(signoSol(new Date(2025, 0, 1)), 'Capricornio');
   const o = new Map([['a|1', { k: 'a|1', n: 4 }], ['b|1', { k: 'b|1', n: 6 }]]); assert.deepEqual(edadesDe(o, { 'a|1': { original: { a: 2007 } }, 'b|1': { original: { a: 1986 } } }, 1990).tramos, [[-5, 6], [15, 4]]);
   assert.equal(ratosDe([{ t: 0, d: 1e5 }, { t: 2e5, d: 1e5 }, { t: 9e6, d: 1 }]).length, 2); assert.equal(puntajeE([5, 1, 1, 5, 1, 1, 5, 1, 1])[0][0], 'sentir'); assert.equal(ritmoDe(l).partes[3], 360);
+});
+await prueba('idiomas: nada sin traducir, nada dañado y el código se vuelve a armar igual', () => {
+  const { faltan, malos, sobran } = revisar(); for (const i of IDIOMAS) assert.deepEqual(faltan[i], [], `${i}: textos sin traducir`); assert.deepEqual(malos, []); assert.deepEqual(sobran, [], 'traducciones que ya nadie usa');
+  const d = new URL('../web/js/', import.meta.url); for (const f of readdirSync(d)) assert.ok(igual(readFileSync(new URL(f, d), 'utf8')), f);
 });
 console.log(`${n} pruebas bien${process.exitCode ? ', con fallas' : ''}`);

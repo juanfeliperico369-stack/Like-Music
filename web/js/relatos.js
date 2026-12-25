@@ -1,5 +1,5 @@
 // Pantallas que cuentan una historia: el Corte, el calendario, un día y las mezclas. Devuelven HTML; no cambian el estado.
-import { esc, num, veces, plural, duracionLarga, claveDia } from './base.js';
+import { esc, num, veces, plural, duracionLarga, claveDia, porciento } from './base.js';
 import { S, datos, todasLasObras, obraDe } from './estado.js';
 import { analizar, describir, familiaDe, FAMILIAS, TIPOS } from './identidad.js';
 import { PERIODOS, desdePeriodo, fechaDeClave, estratosDe } from './metricas.js';
@@ -8,7 +8,7 @@ import { cifraCapas, leyendaCapas, portada, dibujoRoca } from './arte.js';
 import { nombreFuente } from './puentes.js';
 import { boton, soloIcono, periodo, arteObra, ruta, gruposBib, filaGrupo, HORAS } from './vistas.js';
 
-const pct = (x) => `${Math.round(x * 100)} %`;
+
 export const nombrePeriodo = () => ({ 7: 'los últimos 7 días', 30: 'los últimos 30 días', 365: 'los últimos 12 meses', anio: 'este año', todo: 'toda tu historia' }[S.ajustes.periodo] || PERIODOS[0][1]);
 export function datosCorte() { const { resumen: r } = datos(); return { r, c: capitulos(r, todasLasObras(), desdePeriodo(S.ajustes.periodo), S.catalogo) }; }
 
@@ -22,8 +22,8 @@ export function vCorte() {
   capa('original', 'Superficie', `<p class="numeral">${cifraCapas(r.n, estratosDe(r.lista.flatMap((x) => x.versiones)))}</p><p class="bajada">escuchas en ${nombrePeriodo()}${r.ms ? `: ${duracionLarga(r.ms)} de música` : ''}. Baja para ver de qué están hechas.</p>`);
   capa('video', 'La capa más gruesa', `<div class="con-arte">${portada(o.k, arteObra(o.k, 500), 'grande')}<div><h2><a href="${ruta('cancion', o.k)}">${esc(o.titulo)}</a></h2></div></div><p class="numeral">${cifraCapas(o.n, estratosDe(o.versiones))}<em>${o.n === 1 ? 'vez' : 'veces'}</em></p>${leyendaCapas(estratosDe(o.versiones))}<p class="bajada">${o.versiones.length > 1 ? 'La versión que más escuchaste fue:' : 'Siempre la misma versión:'} <strong>${esc(describir(o.versiones[0]))}</strong></p>`);
   if (art.length) capa('reedicion', 'Quién la depositó', `<ol class="podio">${art.map((a) => `<li><a href="${ruta('artista', a.k)}" style="--p:${(a.n / art[0].n).toFixed(3)}"><strong>${esc(a.nombre)}</strong><span>${num(a.n)}</span></a></li>`).join('')}</ol>`);
-  if (fam.length > 1) capa('envivo', 'De qué está hecha', `<div class="columna" role="img" aria-label="${esc(fam.map(([f, n]) => `${FAMILIAS[f]}: ${pct(n / r.n)}`).join(', '))}">${fam.map(([f, n]) => `<i class="f-${f}" style="flex-grow:${n}"></i>`).join('')}</div><ul class="leyenda alta">${fam.map(([f, n]) => `<li><i class="f-${f}"></i>${FAMILIAS[f]} <b>${pct(n / r.n)}</b></li>`).join('')}</ul>`);
-  capa('colaboracion', 'A qué hora se forma', `<h2>${HORAS[c.hora]}</h2><p class="bajada">es tu hora más musical. ${c.noche >= 0.2 ? `Entre las 10 p. m. y las 5 a. m. suena el ${pct(c.noche)} de tu música.` : c.noche < 0.05 ? 'De noche casi no suena nada.' : ''}</p><div class="relojera" aria-hidden="true">${r.horas.map((n, h) => `<i class="${h === c.hora ? 'pico' : ''}" style="height:${Math.max(3, (n / r.horas[c.hora]) * 100)}%"></i>`).join('')}</div>`);
+  if (fam.length > 1) capa('envivo', 'De qué está hecha', `<div class="columna" role="img" aria-label="${esc(fam.map(([f, n]) => `${FAMILIAS[f]}: ${porciento(n / r.n)}`).join(', '))}">${fam.map(([f, n]) => `<i class="f-${f}" style="flex-grow:${n}"></i>`).join('')}</div><ul class="leyenda alta">${fam.map(([f, n]) => `<li><i class="f-${f}"></i>${FAMILIAS[f]} <b>${porciento(n / r.n)}</b></li>`).join('')}</ul>`);
+  capa('colaboracion', 'A qué hora se forma', `<h2>${HORAS[c.hora]}</h2><p class="bajada">es tu hora más musical. ${c.noche >= 0.2 ? `Entre las 10 p. m. y las 5 a. m. suena el ${porciento(c.noche)} de tu música.` : c.noche < 0.05 ? 'De noche casi no suena nada.' : ''}</p><div class="relojera" aria-hidden="true">${r.horas.map((n, h) => `<i class="${h === c.hora ? 'pico' : ''}" style="height:${Math.max(3, (n / r.horas[c.hora]) * 100)}%"></i>`).join('')}</div>`);
   if (S.ajustes.periodo !== 'todo' && c.nuevas.length) capa('recopilatorio', 'Sedimento nuevo', `<p class="gigante">${num(c.nuevas.length)}</p><p class="bajada">${c.nuevas.length === 1 ? 'canción sonó' : 'canciones sonaron'} por primera vez. La que más se quedó: <a href="${ruta('cancion', c.nuevas[0].k)}"><strong>${esc(c.nuevas[0].titulo)}</strong></a>, ${veces(c.nuevas[0].n)}.</p>`);
   if (c.obsesion) capa('original', 'Un derrumbe', `<h2><a href="${ruta('cancion', c.obsesion.o.k)}">${esc(c.obsesion.o.titulo)}</a></h2><p class="bajada">sonó <strong>${veces(c.obsesion.n)}</strong> en un solo día. Fue el <a href="${ruta('dia', c.obsesion.dia)}">${new Date(fechaDeClave(c.obsesion.dia)).toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</a>.</p>`);
   if (c.anio) capa('reedicion', 'Qué tan hondo llega', `<p class="gigante">${c.anio}</p><p class="bajada">es el año promedio de lo que escuchas.</p>`);

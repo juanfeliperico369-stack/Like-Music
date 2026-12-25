@@ -1,17 +1,17 @@
 // Arranque, rutas y acciones.
-import { $, $$, ES_ANDROID, esc, veces, num, plural, reloj, espera } from './base.js';
+import { $, $$, ES_ANDROID, IDIOMA, esc, veces, num, plural, reloj, espera } from './base.js';
 import { S, AJUSTES_BASE, cargarEstado, guardarAjustes, invalidar, datos, todasLasObras, pistasDe, obraDePista, agregarEscuchas, votosAlDia } from './estado.js';
 import { db } from './almacen.js';
 import { analizar, describir } from './identidad.js';
 import { PERIODOS, porEscuchas } from './metricas.js';
-import { identificar, buscarEnCatalogo } from './catalogo.js';
+import { identificar, buscarEnCatalogo, wikiAlDia } from './catalogo.js';
 import { leerEtiquetas } from './etiquetas.js';
 import { leerHistorial } from './importar.js';
 import { R, actual, alCambiar, tocar, alternar, avanzar, buscar, irA, ponerDespues, cambiarRepetir, cambiarAzar, dormirEn, agregarPistas, quitarDeCola, subirEnCola, vaciarCola, refrescarSonido } from './reproductor.js';
 import { SERVICIOS, YT, conectarNativo, drenarNativo, OYENTES, idYouTube, abrirYouTube, cerrarYouTube, mandoExterno } from './puentes.js';
 import { tarjeta, portada, icono, tonoDe } from './arte.js';
 import { ESTETICAS, esteticaDe } from './esteticas.js';
-import { vEstetica, vPrivacidad, vPresenta, JUNTAR } from './acogida.js';
+import { vEstetica, vPrivacidad, vPresenta, JUNTAR, LLAVE_IDIOMA } from './acogida.js';
 import { vInicio, vBiblioteca, vResultados, vMetricas, vPuentes, vCancion, vArtista, vGrupo, vSonando, vSonido, signo, suelta, vMini, gruposBib, listaVisible, ruta } from './vistas.js';
 import { vCorte, vCalendario, vDia, vMezcla, datosCorte, nombrePeriodo } from './relatos.js';
 import { CURVAS, cambiarEq } from './sonido.js';
@@ -70,7 +70,7 @@ function pintarVersus(k) {
   clearInterval(relojVersus); relojVersus = setInterval(() => { const a = $('#avance-versus'); if (!a || moviendoVersus || !dueloActivo()?.suena) return; a.value = posDuelo() * 1000; $('#vpos').textContent = reloj(+a.value); }, 200);
 }
 let moviendoVersus = false;
-async function prepararVersus() { const yo = E; yo.error = ''; try { await abrirDuelo(yo.k, yo.par, () => { if (E === yo) pintarVersus(yo.k); }); } catch (e) { if (E === yo) yo.error = /minutos|celular|permiso/.test(e.message) ? e.message : 'Uno de los archivos no se pudo abrir en este dispositivo.'; } if (E === yo && leerRuta().tipo === 'versus') pintarVersus(yo.k); }
+async function prepararVersus() { const yo = E; yo.error = ''; try { await abrirDuelo(yo.k, yo.par, () => { if (E === yo) pintarVersus(yo.k); }); } catch (e) { if (E === yo) yo.error = /minutos|celular|permiso|minutes|phone|permission|permissão/.test(e.message) ? e.message : 'Uno de los archivos no se pudo abrir en este dispositivo.'; } if (E === yo && leerRuta().tipo === 'versus') pintarVersus(yo.k); }
 function cerrarVersus() { clearInterval(relojVersus); cerrarDuelo(); E = null; moviendoVersus = false; }
 function pintar() {
   const { tipo, k } = leerRuta();
@@ -127,7 +127,7 @@ $('#hoja').addEventListener('click', (e) => { if (e.target === e.currentTarget) 
 const nombres = (k) => { const o = todasLasObras().get(k); const g = gruposBib().mapa.get(k); const x = suelta(k); return { ti: o?.titulo || g?.titulo || x?.ti || k.split('|')[1], ar: o?.artista || (g?.pistas[0].ar && g.artista) || x?.ar || '' }; };
 async function informar(k, forzar = false) {
   const { ti, ar } = nombres(k); if (!S.ajustes.enLinea || S.ajustes.ejemplo) return;
-  if (!forzar && S.catalogo[k]?.wiki !== undefined) return;
+  if (!forzar && wikiAlDia(S.catalogo[k])) return;
   S.buscandoInfo = k; if (pestana === 'info') pintar();
   try { await identificar(k, ti, ar, { datos: true, forzar }); invalidar(); } catch { /* la vista explica qué pasó */ }
   if (S.buscandoInfo === k) S.buscandoInfo = ''; const r = leerRuta(); if (r.tipo === 'cancion' && r.k === k) pintar();
@@ -279,6 +279,7 @@ const ACCIONES = {
   estetica: async (d) => { S.ajustes.estetica = d.cual; vestir(); await guardarAjustes(); pintar(); $(`[data-cual="${d.cual}"]`)?.focus({ preventScroll: true }); },
   visto: async () => { S.ajustes.visto = 1; await guardarAjustes(); pintar(); avisar('La cambias cuando quieras en Puentes, Ajustes.'); },
   juntar: (d) => { const i = +d.i; S.juntas = S.juntas.includes(i) ? (i ? S.juntas.filter((x) => x !== i) : S.juntas) : [...S.juntas, i]; pintar(); $(`[data-a=juntar][data-i="${i}"]`)?.focus({ preventScroll: true }); if (S.juntas.length === JUNTAR.length) navigator.vibrate?.(20); },
+  idioma: (d) => cambiarIdioma(d.i),
   empezar: async () => { S.ajustes.visto = 1; await guardarAjustes(); if (leerRuta().tipo === 'bienvenida') location.hash = '#/inicio'; else { pintar(); scrollTo(0, 0); $('#vista').focus({ preventScroll: true }); } },
   'ver-bienvenida': () => { S.juntas = [0]; location.hash = '#/bienvenida'; },
   'borrar-app': () => abrirHoja('¿Borrar todo?', '<p>No se puede deshacer si no tienes una copia.</p><p class="acciones"><button type="button" data-a="exportar">Guardar copia primero</button><button type="button" class="peligro" data-a="borrar-app-si">Borrar todo</button></p>'),
@@ -328,7 +329,7 @@ document.addEventListener('change', async (e) => {
   const t = e.target; if (t.id === 'avance-versus') { moviendoVersus = false; return irDuelo(+t.value / 1000); } if (t.id === 'avance') { arrastrando = false; return buscar(+t.value); }
   if (t.dataset.eq) { await guardarAjustes(); return pintar(); }
   if (t.id === 'eq-si') { await cambiarEq({ si: t.checked }); refrescarSonido(); return pintar(); }
-  const c = t.dataset.c; if (!c) return;
+  const c = t.dataset.c; if (!c) return; if (c === 'idioma') return cambiarIdioma(t.value);
   if (c === 'app') S.ajustes.apps[t.dataset.p].si = t.checked; else S.ajustes[c] = t.type === 'checkbox' ? t.checked : t.value;
   if (c === 'tema') vestir(); if (c === 'fotos') pintar(); await guardarAjustes(); if (c === 'parejo') refrescarSonido();
 });
@@ -365,11 +366,16 @@ function guardarEntrada() {
   clearTimeout(relojEntrada); if (!S.escuchas.length || S.ajustes.ejemplo) { try { localStorage.removeItem(ENTRADA); } catch { /* nada guardado */ } return; }
   relojEntrada = setTimeout(() => { try {
     if (leerRuta().tipo !== 'inicio') return;
-    const r = document.documentElement; localStorage.setItem(ENTRADA, JSON.stringify({ h: vista.innerHTML.replace(/<img[^>]*blob:[^>]*>/g, ''), e: r.dataset.e, o: r.classList.contains('oscuro'), c: r.style.cssText }));
+    const r = document.documentElement; localStorage.setItem(ENTRADA, JSON.stringify({ h: vista.innerHTML.replace(/<img[^>]*blob:[^>]*>/g, ''), e: r.dataset.e, o: r.classList.contains('oscuro'), c: r.style.cssText, i: IDIOMA }));
   } catch { /* sin espacio o sin permiso: se abre como siempre */ } }, 1200);
 }
+/** Guarda el idioma y vuelve a abrir la app con él. Vacío es el del sistema. */
+function cambiarIdioma(v) {
+  clearTimeout(relojEntrada); try { localStorage.removeItem(ENTRADA); if (v) localStorage.setItem(LLAVE_IDIOMA, v); else localStorage.removeItem(LLAVE_IDIOMA); } catch { return avisar('Este navegador no deja guardar el idioma.'); }
+  if (ES_ANDROID) window.LMAndroid.idioma(v); location.reload();
+}
 function mostrarEntrada() {
-  try { const x = JSON.parse(localStorage.getItem(ENTRADA)); if (!x || leerRuta().tipo !== 'inicio') return; const r = document.documentElement; r.dataset.e = x.e; r.classList.toggle('oscuro', x.o); r.style.cssText = x.c; r.dataset.v = 'inicio'; vista.innerHTML = x.h; vista.inert = true; } catch { /* se abre como siempre */ }
+  try { const x = JSON.parse(localStorage.getItem(ENTRADA)); if (!x || (x.i || 'es') !== IDIOMA || leerRuta().tipo !== 'inicio') return; const r = document.documentElement; r.dataset.e = x.e; r.classList.toggle('oscuro', x.o); r.style.cssText = x.c; r.dataset.v = 'inicio'; vista.innerHTML = x.h; vista.inert = true; } catch { /* se abre como siempre */ }
 }
 async function arrancar() {
   mostrarEntrada();

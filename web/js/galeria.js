@@ -1,5 +1,5 @@
 // Galería: obras hechas con tus escuchas, y los actos de escucha. Devuelven HTML o pintan un lienzo; no cambian el estado.
-import { esc, num, plural, claveDia, reloj, sumar } from './base.js';
+import { enLista, esc, num, plural, claveDia, reloj, sumar } from './base.js';
 import { S, datos, todasLasObras, obraDe, pistasDe } from './estado.js';
 import { analizar, describir, familiaDe, FAMILIAS } from './identidad.js';
 import { desdePeriodo, estratosDe } from './metricas.js';
@@ -60,7 +60,7 @@ export function vGaleria() {
   const k = claveDe(r.horas); const fam = [...r.familias].sort((a, b) => b[1] - a[1]);
   return `${cab}<div class="dos galeria"><section><h2>Tu partitura</h2><p class="entrada">Cada signo es una escucha. A lo ancho pasa el tiempo; a lo alto, la hora del día. La forma dice qué versión era.</p><canvas data-obra="tiempo" role="img" aria-label="Partitura de ${plural(r.n, 'escucha', 'escuchas')} en ${nombrePeriodo()}"></canvas>
   <ul class="leyenda signos">${fam.map(([f, n]) => `<li><i class="f-${f} s-${f}"></i>${FAMILIAS[f]} <b>${num(n)}</b></li>`).join('')}</ul><p class="acciones">${boton('compartir-obra', 'Compartir', { ic: 'compartir', d: { o: 'tiempo' } })}</p></section>
-  ${k ? `<section><h2>Tu clave</h2><p class="entrada">Tu día como un ritmo de 24 pulsos. Los golpes son las horas en que más pones música: ${new Intl.ListFormat('es').format(k.golpes.map(String))}.</p><canvas data-obra="clave" class="redonda" role="img" aria-label="Ritmo de 24 pulsos con golpes a las ${k.golpes.map(horaCorta).join(', ')}"></canvas><p class="patron" aria-label="Intervalos en horas">${k.intervalos.map((x) => `<b>${x}</b>`).join('')}</p><p class="acciones">${boton('oir-clave', 'Oír mi clave', { ic: 'play', clase: 'principal' })}${boton('compartir-obra', 'Compartir', { ic: 'compartir', d: { o: 'clave' } })}</p></section>` : ''}</div>
+  ${k ? `<section><h2>Tu clave</h2><p class="entrada">Tu día como un ritmo de 24 pulsos. Los golpes son las horas en que más pones música: ${enLista(k.golpes.map(String))}.</p><canvas data-obra="clave" class="redonda" role="img" aria-label="Ritmo de 24 pulsos con golpes a las ${k.golpes.map(horaCorta).join(', ')}"></canvas><p class="patron" aria-label="Intervalos en horas">${k.intervalos.map((x) => `<b>${x}</b>`).join('')}</p><p class="acciones">${boton('oir-clave', 'Oír mi clave', { ic: 'play', clase: 'principal' })}${boton('compartir-obra', 'Compartir', { ic: 'compartir', d: { o: 'clave' } })}</p></section>` : ''}</div>
   <section><h2>Museo del año</h2><p class="entrada">Doce salas, una por mes, con la canción que mandó en cada una.</p><a class="btn" href="#/museo">Entrar al museo</a></section>
   <section><h2>Actos de escucha</h2><p class="entrada">Pequeñas propuestas para oír de otra manera. Sale una cada día.</p><a class="btn" href="#/actos">Ver los actos</a></section>
   <details class="origen"><summary>De dónde vienen estas obras</summary><p>La partitura parte de la notación gráfica del siglo XX, que escribía la música con formas. La clave parte de la geometría del ritmo de Godfried Toussaint, que dibuja los ritmos como puntos en un círculo; la clave son, por ejemplo, tiene cinco golpes en dieciséis pulsos. Los actos parten de las <i>Sonic Meditations</i> de Pauline Oliveros, piezas escritas en palabras para cualquier persona. Los dibujos y los textos son propios.</p></details>`;
@@ -112,7 +112,7 @@ export async function cartelMuseo(anio) {
 }
 
 // ---- Cara a cara ----
-export const caraDe = (p) => { const a = analizar({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' }); return { version: a.version, t: describir(a).replace(/^La versión /, '').replace(/^./, (x) => x.toUpperCase()), f: familiaDe(a.tipo) }; };
+export const caraDe = (p) => { const a = analizar({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' }); return { version: a.version, t: describir(a).replace(/^(?:La versión|The|A versão) /, '').replace(/^./, (x) => x.toUpperCase()), f: familiaDe(a.tipo) }; };
 /** estado: { ciego, orden:[0,1], error, revelado } */
 export function vVersus(k, pistas, e) {
   const titulo = gruposBib().mapa.get(k)?.titulo || ''; const d = dueloActivo(); const listo = d?.listo; const oculto = e.ciego && !e.revelado;

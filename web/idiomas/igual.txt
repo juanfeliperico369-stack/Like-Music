@@ -1,0 +1,108 @@
+Like Music
+Spotify
+Apple Music
+YouTube Music
+YouTube
+Deezer
+Tidal
+Amazon Music
+SoundCloud
+Last.fm
+ListenBrainz
+MusicBrainz
+Wikipedia
+Wikidata
+Cover Art Archive
+Google Takeout
+Shazam
+lastfm-to-csv
+Live
+Soundtrack
+Compilation
+Mixtape/Street
+Single
+Official
+OpusTags
+OggS
+Space
+copia nueva
+copia dañada
+dañado
+daño
+vacía
+español
+WAVEfmt 
+ oscuro
+ dia
+ viva
+ baja
+ quietas
+ and 
+tu|canción
+activo {0}
+leve peligro
+{0}?info
+{0}picó
+{0} min
+{0} h {1} min
+La Ruta del Faro
+Río de Neón
+Río de Neón{0}
+Marea Alta
+Cable a la Luna
+Nadie en el Andén
+Última Estación
+Mango Biche con Sal
+Los Bombillos de Abajo
+Esquina Caliente
+Tres Pisos de Lluvia
+Aurora Sin Prisa
+Ventanas
+El Bus de las Seis
+Polvo de Tarima
+Carta sin Estampilla
+Kilómetro Cero Azul
+Cometa en Agosto
+Trío Cordillera Eléctrica
+Ventisca
+Tinto a Medianoche
+Zapatos Prestados
+Doña Marea y su Combo
+Con Todo
+La Lámpara Roja
+Ascensor al Mar
+Papel Celofán
+Rebobinar
+Semáforo en Verde
+Olor a Pólvora Fría
+Domingo sin Cuerda
+ (Video Oficial)
+ (Remasterizado 2024)
+Alejo Durán
+Rafael Escalona
+Diomedes Díaz
+Leandro Díaz
+José Barros
+Lucho Bermúdez
+Pacho Galán
+Jorge Villamil
+Oreste Síndici
+Rafael Núñez
+Rafael Pombo
+José Asunción Silva
+José Martí
+Nicolás Guillén
+Pablo Neruda
+Rubén Darío
+João Gilberto
+Caetano Veloso
+Roberto Carlos
+Gilberto Gil
+Amen break
+Funky drummer
+San Juan
+Cali
+Sonic Meditations
+Español
+English
+Português

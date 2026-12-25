@@ -1,5 +1,5 @@
 // Bienvenida, escogencia de estética y privacidad. El texto de privacidad también sale como página pública (tools/construir.mjs).
-import { ES_ANDROID, esc } from './base.js';
+import { ES_ANDROID, IDIOMA, esc } from './base.js';
 import { S } from './estado.js';
 import { cifraCapas, leyendaCapas, icono, portada } from './arte.js';
 import { ESTETICAS } from './esteticas.js';
@@ -19,6 +19,14 @@ export function vEstetica() {
   <label class="casilla"><span><strong>Carátulas de los discos</strong><small>Usa las fotos de los álbumes cuando existan. Apagado, todo va con dibujos de Like Music.</small></span><input type="checkbox" data-c="fotos" ${S.ajustes.fotos ? 'checked' : ''}></label></section>`;
 }
 
+// ---- Idioma ----
+export const IDIOMAS = [['es', 'Español'], ['en', 'English'], ['pt', 'Português']];
+export const LLAVE_IDIOMA = 'lm-idioma';
+const elegido = () => { try { return localStorage.getItem(LLAVE_IDIOMA) || ''; } catch { return ''; } };
+/** En Puentes, Ajustes. Lo aplica el cargador al abrir (tools/construir.mjs). */
+export const selectorIdioma = () => `<label class="casilla"><span><strong>Idioma</strong><small>Cambia los textos de la app. Los títulos de tus canciones quedan como están.</small></span><select data-c="idioma">${[['', 'Como el sistema'], ...IDIOMAS].map(([v, n]) => `<option value="${v}" ${elegido() === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
+const filaIdiomas = () => `<div class="idiomas" role="group" aria-label="Idioma">${IDIOMAS.map(([v, n]) => boton1('idioma', n, '', `data-i="${v}" lang="${v}" aria-pressed="${v === IDIOMA}"`)).join('')}</div>`;
+
 // ---- Bienvenida: una sola idea, contada con las manos ----
 export const JUNTAR = [['original', 68, 'La original'], ['video', 31, 'El video oficial'], ['reedicion', 17, 'La remasterizada'], ['envivo', 9, 'La del concierto']];
 export function vPresenta() {
@@ -28,7 +36,7 @@ export function vPresenta() {
   <div class="juntar" role="group" aria-label="Versiones">${JUNTAR.map(([, m, t], i) => boton1('juntar', `${t}${van.includes(i) ? '' : ` +${m}`}`, '', `data-i="${i}" aria-pressed="${van.includes(i)}"`)).join('')}</div>
   <p class="remate" aria-live="polite">${lista ? 'Eso hace Like Music con toda tu música: una canción, un solo número y cada capa a la vista.' : ''}</p>
   <p class="acciones">${boton1('empezar', 'Empezar', 'principal')}${boton1('poner-ejemplo', 'Ver un ejemplo', 'leve')}</p></section>
-  <section><h2>¿Cómo la quieres ver?</h2>${filaEsteticas()}</section>
+  <section><h2>¿Cómo la quieres ver?</h2>${filaEsteticas()}</section>${filaIdiomas()}
   <p class="nota">Todo queda guardado en este ${ES_ANDROID ? 'celular' : 'dispositivo'}, sin registro. <a href="#/cuenta">Ya la uso en otro equipo</a> · <a href="#/privacidad">Cómo cuidamos tus datos</a></p>`;
 }
 

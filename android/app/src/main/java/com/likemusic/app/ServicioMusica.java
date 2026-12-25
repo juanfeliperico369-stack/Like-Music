@@ -111,7 +111,7 @@ public final class ServicioMusica extends Service {
         audio = (AudioManager) getSystemService(AUDIO_SERVICE); sesionAudio = audio.generateAudioSessionId();
         try { aplicarSonido(new JSONObject(datos(this).getString("sonido", "{}"))); } catch (JSONException e) { /* ajustes dañados: suena normal */ }
         if (Build.VERSION.SDK_INT >= 26) {
-            NotificationChannel n = new NotificationChannel(CANAL, "Música sonando", NotificationManager.IMPORTANCE_LOW); n.setShowBadge(false);
+            NotificationChannel n = new NotificationChannel(CANAL, Idioma.texto(this, R.string.canal), NotificationManager.IMPORTANCE_LOW); n.setShowBadge(false);
             getSystemService(NotificationManager.class).createNotificationChannel(n);
         }
         sesion = new MediaSession(this, "LikeMusic");
@@ -271,7 +271,7 @@ public final class ServicioMusica extends Service {
         poner(n < 0 ? cola.length() - 1 : n, 0);
     }
     private void fallo() {
-        try { JSONObject e = estado(false).put("error", "No se pudo abrir «" + (pista() == null ? "" : pista().optString("ti")) + "»."); MainActivity.emitir("estado", e); } catch (JSONException e) { throw new IllegalStateException(e); }
+        try { JSONObject e = estado(false).put("error", Idioma.texto(this, R.string.no_abrio, pista() == null ? "" : pista().optString("ti"))); MainActivity.emitir("estado", e); } catch (JSONException e) { throw new IllegalStateException(e); }
         if (++fallos < Math.min(4, cola.length())) saltar(1, true); else detener();
     }
     private void detener() {
@@ -321,7 +321,7 @@ public final class ServicioMusica extends Service {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CANAL) : new Notification.Builder(this);
         return b.setSmallIcon(R.drawable.aviso).setContentTitle(p == null ? "Like Music" : p.optString("ti")).setContentText(p == null ? "" : p.optString("ar")).setLargeIcon(arte)
             .setContentIntent(abrir()).setVisibility(Notification.VISIBILITY_PUBLIC).setOngoing(quiere).setShowWhen(false)
-            .addAction(accion(R.drawable.ic_ant, "Anterior", "anterior")).addAction(quiere ? accion(R.drawable.ic_pausa, "Pausar", "alternar") : accion(R.drawable.ic_play, "Reproducir", "alternar")).addAction(accion(R.drawable.ic_sig, "Siguiente", "siguiente"))
+            .addAction(accion(R.drawable.ic_ant, Idioma.texto(this, R.string.w_ant), "anterior")).addAction(quiere ? accion(R.drawable.ic_pausa, Idioma.texto(this, R.string.w_pausar), "alternar") : accion(R.drawable.ic_play, Idioma.texto(this, R.string.w_play), "alternar")).addAction(accion(R.drawable.ic_sig, Idioma.texto(this, R.string.w_sig), "siguiente"))
             .setStyle(new Notification.MediaStyle().setMediaSession(sesion.getSessionToken()).setShowActionsInCompactView(0, 1, 2)).build();
     }
 
