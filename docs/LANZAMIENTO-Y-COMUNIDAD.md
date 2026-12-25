@@ -15,6 +15,8 @@ Las cuentas personales de Google Play creadas después del 13 de noviembre de 20
 | 4. Lanzamiento | Desde el 9 feb | Publicar, avisar a la comunidad y pedir reseñas honestas | 100 instalaciones |
 | 5. Dinero | Con 1.000 usuarios al mes | Pago de 3 dólares y anuncios | Los ingresos cubren licencias y cuentas |
 
+**Dos lanzamientos, no uno.** La web no necesita permiso de nadie: se activa Pages y ese mismo día hay un enlace para compartir, que también abre en iPhone. Sirve para mostrar la app en los videos y reunir gente mientras corre la prueba de Google Play. En la web no funcionan contar otras apps ni el widget.
+
 **Se lanza gratis y sin anuncios.** Con pocos usuarios darían centavos, y traen formularios, consentimiento y licencias comerciales de datos.
 
 ## Google Play, paso a paso
@@ -31,7 +33,9 @@ Las cuentas personales de Google Play creadas después del 13 de noviembre de 20
 7. **Prueba cerrada.** Crear un Grupo de Google (`…@googlegroups.com`) con la lista de miembros oculta y ponerlo como lista de probadores. Cada persona: entra al grupo, abre el enlace de prueba, toca «Participar» e instala.
 8. **Producción.** Al cumplir los 14 días, «Solicitar acceso». Las respuestas salen de la tabla de comentarios (abajo).
 
-La APK sirve para pasarla de mano en mano. **Google Play pide el AAB.** Play vuelve a firmar la app, así que quien tenga la APK suelta puede tener que desinstalarla para pasar a la de la tienda: primero se guarda una copia desde Puentes.
+La APK sirve para pasarla de mano en mano. **Google Play pide el AAB.** Play vuelve a firmar la app, así que quien tenga la APK suelta puede tener que desinstalarla para pasar a la de la tienda: primero se guarda una copia desde Puentes. Por eso **a los probadores se les da solo el enlace de Play o la web, nunca la APK**. Si la APK ya se repartió mucho, al crear la app se puede escoger «proporcionar una copia de tu clave de firma» en lugar de la que genera Google, y así las dos quedan con la misma. [Firma de apps](https://support.google.com/googleplay/android-developer/answer/9842756?hl=es-419)
+
+**Repartir la APK por fuera.** Durante 2027 Android empieza a pedir que el desarrollador esté verificado, en todo el mundo. Hay una cuenta gratis de distribución limitada, para un máximo de 50 celulares. [Verificación](https://support.google.com/android-developer-console/answer/16561738?hl=es-419)
 
 ## Comunidad: «Los Fundadores»
 **La idea:** no se buscan favores, se buscan personas a las que ya les importa contar o descubrir música. Se les da un papel: son los primeros, deciden y su nombre queda.
@@ -81,12 +85,12 @@ Formato de 20 segundos: la pregunta, lo que casi todos creen, lo que casi nadie 
 | 8 | Nothing Compares 2 U | Sinéad O'Connor | La escribió Prince |
 | 9 | Killing Me Softly | Fugees o Roberta Flack | Lori Lieberman, 1972 |
 | 10 | Hallelujah | Jeff Buckley o Shrek | Leonard Cohen, 1984 |
-| 11 | Tainted Love | Soft Cell | Gloria Jones, años sesenta |
+| 11 | Tainted Love | Soft Cell | Gloria Jones, 1965 |
 | 12 | I Love Rock 'n' Roll | Joan Jett | Arrows, 1975 |
-| 13 | Lambada | Kaoma | Sale de «Llorando se fue», de Los Kjarkas, de Bolivia |
+| 13 | Lambada | Kaoma | Sale de «Llorando se fue», de Los Kjarkas, de Bolivia, grabada en 1981 |
 | 14 | Chan Chan | Buena Vista Social Club | La escribió Compay Segundo |
 
-Los datos del 1 al 10 y el 14 están en la base de la app (Wikidata). Los del 11 al 13 hay que confirmarlos antes de grabar. **Música en el video:** para promocionar una app, la canción original necesita permiso aunque la red la ofrezca. Lo seguro es hablar encima de la pantalla de la app o usar la biblioteca comercial de cada red.
+Los datos del 1 al 10 y el 14 están en la base de la app (Wikidata). Los del 11 al 13 se confirmaron en Wikipedia. En el 13 no muestres el año de la ficha: la base trae uno equivocado. **Música en el video:** para promocionar una app, la canción original necesita permiso aunque la red la ofrezca. Lo seguro es hablar encima de la pantalla de la app o usar la biblioteca comercial de cada red.
 
 ## Las catorce misiones de la prueba
 Un mensaje cada mañana. Ninguna pasa de tres minutos, y juntas recorren toda la app.
