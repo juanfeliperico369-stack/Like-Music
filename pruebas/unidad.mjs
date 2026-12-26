@@ -156,7 +156,7 @@ await prueba('búsqueda en MusicBrainz: una fila por canción, la más editada p
 });
 await prueba('estéticas: dibujos estables y distintos; la cambiante sigue al artista', () => {
   const vistos = new Set(); for (const e of Object.keys(ESTETICAS)) for (const k of ['a|uno', 'a|dos', 'b|tres', '?|<', '|']) { const x = caratula(k, e); assert.equal(x.replace(/c[a-z]\d+/g, ''), caratula(k, e).replace(/c[a-z]\d+/g, '')); assert.ok(!/NaN|undefined/.test(x), `${e} ${k}`); assert.ok(x.length < 9000, `${e} pesa ${x.length}`); vistos.add(x); assert.equal(coloresDe(k, e).length, 5); }
-  assert.equal(vistos.size, Object.keys(ESTETICAS).length * 5); S.ajustes.estetica = 'cambia'; assert.equal(esteticaDe('a|uno'), esteticaDe('a|dos')); assert.equal(new Set([...'abcdefghijklmnop'].map((x) => esteticaDe(`${x}|z`))).size, 4); S.ajustes.estetica = 'vineta'; assert.equal(esteticaDe('a|uno'), 'vineta');
+  assert.equal(vistos.size, Object.keys(ESTETICAS).length * 5); S.ajustes.estetica = 'cambia'; assert.equal(esteticaDe('a|uno'), esteticaDe('a|dos')); assert.equal(new Set([...Array(300).keys()].map((x) => esteticaDe(`a${x}|z`))).size, Object.keys(ESTETICAS).length); S.ajustes.estetica = 'vineta'; assert.equal(esteticaDe('a|uno'), 'vineta');
   assert.deepEqual(limpiarAjustes({ spotifyId: 'x', lb: { u: 'y' }, azar: true }), { azar: true });
 });
 await prueba('pulso: encuentra los golpes graves y no confunde los agudos', () => {
