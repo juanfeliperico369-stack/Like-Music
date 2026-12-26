@@ -111,7 +111,7 @@ Todo está ✅ en código y probado en navegador; 🔄 falta el celular, la tabl
 | Locutores para la radio | ✅ Conduce cuando hablan, baila cuando hay música | `elenco.js` |
 | Escenas: espacio, Voyager, nebulosa, la nada, nueva ola, calle, terror, seda, club | ✅ | `web/sombras/`, `elenco.js` |
 | El wallpaper del autor como cara de la app | ✅ Ícono, barra, bienvenida, Inicio y la estética Cosmos | `marca.js`, `docs/marca/` |
-| App de libros: Like Libros | ✅ 1.2.0, también para TV · ⏳ probar en celular y en TV |
+| App de libros: Like Book | ✅ 1.2.0, también para TV · ⏳ probar en celular y en TV |
 | Like Music en la TV, con control remoto | ✅ 3.1.0 · 🔄 falta una tele real |
 
 ## Pedidos del 26-dic-2026 → 2.7.0
@@ -257,4 +257,6 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 |---|---|---|
 | Que la web no necesite extensiones | ✅ 3.4.0 (falta oírlo en una conexión de casa) | `disquera.js`, `canales.json`, `toca.js`. Copiar las páginas ajenas no se puede: el navegador lo prohíbe y sus reglas también |
 | Más temas y formas para las carátulas | ✅ 3.4.0 | `temas.js`: catorce temas y diez formas. Tocar la carátula los abre |
-| Un locutor virtual con el DJ, en todo: archivos, otras apps y radio | ⏳ 3.5.0 | — |
+| Un locutor virtual con el DJ, en todo: archivos, otras apps y radio | ✅ 3.5.0 (falta oírlo en un aparato) | `locutor.js`: tres maneras de hablar, cada cuánto, y «Tu programa». En Spotify web la canción espera, porque no deja bajar su volumen |
+| La radio muda en la web | ✅ 3.5.0 | `tocarEmisora` en `reproductor.js` |
+| La app de libros se llama Like Book, definitivo | ✅ | Repositorio `Libros` |

@@ -1,4 +1,4 @@
-# Relevo · Like Music (26-dic-2026, versión 3.4.0)
+# Relevo · Like Music (26-dic-2026, versión 3.5.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -15,8 +15,8 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 - Registro corto con estados. Español de Colombia, para todo público.
 
 ## Estado
-- **3.4.0 (26-dic):** la web sin extensión. `disquera.js` busca la canción en el canal oficial de cada artista (18.589 en `canales.json`, sacados de Wikidata) con el reproductor oficial de YouTube; si un video no se deja poner adentro, busca otro. `toca.js`: mezclas de un toque. `temas.js`: catorce temas del reproductor (`marco`) y diez formas de carátula (`forma`). ⏳ Falta confirmar la reproducción en una conexión de casa: desde el servidor de trabajo YouTube niega muchos videos.
-- ⏳ **Lo que sigue (3.5.0), pedido por el autor el 26-dic:** un locutor virtual que guíe la escucha junto con el DJ, en el reproductor, en las otras apps y en la radio.
+- **3.5.0 (26-dic):** el **locutor** (`locutor.js`): una voz opcional que presenta lo que suena en archivos propios, en las páginas de adentro, en las otras apps (Android) y en la radio. Mira la letra y termina antes del primer verso. «Tu programa» escoge las canciones y dice por qué va cada una. **Corregido: la radio no sonaba en la web desde la 2.7.0**, porque un comentario se había tragado código; hay una prueba que lo impide. ⏳ Falta oírlo con una voz de verdad: aquí se probó con una simulada.
+- **3.4.0 (26-dic):** unida a `main`. La web sin extensión. `disquera.js` busca la canción en el canal oficial de cada artista (18.589 en `canales.json`, sacados de Wikidata) con el reproductor oficial de YouTube; si un video no se deja poner adentro, busca otro. `toca.js`: mezclas de un toque. `temas.js`: catorce temas del reproductor (`marco`) y diez formas de carátula (`forma`). ⏳ Falta confirmar la reproducción en una conexión de casa: desde el servidor de trabajo YouTube niega muchos videos.
 - **3.3.1 (26-dic):** un toque y suena: si la canción no está en una página, prueba sola con las demás, y si Spotify solo da el fragmento, se pasa a YouTube cuando existe. La extensión queda en Ajustes, como opción. Unida a `main`.
 - **3.3.0 (26-dic):** unida a `main` con la 3.3.1.
   - **Nuevo:** en la web, YouTube, Spotify, SoundCloud, Deezer y Apple suenan adentro y cuentan (`aqui.js`); extensión para las páginas completas (`extension/`); listas por género; mapa que se explora; escena Tinta; el Alma de la fiesta; logo nuevo; invitar con código.

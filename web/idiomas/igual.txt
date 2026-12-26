@@ -398,3 +398,5 @@ q1 {0} 4 0
 {0}z
 alma de la fiesta
 Infinite Tree
+radio|{0}|
+programa{0}
