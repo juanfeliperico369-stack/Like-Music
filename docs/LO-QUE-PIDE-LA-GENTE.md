@@ -43,13 +43,13 @@ Conteo propio de 10.501 reseñas públicas de la App Store (Colombia, México, E
 | Se cierra o va lenta | 15,2 | 🔄 fase 8 |
 | Rediseños confusos | 13,8 | ✅ una sola forma de leer; lo demás es opcional |
 | Anuncios (Wattpad: 39,5) | 10,8 | ✅ ninguno |
-| La voz que lee | 10,0 | 🔄 1.6.0: dos voces propias |
+| La voz que lee | 10,0 | ✅ 1.6.0: dos voces propias y una a tu medida |
 | Comprar y devolver | 9,0 | no vendemos libros |
 | Sin conexión | 8,7 | ✅ |
 | Traer mis libros | 7,6 | ✅ PDF, EPUB y texto |
-| Organizar | 7,0 | 🔄 1.6.0 |
+| Organizar | 7,0 | ✅ 1.6.0: orden, filtros y repisas |
 | Obliga a crear una cuenta | 6,9 | ✅ no hay cuenta |
-| Pierde subrayados y notas (Apple Books: 20,2) | 4,8 | 🔄 quedan en el equipo; sacarlas a un archivo entra en la 1.6.0 |
+| Pierde subrayados y notas (Apple Books: 20,2) | 4,8 | ✅ van en la copia y salen en un archivo de texto |
 | Pierde la página | 4,0 | ✅ |
 
 **Lo que les gusta:** ordenar su biblioteca (10,6), las recomendaciones (9,4), sus estadísticas (8,9), que les lean (8,0), el diseño (6,3) y poder traer sus archivos (5,1).
