@@ -9,13 +9,14 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 ## Reglas del autor
 - Tres propósitos: cada versión profesional y completa; diseño original (inspirarse, no copiar; ningún material ajeno entra); atractiva, intuitiva y profunda.
 - Verificar por sintaxis y conexión de archivos. Pruebas largas solo cuando él las pida o en la auditoría final. No se audita a las otras IA.
+- **Unir a `main` (26-dic):** el autor dijo «sí, siempre» para esta app. Una versión terminada y con las pruebas en verde se une por PR sin volver a preguntar; así la web pública queda al día. Nunca directo a `main` ni con `--force`.
 - **Minimalismo de las acciones (26-dic):** la gente busca lo más rápido y no quiere añadir nada. Un toque, buenos valores de fábrica y lo opcional en Ajustes.
 - Poco chat, casi nada de capturas. Avisarle si algo pide más esfuerzo u otro modelo.
 - Registro corto con estados. Español de Colombia, para todo público.
 
 ## Estado
-- **3.3.1 (26-dic):** un toque y suena: si la canción no está en una página, prueba sola con las demás, y si Spotify solo da el fragmento, se pasa a YouTube cuando existe. La extensión queda en Ajustes, como opción. Misma rama, **sin PR**.
-- **3.3.0 (26-dic):** en la rama `claude/epic-darwin-sdneeh`, **sin PR**. `main` y la web pública siguen en la 3.0.0. Unirla pide permiso nuevo.
+- **3.3.1 (26-dic):** un toque y suena: si la canción no está en una página, prueba sola con las demás, y si Spotify solo da el fragmento, se pasa a YouTube cuando existe. La extensión queda en Ajustes, como opción. Unida a `main`.
+- **3.3.0 (26-dic):** unida a `main` con la 3.3.1.
   - **Nuevo:** en la web, YouTube, Spotify, SoundCloud, Deezer y Apple suenan adentro y cuentan (`aqui.js`); extensión para las páginas completas (`extension/`); listas por género; mapa que se explora; escena Tinta; el Alma de la fiesta; logo nuevo; invitar con código.
   - **Comprobado:** 78 pruebas; nueve idiomas sin faltantes; Spotify y SoundCloud reales dentro de la app; la extensión real en Chromium con una página de música simulada: contó, pausó, siguió, saltó y guardó al cerrar la pestaña.
   - **Sin probar:** la extensión en las ocho páginas con una cuenta real; Spotify con sesión abierta adentro (sin ella solo da 30 segundos y no cuenta); Deezer con sonido; celular, tablet, tele y carro reales.
