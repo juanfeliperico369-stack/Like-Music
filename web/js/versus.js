@@ -1,5 +1,6 @@
 // Cara a cara: dos versiones de una canción que se cambian en el mismo punto, sin parar. Compara al mismo volumen.
-import { PASO, medir, decodificar } from './pulso.js';
+import { decodificar } from './pulso.js';
+import { PASO, medirAparte } from './medida.js';
 
 /** Curva de fuerza a 100 ms, centrada y normalizada, para comparar dos grabaciones. */
 function curva(p, junta) { const n = Math.floor(p.n / junta); const x = new Float32Array(n); let m = 0; for (let i = 0; i < n; i++) { let s = 0; for (let j = 0; j < junta; j++) s += p.g[i * junta + j] + p.a[i * junta + j] * 0.6; x[i] = s; m += s; } m /= n || 1; let v = 0; for (let i = 0; i < n; i++) { x[i] -= m; v += x[i] * x[i]; } v = Math.sqrt(v / (n || 1)) || 1; for (let i = 0; i < n; i++) x[i] /= v; return x; }
@@ -22,9 +23,7 @@ export function cerrarDuelo() { if (!duelo) return; callar(); duelo.c.close(); d
 export async function abrirDuelo(k, pistas, alCambio) {
   cerrarDuelo(); const Ctx = window.AudioContext || window.webkitAudioContext; const yo = duelo = { k, ids: pistas.map((p) => p.id), c: new Ctx(), lados: [], cual: 0, suena: false, pos: 0, mapa: { r: 1, d: 0, seguro: false }, listo: false, alCambio };
   for (const p of pistas) {
-    const b = await decodificar(p, HZ_CARA); if (duelo !== yo) return null; let s = 0; let n = 0; const m = new Float32Array(b.length);
-    for (let j = 0; j < b.numberOfChannels; j++) { const x = b.getChannelData(j); for (let i = 0; i < x.length; i++) m[i] += x[i] / b.numberOfChannels; }
-    for (let i = 0; i < m.length; i += 3) { s += m[i] * m[i]; n++; } yo.lados.push({ p, b, rms: Math.sqrt(s / n) || 1e-4, pulso: medir(m, b.sampleRate) });
+    const b = await decodificar(p, HZ_CARA); if (duelo !== yo) return null; const x = await medirAparte('cara', b); if (duelo !== yo) return null; yo.lados.push({ p, b, ...x });
   }
   const bajo = Math.min(...yo.lados.map((l) => l.rms)); for (const l of yo.lados) l.vol = bajo / l.rms;
   yo.mapa = alinear(yo.lados[0].pulso, yo.lados[1].pulso); for (const l of yo.lados) l.pulso = null; yo.listo = true; return yo;

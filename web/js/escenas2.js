@@ -1,7 +1,8 @@
 // Siete escenas más, hechas de cosas que existen: un disco, agua, agujas, cinta, cuerdas, una ladera de noche y la aurora.
 import { HACER, ESCENAS, TAU, semilla } from './escenas.js';
 import { letraGrande, letraTexto } from './arte.js';
-import { PASO, golpeador } from './pulso.js';
+import { golpeador } from './pulso.js';
+import { PASO } from './medida.js';
 import { reloj } from './base.js';
 
 Object.assign(ESCENAS, {

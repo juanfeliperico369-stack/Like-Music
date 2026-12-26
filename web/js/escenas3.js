@@ -25,11 +25,16 @@ const ADENTRO = {
   seda: { n: 'Seda', d: 'Una tela tibia que se pliega con el bajo y brilla con la voz. Para lo lento y lo cercano.', de: 'Lo poco conocido: la seda brilla porque su hilo es triangular y parte la luz como un prisma.' },
   pasillo: { n: 'Pasillo', d: 'Un corredor con la luz mala. Cuando la canción toma aire, alguien se acerca.', de: 'Lo poco conocido: en el cine de miedo el susto lo hace el silencio de antes, no el ruido.' },
   orbita: { n: 'Órbita', d: 'La Tierra de noche desde una estación. El bajo levanta la aurora y los golpes encienden tormentas. Amanece cuando termina la canción.', de: 'Lo poco conocido: desde la estación espacial se ven unos dieciséis amaneceres cada día.' },
+  aurora: { n: 'Aurora', d: 'Cortinas de luz sobre un lago helado. El bajo las ondula, los agudos las vuelven hilos y cada golpe les enciende el borde. Toca el cielo para moverlas.', de: 'Lo poco conocido: el verde y el rojo salen del mismo oxígeno. A cien kilómetros brilla verde; más arriba, donde casi no hay aire, le alcanza el tiempo para brillar rojo.' },
+  medusas: { n: 'Medusas', d: 'Bajo el agua, entre medusas que nadan en el compás. La canción te lleva de la luz de la superficie hasta lo hondo, donde solo alumbran ellas. Toca una para encenderla.', de: 'Lo poco conocido: hay medusas desde antes que los árboles y los dinosaurios. No tienen cerebro ni corazón: todo el cuerpo late.' },
+  paramo: { n: 'Páramo', d: 'Caminas entre frailejones al amanecer. La energía de la canción levanta la niebla y los golpes abren las flores. Toca la neblina para apartarla.', de: 'Lo poco conocido: un frailejón crece cerca de un centímetro al año, así que uno de tu tamaño tiene más de cien. Sus hojas atrapan el agua de la niebla, y de los páramos sale buena parte del agua que toma Colombia.' },
 };
 Object.assign(ESCENAS, ADENTRO);
 export const CON_LENTE = Object.keys(ADENTRO);
 const aLuz = (s) => [1, 3, 5].map((i) => (parseInt(s.slice(i, i + 2), 16) / 255) ** 1.6);
 
+/** Mientras la tarjeta arma el lugar: los colores de la canción, respirando. */
+function amanece(c, w, h, m, ahora, g) { c.fillStyle = m[0]; c.fillRect(0, 0, w, h); const r = Math.max(w, h) * (0.42 + 0.05 * Math.sin(ahora / 700) + g * 0.12); const l = c.createRadialGradient(w / 2, h * 0.5, 0, w / 2, h * 0.5, r); l.addColorStop(0, `${m[3]}99`); l.addColorStop(0.5, `${m[2]}55`); l.addColorStop(1, `${m[0]}00`); c.fillStyle = l; c.fillRect(0, 0, w, h); }
 /** Lo que comparten todas: el tiempo que corre con la música, los golpes que se apagan y los últimos toques. */
 export function hacerAdentro(n, o, propio = {}) {
   const az = semilla(o.k + n); const lente = crearLente(n); const golpe = golpeador(); const compas = compasero(); const fino = detallista(); const N = az(); let F = 0; let H = Math.floor(az() * 900); let L = 0.35; let Fa = null; const C = o.m.map(aLuz); const toques = []; let antes = 0; let T = N * 60; let g = 0; let a = 0; let b = 0; const I = [0, 0];
@@ -43,7 +48,8 @@ export function hacerAdentro(n, o, propio = {}) {
       g += (t.g - g) * Math.min(1, dt * (t.g > g ? 26 : 6)); a += (t.a - a) * Math.min(1, dt * 16); L += (t.g * 0.7 + t.a * 0.3 - L) * Math.min(1, dt * 0.35); const mo = momentoEn(t.pulso?.momentos, t.ms); if (!t.quieto) T += dt * (t.suena ? 1 : 0.35); if (t.quieto) { g = 0.55; a = 0.4; b = 0.35; } I[0] += ((t.ix || 0) - I[0]) * Math.min(1, dt * 7); I[1] += ((t.iy || 0) - I[1]) * Math.min(1, dt * 7);
       const P = new Float32Array(16); toques.forEach((x, i) => P.set([x.x, x.y, (t.ahora - x.t) / 1000, 1], i * 4)); const z = fino(t, dt); const extra = propio.cada?.({ w, h, dt, pega, t, g, b, F, T, z, mo }) || {}; const largo_ = t.dur || (t.pulso ? t.pulso.n * 50 : 0);
       const v = { T: T % 3600, G: g, A: a, B: b, Q: largo_ ? Math.min(1, t.ms / largo_) : 0.5 - 0.5 * Math.cos(T / 76), Z: [z.m, z.caja, z.plato, z.hue], J: z.hay, S: intensas() && !t.liso ? 1 : 0, N, V: extra.V || 0, D: extra.D ?? mo.parte, F, H: ((H % 4096) + 4096) % 4096, K: t.liso ? mo.K * 0.4 : mo.K, E: t.liso ? mo.E * 0.35 : mo.E, L: t.suena ? L : 0.5, M: extra.M || 0, W: w / h, I, P, C0: C[0], C1: C[1], C2: C[2], C3: C[3], C4: C[4] };
-      if (!lente.pintar(c, w, h, t.ahora, v, extra.dibujos, t.nitido || (t.quieto && c.canvas.width >= 1000))) { c.fillStyle = o.m[0]; c.fillRect(0, 0, w, h); if (!propio.aviso) { propio.aviso = true; o.sinLente?.(); } }
+      const salio = lente.pintar(c, w, h, t.ahora, v, extra.dibujos, t.nitido || (t.quieto && c.canvas.width >= 1000)); if (salio === 'espera') return amanece(c, w, h, o.m, t.ahora, g);
+      if (!salio) { c.fillStyle = o.m[0]; c.fillRect(0, 0, w, h); if (!propio.aviso) { propio.aviso = true; o.sinLente?.(); } }
     },
   };
 }
@@ -93,8 +99,8 @@ function hacerLluvia(o) {
     cada(x) { seca += x.dt; if (hubo && seca > 0.35) { seca = 0; m.fillStyle = 'rgba(0,0,0,.022)'; m.fillRect(0, 0, 96, 192); X2.v++; } return { V: luz(x), dibujos: { X1, X2 } }; },
   });
 }
-for (const id of ['voyager', 'nebulosa', 'umbral', 'nada', 'seda']) HACER[id] = (o) => hacerAdentro(id, o);
+for (const id of ['aurora', 'medusas', 'voyager', 'nebulosa', 'umbral', 'nada', 'seda']) HACER[id] = (o) => hacerAdentro(id, o);
 /** El color líquido puede encenderse con el golpe; solo con «Luces intensas» y nunca más de dos veces por segundo. */
 HACER.aceite = (o) => { const luz = destello(500, 0.4); return hacerAdentro('aceite', o, { cada: (x) => ({ V: luz(x) }) }); };
 HACER.pasillo = (o) => { let v = 0; return hacerAdentro('pasillo', o, { cada: ({ dt, mo }) => { v += (mo.K - v) * Math.min(1, dt * 1.4); return { V: v }; } }); };
-Object.assign(HACER, { tunel: hacerTunel, ciudad: hacerCiudad, vitral: hacerVitral, concierto: hacerConcierto, lluvia: hacerLluvia, fogata: hacerFogata, mar: hacerMar, carretera: hacerCarretera, bosque: hacerBosque, orbita: hacerOrbita, vuelo: (o) => hacerCarretera(o, 'vuelo') });
+Object.assign(HACER, { tunel: hacerTunel, ciudad: hacerCiudad, vitral: hacerVitral, concierto: hacerConcierto, lluvia: hacerLluvia, fogata: hacerFogata, mar: hacerMar, carretera: hacerCarretera, bosque: hacerBosque, orbita: hacerOrbita, vuelo: (o) => hacerCarretera(o, 'vuelo'), paramo: (o) => hacerCarretera(o, 'paramo') });

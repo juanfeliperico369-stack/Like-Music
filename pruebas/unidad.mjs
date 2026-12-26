@@ -4,11 +4,12 @@ import { analizar, describir, afinar, pareceMusica } from '../web/js/identidad.j
 import { alinear } from '../web/js/versus.js';
 import { componer } from '../web/js/ejemplo.js';
 import { ACTOS, actoDe, claveDe } from '../web/js/actos.js';
-import { compasero, medir, momentosGrandes, nivelEn } from '../web/js/pulso.js';
+import { compasero, momentosGrandes, nivelEn } from '../web/js/pulso.js';
+import { estudioDe, medir, vozEn } from '../web/js/medida.js';
 import { momentoEn } from '../web/js/escenas3.js';
 import { medirToques } from '../web/js/atiempo.js';
 import { crearReloj } from '../web/js/reproductor.js';
-import { ANIMOS, armarSesion, cruceEn, estudioDe, planFusion } from '../web/js/fusion.js';
+import { ANIMOS, armarSesion, cruceEn, planFusion } from '../web/js/fusion.js';
 import { cuadrosDe } from '../web/js/cuadros.js';
 import { cifrar, codigoBonito, codigoNuevo, descifrar, leerCodigo, lectorM, llavesDe, mqttPublicar } from '../web/js/canal.js';
 import { desfaseReloj, mezclaGrupo, nuevaJam, posCasa, recibirEn, recuerdoDe, repartirVoces, sonarEn, vistaJam } from '../web/js/jam.js';
@@ -51,7 +52,7 @@ import { entender, sinSobras, DICHOS } from '../web/js/voz.js';
 import { llave } from '../web/js/identidad.js';
 import { accesoAlDia, ACCESO_BASE } from '../web/js/acceso.js';
 import { toqueDe } from '../web/js/tacto.js';
-import { correrLetra, horarioDe, llenado, vozEn } from '../web/js/boca.js';
+import { correrLetra, horarioDe, llenado } from '../web/js/boca.js';
 import { leerLrc } from '../web/js/letra.js';
 import { calmar, leerDicho, leerServidor, enOrden } from '../web/js/antena.js';
 import { casan, encaje, rejillaDe, nombreTono, tonoMusical } from '../web/js/golpe.js';
@@ -332,7 +333,7 @@ await prueba('listas largas: solo las filas que se ven, sin huecos ni filas de m
 });
 await prueba('escenas por dentro: la mirada parte de como tengas el celular y la nitidez cede antes que la fluidez', () => {
   const m = crearMirada(); m.mover(50, 10); assert.ok(Math.abs(m.v.x) < 1e-9 && Math.abs(m.v.y) < 1e-9); m.mover(50, 23); assert.ok(m.v.x > 0.4 && m.v.x < 0.55); m.mover(50, 90); assert.ok(Math.abs(m.v.x) <= 1); m.mover(null, null);
-  let q = 1; for (let i = 0; i < 30; i++) q = nitidez(q, 40); assert.equal(q, 0.28); for (let i = 0; i < 60; i++) q = nitidez(q, 16.7); assert.equal(q, 1); assert.equal(nitidez(0.6, 22), 0.6);
+  let q = 1; for (let i = 0; i < 30; i++) q = nitidez(q, 40); assert.equal(q, 0.2); for (let i = 0; i < 90; i++) q = nitidez(q, 16.7); assert.equal(q, 1); assert.equal(nitidez(0.6, 22), 0.6);
   for (const id of CON_LENTE.filter((x) => x !== 'viaje')) assert.ok(HACER[id] && ESCENAS[id].d && readFileSync(new URL(`../web/sombras/${id}.glsl`, import.meta.url), 'utf8').includes('gl_FragColor'), id);
 });
 await prueba('identidad: la película entre paréntesis no se vuelve título', () => {

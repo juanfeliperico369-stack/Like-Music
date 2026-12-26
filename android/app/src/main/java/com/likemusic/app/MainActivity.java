@@ -65,7 +65,7 @@ public final class MainActivity extends Activity {
 
     /** Solo la página propia conoce esta clave: un marco ajeno (YouTube) no puede usar el puente. */
     private final String clave = UUID.randomUUID().toString();
-    private WebView web;
+    private WebView web; private static long caida = -60000;
     private FrameLayout marco;
     private boolean lista, tele;
     /** Dentro de una escena: sin barras del sistema y con la pantalla encendida. */
@@ -207,6 +207,10 @@ public final class MainActivity extends Activity {
             if (b == null) return nada();
             ByteArrayOutputStream o = new ByteArrayOutputStream(); b.compress(Bitmap.CompressFormat.JPEG, 85, o);
             return imagen(o.toByteArray(), "image/jpeg", "max-age=86400");
+        }
+        /** Android a veces cierra la página para recuperar memoria: se vuelve a abrir sola y la música, que va aparte, no se corta. */
+        @android.annotation.TargetApi(26) @Override public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+            if (v != web) return true; lista = false; long ya = android.os.SystemClock.elapsedRealtime(); boolean seguida = ya - caida < 12000; caida = ya; if (seguida) finish(); else recreate(); return true;
         }
         @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
             if (HOST.equals(r.getUrl().getHost()) || !r.isForMainFrame()) return false;

@@ -67,12 +67,20 @@ export function todasLasObras() {
 }
 export const obraDe = (e) => {
   const k = seguirUnion(analizar(e).obra, S.ajustes.uniones);
-  if (k[0] !== '?' || todasLasObras().has(k)) return k;
-  for (const o of todasLasObras().keys()) if (o.endsWith(k.slice(1))) return o;
-  return k;
+  if (k[0] !== '?') return k; const obras = todasLasObras(); if (obras.has(k)) return k;
+  if (!memoTodo.colas) { memoTodo.colas = new Map(); for (const o of obras.keys()) { const c = o.slice(o.indexOf('|')); if (!memoTodo.colas.has(c)) memoTodo.colas.set(c, o); } }
+  return memoTodo.colas.get(k.slice(1)) || k;
 };
-const comoEscucha = (p) => ({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' });
-export const pistasDe = (k) => S.pistas.filter((p) => obraDe(comoEscucha(p)) === k);
+/** Cada archivo guarda su ficha: preguntar por él mil veces no lo analiza mil veces. */
+const fichas_ = new WeakMap();
+const comoEscucha = (p) => { let e = fichas_.get(p); if (!e || e.ti !== p.ti || e.ar !== p.ar || e.al !== p.al) fichas_.set(p, e = { ti: p.ti, ar: p.ar, al: p.al, f: 'local' }); return e; };
+/** Los archivos de cada canción, en un índice que se arma una vez. Antes cada pregunta recorría la biblioteca entera: con miles de canciones la app se congelaba. */
+let porCancion = {};
+function losArchivos() {
+  if (porCancion.p !== S.pistas || porCancion.v !== version || porCancion.n !== S.escuchas.length) { const m = new Map(); for (const p of S.pistas) { const k = obraDe(comoEscucha(p)); const l = m.get(k); if (l) l.push(p); else m.set(k, [p]); } porCancion = { p: S.pistas, v: version, n: S.escuchas.length, m }; }
+  return porCancion.m;
+}
+export const pistasDe = (k) => losArchivos().get(k)?.slice() || [];
 export const obraDePista = (p) => obraDe(comoEscucha(p));
 
 /** La misma escucha contada por dos caminos. ListenBrainz a veces anota la hora en que terminó, no en la que empezó. */

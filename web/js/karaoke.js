@@ -25,7 +25,7 @@ export const distancia = (a, b) => { const d = ((((a - b) % 12) + 18) % 12) - 6;
 async function melodiaDe(p) {
   const b = await decodificar(p, 11025); const L = b.getChannelData(0); const R_ = b.numberOfChannels > 1 ? b.getChannelData(1) : L; const hz = b.sampleRate; const x = new Float32Array(L.length); let y = 0; let antes = 0; const k = Math.exp((-2 * Math.PI * 160) / hz);
   for (let i = 0; i < x.length; i++) { const m = (L[i] + R_[i]) / 2; const s = Math.abs(L[i] - R_[i]) / 2; const v = Math.sign(m) * Math.max(0, Math.abs(m) - s * 0.6); y = k * (y + v - antes); antes = v; x[i] = y; }
-  const paso = (hz * SALTO_K) / 1000; const n = Math.floor((x.length - 900) / paso); const r = new Float32Array(Math.max(0, n)); for (let i = 0; i < n; i++) { r[i] = tonoEn(x, Math.floor(i * paso), hz, { limite: 0.22 }); if (i % 400 === 399) await new Promise((ok) => setTimeout(ok)); }
+  const paso = (hz * SALTO_K) / 1000; const n = Math.floor((x.length - 900) / paso); const r = new Float32Array(Math.max(0, n)); let va = performance.now(); for (let i = 0; i < n; i++) { r[i] = tonoEn(x, Math.floor(i * paso), hz, { limite: 0.22 }); if (i % 20 === 19 && performance.now() - va > 9) { await new Promise((ok) => setTimeout(ok)); va = performance.now(); } }
   for (let i = 1; i < n - 1; i++) if (r[i] && !r[i - 1] && !r[i + 1]) r[i] = 0; return r;
 }
 const melodias = new Map();

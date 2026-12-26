@@ -1,7 +1,8 @@
 // Los juegos: la canción que suena es el nivel. En «Salto» cada obstáculo pide saltar justo en un golpe; en «Rueda» una bola baja por una pista que se dobla con la melodía. Diseño propio.
 import { $, ES_TV, esc, num, sinMover } from './base.js';
 import { S, guardarAjustes } from './estado.js';
-import { PASO, pulsoDe, vivoAhora } from './pulso.js';
+import { pulsoDe, vivoAhora } from './pulso.js';
+import { PASO } from './medida.js';
 import { conMomentos } from './viaje.js';
 import { mineralDe, letraGrande } from './arte.js';
 import { medidorDe } from './elenco.js';

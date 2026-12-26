@@ -31,11 +31,15 @@ export const FAMILIAS = {
 };
 export const familiaDe = (tipo) => (TIPOS[tipo] || TIPOS.original).familia;
 
-export const limpiar = (s) => String(s ?? '').normalize('NFC')
+/** Letras sencillas y sin comillas raras: la mayoría de los nombres. Se ahorra el camino largo. */
+const SENCILLO = /^[\x20-\x5f\x61-\x7e]*$/;
+export const limpiar = (s) => (typeof s === 'string' && SENCILLO.test(s) ? (s.includes('  ') ? s.replace(/ +/g, ' ') : s).trim() : aFondo(s));
+const aFondo = (s) => String(s ?? '').normalize('NFC')
   .replace(/[\u2018\u2019\u00b4`]/g, "'").replace(/[\u201c\u201d]/g, '"')
   .replace(/[\u2010-\u2015]/g, '-').replace(/[\u200b-\u200f\ufeff]/g, '').replace(/\s+/g, ' ').trim();
 
 export const llave = (s) => {
+  if (typeof s === 'string' && SENCILLO.test(s)) return s.toLowerCase().replace(/&/g, ' and ').replace(/['.]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() || limpiar(s).toLowerCase();
   const k = limpiar(s).normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
     .replace(/&/g, ' and ').replace(/['.]/g, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   return k || limpiar(s).toLowerCase();

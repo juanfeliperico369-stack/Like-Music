@@ -6,7 +6,8 @@ import { analizar } from './identidad.js';
 import { leerEtiquetas } from './etiquetas.js';
 import { audioDe } from './reproductor.js';
 import { decodificar } from './pulso.js';
-import { correrLetra, horarioDe, vozEn } from './boca.js';
+import { correrLetra, horarioDe } from './boca.js';
+import { medirAparte } from './medida.js';
 import { retardoWeb } from './sonido.js';
 import { enFoco, mandoExterno, posFoco } from './puentes.js';
 import { letraEnLinea } from './reconocer.js';
@@ -78,7 +79,7 @@ export const vozDeFoco = () => DL.voz.get(pistaLetra()?.id) || null;
 /** Oye el archivo una vez, busca dónde entra la voz y corre la letra si venía de otra edición. */
 async function cuadrarSola() {
   const f = enFoco(); if (f?.tipo !== 'local' || !DL.auto || DL.pide === f.p.id) return; const l = letraVigente(); if (!l.lineas) return; DL.pide = f.p.id; const { id } = f.p; if (DL.voz.has(id)) return;
-  try { const b = await decodificar(f.p, 11025); const L = b.getChannelData(0); const v = vozEn(L, b.numberOfChannels > 1 ? b.getChannelData(1) : L, b.sampleRate); if (DL.voz.size > 2) DL.voz.clear(); DL.voz.set(id, v); if (DL.auto[id] === undefined) { const d = correrLetra(l.lineas, v); DL.auto[id] = d || 0; db.guardar('varios', DL.auto, 'desfases').catch(() => {}); if (d) refrescarCuadre(); } } catch { /* sin archivo a mano, queda como venía */ }
+  try { const v = await medirAparte('voz', await decodificar(f.p, 11025)); if (DL.voz.size > 2) DL.voz.clear(); DL.voz.set(id, v); if (DL.auto[id] === undefined) { const d = correrLetra(l.lineas, v); DL.auto[id] = d || 0; db.guardar('varios', DL.auto, 'desfases').catch(() => {}); if (d) refrescarCuadre(); } } catch { /* sin archivo a mano, queda como venía */ }
 }
 const textoD = () => { const d = desfaseLetra() / 1000; return !d ? 'A tiempo' : `${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(1).replace('.', ',')} s`; };
 /** Los botones para cuadrar la letra; sirven en la letra y en el karaoke. */

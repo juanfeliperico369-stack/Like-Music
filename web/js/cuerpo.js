@@ -105,12 +105,17 @@ const ROPA = {
 };
 function enCabeza(c, h, f) { c.save(); c.translate(...h.cabeza); c.rotate(h.inc * 0.8); f(); c.restore(); }
 export const HAY_ROPA = Object.keys(ROPA);
-let banco_ = null;
+let banco_ = null; const chicos_ = [];
+/** El resplandor del neón: la misma figura achicada y vuelta a estirar. Una sombra borrosa de verdad, cuadro a cuadro, tranca el celular. */
+function aura(c, de, x, y, l, luz) {
+  c.save(); c.globalCompositeOperation = 'lighter'; const a0 = c.globalAlpha; let fuente = de;
+  [192, 64, 28].forEach((z, i) => { const k = chicos_[i] ||= document.createElement('canvas'); if (k.width !== z) k.width = k.height = z; const g = k.getContext('2d'); g.globalCompositeOperation = 'copy'; g.imageSmoothingQuality = 'medium'; g.drawImage(fuente, 0, 0, z, z); fuente = k; if (!i) return; c.globalAlpha = a0 * Math.min(1, (0.5 + luz * 0.6) * (i === 1 ? 0.9 : 0.75)); c.drawImage(k, x, y, l, l); if (i === 1 && luz > 0.7) c.drawImage(k, x, y, l, l); }); c.restore();
+}
 /** Pinta una figura. x: centro; y: el suelo; alto en píxeles. estilo 'neon' (contorno con luz) o 'lleno' (silueta de un color). */
 export function pintarCuerpo(c, pose, { x, y, alto, linea = '#FF2B45', claro = '#F6EBD6', fondo = '#0A1330', estilo = 'neon', ropa = [], luz = 0.6, ancho = 1, espejo = false, cara = true }) {
   const h = huesos(pose); const w = 0.0135 * ancho; const K = { linea, claro, fondo, w, px: alto };
   if (estilo === 'lleno') { c.save(); c.translate(x, y); c.scale(espejo ? -alto : alto, alto); c.strokeStyle = c.fillStyle = linea; cuerpoEn(c, h, 1.05); if (cara) mascaras(c, h, { m: pose.m, o: pose.o, linea: claro, fondo: linea, w: w * 0.7 }); else { c.beginPath(); c.arc(...h.cabeza, 0.075, 0, 7); c.fill(); } for (const r of ropa) ROPA[r]?.(c, h, K); c.restore(); return h; }
   const S = min(900, Math.ceil(alto * 1.7)); banco_ ||= document.createElement('canvas'); if (banco_.width !== S) banco_.width = banco_.height = S; const g = banco_.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, S, S); const e = S / 1.7; g.setTransform(espejo ? -e : e, 0, 0, e, S / 2, S * 0.86);
   g.strokeStyle = g.fillStyle = linea; cuerpoEn(g, h, 1); g.globalCompositeOperation = 'destination-out'; cuerpoEn(g, h, 1, w * 2); g.globalCompositeOperation = 'source-over'; mascaras(g, h, { m: pose.m, o: pose.o, linea, claro, fondo, w }); for (const r of ropa) { g.save(); ROPA[r]?.(g, h, K); g.restore(); }
-  const l = alto * 1.7; c.save(); if (luz > 0) { c.shadowColor = linea; c.shadowBlur = alto * 0.05 * (0.4 + luz) * (c.getTransform().a || 1); } c.drawImage(banco_, x - l / 2, y - l * 0.86, l, l); c.restore(); return h;
+  const l = alto * 1.7; if (luz > 0) aura(c, banco_, x - l / 2, y - l * 0.86, l, luz); c.drawImage(banco_, x - l / 2, y - l * 0.86, l, l); return h;
 }

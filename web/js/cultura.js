@@ -4,13 +4,16 @@ import { analizar, llave } from './identidad.js';
 import { SABER } from './saber.js';
 
 /** Abre la base compacta que arma tools/base.mjs. Cada canción: título, artistas, año, autores, país, género, idioma, fama, código de Wikidata y raíces. */
-export function abrirBase(b) {
+export function abrirBase(b) { const g = pasosBase(b); let r = g.next(); while (!r.done) r = g.next(); return r.value; }
+/** Lo mismo, de a poquitos: quien la abre decide cuándo sigue. */
+export function* pasosBase(b) {
   if (b?.formato !== 1 || !Array.isArray(b.canciones) || !Array.isArray(b.artistas)) return null;
   const arts = b.artistas.map(([n, p, h, a, l, r]) => ({ n, pais: lugarEn(b.paises[p]), persona: !!h, anio: a, lugar: lugarEn(l), real: r, k: llave(n).replace(/^the /, '') }));
   const canciones = b.canciones.map(([t, a, y, au, p, g, i, f, q, r, v]) => ({ t, ar: a.map((x) => arts[x]), anio: y, autores: au.map((x) => b.autores[x]), genero: b.generos[g] || '', idioma: b.idiomas[i] || '', fama: f, q, video: v || '', raices: (r || []).map(([c, n]) => ({ usa: c === 1, n })), kt: llave(t) }));
   const porObra = new Map(); const porTitulo = new Map(); const hijas = new Map(); const porArtista = new Map();
+  yield; let van = 0;
   for (const s of canciones) {
-    const l = porTitulo.get(s.kt); if (l) l.push(s); else porTitulo.set(s.kt, [s]);
+    if (++van % 60 === 0) yield; const l = porTitulo.get(s.kt); if (l) l.push(s); else porTitulo.set(s.kt, [s]);
     for (const a of s.ar) { const k = analizar({ ti: s.t, ar: a.n }).obra; if (!porObra.has(k)) porObra.set(k, s); const m = porArtista.get(a.k); if (m) m.push(s); else porArtista.set(a.k, [s]); }
     for (const r of s.raices) { const k = llave(r.n); const m = hijas.get(k); if (m) m.push(s); else hijas.set(k, [s]); }
   }
