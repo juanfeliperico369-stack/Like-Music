@@ -67,6 +67,30 @@ Los 10 idiomas y el documento de historia del mismo mensaje son de HILVANA (`Tri
 | Karaoke en cada canción | ✅ entradas con cuenta atrás, tono y afinación; quitar la voz solo con archivos propios | `karaoke.js`, `letra.js` |
 | Red social completa | ⏳ pide servidor, moderación y presupuesto · ✅ comparar gustos con un código | `amigos.js` |
 
+## Pedidos del 26-dic-2026 → 3.0.0
+Todo está ✅ en código y probado en navegador; 🔄 falta el celular, la tablet y el carro reales. El detalle: `docs/EXPERIENCIAS.md` y `docs/JAM.md`.
+| Pedido | Estado | Dónde quedó |
+|---|---|---|
+| Amigos y un Jam | ✅ | `jam.js`, `canal.js`, `juntos.js` |
+| DJ que funde las canciones solo | ✅ con archivos propios · ⏹ con otras apps y en iPhone web no se puede | `fusion.js`, `corrido.js` |
+| «¿Dónde quedaron los diseños?» | ✅ Siguen en Ajustes → Estética, y ahora también en Inicio | `vistas.js` |
+| Letra y luces en el momento exacto | ✅ Tambor para medir el retraso de los audífonos | `atiempo.js` |
+| Cine en la pantalla del carro | ✅ con Android propio o enviando la pantalla · ⏹ dentro de Android Auto y CarPlay no lo permiten | `carro.js`, `MainActivity.java` |
+| Minijuegos con la canción que suena | ✅ Salto y Rueda | `juegos.js` |
+| Mr Music en una bolita flotante | ✅ Se arrastra, se esconde y responde sin internet | `bola.js` |
+| Más estéticas | ✅ Cosmos, Onda y Gala: van siete | `esteticas.js` |
+| Psicodelia y luces intermitentes, con cuidado | ✅ Apagadas de entrada, con aviso y tope de tres por segundo | `acceso.js`, `aceite.glsl` |
+| La animación volvía al inicio al cambiar de canción | ✅ corregido | `app.js`, `cine.js` |
+| Que en el PC sea igual o mejor, con luces de fondo | ✅ | `ambiente.js` |
+| Aprender la canción y crear la experiencia | ✅ Doce vibras, «Otra toma» | `director.js` |
+| Baile, actuación, orquesta e instrumentos | ✅ | `cuerpo.js`, `elenco.js` |
+| Neurociencia, calma, concentración, sinestesia | ✅ sin prometer curas | `calma.js` |
+| Mejorar nuestro Shazam y la base | ✅ Responde en unos 7 s y aguanta cambios de velocidad de hasta 4 %. Base: de 3.778 a 7.706 canciones · ⏹ cualquier canción del mundo pide un servicio pago | `oido.js`, `tools/base.mjs` |
+| Locutores para la radio | ✅ Conduce cuando hablan, baila cuando hay música | `elenco.js` |
+| Escenas: espacio, Voyager, nebulosa, la nada, nueva ola, calle, terror, seda, club | ✅ | `web/sombras/`, `elenco.js` |
+| El wallpaper del autor como cara de la app | ✅ Ícono, barra, bienvenida, Inicio y la estética Cosmos | `marca.js`, `docs/marca/` |
+| App de libros | 🔄 | Repositorio `Libros` |
+
 ## Pedidos del 26-dic-2026 → 2.7.0
 | Pedido | Estado | Dónde quedó |
 |---|---|---|
@@ -170,7 +194,8 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 17. **La intención de cada canción (2.5.0).** ✅ (falta probar en celular real) Ecualizador que escucha, video, dormir y despertar, widget de lo que suena y tres lugares nuevos.
 18. **Para todas las personas (2.6.0).** ✅ en código (🔄 falta que la revisen personas que usen estas ayudas) Lector de pantalla, ver y sentir, voz, modo fácil, texto al doble, contraste, menos movimiento, escenas sin destellos y mono.
 19. **Jugar con la música (2.7.0).** ✅ en código (🔄 falta probarla en celular y tablet) Modo DJ, estudio, Mr Music, cine, lo que sigue, segundo plano, radio que reconoce y letra exacta.
-20. **Lanzamiento.** ⏳ Auditoría completa, anuncios, pago único, Google Play y web pública. Después, computador y iPhone.
+20. **Adentro del concierto (3.0.0).** ✅ en código (🔄 falta probarla en celular, tablet y carro) Marca nueva, director, elenco, juegos, calma, Jam, mezcla sola y carro.
+21. **Lanzamiento.** ⏳ Auditoría completa, anuncios, pago único, Google Play y web pública. Después, computador y iPhone.
 
 ## La app de lectura (aprobada el 26-dic; el diseño completo está en `docs/APP-DE-LECTURA.md`)
 **Opinión dada: dos apps separadas y hermanas.** Leer y oír se abren en momentos distintos, y juntas harían pesada a la que hoy es clara. Comparten el motor (escenas, estéticas, idiomas, métricas, buscador, privacidad); en Android, firmadas con la misma llave, pueden pasarse datos dentro del celular.
@@ -178,7 +203,7 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 - **Los límites:** los libros de Kindle van con candado y no se abren; los audiolibros de Audible y Spotify se pueden contar y controlar, como la música; de la lectura en Kindle no llega ningún aviso.
 - **Lo que las une:** canciones que nacieron de un libro, música de la época sin letra para leer, y un Corte del año con las dos.
 - **Poco conocido:** las letras «para dislexia» ayudan poco según los estudios; más espacio entre letras y renglones ayuda más.
-- **Siguiente paso:** el autor comparte el repositorio y ahí empieza.
+- **Siguiente paso:** ya hay repositorio (`Libros`); el estado va allá.
 
 ## Banco de ideas (sin compromiso; el autor escoge)
 - **Propuestas del 26-dic:** ~~despertar y dormir, más lugares para el Viaje y widget con lo que suena~~ (hechas en la 2.5); Android Auto.
@@ -192,7 +217,6 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 | Cadáver exquisito: varias personas pintan la misma canción por turnos y se arma una sola pieza | Arte colectivo sin servidor, por archivo | Medio |
 | Concierto de sala: la Escena en el televisor y el celular como instrumento | Performance en vivo | Alto |
 | Limpieza de biblioteca: duplicados y etiquetas malas | Ordena los archivos locales | Medio |
-| Modo carro: botones enormes | Uso real en la calle | Bajo |
 | Conciertos: marcar a cuáles fuiste | Otra capa de la historia | Bajo |
 
 ## Preguntas para el autor (con lo que se decidió mientras tanto)
@@ -200,5 +224,5 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 - ¿Una escucha cuenta desde los 30 segundos? Se usó esa regla (la de Spotify). Se cambia en `cuenta()` de `metricas.js` y nada más.
 - ¿Un cover de otro artista es la misma canción? Hoy no: es otra obra. Se puede unir a mano.
 - ¿Edad mínima de 13 años? Se puso 13 en el texto de privacidad (`privacidad.js`).
-- ¿Viñeta como estética de entrada? Se puso esa, porque es la que pidió. Se cambia en `AJUSTES_BASE` de `estado.js`.
+- La estética de entrada es Cosmos, por el wallpaper del autor. Viñeta sigue disponible.
 - ¿Un correo público de contacto? Google Play lo pide. Mientras tanto la privacidad enlaza la página del proyecto.

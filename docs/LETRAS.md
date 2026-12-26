@@ -9,6 +9,9 @@ Cada estética tiene su letra de títulos. Todas son libres (SIL Open Font Licen
 | LM Plomo | Almendra Bold | Ana Sanfelippo, Argentina | Títulos de Vitral |
 | LM Rosario | Rosario | Héctor Gatti, Omnibus-Type, Argentina | Texto de Viñeta y Vitral |
 | LM Chivo | Chivo | Héctor Gatti, Omnibus-Type, Argentina | Texto de Neón y Cartel |
+| LM Cabina | Saira Stencil One | Omnibus-Type, Argentina | Títulos de Cosmos |
+| LM Onda | Sansita Swashed | Omnibus-Type, Argentina | Títulos de Onda |
+| LM Gala | Elsie Black | Alejandro Inler, Argentina | Títulos de Gala |
 | (solo contornos) | Chango | Fontstage, Argentina | Cifras y letras grandes de Cartel |
 
 **Lo conocido:** una letra cambia el carácter de una pantalla. **Lo poco conocido:** Londrina salió de la escritura popular de las calles de São Paulo.

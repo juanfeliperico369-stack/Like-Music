@@ -18,6 +18,10 @@ Reproductor y contador de música para Android y web. Junta todas las versiones 
 | Resúmenes tipo Wrapped y El espejo | Sí | Sí |
 | Modo DJ, estudio para hacer canciones y descargarlas, y Mr Music, el guía opcional | Sí | Sí |
 | «Lo que sigue»: ver, ordenar y agregar sin salir | Sí, también en otras apps (según lo que cada una permita) | Sí |
+| Cine, escenas, juegos con la canción que suena, Calma y Oír colores | Sí | Sí |
+| Jam: pedir, votar y reaccionar entre amigos | Sí, abrir y entrar | Entrar; abrir solo por internet |
+| Mezclar sola una canción con otra | Sí, tus archivos | Sí, tus archivos (en iPhone van pegadas) |
+| Carro: teclas enormes y cine | Sí; en Android Auto, listas y controles | Sí, en el navegador del carro |
 | Métricas, ⓘ información y tarjetas para compartir | Sí | Sí |
 
 **Usarla:** `npm run construir` y abre `dist/index.html`. La APK se arma con `docs/PUBLICAR.md`.

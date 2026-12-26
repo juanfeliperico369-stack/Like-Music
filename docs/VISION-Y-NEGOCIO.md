@@ -18,10 +18,11 @@
 | Una canción con todas sus versiones, y datos curiosos | Completado |
 | Estadísticas, calendario, museo del año, escenas, cara a cara | Completado |
 | Traer el historial de Spotify, YouTube y Last.fm desde sus archivos oficiales | Completado, sin probar con archivos reales |
-| Base de datos propia (3.778 canciones) y trivia | Completado en la 1.7.0; se renueva sola cuando la web esté publicada |
+| Base de datos propia (7.706 canciones) y trivia | Completado en la 1.7.0; se renueva sola cuando la web esté publicada |
 | Tu cuenta y «Abrir y contar» | Completado en la 1.8.0; la entrada con Google espera el permiso en Google Cloud |
 | Reconocer tus canciones, «Por oír», resúmenes y El espejo | Completado en la 1.9.0, sin probar en celular |
 | Reconocer cualquier canción del mundo dentro de la app | No completado: pide un servicio pago. Mientras tanto se pregunta a Shazam y se comparte de vuelta |
+| Cine que aprende cada canción, juegos, Calma, Jam, mezcla sola y carro | Completado en la 3.0.0, sin probar en celular ni carro |
 | Nueve idiomas, mando de todas las apps, sonido por aparato, radio y karaoke | Completado en la 2.0.0, sin probar en celular |
 | Anuncios, idiomas de otras escrituras, Windows, Mac, Linux y iPhone | No completado |
 
