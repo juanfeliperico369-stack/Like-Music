@@ -1834,7 +1834,6 @@
 "estadísticas números escuchas minutos horas top": "statistik angka menit jam teratas",
 "wrapped resumen año historia recap": "wrapped ringkasan tahun riwayat recap",
 "fecha mes ayer día": "tanggal bulan kemarin hari",
-"mapa estilo origen salsa rock": "peta gaya asal salsa rock",
 "arte cuadros imágenes museo": "seni lukisan gambar museum",
 "personalidad test perfil": "kepribadian tes profil",
 "amigos pareja comparar código compatibilidad": "teman pasangan bandingkan kode kecocokan",
@@ -3427,5 +3426,13 @@
 "no hay que contestar: se cuenta sola.": "tidak perlu menjawab: terhitung sendiri.",
 "En la web, «Escuchar» abre dentro de Like Music el reproductor oficial de YouTube, Spotify, Apple Music, Deezer o SoundCloud. Solo el que abres recibe tu dirección de internet y qué canción pones, y puede reconocer la sesión que tengas allá, según su propia política. Para encontrar la canción se envían el título y el artista a ListenBrainz, a la búsqueda de Apple o a Wikidata.": "Di web, “Dengarkan” membuka pemutar resmi YouTube, Spotify, Apple Music, Deezer, atau SoundCloud di dalam Like Music. Hanya yang kamu buka yang menerima alamat internetmu dan lagu yang kamu putar, dan bisa mengenali sesimu di sana, menurut kebijakannya sendiri. Untuk menemukan lagunya, judul dan artis dikirim ke ListenBrainz, pencarian Apple, atau Wikidata.",
 "La extensión del navegador es opcional. Solo funciona en ocho páginas de música, lee el título, el artista y el tiempo de lo que suena, y lo entrega a Like Music en tu mismo computador. No envía nada a ninguna parte.": "Ekstensi browser bersifat opsional. Hanya bekerja di delapan halaman musik, membaca judul, artis, dan waktu dari yang berbunyi, lalu menyerahkannya ke Like Music di komputermu sendiri. Tidak mengirim apa pun ke mana pun.",
-"Ir a la página": "Buka halamannya"
+"Ir a la página": "Buka halamannya",
+"mapa estilo origen salsa rock géneros explorar": "peta gaya asal salsa rock genre jelajah",
+"Escuchar en {0}": "Dengarkan di {0}",
+"Mapa de la música": "Peta musik",
+"Listas por género": "Daftar per genre",
+"Tus canciones, ordenadas solas": "Lagumu, tertata sendiri",
+"Lo que suena en su propia página": "Yang berbunyi di halamannya sendiri",
+"género estilo salsa rock pop reguetón automático clasificar": "genre gaya salsa rock pop reggaeton otomatis urutkan",
+"extensión navegador computador pc spotify youtube deezer chrome": "ekstensi browser komputer pc spotify youtube deezer chrome"
 }

@@ -8,7 +8,7 @@ import { portadaDe } from './catalogo.js';
 import { tramoAnterior, cambio, hitos, comoHoy, mezcla, coleccion, MEZCLAS } from './historia.js';
 import { barraEstratos, portada, icono, columnas, barras, cifraCapas, leyendaCapas, tonoDe } from './arte.js';
 import { R, actual } from './reproductor.js';
-import { SERVICIOS, nombreFuente, appActiva, enFoco } from './puentes.js';
+import { puedeAqui, SERVICIOS, nombreFuente, appActiva, enFoco } from './puentes.js';
 import { vPresenta, filaEsteticas, selectorIdioma } from './acogida.js';
 import { larga } from './larga.js';
 
@@ -179,7 +179,7 @@ export function vCancion(k, pestana = 'metricas', cultura = '') {
   const anio = cat?.anio;
   return `<header class="cab sobre-arte">${soloIcono('volver', 'atras', 'Volver')}<span class="aire"></span>${soloIcono('gusta', S.ajustes.gustan[k] ? 'gustado' : 'gusta', S.ajustes.gustan[k] ? 'Quitar de Me gusta' : 'Me gusta', { k }, S.ajustes.gustan[k] ? 'activo' : '')}${soloIcono('compartir', 'compartir', 'Compartir', { k })}${soloIcono('menu', 'puntos', 'Más opciones', { k })}</header>
   <section class="ficha">${portada(k, arteObra(k, 500), 'grande')}<div><h1>${esc(titulo)}</h1><p class="quien">${artista ? `<a href="${ruta('artista', k.split('|')[0])}">${esc(artista)}</a>` : boton('corregir', 'Escribir quién la canta', { clase: 'leve', d: { k } })}${anio ? ` · ${anio}${cat.aprox ? ' (aprox.)' : ''}` : ''}</p>
-  <p class="acciones">${p.length ? boton('tocar-obra', 'Reproducir', { ic: 'play', clase: 'principal', d: { k } }) + boton('cantar', 'Karaoke', { ic: 'voz', d: { k } }) : ''}${SERVICIOS[S.ajustes.casa]?.url ? boton('escuchar', `Abrir en ${SERVICIOS[S.ajustes.casa].n}`, { ic: 'afuera', d: { k }, clase: p.length ? '' : 'principal' }) + boton('otros-servicios', 'Otra app', { d: { k }, clase: 'leve' }) : boton('otros-servicios', 'Abrir en otra app', { ic: 'afuera', d: { k }, clase: p.length ? '' : 'principal' })}<a class="btn" href="${ruta('video', k)}">${icono('video')}Ver el video</a></p></div></section>
+  <p class="acciones">${p.length ? boton('tocar-obra', 'Reproducir', { ic: 'play', clase: 'principal', d: { k } }) + boton('cantar', 'Karaoke', { ic: 'voz', d: { k } }) : ''}${SERVICIOS[S.ajustes.casa]?.url || puedeAqui('youtube') ? boton('escuchar', puedeAqui(S.ajustes.casa || 'youtube') ? `Escuchar en ${SERVICIOS[S.ajustes.casa || 'youtube'].n}` : `Abrir en ${SERVICIOS[S.ajustes.casa].n}`, { ic: puedeAqui(S.ajustes.casa || 'youtube') ? 'play' : 'afuera', d: { k }, clase: p.length ? '' : 'principal' }) + boton('otros-servicios', 'Otra app', { d: { k }, clase: 'leve' }) : boton('otros-servicios', 'Abrir en otra app', { ic: 'afuera', d: { k }, clase: p.length ? '' : 'principal' })}<a class="btn" href="${ruta('video', k)}">${icono('video')}Ver el video</a></p></div></section>
   <div class="pestanas" role="group" aria-label="Sección"><button type="button" data-a="pestana" data-p="metricas" aria-pressed="${pestana === 'metricas'}">Tus escuchas</button><button type="button" data-a="pestana" data-p="info" aria-pressed="${pestana === 'info'}">${icono('info')} Información</button></div>
   ${pestana === 'info' ? infoCancion(k, titulo, cat, o, artista) + cultura : metricasCancion(o, k, p)}`;
 }

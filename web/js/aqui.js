@@ -6,7 +6,7 @@ import { db } from './almacen.js';
 import { analizar, limpiar, llaveArtista } from './identidad.js';
 import { cuenta } from './metricas.js';
 import { Contador, R, pausar } from './reproductor.js';
-import { NAVEGADOR, SERVICIOS, fuenteDe, mandoExterno, ponerExternas } from './puentes.js';
+import { NAVEGADOR, SERVICIOS, fuenteDe, mandoExterno, ponerExternas, puedeAqui } from './puentes.js';
 import { boton, ruta, soloIcono } from './vistas.js';
 import { icono } from './arte.js';
 import { buscarEnWikidata, hallarVideo, idYouTube } from './video.js';
@@ -49,7 +49,6 @@ async function hallarEn(s, k, ti, ar) {
 // ---- La ventanita ----
 let VT = null; let AQ = { avisar() {}, nombres: () => ({}), pintar() {}, abrirFuera() {} };
 const dile = (m) => m && VT?.marco?.contentWindow?.postMessage(m, CAJAS[VT.s].casa);
-export const puedeAqui = (s) => !ES_ANDROID && !window.LM_ENLACE && !!CAJAS[s] && (location.protocol === 'https:' || location.hostname === 'localhost');
 /** Le cuenta al resto de la app qué suena: de aquí sale lo que mueve la letra, las escenas y el mando. */
 function avisarA() { if (!VT?.id || !VT.empezo) return ponerExternas('aqui', []); ponerExternas('aqui', [{ app: SERVICIOS[VT.s].pkg, nombre: SERVICIOS[VT.s].n, ti: VT.ti, ar: VT.ar, al: '', pos: VT.pos, dur: VT.dur, sonando: VT.va, vel: 1, mueve: !CAJAS[VT.s].ciego, pide: true }], ordenA); }
 function ordenA(o, x) { if (!VT) return; const c = CAJAS[VT.s]; if (o === 'mostrar') { VT.chica = false; return pintarA(); } if (o === 'siguiente') return seguirA(); if (o === 'poner') return abrirAqui(VT.s, { k: obraDe({ ti: x.ti, ar: x.ar, f: 'ext' }), ti: x.ti, ar: x.ar }); if (o === 'anterior') o = 'buscar', x = { ms: 0 }; if (o === 'alternar') o = VT.va ? 'pausar' : 'seguir'; if (o === 'pausar' && c.ciego) { if (VT.va || c.avisa === false) { VT.marco.src = 'about:blank'; estadoA({ va: false }); cerrarAqui(); } return; } if (c.orden) dile(c.orden(o, x?.ms)); if (o === 'buscar') { VT.pos = x.ms; avisarA(); } }

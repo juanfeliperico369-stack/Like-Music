@@ -10,7 +10,7 @@ import { VIDEOS_LEIDOS, leerHistorial } from './importar.js';
 import { R, actual, alCambiar, tocar, alternar, avanzar, buscar, irA, oirEmisora, ponerDespues, cambiarRepetir, cambiarAzar, dormirEn, crearReloj, ritmoAhora, agregarPistas, quitarDeCola, subirEnCola, vaciarCola, refrescarSonido } from './reproductor.js';
 import { entrarInmersion, salirInmersion, mostrarMandos, alternarMandos } from './inmersion.js';
 import { montarLargas, moverLargas, irAFila } from './larga.js';
-import { SERVICIOS, conectarNativo, drenarNativo, OYENTES, enFoco, posFoco, buscarFoco, alternarFoco, avanzarFoco, sumarRadio } from './puentes.js';
+import { SERVICIOS, puedeAqui, conectarNativo, drenarNativo, OYENTES, enFoco, posFoco, buscarFoco, alternarFoco, avanzarFoco, sumarRadio } from './puentes.js';
 import { tarjeta, portada, icono, tonoDe } from './arte.js';
 import { ESTETICAS, esteticaDe } from './esteticas.js';
 import { vEstetica, vPrivacidad, vPresenta, JUNTAR, LLAVE_IDIOMA } from './acogida.js';
@@ -26,7 +26,7 @@ import { vKaraoke, entrarKaraoke, salirKaraoke, accionesKaraoke, moverCabina } f
 import { alistarBase, laBase } from './trivia.js';
 import { accionesAntena, escribirAntena, iniciarAntena, oirAntena, seguirAntenaWeb } from './antena.js';
 import { vRadio, vEmisora, vEmisoras, montarGlobo, accionesRadio, agregarEmisora, buscarRadio, filtrarEmisoras, hallarRadio } from './radio.js';
-import { abrirAqui, accionesAqui, dichoNave, formaAqui, iniciarAqui, puedeAqui, vNavegador } from './aqui.js';
+import { abrirAqui, accionesAqui, dichoNave, formaAqui, iniciarAqui, vNavegador } from './aqui.js';
 import { dibujoCuadros } from './cuadros.js';
 import { vMapa, accionesMapa, centrarMapa } from './mapa.js';
 import { accionesGenero, gruposGenero, listasGenero, tarjetasGenero, vGenero, vGeneros } from './generos.js';
@@ -345,7 +345,7 @@ const ACCIONES = {
   gusta: (d) => { if (S.ajustes.gustan[d.k]) delete S.ajustes.gustan[d.k]; else S.ajustes.gustan[d.k] = Date.now(); guardarAjustes(); pintar(); },
   'abrir-en': (d) => { cerrarSiAbierta(); if (faltaOido()) return abrirHoja('Para contarla, un permiso', `<p>Like Music puede anotar lo que suena en ${esc(SERVICIOS[d.s].n)}. Android lo permite con el «acceso a notificaciones»; solo mira los controles de música.</p><p class="acciones"><button type="button" class="principal" data-a="permiso-oido">Activar</button><button type="button" data-a="abrir-sin" data-s="${esc(d.s)}" data-k="${esc(d.k || '')}" data-t="${esc(d.t || '')}">Abrir sin contar</button></p>`); return (puedeAqui(d.s) && d.k && nombres(d.k).ti ? abrirAqui(d.s, { k: d.k, ...nombres(d.k) }) : salirYa(d)); },
   'abrir-sin': async (d) => { S.ajustes.contarIda = false; await guardarAjustes(); cerrarSiAbierta(); return salirYa(d); },
-  escuchar: (d) => ACCIONES['abrir-en']({ ...d, s: S.ajustes.casa }),
+  escuchar: (d) => ACCIONES['abrir-en']({ ...d, s: S.ajustes.casa || 'youtube' }),
   'otros-servicios': (d) => abrirHoja('Escuchar en', `<ul class="opciones">${Object.entries(SERVICIOS).filter(([, s]) => s.url).map(([s, x]) => opcion('abrir-en', esc(x.n), { s, k: d.k, t: d.t || '' })).join('')}</ul>`),
   fuente: (d) => { S.fuente = d.f; pintar(); },
   cantar: (d) => { tocar(pistasDe(d.k), 0, false); location.hash = '#/karaoke'; },
@@ -445,7 +445,7 @@ Object.assign(ACCIONES, accionesAqui, accionesMapa, accionesGenero({ abrirHoja, 
   'facil-poner': (d) => { const x = ponerAlgo(d.que); if (x.t) avisar(x.t); }, 'facil-volumen': (d) => { cambiarVolumen(+d.n * 2); avisar(`Volumen: ${Math.round((S.salida.vol / S.salida.max) * 100)} %`); }, 'acceso-android': () => window.LMAndroid.pedir('accesibilidad'),
   atajos: () => abrirHoja('Atajos del teclado', `${tablaAtajos()}<p class="nota">Se apagan en <a href="#/accesible">Accesibilidad</a>.</p>`),
 }, accionesFila, accionesCalma(), accionesColores({ pintar }), accionesBola, { 'luces-no': () => { cerrarHoja(); pintar(); }, 'luces-si': async () => { (S.ajustes.acceso ||= {}).intensas = true; S.ajustes.acceso.liso = false; await guardarAjustes(); cerrarHoja(); pintar(); avisar('Luces intermitentes prendidas.'); } }, accionesJam, accionesCorrido, accionesAntena, { 'corte-visto': async () => { S.ajustes.corteVisto = Date.now(); await guardarAjustes(); pintar(); } }, accionesRetos, accionesDj, accionesEstudio, accionesATiempo({ abrirHoja }), accionesCarro({ andarA }), accionesTele, accionesCine({ pintar, otraEscena: () => { const f = enFoco(); if (f) escenaActiva().k = ''; pintarCine(); }, abrirHoja, vFila, avisar }), accionesGuia({ pintar, avisar }), videos_.acciones, alarmas_.acciones, { 'medir-ajenas': () => window.LMAndroid.pedir('microfono') }, deseos.acciones, accionesSala({ pintar, avisar, abrirHoja, cerrarHoja }), accionesKaraoke({ pintar, avisar }), accionesRadio({ pintar, avisar }), accionesBuscar(), accionesCinta({ abrirHoja, avisar, entregar, escena: escenaActiva, pistaDe: (id) => { const p = S.pistas.find((x) => x.id === id); return p && !p.url ? p : null; }, textoDeCinta: (k) => { const { ti, ar } = nombres(k); return { titulo: ti, artista: ar }; } }), accionesMando({ pasar: { alternar: alternarFoco, avanzar: avanzarFoco } }), accionesAmigos({ pintar }), accionesOido({ pintar, avisar, abrirHoja, tocar, buscar }), accionesEspejo({ pintar }), ACCIONES_LETRA, accionesTrivia({ pintar, abrirHoja, cerrarHoja, entregar, tarjeta, avisar }), {
-  'voz-mia': (d) => { const p = pistasDe(d.k)[0]; const ms = posFoco(); const f = enFoco(); if (!p) return; if (f?.tipo === 'ext' && f.suena) alternarFoco(); tocar([p], 0, false); setTimeout(() => buscar(ms), 400); if (leerRuta().tipo !== 'karaoke') andarA('#/karaoke'); }, 'quitar-cola': (d) => quitarDeCola(+d.i), 'subir-cola': (d) => subirEnCola(+d.i), 'vaciar-cola': () => vaciarCola(),
+  'voz-mia': (d) => { const p = pistasDe(d.k)[0]; const ms = posFoco(); const f = enFoco(); if (!p) return; if (f?.tipo === 'ext' && f.suena) alternarFoco(); tocar([p], 0, false); setTimeout(() => buscar(ms), 400); if (leerRuta().tipo !== 'karaoke') andarA('#/karaoke'); }, 'quitar-cola': (d) => quitarDeCola(+d.i), 'subir-cola': (d) => subirEnCola(+d.i),
   'saltar-a': (d) => { if (tocarLinea(+d.t)) return; buscarFoco(+d.t); if (!enFoco()?.suena) alternarFoco(); setTimeout(seguirLetra, 60); },
   'escribir-letra': () => { const p = pistaLetra(); if (!p) return; abrirHoja('Letra', `<form data-f="letra" class="apilado"><label>Pega aquí la letra<textarea name="x" rows="12" maxlength="60000">${esc(textoLetra())}</textarea></label><button class="principal">Guardar letra</button></form>`); },
   'elegir-lrc': () => elegir('#f-lrc'),

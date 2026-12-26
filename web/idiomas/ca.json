@@ -1834,7 +1834,6 @@
 "estadísticas números escuchas minutos horas top": "estadístiques números escoltes minuts hores top",
 "wrapped resumen año historia recap": "wrapped resum any història recap",
 "fecha mes ayer día": "data mes ahir dia",
-"mapa estilo origen salsa rock": "mapa estil origen salsa rock",
 "arte cuadros imágenes museo": "art quadres imatges museu",
 "personalidad test perfil": "personalitat test perfil",
 "amigos pareja comparar código compatibilidad": "amics parella comparar codi compatibilitat",
@@ -3427,5 +3426,13 @@
 "no hay que contestar: se cuenta sola.": "no cal contestar: es compta sola.",
 "En la web, «Escuchar» abre dentro de Like Music el reproductor oficial de YouTube, Spotify, Apple Music, Deezer o SoundCloud. Solo el que abres recibe tu dirección de internet y qué canción pones, y puede reconocer la sesión que tengas allá, según su propia política. Para encontrar la canción se envían el título y el artista a ListenBrainz, a la búsqueda de Apple o a Wikidata.": "Al web, «Escoltar» obre dins de Like Music el reproductor oficial de YouTube, Spotify, Apple Music, Deezer o SoundCloud. Només el que obres rep la teva adreça d'internet i quina cançó poses, i pot reconèixer la sessió que hi tinguis, segons la seva política. Per trobar la cançó s'envien el títol i l'artista a ListenBrainz, a la cerca d'Apple o a Wikidata.",
 "La extensión del navegador es opcional. Solo funciona en ocho páginas de música, lee el título, el artista y el tiempo de lo que suena, y lo entrega a Like Music en tu mismo computador. No envía nada a ninguna parte.": "L'extensió del navegador és opcional. Només funciona en vuit pàgines de música, llegeix el títol, l'artista i el temps del que sona, i ho lliura a Like Music al teu mateix ordinador. No envia res enlloc.",
-"Ir a la página": "Anar a la pàgina"
+"Ir a la página": "Anar a la pàgina",
+"mapa estilo origen salsa rock géneros explorar": "mapa estil origen salsa rock gèneres explorar",
+"Escuchar en {0}": "Escoltar a {0}",
+"Mapa de la música": "Mapa de la música",
+"Listas por género": "Llistes per gènere",
+"Tus canciones, ordenadas solas": "Les teves cançons, ordenades soles",
+"Lo que suena en su propia página": "El que sona a la seva pàgina",
+"género estilo salsa rock pop reguetón automático clasificar": "gènere estil salsa rock pop reggaeton automàtic classificar",
+"extensión navegador computador pc spotify youtube deezer chrome": "extensió navegador ordinador pc spotify youtube deezer chrome"
 }

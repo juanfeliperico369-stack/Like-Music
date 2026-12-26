@@ -15,12 +15,12 @@ Estados: ✅ Completado · 🔄 En proceso · ⏳ No completado. El plan cambia:
 | Lluvia de ideas y expandir la visión | ✅ | «Visión» y «Banco de ideas», abajo |
 | Seguir mejorando el proyecto (1.1.0) | ✅ (falta probar en celular real) | `historia.js`, `relatos.js`, ListenBrainz en `puentes.js` |
 | Documentos, relevo, skill compartida | ✅ | `docs/`, `.claude/skills/` y repositorios hermanos |
-| Página web pública | ⏳ | Falta activar Pages (`docs/PUBLICAR.md`) |
+| Página web pública | ✅ https://juanfeliperico369-stack.github.io/Like-Music/ | se renueva al unir a `main` |
 
 | Mejorar los diseños: minimalista, intuitivo, neón, colores complementarios y amables con la vista | ✅ (1.2.0) | `estilos.css`, `arte.js`, `tools/paleta.mjs` |
 | Propuestas artísticas a partir de una investigación sobre la música | ✅ (1.3.0) | `docs/INVESTIGACION-ARTISTICA.md`, `escenas.js`, `galeria.js`, `actos.js` |
 | Trabajar junto con la otra IA | ✅ (1.4.0) | `docs/COORDINACION.md`: reparto y reglas |
-| Una APK y un enlace web que funcione | ✅ APK de prueba y página de muestra · ⏳ web pública (falta el PR a `main` y activar Pages) | `tools/enlace.mjs` |
+| Una APK y un enlace web que funcione | ✅ APK firmada y web pública | `tools/enlace.mjs` |
 
 ## Pedidos del autor (25-dic-2026)
 El detalle, las reglas de cada plataforma y la simulación están en `docs/VISION-Y-NEGOCIO.md`.
@@ -67,6 +67,19 @@ Los 10 idiomas y el documento de historia del mismo mensaje son de HILVANA (`Tri
 | Karaoke en cada canción | ✅ entradas con cuenta atrás, tono y afinación; quitar la voz solo con archivos propios | `karaoke.js`, `letra.js` |
 | Red social completa | ⏳ pide servidor, moderación y presupuesto · ✅ comparar gustos con un código | `amigos.js` |
 
+## Pedidos del 26-dic-2026 → 3.2.0 y 3.3.0
+| Pedido | Estado | Dónde quedó |
+|---|---|---|
+| «Se me congela»: optimizar | ✅ 3.2.0 · 🔄 falta su confirmación | cuentas por partes, lista de cambios, escenas que bajan nitidez y no hacen nada escondidas |
+| Que la web de PC emule las otras páginas de música y cuente | ✅ 3.3.0 | `aqui.js`: reproductor oficial adentro. `extension/`: cuenta y maneja la página completa. 🔄 Falta con sesiones reales (Spotify, Deezer, Apple) |
+| Listas que se arman solas por género | ✅ | `generos.js`, `#/generos`; etiquetas del archivo, base propia, artista y MusicBrainz |
+| Mapa de la música: mover, acercar y explorar | ✅ | `mapa.js`: arrastrar, pellizcar, rueda, teclado, viajar por los años y pantalla completa |
+| El personaje se llama «el Alma de la fiesta»; dos cabezas y nada encima | ✅ | `cuerpo.js`, `elenco.js` |
+| Desarmar y rehacer el wallpaper y el logo | ✅ | `cuerpo.js` (cuerpo por partes), `marca.js` (`PIEZAS_MARCA`, `PIEZAS_LIBROS`) |
+| Animaciones inspiradas en el video | ✅ escena Tinta. Solo se pudieron ver sus miniaturas; nada se copió | `tinta.js` |
+| Compartir la web con amigos | ✅ «Invita a tus amigos» en Ajustes, con código para la cámara y tarjeta al pegar el enlace | `app.js`, `tools/tarjeta.mjs` |
+| Lo olvidado | ✅ escuchar en la web desde cada canción, géneros y extensión en el buscador, año de «Llorando se fue» | `vistas.js`, `buscador.js`, `tools/base.mjs` |
+
 ## Pedidos del 26-dic-2026 → 3.1.0
 «Sigue con Like Music en la TV. Sigue mejorando y desarrollando más ambas apps, después las pruebo.»
 | Pedido | Estado | Dónde quedó |
@@ -99,7 +112,7 @@ Todo está ✅ en código y probado en navegador; 🔄 falta el celular, la tabl
 | Escenas: espacio, Voyager, nebulosa, la nada, nueva ola, calle, terror, seda, club | ✅ | `web/sombras/`, `elenco.js` |
 | El wallpaper del autor como cara de la app | ✅ Ícono, barra, bienvenida, Inicio y la estética Cosmos | `marca.js`, `docs/marca/` |
 | App de libros: Like Libros | ✅ 1.2.0, también para TV · ⏳ probar en celular y en TV |
-| Like Music en la TV, con control remoto | ⏳ siguiente |
+| Like Music en la TV, con control remoto | ✅ 3.1.0 · 🔄 falta una tele real |
 
 ## Pedidos del 26-dic-2026 → 2.7.0
 | Pedido | Estado | Dónde quedó |
@@ -206,7 +219,8 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 19. **Jugar con la música (2.7.0).** ✅ en código (🔄 falta probarla en celular y tablet) Modo DJ, estudio, Mr Music, cine, lo que sigue, segundo plano, radio que reconoce y letra exacta.
 20. **Adentro del concierto (3.0.0).** ✅ en código (🔄 falta probarla en celular, tablet y carro) Marca nueva, director, elenco, juegos, calma, Jam, mezcla sola y carro.
 21. **La sala (3.1.0).** ✅ en código (🔄 falta una tele real) Inicio propio con control remoto, Cine en reposo, Fiesta y traer por wifi. ⏳ Samsung (Tizen) y LG (webOS) piden otro paquete; su navegador puede abrir la web cuando se publique.
-21. **Lanzamiento.** ⏳ Auditoría completa, anuncios, pago único, Google Play y web pública. Después, computador y iPhone.
+22. **La marca y la web (3.2.0 y 3.3.0).** ✅ en código. Sin congelarse, el Alma de la fiesta, Tinta, géneros, mapa, logo nuevo, otras páginas adentro y extensión.
+23. **Lanzamiento.** ⏳ Auditoría completa, anuncios, pago único, Google Play y tiendas de extensiones. Después, computador y iPhone.
 
 ## La app de lectura (aprobada el 26-dic; el diseño completo está en `docs/APP-DE-LECTURA.md`)
 **Opinión dada: dos apps separadas y hermanas.** Leer y oír se abren en momentos distintos, y juntas harían pesada a la que hoy es clara. Comparten el motor (escenas, estéticas, idiomas, métricas, buscador, privacidad); en Android, firmadas con la misma llave, pueden pasarse datos dentro del celular.

@@ -1,6 +1,6 @@
 // Buscar en todo: canciones, artistas, listas, emisoras y también lo que la app sabe hacer. Sin nada escrito, es el mapa de la app.
 import { listasGenero } from './generos.js';
-import { $, esc, num, plural, veces } from './base.js';
+import { $, esc, num, plural, veces, ES_ANDROID } from './base.js';
 import { S, todasLasObras } from './estado.js';
 import { llave } from './identidad.js';
 import { porEscuchas } from './metricas.js';
@@ -44,7 +44,9 @@ export const FUNCIONES = [
   ['Tu historia', 'Métricas', 'Cuánto, cuándo y qué escuchas', '#/metricas', 'estadísticas números escuchas minutos horas top'],
   ['Tu historia', 'El Corte', 'Tu música, capa por capa', '#/corte', 'wrapped resumen año historia recap'],
   ['Tu historia', 'Calendario', 'Qué sonó cada día', '#/calendario', 'fecha mes ayer día'],
-  ['Tu historia', 'Géneros', 'De dónde viene lo que oyes', '#/mapa', 'mapa estilo origen salsa rock'],
+  ['Tu historia', 'Mapa de la música', 'De dónde viene lo que oyes', '#/mapa', 'mapa estilo origen salsa rock géneros explorar'],
+  ['Oír', 'Listas por género', 'Tus canciones, ordenadas solas', '#/generos', 'género estilo salsa rock pop reguetón automático clasificar'],
+  ...(ES_ANDROID ? [] : [['Oír', 'Contar otras pestañas', 'Lo que suena en su propia página', '#/navegador', 'extensión navegador computador pc spotify youtube deezer chrome']]),
   ['Tu historia', 'Galería', 'Retratos de lo que oyes', '#/galeria', 'arte cuadros imágenes museo'],
   ['Tu historia', 'El espejo', 'Tu manera de escuchar', '#/espejo', 'personalidad test perfil'],
   ['Tu historia', 'Gustos en común', 'Compárate con alguien', '#/amigos', 'amigos pareja comparar código compatibilidad'],

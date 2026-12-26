@@ -1834,7 +1834,6 @@
 "estadísticas números escuchas minutos horas top": "statistiche numeri ascolti minuti ore top",
 "wrapped resumen año historia recap": "wrapped riepilogo anno storia recap",
 "fecha mes ayer día": "data mese ieri giorno",
-"mapa estilo origen salsa rock": "mappa stile origine salsa rock",
 "arte cuadros imágenes museo": "arte quadri immagini museo",
 "personalidad test perfil": "personalità test profilo",
 "amigos pareja comparar código compatibilidad": "amici coppia confrontare codice compatibilità",
@@ -3427,5 +3426,13 @@
 "no hay que contestar: se cuenta sola.": "non devi rispondere: si conta da sola.",
 "En la web, «Escuchar» abre dentro de Like Music el reproductor oficial de YouTube, Spotify, Apple Music, Deezer o SoundCloud. Solo el que abres recibe tu dirección de internet y qué canción pones, y puede reconocer la sesión que tengas allá, según su propia política. Para encontrar la canción se envían el título y el artista a ListenBrainz, a la búsqueda de Apple o a Wikidata.": "Sul web, «Ascolta» apre dentro Like Music il lettore ufficiale di YouTube, Spotify, Apple Music, Deezer o SoundCloud. Solo quello che apri riceve il tuo indirizzo internet e la canzone che metti, e può riconoscere la sessione che hai lì, secondo la sua politica. Per trovare la canzone, il titolo e l'artista vengono inviati a ListenBrainz, alla ricerca di Apple o a Wikidata.",
 "La extensión del navegador es opcional. Solo funciona en ocho páginas de música, lee el título, el artista y el tiempo de lo que suena, y lo entrega a Like Music en tu mismo computador. No envía nada a ninguna parte.": "L'estensione del browser è facoltativa. Funziona solo in otto pagine di musica, legge il titolo, l'artista e il tempo di quello che suona e lo consegna a Like Music sul tuo stesso computer. Non invia nulla da nessuna parte.",
-"Ir a la página": "Vai alla pagina"
+"Ir a la página": "Vai alla pagina",
+"mapa estilo origen salsa rock géneros explorar": "mappa stile origine salsa rock generi esplorare",
+"Escuchar en {0}": "Ascolta su {0}",
+"Mapa de la música": "Mappa della musica",
+"Listas por género": "Liste per genere",
+"Tus canciones, ordenadas solas": "Le tue canzoni, ordinate da sole",
+"Lo que suena en su propia página": "Quello che suona nella sua pagina",
+"género estilo salsa rock pop reguetón automático clasificar": "genere stile salsa rock pop reggaeton automatico ordinare",
+"extensión navegador computador pc spotify youtube deezer chrome": "estensione browser computer pc spotify youtube deezer chrome"
 }
