@@ -1,6 +1,7 @@
 // El director: aprende cada canción y decide cómo se vive. Primero le toma el perfil (energía, tempo, tono, cuánto contrasta), de ahí saca una vibra, y la vibra escoge lugares, bailes, gestos, vestuario y la manera de pasar de un lugar a otro.
 import { huella } from './base.js';
 import { S, guardarAjustes } from './estado.js';
+import { SENTIRES, sentidoDe } from './sentimiento.js';
 
 /** Doce maneras de sentir una canción. l: lugares para lo suave, lo medio y lo fuerte; letra: cómo se ven los textos en el cine; pausa: cuánto se demora un cambio. */
 export const VIBRAS = {
@@ -31,15 +32,23 @@ export function vibraDe(x, genero, k) {
   if (quieta) return x.menor ? 'emotiva' : huella(k) % 3 ? 'calma' : 'espacio'; if (x.firme && x.bpm > 117 && x.bpm < 150 && x.energia > 0.5) return x.menor ? 'trance' : 'fiesta'; if (alta) return x.menor || x.agudo > 0.4 ? 'furia' : 'fiesta'; if (x.contraste > 0.35) return x.menor ? 'misterio' : 'emotiva'; return (x.menor ? ['psicodelia', 'emotiva', 'espacio', 'ola'] : ['raiz', 'fiesta', 'psicodelia', 'ola'])[huella(k) % 4];
 }
 /** Lo que la persona escogió para esta canción manda; si no, lo que más escoge para ese género; si no, el oído. */
-export function vibraAhora(k, x, genero) { const t = S.ajustes.tomas?.[k]; if (VIBRAS[t?.v]) return t.v; const g = Object.entries(S.ajustes.sabores?.[genero] || {}).sort((a, b) => b[1] - a[1])[0]; if (genero && g?.[1] > 1 && VIBRAS[g[0]]) return g[0]; return vibraDe(x, genero, k); }
+export function vibraAhora(k, x, genero, s = sentidoDe(k)) { const t = S.ajustes.tomas?.[k]; if (VIBRAS[t?.v]) return t.v; const g = Object.entries(S.ajustes.sabores?.[genero] || {}).sort((a, b) => b[1] - a[1])[0]; if (genero && g?.[1] > 1 && VIBRAS[g[0]]) return g[0]; return vibraCon(vibraDe(x, genero, k), s); }
+/** Si lo que siente la canción es claro, la vibra tiene que caberle. Pura. */
+export const vibraCon = (v, s) => (s && (s.mio || s.seguro > 0.4) && !SENTIRES[s.a].b.includes(v) ? SENTIRES[s.a].b[0] : v);
 export const tomaDe = (k) => S.ajustes.tomas?.[k]?.s || 0;
 /** Otra toma: la misma canción con otro camino. */
 export function otraToma(k) { const t = (S.ajustes.tomas ||= {})[k] ||= { s: 0 }; t.s++; return guardarAjustes(); }
 export function ponerVibra(k, v, genero) { const t = (S.ajustes.tomas ||= {})[k] ||= { s: 0 }; if (VIBRAS[v]) { t.v = v; if (genero) { const g = (S.ajustes.sabores ||= {})[genero] ||= {}; g[v] = (g[v] || 0) + 1; } } else delete t.v; return guardarAjustes(); }
-/** El camino por la canción: a cada parte, un lugar según qué tan fuerte es entre las demás. Nunca dos iguales seguidos, y los que ya salieron esperan turno. Puro. */
-export function caminoVibra(partes, az, v) {
-  const orden = partes.map((x) => x.f).sort((a, b) => a - b); const rango = (f) => (orden.length < 2 ? 0.5 : orden.indexOf(f) / (orden.length - 1)); const usados = {}; let antes = '';
-  return partes.map((x) => { const r = rango(x.f); const l = VIBRAS[v].l[r > 0.66 ? 2 : r > 0.33 ? 1 : 0]; const c = l.filter((y) => y !== antes).map((y, i) => [y, (usados[y] || 0) + i * 0.12 + az() * 0.9]).sort((a, b) => a[1] - b[1]); antes = c[0][0]; usados[antes] = (usados[antes] || 0) + 1; return { ...x, id: antes, r }; });
+/** Qué lugares quedan al lado de cuáles. Una historia se cree cuando se puede ir de uno a otro: de la carretera al túnel, del mar a lo hondo, de la órbita a la nebulosa. */
+const VECINOS = { ciudad: 'esquina lluvia tunel pista carretera gala pasillo concierto teatro tinta ola', esquina: 'pasillo pista lluvia tinta concierto', carretera: 'tunel paramo bosque mar fogata ola vuelo solista', bosque: 'paramo fogata lluvia mar nada medusas', paramo: 'vuelo aurora lluvia fogata solista', mar: 'medusas vuelo aurora lluvia orbita fogata', medusas: 'aceite seda nebulosa nada pasillo', vuelo: 'orbita aurora lluvia', orbita: 'voyager nebulosa nada aurora cosmos', voyager: 'nebulosa umbral nada cosmos', nebulosa: 'umbral cosmos seda', umbral: 'tunel vitral nada pasillo cosmos aceite', tunel: 'pista concierto pasillo', teatro: 'orquesta gala solista vitral concierto cosmos pista seda', gala: 'orquesta solista pista seda lluvia tinta', orquesta: 'solista concierto cosmos aurora pista', concierto: 'fogata pista aceite solista', pista: 'aceite tinta ola vitral solista cosmos', aceite: 'seda vitral tinta', vitral: 'cosmos orquesta', tinta: 'ola vitral cosmos', fogata: 'solista nada pasillo umbral', ola: 'vitral', seda: 'nada lluvia', cosmos: 'nada aurora', pasillo: 'nada lluvia teatro' };
+const LINDES = new Set(Object.entries(VECINOS).flatMap(([a, l]) => l.split(' ').flatMap((b) => [`${a} ${b}`, `${b} ${a}`])));
+export const seTocan = (a, b) => LINDES.has(`${a} ${b}`);
+/** Los lugares de una parte: si ahí se siente otra cosa, se va a donde esa otra cosa vive. Pura. */
+const vibraParte = (v, k) => (!SENTIRES[k] || SENTIRES[k].b.includes(v) ? v : SENTIRES[k].b[0]);
+/** El camino por la canción: a cada parte, un lugar según qué tan fuerte es entre las demás y qué siente. Se prefiere un lugar vecino del anterior, nunca dos iguales seguidos, y la última parte vuelve a donde empezó, como en los cuentos. Puro. */
+export function caminoVibra(partes, az, v, arco = []) {
+  const orden = partes.map((x) => x.f).sort((a, b) => a - b); const rango = (f) => (orden.length < 2 ? 0.5 : orden.indexOf(f) / (orden.length - 1)); const usados = {}; let antes = ''; let primero = '';
+  return partes.map((x, n) => { const r = rango(x.f); const k = arco[n]?.k; const l = VIBRAS[vibraParte(v, k)].l[r > 0.66 ? 2 : r > 0.33 ? 1 : 0]; const c = l.filter((y) => y !== antes).map((y, i) => [y, (usados[y] || 0) + i * 0.12 + az() * 0.9 + (antes && !seTocan(antes, y) ? 0.95 : 0) - (n === partes.length - 1 && n > 2 && n < 12 && y === primero ? 3 : 0)]).sort((a, b) => a[1] - b[1]); antes = c[0][0]; primero ||= antes; usados[antes] = (usados[antes] || 0) + 1; return { ...x, id: antes, r, ...(k ? { s: k } : {}) }; });
 }
 
 // ---- Aprender lo que suena en otra app ----

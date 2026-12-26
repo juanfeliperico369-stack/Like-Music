@@ -1,5 +1,6 @@
 // Hablarle a la app y que conteste. En Android oye el reconocedor del celular (sin internet si lo tiene); en la web, el del navegador.
-import { $, ES_ANDROID, esc, espera } from './base.js';
+import { $, ES_ANDROID, IDIOMA, esc, espera } from './base.js';
+import { GA, callarG, decirG } from './garganta.js';
 import { S } from './estado.js';
 import { llave } from './identidad.js';
 import { rige } from './acceso.js';
@@ -38,7 +39,11 @@ const acabo = () => { const f = alTerminar; alTerminar = null; f?.(); };
 /** La voz para este idioma. Primero las que hablan en el equipo: las demás mandan el texto a un servidor. Pura. */
 export function vozDe(voces, lengua, otra = false) { const l = lengua.slice(0, 2).toLowerCase(); const nota = (v) => (v.localService ? 8 : 0) + (v.lang.replace('_', '-').toLowerCase() === lengua.toLowerCase() ? 4 : 0) + (/natural|premium|enhanced|mejorad/i.test(v.name) ? 3 : 0) + (v.default ? 1 : 0); const b = voces.filter((v) => v.lang.slice(0, 2).toLowerCase() === l).sort((a, z) => nota(z) - nota(a)); return (otra && b[1]?.localService ? b[1] : b[0]) || null; }
 /** Dice algo en voz alta. Se resuelve al terminar, para devolver la música. */
-export function decirVoz(t, { vel = 1, tono = 1, otra = false } = {}) {
+export async function decirVoz(t, { vel = 1, tono = 1, otra = false, receta = null } = {}) {
+  if (receta && GA.estado === 'lista' && IDIOMA === 'es') {
+    acabo(); callarG(); let arranco = false; let seguir = null; const tarde = new Promise((ok) => { setTimeout(() => { if (!arranco) ok('tarde'); }, 6000); }); if (ES_ANDROID) window.LMAndroid.orden('{"o":"voz-foco","si":true}');
+    const r = await Promise.race([decirG(t, receta, { vel, alEmpezar: () => { arranco = true; } }).catch(() => 'tarde'), tarde, new Promise((ok) => { seguir = ok; alTerminar = () => ok(false); })]); seguir(); if (ES_ANDROID) window.LMAndroid.orden('{"o":"voz-foco","si":false}'); if (r !== 'tarde') { alTerminar = null; return; } callarG();
+  }
   return new Promise((ok) => {
     acabo(); let ya = false; const fin = () => { if (!ya) { ya = true; ok(); } }; alTerminar = fin; setTimeout(fin, 3000 + t.length * 110);
     if (ES_ANDROID) return window.LMAndroid.orden(JSON.stringify({ o: 'di', t, l: LENGUA(), vel, tono })); if (!window.speechSynthesis) return fin();
@@ -46,7 +51,7 @@ export function decirVoz(t, { vel = 1, tono = 1, otra = false } = {}) {
   });
 }
 export const terminoVoz = acabo;
-export function noVoz() { acabo(); if (ES_ANDROID) window.LMAndroid.orden('{"o":"no-voz"}'); else { window.speechSynthesis?.cancel(); try { oyente?.abort(); } catch { /* ya no oía */ } } oyente = null; }
+export function noVoz() { callarG(); acabo(); if (ES_ANDROID) window.LMAndroid.orden('{"o":"no-voz"}'); else { window.speechSynthesis?.cancel(); try { oyente?.abort(); } catch { /* ya no oía */ } } oyente = null; }
 
 let oyente = null; let HOGAR = null; let sonaba = false; let turnoVoz = 0;
 const PEROS = { permiso: 'Falta el permiso del micrófono.', nada: 'No se oyó nada. Acércate un poco y prueba otra vez.', red: 'El reconocedor de voz necesita internet y no hay conexión.', idioma: 'El reconocedor de este equipo no tiene tu idioma.', falla: 'El reconocedor de voz no respondió.' };

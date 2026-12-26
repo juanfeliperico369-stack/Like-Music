@@ -265,5 +265,8 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 | Imágenes más nítidas | ✅ 3.6.0 (falta verlo en su celular) | `lente.js`: primero baja a 30 cuadros y solo después la nitidez, con un piso; repaso final en `sombras/afinar.glsl`. Carátulas por tamaño |
 | El buscador a la mano en el reproductor | ✅ 3.6.0 | `alcance.js`: también en escenas, cine, letra, karaoke y Mando |
 | Optimizar | ✅ 3.6.0 el arranque · 🔄 sigue en la fase 8 | `sembrarAnalisis` en `identidad.js` |
-| Sentimiento de la canción, estéticas e impresión épica | 🔄 fase 1 | — |
-| Voces más reales, dos por app | 🔄 fase 5 (investigación en curso) | — |
+| Sentimiento de la canción, estéticas e impresión épica | ✅ 3.7.0 (falta verlo en su celular) | `sentimiento.js`, `emocion.js`, `velo.js`, `obertura.js` |
+| Voces más reales, dos por app, y cómo se hacen | ✅ Like Music 3.7.0 · 🔄 Like Book 1.6.0 (falta que el autor las oiga) | `garganta.js`, `fonemas.js`, `docs/VOCES.md` |
+| Colección de voces | 🔄 cuatro recetas y «A tu medida»; guardar varias propias, fase 5 | `RECETAS` en `garganta.js` |
+| Qué pide la gente en apps de música y de libros | ✅ | `docs/LO-QUE-PIDE-LA-GENTE.md`; lo que faltaba y cabía entró en la 3.7.0 |
+| Neurociencia y psicología para concentrarse y estar tranquilo | ✅ el puente, con fuentes · 🔄 sigue en Like Book 1.6.0 | Calma y el mismo documento |

@@ -400,3 +400,95 @@ alma de la fiesta
 Infinite Tree
 radio|{0}|
 programa{0}
+esquina lluvia tunel pista carretera gala pasillo concierto teatro tinta ola
+pasillo pista lluvia tinta concierto
+tunel paramo bosque mar fogata ola vuelo solista
+paramo fogata lluvia mar nada medusas
+vuelo aurora lluvia fogata solista
+medusas vuelo aurora lluvia orbita fogata
+aceite seda nebulosa nada pasillo
+orbita aurora lluvia
+voyager nebulosa nada aurora cosmos
+nebulosa umbral nada cosmos
+umbral cosmos seda
+tunel vitral nada pasillo cosmos aceite
+pista concierto pasillo
+orquesta gala solista vitral concierto cosmos pista seda
+orquesta solista pista seda lluvia tinta
+solista concierto cosmos aurora pista
+fogata pista aceite solista
+aceite tinta ola vitral solista cosmos
+seda vitral tinta
+cosmos orquesta
+ola vitral cosmos
+solista nada pasillo umbral
+nada lluvia
+nada aurora
+nada lluvia teatro
+ open
+dieciséis
+veintidós
+veintitrés
+veintiséis
+veintiún
+y {0}
+{0}mil{1}
+un millón
+{0} millones
+eñe
+doble ve
+señor
+señora
+señorita
+etcétera
+capítulo
+pág.
+página
+págs.
+páginas
+núm.
+número
+antes de Cristo
+después de Cristo
+míster
+emecé
+tevé
+cedé
+$1 por ciento
+$1 pesos
+número 
+ y 
+cero {0}
+en punto
+{0} coma {1}
+the:de|of:of|you:yu|your:yor|and:and|my:mai|love:lav|loves:lavs|loving:laving|lover:láver|is:is|it:it|in:in|on:on|to:tu|for:for|with:uid|without:uidáut|what:uat|when:uen|where:uer|why:uai|who:ju|how:jáu|this:dis|that:dat|these:dis|there:der|here:jir|we:ui|he:ji|she:shi|they:dei|them:dem|me:mi|him:jim|her:jer|his:jis|our:áuar|us:as|are:ar|was:uos|were:uer|be:bi|been:bin|do:du|does:das|did:did|don't:dont|can't:kant|won't:uont|i'm:aim|i'll:ail|i've:aif|it's:its|let's:lets|you're:yur|ain't:eint|i:ai|a:a|an:an|not:not|no:nou|yes:yes|night:náit|nights:náits|tonight:tunáit|light:láit|lights:láits|right:ráit|fight:fáit|high:jái|sky:skái|fly:flái|cry:krái|die:dái|time:táim|times:táims|life:láif|like:láik|white:uáit|shine:sháin|mine:máin|line:láin|fire:fáier|desire:disáier|wild:uáild|child:cháild|smile:smáil|rise:ráis|alive:aláif|drive:dráif|ride:ráid|side:sáid|day:dei|days:deis|today:tudéi|yesterday:yésterdei|way:uei|away:auéi|say:sei|play:plei|stay:stei|baby:béibi|make:méik|take:téik|break:bréik|shake:shéik|wake:uéik|name:néim|game:guéim|same:séim|rain:réin|pain:péin|again:aguén|change:chéinch|crazy:kréisi|lady:léidi|hate:jéit|late:léit|waiting:uéitin|save:séif|girl:guerl|girls:guerls|boy:boi|boys:bois|man:man|woman:uúman|world:uérld|work:uérk|word:uérd|heart:jart|hearts:jarts|dark:dark|star:star|stars:stars|dream:drim|dreams:drims|sweet:suít|feel:fil|feeling:fílin|feelings:fílins|need:nid|keep:kip|deep:dip|sleep:slip|street:strit|please:plis|believe:bilíf|leave:lif|sea:si|queen:kuín|beat:bit|heat:jit|hero:jírou|heroes:jírous|people:pípol|free:fri|three:zri|see:si|me:mi|beautiful:biútiful|music:miúsik|new:niú|blue:blu|true:tru|moon:mun|soon:sun|cool:kul|fool:ful|school:skul|good:gud|look:luk|book:buk|took:tuk|moonlight:múnláit|sun:san|sunshine:sánsháin|run:ran|running:ránin|fun:fan|summer:sámer|up:ap|but:bat|just:yast|must:mast|enough:ináf|blood:blad|one:uán|once:uáns|come:kam|coming:kámin|some:sam|somebody:sámbadi|someone:sámuan|something:sámzin|nothing:názin|everything:évrizin|everybody:évribadi|every:évri|ever:éver|never:néver|forever:foréver|over:óuver|under:ánder|other:áder|another:anáder|mother:máder|brother:bráder|together:tuguéder|river:ríver|hello:jelóu|goodbye:gudbái|bye:bai|home:jóum|alone:alóun|only:óunli|gold:góuld|cold:kóuld|old:óuld|told:tóuld|road:róud|soul:sóul|rolling:rólin|roll:roul|rock:rok|stone:stóun|stones:stóuns|hotel:joutél|know:nóu|now:náu|down:dáun|town:táun|sound:sáund|around:aráund|out:áut|about:abáut|house:jáus|go:góu|going:góin|gone:gon|show:shóu|slow:slóu|snow:snóu|black:blak|back:bak|hand:jand|hands:jands|dance:dans|dancing:dánsin|chance:chans|last:last|bad:bad|sad:sad|happy:jápi|have:jaf|had:jad|has:jas|all:ol|call:kol|fall:fol|wall:uól|walk:uók|walking:uókin|talk:tok|small:smol|because:bikós|water:uóter|want:uánt|wanna:uána|gonna:góna|gotta:góta|thing:zin|things:zins|think:zink|through:zru|thriller:zríler|smooth:smuz|criminal:kríminal|kiss:kis|miss:mis|will:uíl|still:stil|kill:kil|king:kin|ring:rin|sing:sin|singing:sínin|bring:brin|wish:uísh|wind:uínd|window:uíndou|live:lif|living:lívin|give:guif|little:lítol|if:if|big:big|city:síti|pretty:príti|money:máni|honey:jáni|party:párti|body:bádi|sorry:sóri|story:stóri|glory:glóri|lonely:lóunli|easy:ísi|really:ríli|angel:éinyel|better:béter|best:best|friend:frend|friends:frends|end:end|then:den|than:dan|get:guet|let:let|yellow:yélou|heaven:jéven|hell:jel|tell:tel|well:uél|remember:rimémber|teen:tin|spirit:spírit|smells:smels|november:novémber|september:septémber|purple:pérpol|perfect:pérfect|sweetest:suítest|child:cháild|children:chíldren|young:yang|wonderful:uánderful|wonder:uánder|wonderwall:uánderuol|imagine:imáyin|jude:yud|jean:yin|billie:bíli|michael:máikol|jackson:yákson|john:yon|johnny:yóni|james:yéims|george:yorch|paul:pol|beatles:bítols|queen:kuín|pink:pink|floyd:floid|led:led|zeppelin:zépelin|bruce:brus|david:déivid|bowie:bóui|elton:élton|adele:adél|coldplay:kóuldplei|metallica:metálika|nirvana:nirvána|guns:gans|roses:róuses|eagles:ígols|police:polís|doors:dors|radiohead:réidioujed|oasis:oéisis|weeknd:uíkend|weekend:uíkend|swift:suíft|taylor:téilor|ed:ed|sheeran:shíran|bruno:brúno|mars:mars|rihanna:riána|beyoncé:biyónse|eminem:éminem|drake:dréik|whitney:uítni|houston:jiúston|stevie:stívi|ray:rei|charles:charls|frank:frank|bob:bob|dylan:dílan|marley:márli|jimi:yími|hendrix:jéndriks|aretha:aríza|franklin:fránklin|remix:rímiks|feat:fit|mix:miks|show:shóu|jazz:yas|blues:blus|house:jáus|hip:jip|hop:jop|funk:fank|single:síngol|silence:sáilens|hold:jold|playlist:pléilist|spotify:spótifai|youtube:yutúb|like:láik|book:buk
+a i me he is in on to an no do be as us are all call fall fan up sun son come once pie red hotel angel paul bruno mars ray david hip man bad dance criminal remix mix single perfect general over rock blues funk jazz show ring rin less best end big not let get let one two and of real total final imagine james charles frank franklin hero go bye beat bit spirit ever has late oasis sea save drama
+the of you your and my love is with what when where why who how this that these there here we she they them our are was were be been do don't can't won't i'm i'll i've it's let's you're ain't not night tonight light like time life baby girl boy woman world heart dream feel forever never ever goodbye hello alone road rock
+áit
+áu
+aeiouáéíóúü
+iuü
+el la los las de del al y e o u a en por con se me te mi mis tu tus su sus lo le les que si sin nos os para como un una pero ni cuando
+aeoáéó
+ü
+uú
+eiéí
+Roble
+{0}CC
+alegr|feliz|felic|sonr|reir|reír|risa|fiesta|celebr|canta|cumbia|rumba|contigo bail|sunshine|happy|smile|laugh|joy|sunny|celebrat|sorri|festa|alegria
+bail|salta|sube|arriba|noche entera|perre|loc[oa]s|prend|disco|dance|danc|jump|party|crazy|tonight|move your|get up|dançar|pula
+abraz|bes(o|a|it)|cuida|arrull|dulce|mam[aá]|hij[oa]|niñ[oa]|pequeñ|cariñ|mi vida|ternur|hold you|hug|baby girl|gentle|lullaby|mother|child|sweet|carinho|abraç
+dese|piel|labios|boca|cama|cuerpo|desnud|caricia|ganas de ti|cintura|sudor|skin|lips|body|touch|bed|desire|want you|naked|pele|corpo|desejo
+recuerd|record|extrañ|aquel|ayer|volver|antes|años|viej[oa]|fotograf|infancia|olvid|cuando era|remember|yesterday|used to|memor|old days|those days|miss you|back then|saudade|lembr|antig
+llor|l[aá]grim|dolor|duele|trist|adi[oó]s|sol[oa]\b|soledad|perd[ií]|sufr|roto|rota|muri|muer|pena|herid|vac[ií]o|cry|tears|lonely|alone|goodbye|pain|hurt|broken|sad|lost you|die|grave|chor|sozinh|dor\b|adeus
+odi[oa]|rabia|maldit|mentir|traici|guerra|grit|sangre|venga|infier|golpe|fuego|callar|hate|liar|lies|fight|war|scream|burn|blood|hell|kill|rage|raiva|ódio|mentira|guerra
+miedo|sombra|oscur|fantasma|monstr|pesadill|frío|siniestr|grita en|temblor|fear|afraid|shadow|dark|ghost|monster|nightmare|creep|haunt|medo|escur
+esperanz|mañana|levant|luz|sal(dr[aá]|ir) el sol|creer|creo|camin[oa]|seguir|sueñ|milagro|fe\b|vencer|gracias a|hope|tomorrow|rise|believe|dream|light|carry on|stand up|shine|esperança|amanhã|sonh|acredit
+rey\b|reina|corona|barrio|mi gente|mi tierra|orgull|gan(é|amos|ador)|dinero|calle|respeto|leyenda|nadie me|champion|king|queen|crown|money|legend|proud|winner|top of|orgulho|vitória
+calma|tranquil|paz\b|silenc|despacio|respir|mar\b|brisa|dorm|lluvia suave|quiet|slow|breathe|peace|ocean|breeze|sleep|easy|sil[eê]ncio|devagar
+libre|libertad|volar|vuel[ao]|viento|carretera|camino|escap|cielo|horizonte|ruedas|free|fly|road|wind|run away|sky|highway|wild|wings|livre|voar|estrada|vento
+h{0}|{1}|{2}|{3}
+{0}velo
+ selected
+(?<![\p{L}])({0})[\p{L}]*
+AcousticBrainz

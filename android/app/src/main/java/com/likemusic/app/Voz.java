@@ -68,6 +68,12 @@ final class Voz {
         });
         if (boca.speak(t, TextToSpeech.QUEUE_FLUSH, null, "lm") != TextToSpeech.SUCCESS) acabo();
     }
+    /** Las voces propias suenan en la página: aquí solo se le pide a las otras apps que bajen mientras tanto. */
+    private static AudioFocusRequest prestado;
+    static void foco(Context c, boolean si) {
+        if (Build.VERSION.SDK_INT < 26) return; AudioManager m = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE); if (prestado != null) { m.abandonAudioFocusRequest(prestado); prestado = null; }
+        if (si) { prestado = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).build(); m.requestAudioFocus(prestado); }
+    }
     private static void acabo() { MainActivity.emitir("voz-fin", null); }
     static void callar() { noOir(); pendiente = null; if (boca != null && puedeHablar) boca.stop(); }
     static void soltar() { callar(); if (boca != null) { boca.shutdown(); boca = null; puedeHablar = false; } }

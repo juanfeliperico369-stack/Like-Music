@@ -1,6 +1,6 @@
 // Lo que sigue: una sola fila para tus archivos, los videos y las otras apps. Se arma aquí y nadie tiene que salir a buscar la próxima canción.
 import { $, $$, ES_ANDROID, esc, num } from './base.js';
-import { S, obraDe, obraDePista, pistasDe, todasLasObras } from './estado.js';
+import { S, obraDe, obraDePista, pistasDe, todasLasObras, vetada } from './estado.js';
 import { db } from './almacen.js';
 import { analizar, llave } from './identidad.js';
 import { azarDe, fichaDe } from './cultura.js';
@@ -39,7 +39,7 @@ export function parecidasA(ficha, artista, candidatas, az, fuera = new Set()) {
   const vistos = new Set(); const l = candidatas.filter((c) => !fuera.has(c.k) && !vistos.has(c.k) && vistos.add(c.k)).map((c) => [puntos(c), c]).sort((a, b) => b[0] - a[0]).map((x) => x[1]); const de = new Map(); return l.filter((c) => { const a = llave(c.ar); const n = (de.get(a) || 0) + 1; de.set(a, n); return !a || n <= 2; });
 }
 let baseLista = null; const deLaBase = () => { const b = laBase(); if (!b) return []; const ya = new Set(); return baseLista ||= [...b.porObra].filter(([, s]) => !ya.has(s) && ya.add(s)).map(([k, s]) => ({ k, ti: s.t, ar: s.ar.slice(0, 3).map((a) => a.n).join(', '), genero: s.genero, idioma: s.idioma, anio: s.anio, fama: s.fama, video: s.video })); };
-function candidatas(conVideo) { const obras = todasLasObras(); const b = laBase(); const mias = [...obras.values()].map((o) => { const f = fichaDe(b, o.k); return { k: o.k, ti: o.titulo, ar: o.artista, n: o.n, genero: f?.genero, idioma: f?.idioma, anio: f?.anio, video: S.ajustes.videos[o.k] || f?.video || '' }; }); return [...mias, ...deLaBase()].filter((c) => c.ti && c.ar && (!conVideo || c.video)); }
+function candidatas(conVideo) { const obras = todasLasObras(); const b = laBase(); const mias = [...obras.values()].map((o) => { const f = fichaDe(b, o.k); return { k: o.k, ti: o.titulo, ar: o.artista, n: o.n, genero: f?.genero, idioma: f?.idioma, anio: f?.anio, video: S.ajustes.videos[o.k] || f?.video || '' }; }); return [...mias, ...deLaBase()].filter((c) => c.ti && c.ar && (!conVideo || c.video) && !vetada(c.k)); }
 /** Las que seguirían solas. conVideo: solo canciones cuyo video ya se conoce. */
 export function ideas(n = 3, conVideo = false, k = enFoco()?.k || SIGUE.oidas[0] || '') { const clave = `${k}|${conVideo}`; if (SIGUE.ideas?.clave !== clave) { const o = todasLasObras().get(k); const l = parecidasA(fichaDe(laBase(), k), o?.artista || laBase()?.porObra.get(k)?.ar[0]?.n || enFoco()?.p.ar || '', candidatas(conVideo), azarDe(clave + SIGUE.oidas.length), new Set([k, ...SIGUE.oidas, ...SIGUE.l.map((x) => x.k)])); SIGUE.ideas = { clave, l: l.slice(0, 30) }; } return SIGUE.ideas.l.slice(0, n); }
 

@@ -311,6 +311,7 @@ public final class MainActivity extends Activity {
                     case "oir": oir(o.optString("l")); return;
                     case "di": Voz.decir(MainActivity.this, o.optString("t"), o.optString("l"), (float) o.optDouble("vel", 1), (float) o.optDouble("tono", 1)); return;
                     case "no-voz": Voz.callar(); return;
+                    case "voz-foco": Voz.foco(MainActivity.this, o.optBoolean("si")); return;
                     case "vista": mirar(o.optBoolean("si")); return;
                     case "voz-fuera": Sonido.de(MainActivity.this).vozAjena(o.optDouble("v", 0)); return;
                     default: if (q.startsWith("jam-")) Sala.orden(MainActivity.this, o); else if (q.startsWith("ext-")) EscuchaExterna.mandar(o); else ServicioMusica.mandar(MainActivity.this, o);

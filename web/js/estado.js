@@ -6,7 +6,7 @@ import { claveDia } from './base.js';
 import { sonidoAlDia } from './perfiles.js';
 import { tramoAnterior } from './historia.js';
 
-export const AJUSTES_BASE = { tema: 'propia', estetica: 'cosmos', marco: 'lamina', forma: 'propia', cara: 3, fotos: true, visto: 0, estilo: 3, periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, notas: {}, duelos: {}, sonido: null, radio: null, reconocer: true, karaoke: { voz: -24, mic: false }, amigos: [], videos: {}, despertar: [], parejo: false, repetir: 'no', azar: false, acto: null, actos: {}, trivia: null, deseos: {}, resumenes: {}, casa: '', contarIda: true, sentir: false, acceso: null, ejemplo: false, corteVisto: 0, desfases: {}, desfaseSalida: {}, teleCine: true, nitida: false };
+export const AJUSTES_BASE = { tema: 'propia', estetica: 'cosmos', marco: 'lamina', forma: 'propia', cara: 3, fotos: true, visto: 0, estilo: 3, periodo: '30', enLinea: true, uniones: {}, gustan: {}, vetos: {}, listas: [], apps: {}, soloMusicaYT: true, notas: {}, duelos: {}, sonido: null, radio: null, reconocer: true, karaoke: { voz: -24, mic: false }, amigos: [], videos: {}, despertar: [], parejo: false, repetir: 'no', azar: false, acto: null, actos: {}, trivia: null, deseos: {}, resumenes: {}, casa: '', contarIda: true, sentir: false, acceso: null, ejemplo: false, corteVisto: 0, desfases: {}, desfaseSalida: {}, teleCine: true, nitida: false };
 export const S = { escuchas: [], pistas: [], catalogo: {}, ajustes: { ...AJUSTES_BASE }, externa: null, externas: [], salida: null, apps: [], fm: '', permisos: {}, busqueda: '', filtroBib: 'canciones' };
 
 /** La primera 1.4.0 guardaba cada voto suelto; ahora es un marcador por versión. */
@@ -115,3 +115,7 @@ async function sumarEscuchas(nuevas) {
   }
   return { entran: entran.length, repetidas: nuevas.length - entran.length, gemelas };
 }
+
+/** Lo que la persona pidió no volver a oír solo: una canción, o todo lo de un artista. Si la escoge ella misma, sí suena. */
+export const vetada = (k) => { const v = S.ajustes.vetos; return !!v && !!(v[k] || v[String(k).split('|')[0]]); };
+export function vetar(k, si) { const v = S.ajustes.vetos ||= {}; if (si) v[k] = Date.now(); else delete v[k]; return guardarAjustes(); }

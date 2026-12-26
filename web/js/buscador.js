@@ -19,6 +19,8 @@ import { filaEm, hallarRadio, ponerHalladas, sitiosRadio } from './radio.js';
 export const FUNCIONES = [
   ['Oír', 'Juegos', 'La canción que suena es el nivel: salta o rueda en cada golpe', '#/juegos', 'jugar minijuego salto rueda bola geometría ritmo puntos arcade'],
   ['Oír', 'Calma', 'Concentrarte, bajar el ritmo u oír por capas', '#/calma', 'relajar respirar estudiar meditar dormir estrés ansiedad foco concentración bienestar'],
+  ['Oír', 'Qué siente la canción', 'Su sentimiento, parte por parte, y por qué', '#/siente', 'emoción sentimiento ánimo triste alegre romántica significado qué dice'],
+  ['Oír', 'Cambiar de ánimo', 'De como estás a como quieres estar, canción por canción', '#/calma', 'ánimo humor triste rabia ansiedad animarme calmarme puente emoción'],
   ['Oír', 'Oír colores', 'Aprende qué color tiene cada nota', '#/colores', 'sinestesia notas oído entrenar color'],
   ['Oír', 'Vibra de una canción', 'Fiesta, calma, gala, espacio… y otra toma', '#/cine', 'escena animación personajes baile teatro cambiar'],
   ['Oír', 'Jam', 'La misma música entre amigos: piden, votan y reaccionan', '#/jam', 'amigos fiesta grupo juntos compartir sala invitar código qr votar colaborativo reunión'],

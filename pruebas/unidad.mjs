@@ -8,7 +8,7 @@ import { compasero, momentosGrandes, nivelEn } from '../web/js/pulso.js';
 import { estudioDe, medir, vozEn } from '../web/js/medida.js';
 import { momentoEn } from '../web/js/escenas3.js';
 import { medirToques } from '../web/js/atiempo.js';
-import { crearReloj } from '../web/js/reproductor.js';
+import { barajarBien, crearReloj } from '../web/js/reproductor.js';
 import { ANIMOS, armarSesion, cruceEn, planFusion } from '../web/js/fusion.js';
 import { cuadrosDe } from '../web/js/cuadros.js';
 import { cifrar, codigoBonito, codigoNuevo, descifrar, leerCodigo, lectorM, llavesDe, mqttPublicar } from '../web/js/canal.js';
@@ -26,7 +26,7 @@ import { cancionesDeCanal, elegirVideo } from '../web/js/disquera.js';
 import { diasEnPalabras, proximaAlarma } from '../web/js/despertar.js';
 import { abrirBase } from '../web/js/cultura.js';
 import { CRUCES, partesDe } from '../web/js/viaje.js';
-import { VIBRAS, caminoVibra, oreja, perfilDe, vibraDe } from '../web/js/director.js';
+import { VIBRAS, caminoVibra, oreja, perfilDe, seTocan, vibraDe } from '../web/js/director.js';
 import { CON_ELENCO } from '../web/js/elenco.js';
 import '../web/js/tinta.js';
 import { BAILES, GESTOS, OFICIOS, huesos, poseDe } from '../web/js/cuerpo.js';
@@ -37,7 +37,7 @@ import { crearMirada } from '../web/js/inmersion.js';
 import { inicial, tramoVisible } from '../web/js/larga.js';
 import { construirObras, resumir, cuenta } from '../web/js/metricas.js';
 import { leerSpotify, leerYouTube, leerYouTubeHtml, leerLastfm, fechaTakeout, abrirZip } from '../web/js/importar.js';
-import { leerMusicBrainz, leerBusqueda, separarDatos } from '../web/js/catalogo.js';
+import { leerMedidas, leerMusicBrainz, leerBusqueda, separarDatos } from '../web/js/catalogo.js';
 import { tramoAnterior, cambio, hitos, comoHoy, mezcla, coleccion, mesDe, capitulos } from '../web/js/historia.js';
 import { mismaEscucha } from '../web/js/estado.js';
 import { caratula, ESTETICAS, esteticaDe, coloresDe } from '../web/js/esteticas.js';
@@ -238,7 +238,7 @@ await prueba('cuenta: empacar y desempacar devuelve lo mismo, y dos equipos lleg
   const l = [{ id: 'a:1700000000000:7', t: 1700000000000, d: 180000, dur: 200000, ti: 'My Way', ar: 'Frank Sinatra', al: '', f: 'spotify', via: 'escucha' }, { id: 'i:lastfm:1700000500000:zz', t: 1700000500000, d: 0, dur: 0, ti: 'Ojalá', ar: 'Silvio Rodríguez', al: 'X', f: 'lastfm', via: 'importe', s: 1 }, { id: 'raro~1', t: 1700000600000, d: 5, dur: 0, ti: 'a', ar: 'b', al: '', f: 'local', via: 'escucha' }];
   assert.deepEqual(desempacar(JSON.parse(JSON.stringify(empacar({ escuchas: [l[2], l[0], l[1]] })))).escuchas, l);
   assert.throws(() => desempacar({ app: 'Like Music', formato: 9, filas: [], canciones: [] }), /nueva/); assert.throws(() => desempacar({}), /dañada/);
-  const base = () => ({ gustan: { 'a|b': 1, 'c|d': 2 }, uniones: {}, actos: {}, notas: { 'a|b': [{ t: 5, x: 'hola' }] }, listas: [{ id: 'l1', n: 'Una', ks: ['z|z', 'a|b'] }], deseos: { 'x|y': [7, 'Y', 'X', 'Shazam'] }, resumenes: { 'spotify-2025': { app: 'Spotify', anio: 2025, minutos: 9000, canciones: [['Y', 'X']], artistas: ['X'] } } });
+  const base = () => ({ gustan: { 'a|b': 1, 'c|d': 2 }, uniones: {}, actos: {}, notas: { 'a|b': [{ t: 5, x: 'hola' }] }, listas: [{ id: 'l1', n: 'Una', ks: ['z|z', 'a|b'] }], deseos: { 'x|y': [7, 'Y', 'X', 'Shazam'] }, vetos: { 'r|s': 3, 'un artista': 4 }, resumenes: { 'spotify-2025': { app: 'Spotify', anio: 2025, minutos: 9000, canciones: [['Y', 'X']], artistas: ['X'] } } });
   assert.deepEqual(desplegar(aplanarYa(base())), { ...base(), letras: { q: 'la' } }); function aplanarYa(a) { return registrar(null, aplanar(a, { q: 'la' }), new Set(), [], 10); }
   const cero = aplanarYa(base()); const A = base(); const B = base(); delete A.gustan['c|d']; A.listas[0].ks.push('nueva|a'); B.gustan['e|f'] = 9; B.listas[0].ks.push('nueva|b'); B.listas[0].ks.shift(); B.notas = {};
   const ra = registrar(cero, aplanar(A, { q: 'la' }, cero), new Set(['e1']), ['e1', 'e2'], 100); const rb = registrar(cero, aplanar(B, {}, cero), new Set(['e1', 'e2']), ['e1', 'e2'], 90);
@@ -526,6 +526,35 @@ await prueba('la voz del equipo va antes que la que manda el texto afuera', () =
 });
 await prueba('el buscador a la mano empieza por lo que más oyes y no repite', () => {
   const l = ['a', 'b', 'c', 'd'].map((k) => ({ k })); assert.deepEqual(deCabecera(l, (k) => ({ c: 5, b: 9 })[k] || 0, 3).map((x) => x.k), ['b', 'c', 'a']);
+});
+await prueba('sentimiento: cruza sonido, letra y género, y lee cada parte por aparte', async () => {
+  const s = await import('../web/js/sentimiento.js'); const L = (t) => s.leerLetraS(t.split('/')); const a = (x, l, g) => s.sentirDe({ x, l: l ? L(l) : null, genero: g });
+  assert.equal(a({ menor: true, bpm: 76, energia: 0.25 }, 'Hoy lloré por ti/no queda nada de tu amor/me duele la soledad/adiós para siempre', 'balada').a, 'tristeza');
+  const salsa = a({ menor: false, bpm: 180, energia: 0.7 }, 'Me dejaste solo/lloro tu partida/mi corazón está roto/qué dolor tan grande/adiós', 'salsa'); assert.deepEqual([salsa.a, salsa.choca], ['tristeza', 'baila']);
+  assert.equal(a({ menor: false, bpm: 100, energia: 0.5 }, 'no llores más/mañana saldrá el sol/hay que seguir el camino/vuelve a creer en tus sueños', '').a, 'esperanza');
+  assert.equal(s.sentirDe({}), null); assert.ok(s.LISTA_S.every((k) => s.SENTIRES[k].caps.length === 5 && s.SENTIRES[k].b.every((v) => VIBRAS[v])));
+  const arco = s.arcoDe(salsa, [{ de: 0, f: 0.2 }, { de: 60000, f: 0.9 }], [{ t: 1000, x: 'lloro de dolor, qué pena' }, { t: 61000, x: 'odio tus mentiras' }, { t: 62000, x: 'maldita guerra, sangre y fuego' }]); assert.deepEqual(arco.map((x) => x.k), ['tristeza', 'rabia']);
+});
+await prueba('puente de ánimo: empieza donde estás, termina donde quieres y no repite', async () => {
+  const s = await import('../web/js/sentimiento.js'); const p = s.puenteS([-0.8, 0.2], [0.8, 0.8], 10); assert.deepEqual([p[0], p.length], [[-0.8, 0.2], 10]); assert.ok(Math.hypot(p[9][0] - 0.8, p[9][1] - 0.8) < 1e-9); assert.ok(p.every((x, i) => !i || x[0] >= p[i - 1][0]));
+  const l = Array.from({ length: 30 }, (_, i) => ({ id: i, ar: `a${i % 7}`, v: -1 + i / 15, e: i / 30 })); const r = s.seguirPuente(l, p, () => 0); assert.equal(new Set(r).size, 10); assert.ok(r[0].v < -0.4 && r[9].v > 0.4);
+});
+await prueba('al azar de verdad: lo recién oído va de último y el artista no se repite seguido', () => {
+  const l = Array.from({ length: 40 }, (_, i) => ({ id: i, ar: `a${i % 8}` })); const u = (x) => (x.id < 10 ? 1000 + x.id : 0); const az = semilla('azar'); const r = barajarBien(l, l[3], u, az);
+  assert.deepEqual([r.length, new Set(r).size, r[0]], [40, 40, l[3]]); assert.ok(r.slice(1, 20).every((x) => x.id >= 10)); assert.ok(r.slice(0, 30).every((x, i) => !i || x.ar !== r[i - 1].ar));
+});
+await prueba('las medidas de afuera se promedian y lo vacío no inventa nada', () => {
+  const x = (s) => ({ 0: { highlevel: { mood_happy: { all: { happy: 1 - s } }, mood_sad: { all: { sad: s } }, mood_aggressive: { all: { aggressive: 0 } }, mood_relaxed: { all: { relaxed: 1 } }, mood_party: { all: { party: 0 } } } } });
+  assert.deepEqual(leerMedidas({ a: x(0.8), b: x(0.6) }), { h: 0.3, s: 0.7, g: 0, r: 1, p: 0, n: 2 }); assert.equal(leerMedidas({}), null); assert.equal(leerMedidas({ mbid_mapping: {} }), null);
+});
+await prueba('escenas: el camino pasa por lugares vecinos y la última parte vuelve al principio', () => {
+  assert.ok(seTocan('mar', 'medusas') && seTocan('medusas', 'mar') && !seTocan('mar', 'pasillo')); let bien = 0; let todos = 0; let vuelve = 0;
+  for (let n = 0; n < 60; n++) for (const v of Object.keys(VIBRAS)) { const r = caminoVibra([0.2, 0.5, 0.9, 0.5, 0.9, 0.2].map((f, i) => ({ de: i, f })), semilla(`${v}${n}`), v); for (let i = 1; i < r.length; i++) { todos++; bien += seTocan(r[i - 1].id, r[i].id); assert.notEqual(r[i].id, r[i - 1].id); } vuelve += r[0].id === r.at(-1).id; }
+  console.log(`   vecinos ${Math.round((bien / todos) * 100)} %, vuelven ${Math.round((vuelve / (60 * Object.keys(VIBRAS).length)) * 100)} %`); assert.ok(bien / todos > 0.5);
+});
+await prueba('voces propias: los números, las siglas y los nombres en inglés se dicen bien', async () => {
+  const f = await import('../web/js/fonemas.js'); assert.equal(f.numeroDicho(1994), 'mil novecientos noventa y cuatro'); assert.equal(f.numeroDicho(21), 'veintiuno'); assert.equal(f.deRomano('XIV'), 14);
+  assert.match(f.enPalabras('Son las 3:00 y sube 20 %'), /veinte por ciento/); const a = f.fonemasDe('hola, canción'); assert.ok(JSON.stringify(a).includes('θ') || JSON.stringify(a).includes('s'), 'suena a algo'); assert.notDeepEqual(f.fonemasDe('gato'), f.fonemasDe('gata'));
 });
 await prueba('ningún comentario a mitad de renglón se traga código', () => {
   for (const d of ['../web/js/', '../extension/']) for (const f of readdirSync(new URL(d, import.meta.url)).filter((x) => x.endsWith('.js'))) for (const [i, l] of readFileSync(new URL(d + f, import.meta.url), 'utf8').split('\n').entries()) { const m = /\S.*?\s\/\/\s(.*)$/.exec(l); assert.ok(!m || !/;\s*(?:const|let|if|return|for)\b|=>|\b(?:const|let) [\w$]+ =|\s=\s[{[\w$]|\w\([^)]*\);/.test(m[1]), `${f}:${i + 1}`); }

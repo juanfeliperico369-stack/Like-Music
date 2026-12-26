@@ -1,5 +1,6 @@
 // El locutor: una voz que presenta lo que suene, venga de tus archivos, de otra página, de otra app o de la radio. Habla en los huecos y termina antes de que entre quien canta.
-import { $, ES_ANDROID, esc, espera, num } from './base.js';
+import { $, ES_ANDROID, IDIOMA, esc, espera, num } from './base.js';
+import { GA, PESO_VOCES, RECETAS, adelantarG, alcanzaG, bajarGarganta, borrarGarganta, iniciarGarganta, recetaDe } from './garganta.js';
 import { S, guardarAjustes, pistasDe, todasLasObras } from './estado.js';
 import { analizar } from './identidad.js';
 import { azarDe, datosDe, fichaDe } from './cultura.js';
@@ -14,14 +15,18 @@ import { decirVoz, noVoz } from './voz.js';
 import { boton, soloIcono } from './vistas.js';
 import { mrMusic } from './guia.js';
 
-/** Quién habla: nombre, cómo es, velocidad y tono de la voz, cuántos datos cuenta como mucho. */
+/** Quién habla: nombre, cómo es, velocidad y tono de la voz del equipo, cuántos datos cuenta como mucho y su voz propia, si ya se bajó. */
 export const LOCUTORES = {
-  mr: { n: 'Mr Music', d: 'Alegre. Cuenta de dónde salió cada canción.', vel: 1.04, tono: 1.08, datos: 2, muestra: 'Hola, soy Mr Music. Tú pones las canciones y yo las presento.' },
-  noche: { n: 'Media Luz', d: 'Despacio y bajito, para la noche.', vel: 0.88, tono: 0.8, datos: 2, muestra: 'Baja la luz. Yo te acompaño.' },
-  cabina: { n: 'Cabina', d: 'Al grano: qué suena y de quién.', vel: 1.12, tono: 0.95, datos: 0, muestra: 'Cabina al aire. Título, artista y sigue la música.' },
+  roble: { n: 'Roble', d: 'Voz gruesa y tranquila. Dice poco, y lo que dice pesa.', vel: 0.9, tono: 0.6, datos: 1, receta: RECETAS.roble, muestra: 'Soy Roble. Tranquilo, que la noche es larga y la música es buena.' },
+  noche: { n: 'Media Luz', d: 'Voz de mujer, cercana y sin afán.', vel: 0.88, tono: 0.95, datos: 2, receta: RECETAS.medialuz, muestra: 'Soy Media Luz. Baja la lámpara, respira. Yo te acompaño.' },
+  mr: { n: 'Mr Music', d: 'Alegre. Cuenta de dónde salió cada canción.', vel: 1.04, tono: 1.08, datos: 2, receta: recetaDe({ quien: 12, grave: 28, calma: 20, cerca: 35 }), muestra: 'Hola, soy Mr Music. Tú pones las canciones y yo las presento.' },
+  cabina: { n: 'Cabina', d: 'Al grano: qué suena y de quién.', vel: 1.12, tono: 0.95, datos: 0, receta: { ...RECETAS.faro, r: 0.98, s: 0.8 }, muestra: 'Cabina al aire. Título, artista y sigue la música.' },
+  mia: { n: 'A tu medida', d: 'La armas tú con cuatro perillas.', vel: 1, tono: 1, datos: 2, muestra: 'Así sueno. Mueve las perillas hasta que me reconozcas.' },
 };
 /** Cada cuántas canciones habla. */
 export const CADA_L = { poco: 4, normal: 2, siempre: 1 };
+/** Voces propias: solo en español, y no en la vista previa, que no puede bajar nada. */
+const PUEDE_G = () => IDIOMA === 'es' && GA.estado !== 'no' && !window.LM_ENLACE; const conG = () => PUEDE_G() && GA.estado === 'lista';
 export const ajusteLocutor = () => ({ si: false, quien: 'mr', cuanto: 'normal', ritmo: 72, ...(S.ajustes.locutor || {}) });
 const personaje = () => LOCUTORES[ajusteLocutor().quien] || LOCUTORES.mr;
 export const HAY_LOCUTOR = ES_ANDROID || (typeof window !== 'undefined' && !!window.speechSynthesis);
@@ -38,7 +43,7 @@ export function huecoPara(h, desde, dura) {
 export function caben(frases, cabe, dura = tardanza) { const r = []; for (const f of frases) if (f && dura([...r, f].join(' ')) <= cabe) r.push(f); else if (!r.length) return ''; return r.join(' '); }
 const una = (l, az) => l[Math.floor(az() * l.length)];
 const saludo = (h) => (h >= 5 && h < 12 ? 'Buenos días.' : h >= 12 && h < 19 ? 'Buenas tardes.' : 'Buenas noches.');
-const nombraL = (x, quien, az) => (!x.ar ? `Suena ${x.ti}.` : quien === 'cabina' ? `${x.ti}. ${x.ar}.` : una(quien === 'noche' ? [`Quédate con ${x.ti}, de ${x.ar}.`, `Esta es ${x.ti}, de ${x.ar}.`, `Sin afán, ${x.ti}, de ${x.ar}.`] : [`Ahora, ${x.ti}, de ${x.ar}.`, `Con ustedes, ${x.ti}, de ${x.ar}.`, `Llegó ${x.ti}, de ${x.ar}.`, `Súbele: ${x.ti}, de ${x.ar}.`], az));
+const nombraL = (x, quien, az) => (!x.ar ? `Suena ${x.ti}.` : quien === 'cabina' ? `${x.ti}. ${x.ar}.` : quien === 'roble' ? una([`Con respeto: ${x.ti}, de ${x.ar}.`, `Oído a esta. ${x.ti}, de ${x.ar}.`, `Esto es ${x.ti}. ${x.ar}.`, `Tranquilo. ${x.ti}, de ${x.ar}.`], az) : una(quien === 'noche' ? [`Quédate con ${x.ti}, de ${x.ar}.`, `Esta es ${x.ti}, de ${x.ar}.`, `Sin afán, ${x.ti}, de ${x.ar}.`] : [`Ahora, ${x.ti}, de ${x.ar}.`, `Con ustedes, ${x.ti}, de ${x.ar}.`, `Llegó ${x.ti}, de ${x.ar}.`, `Súbele: ${x.ti}, de ${x.ar}.`], az));
 const RAZONES_L = { abre: 'Abrimos con una de las tuyas.', tuya: 'A esta hora la pones seguido.', olvidada: 'Esta la tenías olvidada.', nueva: 'Esta no la has oído aquí, y se parece a lo tuyo.', raiz: 'Vamos unos años para atrás.', cierre: 'Y para cerrar, la que más has oído.' };
 /** Lo que se puede decir de una canción, de lo más propio a lo más general. x: lo que se sabe. Pura. */
 export function datosLocutor(x, az) {
@@ -66,10 +71,10 @@ export function armarPrograma({ mias, otras = [], ficha = () => null, az, hora =
 }
 // ---- En vivo ----
 const LO = { key: '', van: 0, previa: null, porque: new Map(), local: false, hablando: 0, ult: 0, dichas: new Set() }; let LX = { avisar() {}, pintar() {}, tipo: () => '', video() {} };
-export const iniciarLocutor = (x) => { Object.assign(LX, x); if (S.ajustes.funde?.voz) { S.ajustes.locutor = { ...ajusteLocutor(), si: true }; S.ajustes.funde.voz = false; guardarAjustes().catch(() => {}); } if (typeof window !== 'undefined') window.speechSynthesis?.getVoices(); };
-const vozL = (quien) => { const p = LOCUTORES[quien] || LOCUTORES.mr; return { vel: p.vel, tono: p.tono, otra: quien === 'noche' }; };
+export const iniciarLocutor = (x) => { Object.assign(LX, x); iniciarGarganta(alMoverG); if (S.ajustes.funde?.voz) { S.ajustes.locutor = { ...ajusteLocutor(), si: true }; S.ajustes.funde.voz = false; guardarAjustes().catch(() => {}); } if (typeof window !== 'undefined') window.speechSynthesis?.getVoices(); };
+const recetaMia = () => recetaDe(ajusteLocutor().medida); const vozL = (quien) => { const p = LOCUTORES[quien] || LOCUTORES.mr; const receta = conG() ? (quien === 'mia' ? recetaMia() : p.receta) : null; return { vel: receta ? 1 : p.vel, tono: p.tono, otra: quien === 'noche', receta }; };
 const CALLADO = ['calma', 'trivia', 'karaoke', 'dj', 'estudio', 'que-suena', 'colores', 'versus']; const estorba = () => CALLADO.includes(LX.tipo()) || !!$('#oye');
-const DIBUJO = { noche: '<path class="lo-b" d="M31 5A20 20 0 1 0 43 33A17 17 0 0 1 31 5z"/><path class="lo-c" d="M10 22a14 14 0 0 1 3-9l3 3a10 10 0 0 0-2 7z"/><circle class="lo-a" cx="37" cy="12" r="2.500"/>', cabina: '<rect class="lo-b" x="15" y="4" width="18" height="26" rx="9"/><path class="lo-c" d="M15 13h18v3H15zM15 20h18v3H15z"/><path class="lo-l" d="M9 22v2a15 15 0 0 0 30 0v-2M24 39v6M16 45h16"/>' };
+const DIBUJO = { roble: '<path class="lo-b" d="M20 45c1-9 0-14-3-19h14c-3 5-4 10-3 19z"/><circle class="lo-c" cx="15" cy="20" r="10"/><circle class="lo-c" cx="33" cy="20" r="10"/><circle class="lo-a" cx="24" cy="13" r="10"/>', mia: '<path class="lo-l" d="M12 6v36M24 6v36M36 6v36"/><circle class="lo-a" cx="12" cy="30" r="5"/><circle class="lo-b" cx="24" cy="15" r="5"/><circle class="lo-a" cx="36" cy="26" r="5"/>', noche: '<path class="lo-b" d="M31 5A20 20 0 1 0 43 33A17 17 0 0 1 31 5z"/><path class="lo-c" d="M10 22a14 14 0 0 1 3-9l3 3a10 10 0 0 0-2 7z"/><circle class="lo-a" cx="37" cy="12" r="2.500"/>', cabina: '<rect class="lo-b" x="15" y="4" width="18" height="26" rx="9"/><path class="lo-c" d="M15 13h18v3H15zM15 20h18v3H15z"/><path class="lo-l" d="M9 22v2a15 15 0 0 0 30 0v-2M24 39v6M16 45h16"/>' };
 export const caraLocutor = (q) => (!DIBUJO[q] ? mrMusic('lo-cara') : `<svg class="lo-cara" viewBox="0 0 48 48" aria-hidden="true">${DIBUJO[q]}</svg>`);
 function mostrar(t, quien) { let n = $('#locutor'); if (!t) return n?.remove(); if (!n) { n = document.createElement('aside'); n.id = 'locutor'; n.setAttribute('aria-label', 'Locutor'); document.body.append(n); } n.innerHTML = `${caraLocutor(quien)}<i class="lo-ondas" aria-hidden="true"><b></b><b></b><b></b><b></b></i><p>${esc(t)}</p>${soloIcono('locutor-calla', 'cerrar', 'Callar')}`; }
 /** Baja lo que suene, venga de donde venga, y devuelve cómo dejarlo como estaba. */
@@ -100,6 +105,8 @@ export function pasoLocutor() {
 async function presentar(f, key, toca, entra) {
   const c = ajusteLocutor(); const x = loQueSabe(f); const az = azarDe(`${key}${LO.van}${Date.now()}`); const primera = !LO.ult || Date.now() - LO.ult > 30 * 60000; LO.previa = { anio: x.anio, bpm: x.bpm }; if (!toca) return;
   let frases = guionLocutor(x, c.quien, az); if (entra) { const e = f.emisora; frases = [`Estás en ${e.ti}.`, e.ar ? `Suena desde ${e.ar}.` : '', ...(f.cancion ? frases.slice(0, 1) : [])].filter(Boolean); } if (primera && c.quien !== 'cabina') frases.unshift( saludo(new Date().getHours()));
+  // Con voz propia, las frases se generan ya: cuando llegue el momento entran sin demora.
+  const receta = vozL(c.quien).receta; if (receta) adelantarG(frases.join(' '), receta);
   // Si el DJ está uniendo dos canciones, habla cuando termine la unión.
   const dura = (t) => tardanza(t, c.ritmo, vozL(c.quien).vel); const corta = primera ? frases[1] : frases[0]; const desde = f.tipo === 'local' && ajusteFusion().si && LO.van > 1 ? ajusteFusion().s * 1000 + 600 : entra ? 1500 : 900; const t0 = performance.now();
   for (;;) {
@@ -124,19 +131,28 @@ export const esLocalPrograma = () => LO.local;
 /** Deja listo por qué va cada una y enciende la voz. */
 export async function anunciarPrograma(l) { LO.porque = new Map(l.map((x) => [x.k, x.b])); LO.van = 0; LO.ult = 0; LO.key = ''; LO.dichas.clear(); S.ajustes.locutor = { ...ajusteLocutor(), si: true }; await guardarAjustes(); }
 export const tarjetaPrograma = () => (hayPrograma() ? `<section class="programa"><span class="lo-foto">${caraLocutor(ajusteLocutor().quien)}</span><div><h2>Tu programa</h2><p>Tus canciones, unas olvidadas y otras nuevas, con una voz que las presenta.</p></div>${boton('programa', 'Escuchar', { ic: 'play', clase: 'principal' })}</section>` : '');
+let estabaG = ''; function alMoverG() { const n = $('#baja-voces'); if (GA.estado === 'bajando' && estabaG === 'bajando' && n) { n.style.setProperty('--v', GA.va); $('#baja-dice').textContent = `Bajando, ${num(Math.round(GA.va * 100))} %`; return; } if (estabaG === 'bajando' && GA.estado === 'nada') LX.avisar(navigator.onLine ? 'No se pudieron bajar las voces. Prueba otra vez.' : 'Sin conexión no se pueden bajar las voces.'); if (estabaG === 'bajando' && GA.estado === 'lista') { LX.avisar('Listo: ya puedes oírlas.'); hablarL(LOCUTORES.roble.muestra, 'roble', enFoco()); cambiarL({ quien: 'roble' }); } estabaG = GA.estado; if (LX.tipo() === 'locutor') LX.pintar(); }
+const PERILLAS = [['quien', 'De hombre', 'De mujer'], ['grave', 'Aguda', 'Gruesa'], ['calma', 'Con afán', 'Sin afán'], ['cerca', 'Lejos', 'Al oído']];
+/** Las voces: las propias, si se bajaron, y las que trae el equipo. */
+function vVoces(c) {
+  if (!PUEDE_G()) return '<p class="nota">Al tocarlo lo oyes. La voz es la que trae tu equipo.</p>'; if (GA.estado !== 'lista') return `<div class="voces-g"><h3>Voces hechas para Like Music</h3><p>Roble, gruesa y tranquila; Media Luz, cercana y sin afán; y una que armas tú. Se bajan una vez, unos ${PESO_VOCES} MB, y después funcionan sin internet.</p>${GA.estado === 'bajando' ? `<div id="baja-voces" class="baja-g" style="--v:${GA.va}"><i></i><span id="baja-dice" role="status">Bajando, ${num(Math.round(GA.va * 100))} %</span></div>` : boton('voces-bajar', 'Bajar las voces', { clase: 'principal' })}</div>`;
+  const m = { quien: 50, grave: 50, calma: 50, cerca: 50, ...c.medida }; return `${c.quien === 'mia' ? `<div class="perillas">${PERILLAS.map(([k, a, b]) => `<label><span>${a}</span><input type="range" min="0" max="100" step="5" value="${m[k]}" data-lo="${k}" aria-label="${a} o ${b}"><span>${b}</span></label>`).join('')}</div>` : ''}<p class="nota">Estas voces se generan en tu equipo: lo que dicen no sale de él.${alcanzaG() ? '' : ' Este equipo va justo para hacerlas; si se demora, habla la voz del sistema.'} ${boton('voces-borrar', 'Quitarlas', { clase: 'leve' })}</p>`;
+}
 export function vLocutor() {
   const c = ajusteLocutor(); const cab = `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Locutor</h1></header>`; if (!HAY_LOCUTOR) return `${cab}<div class="vacio"><h2>Este navegador no trae voz</h2><p>Prueba en Chrome, Edge o Safari, o en la app de Android.</p></div>`;
   return `${cab}<p class="entrada">Una voz que presenta lo que suena, como en la radio, pero con tus canciones.</p>${tarjetaPrograma()}
   <label class="casilla encender"><span><strong>Que hable mientras suena</strong><small>${c.si ? 'Encendido' : 'Apagado'}</small></span><input type="checkbox" data-lo="si" ${c.si ? 'checked' : ''}></label>
-  <div class="dos"><section class="bloque"><h2>Quién habla</h2><div class="lo-quien" role="group" aria-label="Quién habla">${Object.entries(LOCUTORES).map(([k, x]) => `<button type="button" data-a="locutor-quien" data-k="${k}" aria-pressed="${c.quien === k}">${caraLocutor(k)}<span><strong>${x.n}</strong><small>${x.d}</small></span></button>`).join('')}</div><p class="nota">Al tocarlo lo oyes. La voz es la que trae tu equipo.</p></section>
+  <div class="dos"><section class="bloque"><h2>Quién habla</h2><div class="lo-quien" role="group" aria-label="Quién habla">${Object.entries(LOCUTORES).filter(([k]) => k !== 'mia' || conG()).map(([k, x]) => `<button type="button" data-a="locutor-quien" data-k="${k}" aria-pressed="${c.quien === k}">${caraLocutor(k)}<span><strong>${x.n}</strong><small>${x.d}</small></span></button>`).join('')}</div>${vVoces(c)}</section>
   <section class="bloque"><h2>Cuánto habla</h2><div class="periodo" role="group" aria-label="Cuánto habla">${[['poco', 'Poco'], ['normal', 'Cada dos canciones'], ['siempre', 'En todas']].map(([k, t]) => `<button type="button" data-a="locutor-cuanto" data-k="${k}" aria-pressed="${c.cuanto === k}">${t}</button>`).join('')}</div>
   <h3>Dónde acompaña</h3><p>Tus archivos, las canciones de otras páginas y apps, y la radio. Si una emisora no dice qué pone, solo saluda.</p><p class="nota">Spotify no deja bajarle el volumen desde aquí: en la web se detiene un momento y sigue.</p></section></div>
-  <section class="bloque"><h2>Cómo lo hace</h2><p>Mira a qué hora entra la voz en la letra y termina de hablar antes. Si la canción empieza cantando, espera un hueco.</p><p class="nota">Lo que casi todos saben: en la radio se habla encima de la introducción. Lo poco conocido: acabar justo antes del primer verso tiene nombre en inglés, «hitting the post», y muchos discos llegaban a las emisoras con los segundos de introducción escritos en la etiqueta.</p></section>`;
+  <section class="bloque"><h2>Cómo lo hace</h2><p>Mira a qué hora entra la voz en la letra y termina de hablar antes. Si la canción empieza cantando, espera un hueco.</p><p class="nota">Lo que casi todos saben: en la radio se habla encima de la introducción. Lo poco conocido: acabar justo antes del primer verso tiene nombre en inglés, «hitting the post», y muchos discos llegaban a las emisoras con los segundos de introducción escritos en la etiqueta.</p></section>
+  ${PUEDE_G() ? '<section class="bloque"><h2>De dónde salen las voces</h2><p>No son de nadie. Partimos de grabaciones que sus autores compartieron con licencia abierta, un programa aprendió cómo suena cada letra, y mezclamos esas identidades hasta que salió una voz nueva.</p><p class="nota">Lo que casi todos saben: una voz virtual se entrena con horas de alguien leyendo. Lo poco conocido: por dentro, cada voz es una lista de números, y entre dos voces hay infinitas que nadie ha tenido. Base: Sharvard Corpus (Universidad de Edimburgo, CC BY 3.0) y Hi-Fi TTS (CC BY 4.0), con el modelo de Piper.</p></section>' : ''}`;
 }
 const cambiarL = async (x) => { S.ajustes.locutor = { ...ajusteLocutor(), ...x }; await guardarAjustes(); LX.pintar(); };
 export async function prenderLocutor(si = !ajusteLocutor().si) { if (!HAY_LOCUTOR) return LX.avisar('Este navegador no trae voz.'); if (!si) callarLocutor(); LO.key = ''; LO.van = 0; await cambiarL({ si }); LX.avisar(si ? 'El locutor te acompaña.' : 'El locutor se fue.'); if (si) pasoLocutor(); }
-export const cambioLocutor = (t) => { if (t.dataset.lo !== 'si') return false; prenderLocutor(t.checked); return true; };
+export const cambioLocutor = (t) => { if (PERILLAS.some(([k]) => k === t.dataset.lo)) { const c = ajusteLocutor(); S.ajustes.locutor = { ...c, medida: { ...c.medida, [t.dataset.lo]: +t.value } }; guardarAjustes(); hablarL(LOCUTORES.mia.muestra, 'mia', enFoco()); return true; } if (t.dataset.lo !== 'si') return false; prenderLocutor(t.checked); return true; };
 export const accionesLocutor = {
+  'voces-bajar': () => bajarGarganta(), 'voces-borrar': async () => { await borrarGarganta(); LX.avisar('Voces quitadas. Puedes bajarlas otra vez cuando quieras.'); },
   locutor: () => prenderLocutor(), 'locutor-calla': callarLocutor, 'locutor-cuanto': (d) => cambiarL({ cuanto: d.k }),
   'locutor-quien': async (d) => { await cambiarL({ quien: d.k }); hablarL(personaje().muestra, d.k, enFoco()); },
 };
