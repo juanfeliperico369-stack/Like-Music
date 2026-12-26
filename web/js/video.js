@@ -23,18 +23,18 @@ export async function anotarVideos(filas) {
 const WD = 'https://www.wikidata.org/w/api.php?format=json&origin=*&'; const pedirWd = async (q) => { const r = await fetch(WD + new URLSearchParams(q), { signal: AbortSignal.timeout(9000) }); if (!r.ok) throw new Error('red'); return r.json(); };
 const cualesDe = (e, p) => (e?.claims?.[p] || []).filter((c) => c.rank !== 'deprecated').map((c) => c.mainsnak.datavalue?.value).filter(Boolean);
 /** Pregunta en Wikidata por una canción con video y comprueba que la cante quien debe. */
-async function buscarEnWikidata(ti, ar) {
+export async function buscarEnWikidata(ti, ar, dato = 'P1651') {
   const quien = llaveArtista(ar); if (!quien) return ''; const t = limpiar(ti).replace(/[":]/g, ' ');
   for (const q of [`${t} ${limpiar(ar).split(/[,&;]/)[0].replace(/[":]/g, ' ')}`, t]) {
-    const ids = ((await pedirWd({ action: 'query', list: 'search', srsearch: `${q} haswbstatement:P1651`, srlimit: 8, srprop: '' })).query?.search || []).map((x) => x.title).filter((x) => /^Q\d+$/.test(x)); if (!ids.length) continue;
+    const ids = ((await pedirWd({ action: 'query', list: 'search', srsearch: `${q} haswbstatement:${dato}`, srlimit: 8, srprop: '' })).query?.search || []).map((x) => x.title).filter((x) => /^Q\d+$/.test(x)); if (!ids.length) continue;
     const { entities: e } = await pedirWd({ action: 'wbgetentities', ids: ids.join('|'), props: 'claims' }); const canta = ids.map((id) => [id, cualesDe(e[id], 'P175').map((v) => v.id)]); const art = [...new Set(canta.flatMap((x) => x[1]))].slice(0, 40); if (!art.length) continue;
     const { entities: n } = await pedirWd({ action: 'wbgetentities', ids: art.join('|'), props: 'labels|aliases', languages: 'mul|en|es' }); const llama = (id) => [...Object.values(n[id]?.labels || {}), ...Object.values(n[id]?.aliases || {}).flat()].some((x) => llaveArtista(x.value) === quien);
-    const buena = canta.find(([, l]) => l.some(llama)); if (buena) return cualesDe(e[buena[0]], 'P1651')[0] || '';
+    const buena = canta.find(([, l]) => l.some(llama)); if (buena) return cualesDe(e[buena[0]], dato)[0] || '';
   }
   return '';
 }
 /** Dónde está el video, de lo más seguro a lo más lejano: el que escogiste, el que ya viste, la base propia y Wikidata. */
-async function hallarVideo(k, ti, ar) {
+export async function hallarVideo(k, ti, ar) {
   const mio = S.ajustes.videos[k]; if (mio) return [mio, 'tuyo']; const m = await losVistos(); if (m[k]) return [m[k], 'visto']; const b = fichaDe(laBase(), k)?.video; if (b) return [b, 'base'];
   if (!S.ajustes.enLinea || S.ajustes.ejemplo) return ['', '']; const w = await buscarEnWikidata(ti, ar); if (w) { m[k] = w; db.guardar('varios', m, 'videos').catch(() => {}); } return [w, 'wikidata'];
 }
@@ -49,7 +49,7 @@ if (typeof document !== 'undefined') addEventListener('message', (e) => {
 /** Suena uno solo: apenas arranca el video se calla lo demás, y ese rato cuenta como escucha. */
 function estadoVideo(n) {
   const va = n === 1; if (n === 3 || (va === V.va && n !== 0)) return; V.va = va; const m = $('[data-a=video-pausa]'); if (m) { m.innerHTML = icono(va ? 'pausa' : 'play'); m.setAttribute('aria-label', va ? 'Pausar' : 'Reproducir'); } if (ES_ANDROID) window.LMAndroid.orden(JSON.stringify({ o: 'despierta', si: va }));
-  if (va) { if (V.de === 'ext' && S.externa?.sonando) mandoExterno('pausar', V.app); if (R.sonando) pausar(); V.cuenta ||= new Contador({ ti: V.ti, ar: V.ar, f: 'youtube' }); V.empezo = true; } V.cuenta?.suena(va); if (n === 0) { if (V.cuenta) { V.cuenta.cerrar(V.dur); V.cuenta = null; } if (V.empezo) seguirVideo(1); }
+  if (va) { if ((V.de === 'ext' || !ES_ANDROID) && S.externa?.sonando) mandoExterno('pausar', ES_ANDROID ? V.app : S.externa.app); if (R.sonando) pausar(); V.cuenta ||= new Contador({ ti: V.ti, ar: V.ar, f: 'youtube' }); V.empezo = true; } V.cuenta?.suena(va); if (n === 0) { if (V.cuenta) { V.cuenta.cerrar(V.dur); V.cuenta = null; } if (V.empezo) seguirVideo(1); }
 }
 /** La que viene en la cola de tus archivos, contando las que ya se vieron en video. */
 const deLaCola = (n) => { if (V.de !== 'local') return null; const i = V.salto + n; const p = R.cola[R.i + i]; if (!p || R.i + i < 0) return null; const { ti, ar } = PV.nombres(obraDePista(p)); return { k: obraDePista(p), ti, ar, salto: i }; };

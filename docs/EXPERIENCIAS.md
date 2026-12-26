@@ -1,4 +1,4 @@
-# Experiencias · cómo Like Music vive cada canción (3.0.0)
+# Experiencias · cómo Like Music vive cada canción (3.3.0)
 
 ## El proceso, en cinco pasos
 1. **Aprender.** `pulso.js` y `golpe.js` miden el archivo: golpes, tempo, tono, graves, agudos y partes. Si suena en otra app, `aprendiz()` anota su dibujo mientras suena; a la segunda vez ya sabe dónde revienta.
@@ -10,17 +10,17 @@
 ## Las doce vibras
 | Vibra | Para | Lugares | Bailes y gestos |
 |---|---|---|---|
-| Calma | Lo‑fi, acústica, bossa | Mar, bosque, lluvia, seda, vuelo | Ballet, vals, flotar |
+| Calma | Lo‑fi, acústica, bossa | Mar, páramo, medusas, aurora, bosque, lluvia, seda, vuelo | Ballet, vals, flotar |
 | Emotiva | Balada, indie, clásica | Teatro, lluvia, orquesta, vitral | Llora, ruega, abraza |
-| Fiesta | Reguetón, disco, salsa, merengue | Pista, ciudad, concierto, aceite | Salsa, disco, twist, perreo |
+| Fiesta | Reguetón, disco, salsa, merengue | Pista, Tinta, ciudad, concierto, aceite | Salsa, disco, twist, perreo |
 | Furia | Rock, metal, punk | Concierto, túnel, esquina, umbral | Rock, rabia |
 | Trance | House, techno | Túnel, umbral, nebulosa | Techno, robot |
-| Psicodelia | Psicodélica, progresiva | Aceite, vitral, umbral | Flota, vuela |
+| Psicodelia | Psicodélica, progresiva | Aceite, Tinta, medusas, vitral, umbral | Flota, vuela |
 | Calle | Hip hop, trap, urbano | Esquina con muro pintado, ciudad | Calle, piso, robot |
-| Gala | Jazz, swing, bolero, tango | Club de los cincuenta, orquesta | Chasquido, vals |
-| Nueva ola | New wave, synth‑pop | Ola, carretera, pista | Robot, twist |
+| Gala | Jazz, swing, bolero, tango | Club de los cincuenta, Tinta, orquesta | Chasquido, vals |
+| Nueva ola | New wave, synth‑pop | Ola, Tinta, carretera, pista | Robot, twist |
 | Misterio | Oscura, gótica | Pasillo, bosque, umbral | Busca, cae |
-| Espacio | Ambient, new age | Nada, órbita, Voyager, nebulosa | Lunar, vuela |
+| Espacio | Ambient, new age | Nada, aurora, órbita, Voyager, nebulosa | Lunar, vuela |
 | Raíz | Cumbia, vallenato, folclor | Fogata, bosque, solista | Cumbia, salsa |
 
 Las letras del cine cambian con la vibra (`letra`), y la frecuencia de los cambios también (`pausa`).
@@ -53,6 +53,21 @@ El fallo que vio el autor (la animación volvía al inicio) venía de reiniciar 
 | Solo Android Auto o CarPlay | Listas, carátula y controles. Google y Apple no dejan animaciones propias a una app de música |
 
 Quien maneja ve teclas enormes y nada para leer. El cine es para el carro quieto o el copiloto.
+
+## En la tele (3.1.0)
+La misma APK. En Android TV aparece con su letrero y abre otro inicio; en un computador conectado por HDMI se enciende en Buscar → «En la tele».
+| Qué | Cómo se vive |
+|---|---|
+| Control remoto | Flechas y OK llegan a todo. Atrás vuelve. Los botones de reproducir y saltar mandan sobre lo que suena |
+| Cine | Los botones se van a los 6 segundos. Con ellos escondidos, izquierda y derecha dan otra toma; OK los trae |
+| Reposo | Con música y dos minutos y medio sin tocar nada, entra el Cine. Se apaga en Inicio → «Esta tele» |
+| Fiesta | La tele abre un Jam por wifi y muestra el código. En el Cine queda un código pequeño que cambia de lado cada minuto para no marcar el panel |
+| Traer por wifi | El celular apunta al código y manda canciones, letras `.lrc` o la copia con listas y gustos |
+| Juegos | OK salta; las flechas mueven la bola |
+
+No se ve en la tele lo que pide micrófono, toque o vibración: «¿Qué suena?», hablarle, DJ, estudio, sentir, la bolita y el modo carro.
+
+**Lo que casi todos saben:** en la tele la música se oye mejor con una barra o un parlante. **Lo poco conocido:** el «modo juego» de la tele quita el retraso de la imagen, y con él las luces y la letra caen más a tiempo.
 
 ## Lo poco conocido
 Voyager 1 llegó a un día luz de la Tierra el 18 de noviembre de 2026 (science.nasa.gov).

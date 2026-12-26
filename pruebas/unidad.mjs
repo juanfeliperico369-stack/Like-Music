@@ -4,11 +4,12 @@ import { analizar, describir, afinar, pareceMusica } from '../web/js/identidad.j
 import { alinear } from '../web/js/versus.js';
 import { componer } from '../web/js/ejemplo.js';
 import { ACTOS, actoDe, claveDe } from '../web/js/actos.js';
-import { compasero, medir, momentosGrandes, nivelEn } from '../web/js/pulso.js';
+import { compasero, momentosGrandes, nivelEn } from '../web/js/pulso.js';
+import { estudioDe, medir, vozEn } from '../web/js/medida.js';
 import { momentoEn } from '../web/js/escenas3.js';
 import { medirToques } from '../web/js/atiempo.js';
 import { crearReloj } from '../web/js/reproductor.js';
-import { ANIMOS, armarSesion, cruceEn, estudioDe, planFusion } from '../web/js/fusion.js';
+import { ANIMOS, armarSesion, cruceEn, planFusion } from '../web/js/fusion.js';
 import { cuadrosDe } from '../web/js/cuadros.js';
 import { cifrar, codigoBonito, codigoNuevo, descifrar, leerCodigo, lectorM, llavesDe, mqttPublicar } from '../web/js/canal.js';
 import { desfaseReloj, mezclaGrupo, nuevaJam, posCasa, recibirEn, recuerdoDe, repartirVoces, sonarEn, vistaJam } from '../web/js/jam.js';
@@ -18,11 +19,13 @@ import { armarMp4, mejorTramo } from '../web/js/cinta.js';
 import { cuadre, parecidas } from '../web/js/buscador.js';
 import { claveArtista, compensar, correccion, estiloDe, medirRetrato, metaDe } from '../web/js/retrato.js';
 import { idYouTube } from '../web/js/video.js';
+import { deNave, enlaceDe } from '../web/js/aqui.js';
 import { diasEnPalabras, proximaAlarma } from '../web/js/despertar.js';
 import { abrirBase } from '../web/js/cultura.js';
 import { CRUCES, partesDe } from '../web/js/viaje.js';
 import { VIBRAS, caminoVibra, oreja, perfilDe, vibraDe } from '../web/js/director.js';
 import { CON_ELENCO } from '../web/js/elenco.js';
+import '../web/js/tinta.js';
 import { BAILES, GESTOS, OFICIOS, huesos, poseDe } from '../web/js/cuerpo.js';
 import { abrirEmisoras, nombreEmisora, unicas } from '../web/js/radio.js';
 import { nitidez } from '../web/js/lente.js';
@@ -43,7 +46,9 @@ import { claseDe, colchon, curvaDeOido, curvaEn, perfilNuevo, sonidoAlDia, RECOM
 import { dudosa, elegirLetra, elegirNombre } from '../web/js/reconocer.js';
 import { distancia, tonoEn } from '../web/js/karaoke.js';
 import { codificarGusto, cotejar, leerGusto } from '../web/js/amigos.js';
-import { GENEROS, generoDe } from '../web/js/mapa.js';
+import { GENEROS, acercar, encuadrar, generoDe } from '../web/js/mapa.js';
+import { deEtiqueta, repartir } from '../web/js/generos.js';
+import { CABEZAS, PIEZAS_LIBROS, PIEZAS_MARCA } from '../web/js/marca.js';
 import { nombreExterno } from '../web/js/puentes.js';
 import { atrasEn, caminoDe, caminoSano, cimaDe, irEn } from '../web/js/camino.js';
 import { IDIOMAS, igual, revisar } from '../tools/idiomas.mjs';
@@ -51,7 +56,7 @@ import { entender, sinSobras, DICHOS } from '../web/js/voz.js';
 import { llave } from '../web/js/identidad.js';
 import { accesoAlDia, ACCESO_BASE } from '../web/js/acceso.js';
 import { toqueDe } from '../web/js/tacto.js';
-import { correrLetra, horarioDe, llenado, vozEn } from '../web/js/boca.js';
+import { correrLetra, horarioDe, llenado } from '../web/js/boca.js';
 import { leerLrc } from '../web/js/letra.js';
 import { calmar, leerDicho, leerServidor, enOrden } from '../web/js/antena.js';
 import { casan, encaje, rejillaDe, nombreTono, tonoMusical } from '../web/js/golpe.js';
@@ -61,6 +66,7 @@ import { direccionDe, guionDe } from '../web/js/cine.js';
 import { retosDeMesa } from '../web/js/tarima.js';
 import { responderGuia, LECCIONES } from '../web/js/guia.js';
 import { paraTableta } from '../tools/idiomas.mjs';
+import { esperarLetra, letrasListas, masCerca, tocaCine } from '../web/js/tele.js';
 import { relatoDe, tempoDe } from '../web/js/accesible.js';
 let n = 0; const prueba = async (t, f) => { try { await f(); n++; } catch (e) { console.error(`FALLA: ${t}\n${e.message}`); process.exitCode = 1; } };
 const A = (ti, ar = '', al = '', f = 'spotify') => analizar({ ti, ar, al, f });
@@ -320,6 +326,19 @@ await prueba('amigos: el código va y vuelve igual, y uno dañado no entra', asy
   const a = { n: 'Ana', a: [['Celeste', 9], ['Juanes', 4]], c: [['La vida', 'Celeste', 5]] }; const t = await codificarGusto(a); assert.deepEqual(await leerGusto(`mira esto: ${t} chao`), a); assert.equal(await leerGusto(t.slice(0, 30)), null); assert.equal(await leerGusto('hola'), null);
   assert.equal(cotejar(a, a).parecido, 100); assert.equal(cotejar(a, { n: 'B', a: [['Otro', 3]], c: [] }).parecido, 0);
 });
+await prueba('géneros: cada canción cae en su lista por lo más seguro que haya, y ninguna se pierde', () => {
+  assert.deepEqual(deEtiqueta('(17)Rock'), ['Rock', 'rock']); assert.deepEqual(deEtiqueta('Salsa; Son'), ['Salsa', 'Son']); assert.deepEqual(deEtiqueta('Other'), []); assert.equal(generoDe({ generos: ['música house'] }), 'house'); assert.equal(generoDe({ generos: ['rock alternativo'] }) !== '', true);
+  const g = (k, artista, ge = '') => ({ k, titulo: k, artista, pistas: [{ ge }] }); const l = [g('a', 'Uno', 'Salsa'), g('b', 'Uno'), g('c', 'Uno', 'Salsa'), g('d', 'Dos', 'Rock'), g('e', 'Tres', 'grunge'), g('f', 'Cuatro', 'Thrash Metal'), g('h', 'Nadie'), g('i', 'Cinco', 'Rock')];
+  const r = repartir(l, { mias: { i: 'salsa' }, catalogo: { d: { generos: ['bolero'] } } }); assert.equal(r.de.get('b').por, 'artista'); assert.equal(r.de.get('b').id, 'salsa'); assert.equal(r.de.get('d').id, 'bolero'); assert.equal(r.de.get('i').por, 'tuya'); assert.deepEqual(r.quedan.map((x) => x.k), ['h']);
+  assert.equal([...r.listas.values()].flat().length, 7); assert.equal(new Set([...r.listas.values()].flat()).size, 7); assert.equal(r.listas.get('salsa').length, 4);
+});
+await prueba('mapa: acercar deja quieto el punto que se toca y la cámara no se pierde', () => {
+  const c = acercar({ x: -100, y: 40, z: 0.8 }, 150, 200, 1.6); assert.ok(Math.abs((150 - c.x) / 1.6 - 250 / 0.8) < 1e-9); assert.ok(Math.abs((200 - c.y) / 1.6 - 160 / 0.8) < 1e-9);
+  for (const [x, y] of [[9e4, 9e4], [-9e4, -9e4]]) for (const z of [0.2, 1, 2.4]) { const e = encuadrar({ x, y, z }, 400, 600, 1700, 1100); assert.ok(e.x < 400 && e.x + 1700 * z > 0 && e.y < 600 && e.y + 1100 * z > 0); }
+});
+await prueba('marca: las dos apps llevan las mismas cabezas y solo coordenadas que se pueden mover', () => {
+  for (const k of ['rie', 'llora']) assert.match(CABEZAS[k].d, /^M[\d.]+ [\d.]+C/); const caras = (l) => l.filter((x) => l === l && (x[1] === 'rojo' || x[1] === 'noche') && x[4] === 0 && x[2] !== 1.5).map((x) => x[0]).join(); assert.equal(caras(PIEZAS_LIBROS), caras(PIEZAS_MARCA)); for (const [d] of [...PIEZAS_MARCA, ...PIEZAS_LIBROS]) assert.ok(!/NaN|undefined/.test(d));
+});
 await prueba('mapa y apps: raíces que existen, géneros del catálogo y títulos del navegador', () => {
   for (const [id, g] of Object.entries(GENEROS)) for (const x of g[4]) { assert.ok(GENEROS[x], `${id} viene de ${x}, que no está`); assert.ok(GENEROS[x][1] <= g[1], `${id} nació antes que ${x}`); }
   assert.equal(generoDe({ generos: ['cosa rara', 'bebop'] }), 'jazz'); assert.equal(generoDe({}), '');
@@ -331,7 +350,7 @@ await prueba('listas largas: solo las filas que se ven, sin huecos ni filas de m
 });
 await prueba('escenas por dentro: la mirada parte de como tengas el celular y la nitidez cede antes que la fluidez', () => {
   const m = crearMirada(); m.mover(50, 10); assert.ok(Math.abs(m.v.x) < 1e-9 && Math.abs(m.v.y) < 1e-9); m.mover(50, 23); assert.ok(m.v.x > 0.4 && m.v.x < 0.55); m.mover(50, 90); assert.ok(Math.abs(m.v.x) <= 1); m.mover(null, null);
-  let q = 1; for (let i = 0; i < 30; i++) q = nitidez(q, 40); assert.equal(q, 0.28); for (let i = 0; i < 60; i++) q = nitidez(q, 16.7); assert.equal(q, 1); assert.equal(nitidez(0.6, 22), 0.6);
+  let q = 1; for (let i = 0; i < 30; i++) q = nitidez(q, 40); assert.equal(q, 0.2); for (let i = 0; i < 90; i++) q = nitidez(q, 16.7); assert.equal(q, 1); assert.equal(nitidez(0.6, 22), 0.6);
   for (const id of CON_LENTE.filter((x) => x !== 'viaje')) assert.ok(HACER[id] && ESCENAS[id].d && readFileSync(new URL(`../web/sombras/${id}.glsl`, import.meta.url), 'utf8').includes('gl_FragColor'), id);
 });
 await prueba('identidad: la película entre paréntesis no se vuelve título', () => {
@@ -437,6 +456,27 @@ await prueba('Jam: el código abre el candado, los turnos son justos y nadie man
   sonarEn(j, j.cola[0], T + 60000); const re = recuerdoDe(j, T + 90000); assert.equal(re.canciones[0].ti, 'B1'); assert.equal(re.gente.length, 3);
   const g = mezclaGrupo({ a: { a: ['Juanes'], c: [] }, b: { a: ['Metallica'], c: [] } }, [...Array(6)].map((_, i) => ({ k: `${i}`, ti: `t${i}`, ar: i % 2 ? 'Juanes' : 'Metallica' })), 4, () => 0.5); assert.equal(new Set(g.map((x) => (x.x || x).ar)).size, 2, 'la mezcla es de todos'); assert.ok(repartirVoces([{ t: 0, x: 'a' }, { t: 3000, x: 'b' }, { t: 20000, x: 'c' }]).every((x) => x >= 0 && x <= 2));
   assert.equal(desfaseReloj([{ a: 0, h: 5010, b: 20 }, { a: 100, h: 5400, b: 500 }, { a: 1000, h: 6012, b: 1024 }]) - 5000 < 60, true); assert.equal(posCasa({ va: 1, pos: 1000, h: 500, vel: 1, dur: 9e5 }, 1500), 2000);
+});
+await prueba('tele: las flechas van a lo que está enfrente', () => {
+  const c = (x, y, w = 100, h = 40) => ({ left: x, top: y, right: x + w, bottom: y + h }); const l = [c(120, 0), c(240, 0), c(0, 60), c(120, 60), c(400, 300)];
+  assert.equal(masCerca(c(0, 0), l, [1, 0]), 0); assert.equal(masCerca(c(0, 0), l, [0, 1]), 2); assert.equal(masCerca(c(120, 60), l, [0, -1]), 0); assert.equal(masCerca(c(0, 0), l, [-1, 0]), -1); assert.equal(masCerca(c(240, 0), l, [0, 1]), 3);
+});
+await prueba('tele: el Cine entra solo con música y sin nadie en el control', () => {
+  const x = { quieto: 200000, suena: true, tipo: 'inicio', hoja: false }; assert.ok(tocaCine(x)); for (const y of [{ quieto: 9000 }, { suena: false }, { hoja: true }, { tipo: 'karaoke' }, { tipo: 'juegos' }]) assert.ok(!tocaCine({ ...x, ...y }));
+});
+await prueba('tele: la letra que llega por wifi encuentra su canción, aunque llegue antes', () => {
+  const p = { fn: 'Faro.MP3', ti: 'Faro', ar: 'La Ruta' }; const q = { fn: '02.mp3', ti: 'Sal', ar: 'La Ruta' }; esperarLetra('faro.lrc', 'a'); esperarLetra('La Ruta - Sal.lrc', 'b'); assert.deepEqual(letrasListas([]), []); assert.deepEqual(letrasListas([p, q]), [[p, 'a'], [q, 'b']]); assert.deepEqual(letrasListas([p, q]), []);
+});
+await prueba('aquí: entiende el enlace de cualquier página de música', () => {
+  assert.deepEqual(enlaceDe('https://open.spotify.com/intl-es/track/4tXR895KKljrC2VptgyEhJ?si=a1'), ['spotify', '4tXR895KKljrC2VptgyEhJ']); assert.deepEqual(enlaceDe('https://www.deezer.com/es/track/3135556'), ['deezer', '3135556']);
+  assert.deepEqual(enlaceDe('https://music.apple.com/co/album/la-gota-fria/1543991915?i=1543991935'), ['apple', 'co/album/1543991915?i=1543991935']); assert.deepEqual(enlaceDe('https://soundcloud.com/forss/flickermood?si=abc'), ['soundcloud', 'forss/flickermood']);
+  assert.equal(enlaceDe('https://youtu.be/dQw4w9WgXcQ')[0], 'youtube'); for (const x of ['', 'hola', 'https://open.spotify.com/album/4tXR895KKljrC2VptgyEhJ', 'https://malo.com/?u=soundcloud.com', 'https://soundcloud.com/forss']) assert.equal(enlaceDe(x), null, x);
+});
+await prueba('extensión: suma solo lo que sonó y separa las canciones', async () => {
+  await import('../extension/cuenta.js'); const { paso } = globalThis.LMCuenta; let x = null; let ya = 1e6; const salen = []; const ver = (ti, va, pos, dur = 180000) => { ya += 1000; const r = paso(x, { ti, ar: 'Carlos Vives', al: '', va, pos, dur }, 'open.spotify.com', ya); x = r.x; if (r.lista) salen.push(r.lista); };
+  for (let i = 0; i < 100; i++) ver('La Gota Fría', true, i * 1000); for (let i = 0; i < 50; i++) ver('La Gota Fría', false, 99000); ver('Pa Mayté', true, 0); assert.equal(salen.length, 1); assert.ok(Math.abs(salen[0].d - 99000) <= 1000, String(salen[0].d));
+  for (let i = 1; i < 180; i++) ver('Pa Mayté', true, i * 1000); ver('Pa Mayté', true, 200); assert.equal(salen.length, 2, 'repetirla es otra escucha'); ya += 600000; const f = paso(x, null, '', ya); assert.equal(f.lista, null, 'un segundo no es una escucha');
+  const e = deNave(salen[0]); assert.equal(e.f, 'spotify'); assert.equal(e.s, undefined); assert.equal(deNave({ ...salen[0], d: 9000 }).s, 1); assert.equal(deNave({ ...salen[0], sitio: 'malo.com' }), null); const y = deNave({ ...salen[0], sitio: 'www.youtube.com', ti: 'Shakira - Antología (Official Video)', ar: 'shakiraVEVO' }); assert.equal(y.ti, 'Antología'); assert.equal(y.ar, 'Shakira');
 });
 await prueba('idiomas: nada sin traducir, nada dañado y el código se vuelve a armar igual', () => {
   const { faltan, malos, sobran } = revisar(); for (const i of IDIOMAS) assert.deepEqual(faltan[i], [], `${i}: textos sin traducir`); assert.deepEqual(malos, []); assert.deepEqual(sobran, [], 'traducciones que ya nadie usa');

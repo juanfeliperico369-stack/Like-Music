@@ -1,5 +1,6 @@
 // El viaje: las escenas por dentro, una detrás de otra. Cambia de lugar cuando la canción cambia de parte.
-import { PASO, compasero, golpeador, momentosGrandes } from './pulso.js';
+import { compasero, golpeador, momentosGrandes } from './pulso.js';
+import { PASO } from './medida.js';
 import { HACER, TAU, semilla } from './escenas.js';
 import { VIBRAS, caminoVibra, oreja, perfilDe, vibraAhora } from './director.js';
 import { alistarLente } from './lente.js';

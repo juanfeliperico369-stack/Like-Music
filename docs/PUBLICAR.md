@@ -1,8 +1,11 @@
 # Publicar
 
 ## La web
-1. En GitHub: Settings → Pages → Source: **GitHub Actions** (una sola vez).
+1. Ya está activa: https://juanfeliperico369-stack.github.io/Like-Music/ (Settings → Pages → Source: **GitHub Actions**).
 2. Al unir a `main`, `.github/workflows/publicar.yml` prueba, construye y publica.
+
+## La extensión del navegador
+`npm run construir` la deja en `dist/extension.zip`; se baja desde la web, en `#/navegador`. Hoy se instala a mano, con «Modo de desarrollador». Para que se instale con un clic hay que subir ese ZIP a la Chrome Web Store (cuenta del autor, 5 dólares una vez) y a Edge Add-ons (gratis). Al cambiar algo en `extension/`, sube `version` en su `manifest.json`.
 
 ## La APK
 En una terminal con el SDK de Android 36 y Java 17 o más:

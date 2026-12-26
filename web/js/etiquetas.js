@@ -21,7 +21,7 @@ async function id3(f, cab) {
   const sinc = (p) => (cab[p] << 21) | (cab[p + 1] << 14) | (cab[p + 2] << 7) | cab[p + 3];
   const v = cab[3]; const d = await bytes(f, 10, 10 + Math.min(sinc(6), 12e6));
   const r = {}; const corto = v === 2; const h = corto ? 6 : 10; let p = 0;
-  const campos = { TIT2: 'ti', TT2: 'ti', TPE1: 'ar', TP1: 'ar', TALB: 'al', TAL: 'al', TDRC: 'a', TYER: 'a', TYE: 'a', TRCK: 'n', TRK: 'n' };
+  const campos = { TIT2: 'ti', TT2: 'ti', TPE1: 'ar', TP1: 'ar', TALB: 'al', TAL: 'al', TDRC: 'a', TYER: 'a', TYE: 'a', TRCK: 'n', TRK: 'n', TCON: 'ge', TCO: 'ge' };
   while (p + h < d.length && d[p]) {
     const id = ascii(d, p, p + (corto ? 3 : 4));
     const n = corto ? (d[p + 3] << 16) | (d[p + 4] << 8) | d[p + 5] : v === 4 ? (d[p + 4] << 21) | (d[p + 5] << 14) | (d[p + 6] << 7) | d[p + 7] : u32(d, p + 4);
@@ -42,7 +42,7 @@ async function id3(f, cab) {
 }
 function comentarios(d, p) {
   const r = {}; p += 4 + u32le(d, p); let n = u32le(d, p); p += 4;
-  const campos = { TITLE: 'ti', ARTIST: 'ar', ALBUM: 'al', DATE: 'a', TRACKNUMBER: 'n', LYRICS: 'letra', UNSYNCEDLYRICS: 'letra' };
+  const campos = { TITLE: 'ti', ARTIST: 'ar', ALBUM: 'al', DATE: 'a', TRACKNUMBER: 'n', GENRE: 'ge', LYRICS: 'letra', UNSYNCEDLYRICS: 'letra' };
   while (n-- > 0 && p + 4 <= d.length) {
     const l = u32le(d, p); p += 4; const s = utf8(d.subarray(p, p + Math.min(l, 60000))); p += l;
     const i = s.indexOf('='); const c = campos[s.slice(0, i).toUpperCase()]; if (c && !r[c]) r[c] = s.slice(i + 1).trim();
@@ -66,7 +66,7 @@ async function ogg(f) {
   i = s.indexOf('\x03vorbis'); return i >= 0 ? comentarios(d, i + 7) : {};
 }
 async function mp4(f) {
-  const r = {}; const campos = { '\u00a9nam': 'ti', '\u00a9ART': 'ar', '\u00a9alb': 'al', '\u00a9day': 'a', '\u00a9lyr': 'letra' };
+  const r = {}; const campos = { '\u00a9nam': 'ti', '\u00a9ART': 'ar', '\u00a9alb': 'al', '\u00a9day': 'a', '\u00a9gen': 'ge', '\u00a9lyr': 'letra' };
   let p = 0;
   while (p + 8 < f.size) { // cajas de primer nivel hasta «moov»
     const c = await bytes(f, p, p + 16); let n = u32(c, 0); const t = ascii(c, 4, 8);

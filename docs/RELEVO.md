@@ -1,4 +1,4 @@
-# Relevo · Like Music (26-dic-2026, versión 3.0.0)
+# Relevo · Like Music (26-dic-2026, versión 3.3.1)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -9,11 +9,24 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 ## Reglas del autor
 - Tres propósitos: cada versión profesional y completa; diseño original (inspirarse, no copiar; ningún material ajeno entra); atractiva, intuitiva y profunda.
 - Verificar por sintaxis y conexión de archivos. Pruebas largas solo cuando él las pida o en la auditoría final. No se audita a las otras IA.
+- **Unir a `main` (26-dic):** el autor dijo «sí, siempre» para esta app. Una versión terminada y con las pruebas en verde se une por PR sin volver a preguntar; así la web pública queda al día. Nunca directo a `main` ni con `--force`.
+- **Minimalismo de las acciones (26-dic):** la gente busca lo más rápido y no quiere añadir nada. Un toque, buenos valores de fábrica y lo opcional en Ajustes.
 - Poco chat, casi nada de capturas. Avisarle si algo pide más esfuerzo u otro modelo.
 - Registro corto con estados. Español de Colombia, para todo público.
 
 ## Estado
-- **3.0.0 (26-dic):** en la rama `claude/epic-darwin-sdneeh`, **sin PR**. Unirla pide permiso nuevo. Incluye lo que era la 2.8.
+- **3.3.1 (26-dic):** un toque y suena: si la canción no está en una página, prueba sola con las demás, y si Spotify solo da el fragmento, se pasa a YouTube cuando existe. La extensión queda en Ajustes, como opción. Unida a `main`.
+- **3.3.0 (26-dic):** unida a `main` con la 3.3.1.
+  - **Nuevo:** en la web, YouTube, Spotify, SoundCloud, Deezer y Apple suenan adentro y cuentan (`aqui.js`); extensión para las páginas completas (`extension/`); listas por género; mapa que se explora; escena Tinta; el Alma de la fiesta; logo nuevo; invitar con código.
+  - **Comprobado:** 78 pruebas; nueve idiomas sin faltantes; Spotify y SoundCloud reales dentro de la app; la extensión real en Chromium con una página de música simulada: contó, pausó, siguió, saltó y guardó al cerrar la pestaña.
+  - **Sin probar:** la extensión en las ocho páginas con una cuenta real; Spotify con sesión abierta adentro (sin ella solo da 30 segundos y no cuenta); Deezer con sonido; celular, tablet, tele y carro reales.
+  - **Límites reales:** Apple Music no avisa cuándo suena: se suma a mano. Tidal y Amazon no dan reproductor abierto: van por la extensión. Wikidata solo conoce el video de una parte de las canciones; el enlace pegado queda guardado.
+- **3.2.0 (26-dic):** arreglo de los congelamientos. Entregada en APK.
+- **3.1.0 (26-dic):** en la rama `claude/epic-darwin-sdneeh`, **sin PR**. Unirla pide permiso nuevo.
+  - **Nuevo:** Like Music en la tele: inicio propio, control remoto, Cine en reposo, Fiesta y traer canciones, letras y copias por wifi. `tele.js` y «En la tele» en `docs/EXPERIENCIAS.md`.
+  - **Comprobado:** 73 pruebas; nueve idiomas sin faltantes; en Chromium a 960×540 con flechas por 18 pantallas, sin errores; Fiesta, letra recibida y reposo con un Android simulado; el recibidor de Java con un navegador de celular real subiendo dos archivos (uno con tildes); APK firmada y lint sin errores.
+  - **Sin probar:** una tele real. En especial: fluidez de las escenas en teles modestas, el teclado en pantalla, guardar en la tele lo que llega y leer una USB.
+- **3.0.0 (26-dic):** unida a `main` con su permiso (PR #11). Incluye lo que era la 2.8.
   - **Nuevo:** marca del autor, siete estéticas, director con doce vibras, elenco que baila y actúa, siete escenas con sombra propia, juegos, Calma, Oír colores, bolita de Mr Music, luces de fondo, Jam, mezcla sola, tambor para cuadrar, modo carro y reconocedor más rápido. `docs/EXPERIENCIAS.md`, `docs/JAM.md`.
   - **Comprobado:** 70 pruebas; los nueve idiomas sin faltantes (550 textos nuevos); en Chromium, celular, acostado y computador, sin errores; cambio de canción en el cine; reconocer con micrófono simulado; axe-core; APK firmada y lint sin errores.
   - **Sin probar:** celular, tablet y carro reales. En especial: Android Auto, enviar la pantalla, el Jam entre dos celulares, y la mezcla con la pantalla cerrada.
@@ -62,7 +75,7 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
   - **No construir sin permiso nuevo:** pantalla «Fundadores», «Contar un fallo» y reto igual para todos (el autor dijo que no).
 - **Desde el 25-dic manda `docs/VISION-Y-NEGOCIO.md`:** la visión del autor, lo que permite cada plataforma y el orden de las versiones. Va la 2.0: su primera parte es la 1.10.0 (inglés y portugués), unida a `main` con permiso del autor (PR #1 a #4).
 - **Lanzamiento y comunidad:** 🔄 plan, fichas de Play en tres idiomas, catorce videos y catorce misiones en `docs/LANZAMIENTO-Y-COMUNIDAD.md`. AAB firmado y las imágenes de la tienda entregados al autor. Ideas propuestas, sin aprobar: pantalla «Fundadores», botón «Contar un fallo» y reto del día igual para todos.
-- **Dato por corregir:** la base pone 2006 a «Llorando se fue» (Los Kjarkas); es de comienzos de los ochenta.
+- **Años mal en Wikidata:** se corrigen en `ANIO_BIEN` (`tools/base.mjs`); ya está «Llorando se fue» (1981).
 - **1.10.0, comprobado en Chromium a 412×860:** 36 pruebas; 1.482 textos en inglés y portugués de Brasil, sin faltantes; 21 pantallas y las fichas en los tres idiomas y las cuatro estéticas, sin errores, sin textos en español y sin desbordes; el idioma se escoge en la bienvenida o en Puentes, Ajustes, y sigue al cerrar; con el sistema en alemán sale en inglés. La APK compila y pasa lint. Wikipedia probada con internet en los tres idiomas. **Sin probar:** la notificación y el widget en otro idioma en un celular real. **Conviene:** que lo lea alguien que hable cada idioma antes de Google Play.
 - **1.9.0, comprobado en Chromium a 412×860:** 35 pruebas; las cuatro estéticas en claro y oscuro sin desbordes ni botones pequeños; con un micrófono simulado reconoce una canción con ruido y no inventa con una ajena; lo compartido por la web, los resúmenes y el espejo; se repitieron las rondas de cuenta, archivo propio, trivia, uniones y sonido, sin errores. Con 100.000 escuchas, y el procesador frenado cuatro veces, la primera pantalla sale en 0,3 s y las cuentas terminan a los 7 s; rehacerlas tras una escucha nueva pasó de 1 s a 0,3 s en PC. La APK compila y pasa lint. **Sin probar:** el micrófono y «Compartir» en un celular real, y grabaciones reales con ruido de calle.
 - **1.8.0, comprobado en Chromium a 412×860:** 31 pruebas; con un Google Drive simulado, dos equipos se ponen al día, juntan cambios hechos a la vez, pasan los borrados, sobreviven a una copia que retrocede, a un permiso vencido y a una copia dañada, y no suben nada si nada cambió. También el archivo propio en la web y con el puente de Android simulado, y «Abrir y contar». **Sin probar:** la entrada real a Google, el archivo dentro de Drive en un celular y la búsqueda directa en Spotify con título y artista.
@@ -84,7 +97,8 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 | Falta | De quién depende | Estado |
 |---|---|---|
 | Probar la 3.0 en el celular, la tablet y el carro (el Jam, la mezcla sola, los juegos, enviar la pantalla); de la 2.7: música con la pantalla cerrada, lo que sigue en Spotify, la letra, la radio, el DJ; y de la 2.6: hablarle, la vibración, TalkBack, la radio, el gesto de atrás, crear un video, ver un video, la alarma con la app cerrada, el widget y el ecualizador (la 2.0 ya se probó y le encantó; no dio detalle del sonido, el Mando ni el karaoke) | Autor | 🔄 |
-| Web pública: Settings → Pages → Source: GitHub Actions | Autor, un clic | ⏳ |
+| Web pública | — | ✅ activa; se renueva al unir a `main` |
+| Extensión en la Chrome Web Store y Edge | Cuenta del autor | ⏳ mientras tanto, a mano desde `#/navegador` |
 | Entrar con Google: identificador web (`docs/PUBLICAR.md`) | Autor | ⏳ |
 | Anuncios y pago único de 3 dólares | Cuentas de AdMob y Google Play del autor; después, desarrollo | ⏳ 2.0 |
 | Google Play: cuenta, ficha y prueba con 12 personas durante 14 días | Autor y desarrollo | ⏳ 2.0 |

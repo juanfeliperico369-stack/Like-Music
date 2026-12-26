@@ -3,26 +3,15 @@ import { ES_ANDROID } from './base.js';
 import { S, guardarAjustes } from './estado.js';
 import { db } from './almacen.js';
 import { decodificar } from './pulso.js';
-import { casan, encaje, rejillaDe, tonoMusical } from './golpe.js';
+import { casan, encaje } from './golpe.js';
+import { VERSION_F, medirAparte } from './medida.js';
 import { FUNDE, R, actual } from './reproductor.js';
 
-const HZ_F = 11025; const VERSION_F = 1; const TROZO = 0.1;
+const HZ_F = 11025;
 export const FUNDE_BASE = { si: false, s: 8, golpe: true, voz: false };
 export const ajusteFusion = () => ({ ...FUNDE_BASE, ...(S.ajustes.funde || {}) });
 
 // ---- Estudiar una canción ----
-/** Lo que hace falta para mezclarla. Tiempos en milisegundos. Pura.
- * @returns {{ v:number, dur:number, ini:number, fin:number, sube:number, baja:number, bpm:number, firme:boolean, tono:object|null, e:number, abre:number[], cierra:number[] }} */
-export function estudioDe(x, hz) {
-  const paso = Math.round(hz * TROZO); const n = Math.floor(x.length / paso); const f = new Float32Array(n); for (let i = 0; i < n; i++) { let s = 0; for (let j = i * paso, z = j + paso; j < z; j++) s += x[j] * x[j]; f[i] = Math.sqrt(s / paso); }
-  const orden = Float32Array.from(f).sort(); const tope = orden[Math.floor(n * 0.95)] || 1e-6; const medio = orden[n >> 1] || 1e-6; const dur = Math.round((x.length / hz) * 1000); const ms = (i) => Math.round((i * paso * 1000) / hz);
-  let a = 0; while (a < n - 1 && f[a] < tope * 0.03) a++; let z = n - 1; while (z > a && f[z] < tope * 0.03) z--;
-  // Dónde coge fuerza y dónde empieza a irse: promedios de dos segundos contra la mitad de la canción.
-  const V = 20; const prom = (i) => { let s = 0; let c = 0; for (let j = i; j < Math.min(n, i + V); j++) { s += f[j]; c++; } return s / Math.max(1, c); }; let sube = a; while (sube < Math.min(z, a + 450) && prom(sube) < medio * 0.75) sube++; let baja = z; while (baja > Math.max(a, z - 450) && prom(Math.max(0, baja - V)) < medio * 0.6) baja--;
-  const r = rejillaDe(x, hz); const tono = tonoMusical(x, hz); const compases = r.bpm ? r.golpes.filter((_, i) => (((i - r.uno) % 4) + 4) % 4 === 0).map((t) => Math.round(t * 1000)) : []; let q = 0; for (const v of r.g || []) q += v; const lleno_ = (r.g?.length ? q / r.g.length / 255 : 0.3);
-  const e = Math.round(100 * Math.max(0, Math.min(1, (Math.min(1, tope / 0.35) * 0.35 + Math.min(1, lleno_ * 1.7) * 0.3 + Math.max(0, Math.min(1, ((r.bpm || 90) - 65) / 85)) * 0.35))));
-  return { v: VERSION_F, dur, ini: ms(a), fin: Math.min(dur, ms(z + 1)), sube: ms(sube), baja: ms(baja), bpm: r.bpm, firme: r.firme, tono, e, abre: compases.filter((t) => t < 60000), cierra: compases.filter((t) => t > dur - 90000) };
-}
 
 // ---- Decidir la mezcla ----
 const cerca_f = (l, t) => l.reduce((m, y) => (m === null || Math.abs(y - t) < Math.abs(m - t) ? y : m), null);
@@ -71,7 +60,7 @@ const claveF = (id) => `mezcla:${id}`;
 /** El estudio de un archivo: el guardado o uno nuevo. Null si no se deja medir. */
 export async function estudiarPista(p) {
   if (!p || p.url || p.ajena || FS.malas.has(p.id)) return null; const ya = FS.sabe.get(p.id); if (ya) return ya; const g = await db.leer('varios', claveF(p.id)).catch(() => null); if (g?.v === VERSION_F) { FS.sabe.set(p.id, g); return g; }
-  try { const b = await decodificar(p, HZ_F); const x = b.getChannelData(0); if (b.numberOfChannels > 1) { const y = b.getChannelData(1); for (let i = 0; i < x.length; i++) x[i] = (x[i] + y[i]) / 2; } await new Promise((ok) => setTimeout(ok)); const r = estudioDe(x, b.sampleRate); FS.sabe.set(p.id, r); db.guardar('varios', r, claveF(p.id)).catch(() => {}); return r; } catch { FS.malas.add(p.id); return null; }
+  try { const b = await decodificar(p, HZ_F); const r = await medirAparte('estudio', b); FS.sabe.set(p.id, r); db.guardar('varios', r, claveF(p.id)).catch(() => {}); return r; } catch { FS.malas.add(p.id); return null; }
 }
 const seguidas = (a, b) => !!a.al && a.al === b.al && R.cola.indexOf(b) - R.cola.indexOf(a) === 1 && !S.ajustes.azar;
 /** El plan entre dos pistas; sin estudio, un cruce sencillo al final. */

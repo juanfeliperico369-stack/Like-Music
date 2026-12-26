@@ -1,5 +1,6 @@
 // Buscar en todo: canciones, artistas, listas, emisoras y también lo que la app sabe hacer. Sin nada escrito, es el mapa de la app.
-import { $, esc, num, plural, veces } from './base.js';
+import { listasGenero } from './generos.js';
+import { $, esc, num, plural, veces, ES_ANDROID } from './base.js';
 import { S, todasLasObras } from './estado.js';
 import { llave } from './identidad.js';
 import { porEscuchas } from './metricas.js';
@@ -17,6 +18,7 @@ export const FUNCIONES = [
   ['Oír', 'Oír colores', 'Aprende qué color tiene cada nota', '#/colores', 'sinestesia notas oído entrenar color'],
   ['Oír', 'Vibra de una canción', 'Fiesta, calma, gala, espacio… y otra toma', '#/cine', 'escena animación personajes baile teatro cambiar'],
   ['Oír', 'Jam', 'La misma música entre amigos: piden, votan y reaccionan', '#/jam', 'amigos fiesta grupo juntos compartir sala invitar código qr votar colaborativo reunión'],
+  ['Oír', 'En la tele', 'Cine, karaoke y fiesta en la pantalla grande', '#/tele', 'televisor tv android google smart pantalla grande hdmi control remoto fiesta transmitir'],
   ['Oír', 'Modo carro', 'Teclas enormes para manejar y Cine para cuando estés quieto', '#/carro', 'carro auto coche manejar conducir vehículo android auto carplay viaje carretera tablero'],
   ['Oír', 'Cuadrar luces y letra', 'Toca al ritmo y los audífonos sin cable quedan a tiempo', '#/cine', 'sincronizar sincronía desfase retraso atraso bluetooth latencia tarde'],
   ['Oír', 'DJ automático', 'Une las canciones solo y arma sesiones', '#/auto', 'mezclar transición crossfade fundido automix sesión fiesta seguidas sin pausa'],
@@ -42,7 +44,9 @@ export const FUNCIONES = [
   ['Tu historia', 'Métricas', 'Cuánto, cuándo y qué escuchas', '#/metricas', 'estadísticas números escuchas minutos horas top'],
   ['Tu historia', 'El Corte', 'Tu música, capa por capa', '#/corte', 'wrapped resumen año historia recap'],
   ['Tu historia', 'Calendario', 'Qué sonó cada día', '#/calendario', 'fecha mes ayer día'],
-  ['Tu historia', 'Géneros', 'De dónde viene lo que oyes', '#/mapa', 'mapa estilo origen salsa rock'],
+  ['Tu historia', 'Mapa de la música', 'De dónde viene lo que oyes', '#/mapa', 'mapa estilo origen salsa rock géneros explorar'],
+  ['Oír', 'Listas por género', 'Tus canciones, ordenadas solas', '#/generos', 'género estilo salsa rock pop reguetón automático clasificar'],
+  ...(ES_ANDROID ? [] : [['Oír', 'Contar otras pestañas', 'Lo que suena en su propia página', '#/navegador', 'extensión navegador computador pc spotify youtube deezer chrome']]),
   ['Tu historia', 'Galería', 'Retratos de lo que oyes', '#/galeria', 'arte cuadros imágenes museo'],
   ['Tu historia', 'El espejo', 'Tu manera de escuchar', '#/espejo', 'personalidad test perfil'],
   ['Tu historia', 'Gustos en común', 'Compárate con alguien', '#/amigos', 'amigos pareja comparar código compatibilidad'],
@@ -106,7 +110,7 @@ function secciones(q) {
   pon('canciones', 'Canciones', c, (x) => (x.g ? filaGrupo(x.g, 'todo', '') : filaObra(x.o)), 6, 'lista');
   pon('artistas', 'Artistas', mejores(artistas, (x) => x.t, q, (x) => oidas(x.v) + 0.8), (a) => filaT(`<a href="${a.mia ? ruta('artista-bib', a.k) : ruta('artista', a.x.k.split('|')[0])}">`, portada(a.n, a.mia ? artePista(a.mia.pistas[0]) : arteObra(a.x.k)), a.n, [plural(a.c, 'canción', 'canciones'), a.v ? veces(a.v) : ''].filter(Boolean).join(' · ')), 4, 'lista');
   pon('albumes', 'Álbumes', mejores(albumes, (x) => x.t, q), (a) => filaT(`<a href="${ruta('album-bib', a.k)}">`, portada(a.n, artePista(a.p)), a.n, `${a.ar ? `${a.ar} · ` : ''}${plural(a.c.size, 'canción', 'canciones')}`), 4, 'lista');
-  pon('listas', 'Listas', mejores([...S.ajustes.listas.map((x) => [ruta('lista', x.id), x.n, plural(x.ks.length, 'canción', 'canciones')]), ...Object.entries(MEZCLAS).map(([k, m]) => [ruta('mezcla', k), m.n, m.d])], (x) => llave(x[1]), q), ([h, n, d]) => filaT(`<a href="${h}">`, portada(n), n, d), 4, 'lista');
+  pon('listas', 'Listas', mejores([...listasGenero().listas.map((x) => [ruta('genero', x.id), x.n, plural(x.l.length, 'canción', 'canciones')]), ...S.ajustes.listas.map((x) => [ruta('lista', x.id), x.n, plural(x.ks.length, 'canción', 'canciones')]), ...Object.entries(MEZCLAS).map(([k, m]) => [ruta('mezcla', k), m.n, m.d])], (x) => llave(x[1]), q), ([h, n, d]) => filaT(`<a href="${h}">`, portada(n), n, d), 4, 'lista');
   pon('hace', 'En la app', [...mejores(FUNCIONES, (f) => llave(`${f[1]} ${f[4]}`), q, (f) => (llave(f[1]).startsWith(q) ? 2 : 0)), ...escenasQue(q)].sort((a, b) => b[1] - a[1]), deFuncion, 5);
   if (S.ajustes.enLinea) pon('sitios', 'Radio por país y género', mejores(sitiosRadio(), (x) => llave(x[1]), q), ([h, n, d]) => filaT(`<a href="${h}">`, `<i class="hace">${icono('radio')}</i>`, n, d), 4);
   return r.sort((a, b) => b[0] - a[0]);

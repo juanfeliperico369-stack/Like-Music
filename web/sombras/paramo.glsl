@@ -1,0 +1,33 @@
+/* El páramo al amanecer: se camina entre frailejones con la neblina a la cintura. La canción levanta la niebla y los golpes abren las flores. */
+/* Un frailejón visto de frente. q.y = 0 es el suelo; mide uno de alto. Devuelve color y tapa. */
+vec4 fraile(vec2 q, float s, float sol, float cerca) {
+  float alto = .5 + .28 * s, an = .1 + .03 * sin(s * 40.); q.x += sin(q.y * 2. + s * 9.) * .03; vec4 r = vec4(0.);
+  /* El tronco se abriga con sus hojas secas: no las suelta. */
+  float seco = .5 + .5 * sin(q.y * 120. + abs(q.x) * 90. + ruido(q * vec2(90., 24.) + s * 9.) * 4.); float tr = smoothstep(.012, -.012, abs(q.x) - an * (1. + .16 * seco + .25 * q.y)) * smoothstep(-.02, .0, q.y) * smoothstep(alto + .04, alto, q.y); if (tr > 0.) { float lado = clamp(.55 + q.x / an * .45 * sol, 0., 1.); r = vec4(mix(vec3(.05, .036, .03), vec3(.36, .24, .15), lado * (.35 + .65 * seco)), tr); }
+  /* La corona: hojas de terciopelo plateado, las de atrás primero. */
+  vec2 k = q - vec2(0., alto + .06); for (int j = 0; j < 3; j++) {
+    float c0 = float(j), rad = .36 - c0 * .085; vec2 u = k * vec2(1., 1.22 + c0 * .18) - vec2(0., c0 * .035); float a = atan(u.x, u.y), l = length(u), num = 21. - c0 * 4.; float b = (a / 6.2832 + .5) * num + c0 * .5 + s * 3., id = floor(b), f = fract(b) - .5; float lar = rad * (.82 + .3 * az1(id + s * 57. + c0 * 13.)) * (.86 + .14 * cos(a)) * (1. + .035 * sin(T * 1.1 + id)); float fo = l / lar; float hoja = smoothstep(.05, -.03, abs(f) * 2. - .98 * sqrt(max(0., 1. - fo * fo)) * (.45 + .75 * smoothstep(.0, .5, fo))) * step(fo, 1.);
+    if (hoja > 0.) { float nervio = smoothstep(.13, .0, abs(f)); float luz = .34 + .3 * c0 * .5 + .3 * clamp(sin(a) * sol + cos(a) * .7, 0., 1.); vec3 v = mix(vec3(.17, .27, .2), vec3(.66, .75, .62), luz * (.55 + .6 * fo)) + nervio * .09; v *= .45 + .65 * smoothstep(.05, .7, fo); r.rgb = mix(r.rgb, v, hoja); r.a = max(r.a, hoja); }
+  }
+  /* Las flores salen por encima en varas, y abren con el golpe. */
+  if (s > .28) for (int j = 0; j < 4; j++) { float a = (float(j) - 1.5) * .3 + (s - .5) * .3; vec2 d = vec2(sin(a), cos(a)); vec2 u = k - vec2(0., .06); float x = dot(u, vec2(d.y, -d.x)), y = dot(u, d); float vara = smoothstep(.009, .003, abs(x)) * step(.05, y) * step(y, .4); r.rgb = mix(r.rgb, vec3(.42, .46, .26), vara); r.a = max(r.a, vara); vec2 z = u - d * .42; float l = length(z), ab = .034 + .016 * B + .006 * sin(s * 50. + float(j)); float pet = smoothstep(.0, -.012, l - ab * (.8 + .22 * cos(atan(z.x, z.y) * 11.))); r.rgb = mix(r.rgb, mix(vec3(1.15, .74, .1), vec3(.5, .24, .04), smoothstep(ab * .5, ab * .32, l)) * (.85 + B * .7), pet); r.a = max(r.a, pet); }
+  /* Rocío: una gota en la punta de algunas hojas. */
+  if (cerca > .35) { vec2 g = k * 24.; vec3 z = az3(floor(g) + s * 70.); r.rgb += smoothstep(.16, .0, length(fract(g) - .5)) * step(.8, z.z) * r.a * step(length(k), .33) * (.25 + A * 1.1 + Z.z) * (.6 + .4 * sin(T * 2. + z.x * 30.)); } return r;
+}
+void main() {
+  vec2 uv = gl_FragCoord.xy / R, p = (gl_FragCoord.xy * 2. - R) / min(R.x * 1.25, R.y); p += vec2(I.x * .07, I.y * .05 + .012 * sin(D * .9)); float hor = R.y > R.x ? .05 : .0, dia = smoothstep(.0, .9, Q), y = p.y - hor; vec2 sol = vec2(.34, .06 + dia * .5); float ds = length((p - vec2(0., hor)) - sol);
+  vec3 oro = mix(vec3(1.3, .55, .26), vec3(1.25, 1., .72), dia), bajo = mix(vec3(.5, .27, .3), vec3(.72, .77, .78), dia), alto = mix(mix(vec3(.05, .07, .17), C2, .2), vec3(.24, .43, .62), dia); bajo = mix(bajo, C3, .1); vec3 c = mix(bajo, alto, pow(clamp(y * .85, 0., 1.), .7)); float nb = nubes(vec2(p.x * 1.2 + T * .012, y * 4.) + N * 9.); c = mix(c, bajo + oro * .3 * exp(-ds * 1.4), smoothstep(.42, .8, nb) * .6 * smoothstep(0., .2, y)); c += oro * (exp(-ds * 2.4) * .5 + exp(-ds * 9.) * .5) + oro * smoothstep(.085, .07, ds) * 1.1;
+  vec2 g = p * 26.; vec3 e = az3(floor(g)); c += smoothstep(.09, .0, length(fract(g) - .3 - e.xy * .4)) * step(.86, e.z) * smoothstep(.35, .9, y) * (1. - smoothstep(.0, .35, Q)) * .7;
+  float abre = clamp(.25 + G * .55 + E * .5, 0., 1.); vec3 niebla = mix(bajo, oro * .55, .28 * exp(-ds * .9)) * mix(.75, 1., dia);
+  /* Cerros lejanos, cada uno más lavado por el aire. */
+  for (int i = 0; i < 3; i++) { float n = float(i); float m = (.3 - n * .1) * (.45 + ruido(vec2(p.x * (1.2 + n * .7) + n * 9. + N * 30. + I.x * .05 * n, n)) * .9 + .12 * ruido(vec2(p.x * 7., n + 3.))); float t = smoothstep(.004, -.004, y - m); vec3 v = mix(mix(vec3(.05, .09, .1), C1, .2), niebla, .8 - n * .17 - abre * .1); c = mix(c, v, t); c = mix(c, niebla, t * smoothstep(.1 + n * .03, -.02, y - m + .1) * .45); }
+  /* Seis filas de monte que se acercan despacio mientras se camina. */
+  float paso = D * .035; for (int i = 0; i < 6; i++) {
+    float n = float(i), fr = (n + fract(paso)) / 6.; float id = floor(paso) - n + 40.; float esc = .13 + pow(fr, 2.2) * 1.5; float suelo = -.02 - pow(fr, 1.7) * .95 + (ruido(vec2(p.x / esc * .5 + id * 3.7, id)) - .5) * .24 * esc; float entra = smoothstep(.0, .14, fr) * smoothstep(1., .9, fr); float lava = exp(-fr * 2.6) * (1.02 - abre * .5);
+    float t = smoothstep(.006 * (1. + esc), -.006 * (1. + esc), y - suelo - .02 * esc * ruido(vec2(p.x / esc * 22., id))) * smoothstep(.0, .14, fr); float mata = nubes(vec2(p.x, y * 2.2) / esc * 3. + id * 5.); vec3 v = mix(vec3(.05, .075, .045), vec3(.36, .33, .15), mata * mata * 1.5) * (.5 + .7 * dia + .25 * exp(-ds)); v += oro * .12 * smoothstep(.1, .0, suelo - y) ; v = mix(v, niebla, clamp(lava, 0., .92)); c = mix(c, v, t);
+    float u = p.x / esc * 1.05 + az1(id * 1.7) * 9., cel = floor(u); for (int j = -1; j <= 1; j++) { float ce = cel + float(j), s = az2(vec2(ce, id)); if (s < .3) continue; float cx = ce + .5 + (az2(vec2(ce, id + 9.)) - .5) * .5; vec2 q = vec2((u - cx) / 1.05, (y - suelo) / esc) / (.62 + .25 * s); if (abs(q.x) > .56 || q.y < -.05 || q.y > 1.5) continue; vec4 h = fraile(q, (s - .3) / .7, sign(sol.x - p.x) * .8, fr); vec3 vv = h.rgb * (.42 + .62 * dia + .5 * exp(-ds * 1.2)) * mix(vec3(1.), oro, .35); vv = mix(vv, niebla, clamp(lava, 0., .9)); c = mix(c, vv, h.a * entra); }
+    /* Neblina acostada entre fila y fila. El dedo la aparta. */
+    float dedo = 0.; for (int j = 0; j < 4; j++) dedo += P[j].w * smoothstep(.5, .0, length((uv - P[j].xy) * vec2(W, 1.) )) * exp(-P[j].z * .7); float ni = nubes(vec2(p.x * .9 / (esc + .25) + T * .04 * (1. + n * .3), y * 2.6 / (esc + .3)) + id * 2.3); ni = smoothstep(.34, .85, ni) * smoothstep(.34 * esc + .12, .0, abs(y - suelo - .05 * esc)) * (.95 - abre * .72) * (1. - clamp(dedo, 0., 1.)); c = mix(c, niebla * 1.05, clamp(ni, 0., .85) * smoothstep(1., .75, fr));
+  }
+  c += oro * exp(-ds * 1.3) * (.05 + .1 * abre); gl_FragColor = vec4(revelar(c * .82, uv), 1.);
+}

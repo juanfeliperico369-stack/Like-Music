@@ -1,7 +1,8 @@
 // La cinta: convierte un pedazo de la canción y su escena en un video vertical. Se dibuja cuadro por cuadro, no se graba la pantalla: sale parejo aunque el celular sea lento.
 import { $, ES_ANDROID, esc, espera, reloj, veces } from './base.js';
 import { letraGrande, letraTexto } from './arte.js';
-import { PASO, decodificar, nivelEn } from './pulso.js';
+import { decodificar, nivelEn } from './pulso.js';
+import { PASO } from './medida.js';
 import { ESCENAS, HACER } from './escenas.js';
 import { CON_LENTE } from './escenas3.js';
 import { CON_ELENCO } from './elenco.js';

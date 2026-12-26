@@ -38,6 +38,8 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 | `web/js/karaoke.js` · `letra.js` | Karaoke: `tonoEn()` (YIN) y `distancia()` sin importar la octava · letras |
 | `web/js/buscador.js` · `cinta.js` · `Cinta.java` | Buscar en todo · Video de una escena y MP4 propio · AAC y galería en Android |
 | `web/js/mundo.js` · `radio.js` | Costas para el globo (Natural Earth, no se edita) · Radio Browser |
+| `web/js/aqui.js` · `extension/` | Reproductores oficiales adentro de la web · extensión que cuenta otras pestañas |
+| `web/js/generos.js` · `tinta.js` | Listas por género · escena de caricatura |
 | `web/js/mapa.js` · `amigos.js` · `escenas2.js` | Árbol de géneros · código de gustos sin servidor · siete escenas más |
 | `android/…/Efectos.java` · `ServicioSonido` | Sonido de todo el celular; si el fabricante no deja, app por app |
 | `web/js/larga.js` | Listas de cualquier largo: `larga(lista, fila)` y `montarLargas()` justo después de escribir el HTML |
@@ -126,6 +128,23 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - **Carro:** quien maneja no ve letra, video ni nada para leer. Android Auto solo admite listas y controles.
 - **Marca** (`marca.js`): sale del dibujo del autor. Artistas reales, solo como arquetipo.
 - **Reconocer:** escucha a los 3,8 / 6,5 / 10 / 14,6 s y al final prueba otras velocidades.
+
+## Web: otras páginas y géneros (3.3)
+- **Un solo canal:** `ponerExternas(de, lista, orden)` llena `S.externa` en la web, igual que `EscuchaExterna.java` en Android. `aqui` es la ventanita y `nave` la extensión. Mando, letra y escenas no saben de dónde viene.
+- **Página nueva adentro:** su ficha en `CAJAS` (`url`, `lee`, `orden`), `puedeAqui` en `puentes.js`, su enlace en `enlaceDe` y `frame-src` en `web/index.html`. Solo reproductores oficiales, visibles y sin tapar.
+- **Un toque y suena:** `abrirAqui` prueba sola las demás páginas; `fija` solo cuando la persona escogió a mano. Nada que instalar en el camino principal.
+- **No se inventan escuchas:** un fragmento de 30 segundos no cuenta; si la página no avisa, la persona la suma.
+- **Extensión:** `cuenta.js` es puro y se prueba; `fondo.js` guarda a cada paso porque el navegador lo apaga. Lo contado se borra solo cuando la app responde `guardadas`. Al cambiarla, sube su versión.
+- **Géneros:** `deEtiqueta` → base → artista → MusicBrainz. Lo que la persona corrige manda y viaja en la copia.
+- **Marca:** `PIEZAS_MARCA` y `PIEZAS_LIBROS` en `marca.js`. Nada va encima de las dos cabezas. Íconos: `node tools/iconos.mjs`; tarjeta del enlace: `node tools/tarjeta.mjs`.
+
+## Tele (3.1)
+- `tele.js` manda. `ES_TV` (en `base.js`) sale de `window.LM_TV`, del navegador o de `?tv`. Para probar: `dist/index.html?tv` a 960×540 y solo con flechas, Enter y Escape.
+- **Pantalla nueva:** todo debe alcanzarse con flechas. Solo se enfocan `a, button, input, select, textarea, summary`; si algo se maneja arrastrando, necesita botones o se esconde con `.tv`.
+- **Foco inicial:** `enfocarPrimero()` prefiere `.central`, luego `.principal` a la vista. Después de pintar algo que tarda, se llama otra vez.
+- **Panel:** nada brillante se queda quieto en el mismo sitio. `NO_REPOSO` son las pantallas que ya se mueven.
+- **Recibir por wifi:** `Recibidor.java` atiende solo con la hoja abierta (y un minuto más), en red privada y con clave. Las canciones van a `Cinta.guardarRecibida`; lo demás llega a la página como `entrada`. `web/recibir.html` lleva sus nueve idiomas adentro.
+- El letrero de Android TV se rehace con `node tools/letrero.mjs`.
 
 ## DJ, estudio, cine, fila, radio y letra (2.7)
 - **DJ:** `golpe.js` (tempo, rejilla y tono, puro) → `mesa.js` (platos, igualar, efectos, grabar) → `dj.js` (pantalla). **Estudio:** `taller.js` suma las notas a mano y solo usa OfflineAudio para sala y compresor: con miles de nodos tardaba 14 s; así, uno. Los sonidos se calculan; nunca meter grabaciones.

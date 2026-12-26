@@ -1,5 +1,5 @@
 // La trivia: rondas, reto del día y preguntas sobre lo que suena. Las preguntas salen de cultura.js; aquí se juega y se guarda.
-import { $, ES_ANDROID, esc, espera, num, plural, sinMover } from './base.js';
+import { $, ES_ANDROID, esc, espera, num, plural, sinMover, WEB } from './base.js';
 import { S, guardarAjustes, todasLasObras, obraDePista, obraDe } from './estado.js';
 import { db } from './almacen.js';
 import { porEscuchas } from './metricas.js';
@@ -9,11 +9,16 @@ import { R, alternar, audioDe } from './reproductor.js';
 import { SERVICIOS } from './puentes.js';
 import { ruta, gruposBib, boton, soloIcono } from './vistas.js';
 import { hoyClave } from './galeria.js';
-import { abrirBase, armarRonda, azarDe, datosDe, fichaDe, gusta, preguntaCultura, preguntaSaber, preguntaTuya, preguntasDe } from './cultura.js';
+import { abrirBase, armarRonda, pasosBase, azarDe, datosDe, fichaDe, gusta, preguntaCultura, preguntaSaber, preguntaTuya, preguntasDe } from './cultura.js';
 
 // ---- La base: viene dentro de la app y, si hay internet, se renueva sola cada semana ----
-const CASA = 'https://juanfeliperico369-stack.github.io/Like-Music/base.json'; const SEMANA = 7 * 864e5;
-let base; let nueva = null;
+const CASA = `${WEB}base.json`; const SEMANA = 7 * 864e5;
+let base; let nueva = null; let armando = null;
+/** La arma al abrir la app sin que se note: trabaja ocho milésimas y suelta la pantalla. */
+export async function alistarBase() {
+  if (base !== undefined || armando) return armando; let g; try { g = pasosBase(JSON.parse($('#base').textContent)); } catch { base = null; return null; }
+  return armando = (async () => { let r = { done: false }; while (!r.done && base === undefined) { const t = performance.now(); while (!r.done && performance.now() - t < 8) r = g.next(); await new Promise((ok) => setTimeout(ok, 12)); } if (base === undefined) base = r.value; return base; })().catch(() => null);
+}
 export function laBase() {
   if (base !== undefined && !nueva) return base; let l = nueva; nueva = null;
   if (!l) try { l = JSON.parse($('#base').textContent); } catch { return base = null; }

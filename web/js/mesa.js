@@ -1,7 +1,8 @@
 // La mesa: dos platos que suenan a la vez, se igualan por sus golpes y se mezclan. Aquí vive el sonido; lo que se ve está en dj.js.
-import { decodificar, medir } from './pulso.js';
+import { decodificar } from './pulso.js';
+import { medirAparte } from './medida.js';
 import { partesDe } from './viaje.js';
-import { bpmEn, casan, encaje, golpeEn, pulsoEn, rejillaDe, tonoMusical } from './golpe.js';
+import { bpmEn, casan, encaje, golpeEn, pulsoEn } from './golpe.js';
 
 export const MESA = { c: null, lados: [null, null], cruce: 0, sola: false, mezclando: null, graba: null, caja: [], aviso() {}, cambio() {} };
 const HZ_MESA = 44100; const APAGA = -42; let latido_ = 0;
@@ -20,9 +21,8 @@ export function cerrarMesa() { if (!MESA.c) return; if (MESA.graba) pararGrabar(
 
 /** Mide un sonido ya abierto: golpes, tono, fuerza y los momentos que valen la pena. */
 export async function estudiar(b, conocido = null) {
-  const m = new Float32Array(b.length); for (let j = 0; j < b.numberOfChannels; j++) { const x = b.getChannelData(j); for (let i = 0; i < x.length; i++) m[i] += x[i] / b.numberOfChannels; } let s = 0; let n = 0; for (let i = 0; i < m.length; i += 5) { s += m[i] * m[i]; n++; } const rms = Math.sqrt(s / n) || 1e-4; await new Promise((ok) => setTimeout(ok));
-  const r = rejillaDe(m, b.sampleRate); await new Promise((ok) => setTimeout(ok)); if (conocido) { const p = 60 / conocido.bpm; Object.assign(r, { bpm: conocido.bpm, firme: true, uno: 0, golpes: Array.from({ length: Math.floor((b.duration - conocido.de) / p) }, (_, i) => conocido.de + i * p) }); } const tono = conocido?.tono || tonoMusical(m, b.sampleRate); await new Promise((ok) => setTimeout(ok));
-  return { rms, r, tono, momentos: momentosDe(r, b.duration < 1000 ? partesDe(medir(m, b.sampleRate)) : [], b.duration) };
+  const { rms, r, medida, tono: hallado } = await medirAparte('mesa', b); if (conocido) { const p = 60 / conocido.bpm; Object.assign(r, { bpm: conocido.bpm, firme: true, uno: 0, golpes: Array.from({ length: Math.floor((b.duration - conocido.de) / p) }, (_, i) => conocido.de + i * p) }); } const tono = conocido?.tono || hallado;
+  return { rms, r, tono, momentos: momentosDe(r, b.duration < 1000 ? partesDe(medida) : [], b.duration) };
 }
 /** Cuatro marcas para empezar: el primer compás y los cambios más fuertes, siempre en un golpe. Pura. */
 export function momentosDe(r, partes, dura) {

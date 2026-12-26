@@ -62,10 +62,15 @@ export async function traerBiblioteca(lista) {
   S.pistas = lista.map((p) => ({ ...p, id: `a${p.id}`, nid: p.id })); OYENTES.pistas?.();
   invalidar(); await db.vaciar('pistas'); await db.guardarVarias('pistas', S.pistas);
 }
+/** Las páginas que dan un reproductor oficial para usarlo adentro de otra: esas suenan aquí mismo en la web. */
+export const puedeAqui = (s) => !ES_ANDROID && !window.LM_ENLACE && ['youtube', 'ytmusic', 'spotify', 'apple', 'deezer', 'soundcloud'].includes(s) && (location.protocol === 'https:' || location.hostname === 'localhost');
+/** En la web, lo que suena en otra página llega por dos caminos: la ventanita de aquí ('aqui') y la extensión del navegador ('nave'). Cada uno trae sus canciones y a quién se le pide pausar. */
+const CAMINOS = {}; let alExterna = () => {};
+export function ponerExternas(de, lista, orden = null) { const ya = performance.now(); CAMINOS[de] = { orden, l: lista.map((x) => ({ ...x, de, visto: ya })) }; const huella = (l) => l.map((x) => `${x.app}|${x.ti}|${x.sonando}`).join('/'); const era = huella(S.externas); S.externas = Object.values(CAMINOS).flatMap((c) => c.l).sort((a, b) => b.sonando - a.sonando); [S.externa = null] = S.externas; if (era !== huella(S.externas)) alExterna('externa'); }
 /** Otros archivos anotan aquí qué hacer con los avisos de Android que les tocan. */
 export const OYENTES = {};
 export function conectarNativo(repintar) {
-  if (!ES_ANDROID) return;
+  if (!ES_ANDROID) { alExterna = repintar; return; }
   window.LMEvento = async (e) => {
     if (OYENTES[e.k]) OYENTES[e.k](e); else if (e.k === 'estado') desdeNativo(e); else if (e.k === 'pos') posNativa(e);
     else if (e.k === 'externa') {
@@ -84,8 +89,8 @@ export function nombreExterno(x) {
 /** Tiempo de radio por emisora: cuenta aunque la emisora no diga qué canción pone. */
 export function sumarRadio(id, n, ms) { const r = S.ajustes.radio; const x = r.tiempo[id] ||= { n, ms: 0 }; x.n = n || x.n; x.ms += ms; }
 
-/** Android maneja la app que esté sonando con sus controles de siempre; una página web no puede. */
-export function mandoExterno(orden, app = '', x = {}) { if (ES_ANDROID) window.LMAndroid.orden(JSON.stringify({ o: `ext-${orden}`, app, ...x })); }
+/** Android maneja la app que esté sonando con sus controles de siempre; en la web se le pide a la ventanita o a la extensión. */
+export function mandoExterno(orden, app = '', x = {}) { if (ES_ANDROID) window.LMAndroid.orden(JSON.stringify({ o: `ext-${orden}`, app, ...x })); else { const e = S.externas.find((y) => y.app === app) || S.externa; CAMINOS[e?.de]?.orden?.(orden, x, e); } }
 
 // ---- Lo que está sonando, venga de donde venga ----
 /** Una sola respuesta para la letra, el karaoke, las escenas y el mando: { tipo, k, p, dur, suena, mueve }. */

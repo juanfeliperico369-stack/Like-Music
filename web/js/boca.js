@@ -1,12 +1,5 @@
 // Cuándo canta la voz: con eso la letra se cuadra sola con tu archivo y cada palabra se llena mientras de verdad la cantan. Cálculo puro.
-export const PASO_B = 20; // milisegundos por muestra
-/** Fuerza de la voz cada 20 ms, de 0 a 1: lo que suena igual en los dos lados y entre 200 y 3.500 Hz. */
-export function vozEn(L, R_, hz) {
-  const largo = (hz * PASO_B) / 1000; const n = Math.floor(L.length / largo); // el paso no es entero: redondearlo atrasaba la letra casi medio segundo al final de la canción
-  const e = new Float32Array(n); const ka = 1 - Math.exp((-2 * Math.PI * 200) / hz); const kb = 1 - Math.exp((-2 * Math.PI * 3500) / hz); let a = 0; let a2 = 0; let b = 0;
-  for (let i = 0, p = 0; i < n; i++) { let s = 0; const a_ = p; const z = Math.floor((i + 1) * largo); for (; p < z; p++) { const m = (L[p] + R_[p]) / 2; const d = Math.abs(L[p] - R_[p]) / 2; const v = Math.sign(m) * Math.max(0, Math.abs(m) - d * 0.6); a += ka * (v - a); a2 += ka * (v - a - a2); const h = v - a - a2; b += kb * (h - b); s += b * b; } e[i] = Math.log10(s / (p - a_) + 1e-7); }
-  const o = Float32Array.from(e).sort(); const bajo = o[Math.floor(n * 0.1)] || 0; const alto = o[Math.floor(n * 0.95)] || 1; const r = Math.max(0.3, alto - bajo); return Float32Array.from(e, (v) => Math.max(0, Math.min(1, (v - bajo) / r)));
-}
+import { PASO_B } from './medida.js';
 /** Cuánto hay que correr la letra para que cada línea caiga donde entra la voz: milisegundos que se le suman a la posición, o null si no es claro.
  *  @param {{t:number,x:string}[]} lineas @param {Float32Array} fina la voz, de vozEn */
 export function correrLetra(lineas, fina, tope = 7000) {

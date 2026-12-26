@@ -1,5 +1,9 @@
 // Utilidades compartidas. Sin dependencias.
+/** La dirección pública de la app: con ella se invita y se reciben los datos nuevos. */
+export const WEB = 'https://juanfeliperico369-stack.github.io/Like-Music/';
 export const ES_ANDROID = typeof window !== 'undefined' && !!window.LMAndroid;
+/** Una tele: la app de Android TV, un televisor con navegador o «?tv» en un computador conectado a la pantalla grande. */
+export const ES_TV = typeof window !== 'undefined' && (window.LM_TV === true || /[?&]tv\b/.test(window.location?.search || '') || /SMART-TV|SmartTV|Web0S|webOS\.TV|Tizen.*TV|GoogleTV|Android TV|HbbTV|BRAVIA|\bAFT[A-Z]/i.test(window.navigator?.userAgent || ''));
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 /** Idioma de la app. tools/construir.mjs cambia «es-CO» por el de cada idioma, igual que los demás textos. */

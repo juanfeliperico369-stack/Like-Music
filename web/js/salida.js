@@ -5,6 +5,7 @@ import { S, guardarAjustes, agregarEscuchas, obraDe } from './estado.js';
 import { db } from './almacen.js';
 import { SERVICIOS, abrirEn } from './puentes.js';
 import { boton } from './vistas.js';
+import { NAVE } from './aqui.js';
 
 let ida = null; const MIN = 30000; const VENCE = 6 * 36e5;
 const olvidarIda = () => { ida = null; db.borrar('varios', 'ida').catch(() => {}); };
@@ -15,8 +16,8 @@ export function iniciarSalida({ avisar, abrirHoja, pintar }) {
     if (document.hidden || !ida || ida.preguntada || Date.now() - ida.t < 3000) return; if (Date.now() - ida.t > VENCE) return olvidarIda();
     // Android entrega lo que oyó un momento después de abrir la app.
     if (ES_ANDROID) return setTimeout(() => { if (!ida) return; const l = S.escuchas.filter((e) => e.t >= ida.t - 5000 && e.f === ida.s && !e.s); if (!l.length) return; const suya = l.some((e) => obraDe(e) === ida.k); avisar(suya && l.length === 1 ? `Contada: ${ida.ti}, en ${SERVICIOS[ida.s].n}.` : `${plural(l.length, 'canción contada', 'canciones contadas')} en ${SERVICIOS[ida.s].n}.`); olvidarIda(); }, 1500);
-    if (Date.now() - ida.t < MIN || document.querySelector('#hoja').open) return;
-    abrirHoja(`¿Sonó ${ida.ti}?`, `<p>Un navegador no puede oír otras apps. Si la escuchaste en ${esc(SERVICIOS[ida.s].n)}, se suma a tu cuenta.</p><p class="acciones">${boton('ida-si', 'Sí, sumarla', { clase: 'principal' })}${boton('ida-no', 'No')}</p><p>${boton('ida-nunca', 'No preguntar más', { clase: 'leve' })}</p>`);
+    if (NAVE.version) return olvidarIda(); if (Date.now() - ida.t < MIN || document.querySelector('#hoja').open) return;
+    abrirHoja(`¿Sonó ${ida.ti}?`, `<p>Si la escuchaste en ${esc(SERVICIOS[ida.s].n)}, se suma a tu cuenta.</p><p class="acciones">${boton('ida-si', 'Sí, sumarla', { clase: 'principal' })}${boton('ida-no', 'No')}</p><p>${boton('ida-nunca', 'No preguntar más', { clase: 'leve' })}</p>`);
     salio = Date.now() - ida.t; ida.preguntada = true; db.borrar('varios', 'ida').catch(() => {});
   };
   document.addEventListener('visibilitychange', volver); addEventListener('focus', volver);

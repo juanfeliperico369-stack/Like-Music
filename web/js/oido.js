@@ -4,7 +4,8 @@ import { S, agregarEscuchas, obraDePista } from './estado.js';
 import { db } from './almacen.js';
 import { describir, analizar } from './identidad.js';
 import { decodificar } from './pulso.js';
-import { HZ_RASTRO, rastroDe, rastroPasos, reconocer, comparar } from './rastro.js';
+import { aRastro, medirAparte } from './medida.js';
+import { HZ_RASTRO, rastroDe, reconocer, comparar } from './rastro.js';
 import { R, actual, alternar } from './reproductor.js';
 import { portada, icono } from './arte.js';
 import { arteObra, boton, soloIcono, ruta } from './vistas.js';
@@ -18,12 +19,11 @@ const enOido = () => location.hash.startsWith('#/que-suena'); const refrescar = 
 // ---- Aprender las canciones ----
 async function listas() { if (!A.hechas) { const l = await Promise.all(S.pistas.map((p) => db.leer('varios', llaveR(p)).then((r) => (r ? p.id : null), () => null))); A.hechas = new Set(l.filter(Boolean)); } return A.hechas; }
 const porAprender = () => S.pistas.filter((p) => !A.hechas?.has(p.id) && !A.malas.has(p.id) && !(p.dur > 15 * 60000));
-function enUnCanal(b) { const x = b.getChannelData(0); if (b.numberOfChannels > 1) { const y = b.getChannelData(1); for (let i = 0; i < x.length; i++) x[i] = (x[i] + y[i]) / 2; } if (b.sampleRate === HZ_RASTRO) return x; const paso = b.sampleRate / HZ_RASTRO; const r = new Float32Array(Math.floor(x.length / paso)); for (let i = 0; i < r.length; i++) { let s = 0; const a = Math.floor(i * paso); const z = Math.max(a + 1, Math.floor((i + 1) * paso)); for (let j = a; j < z; j++) s += x[j]; r[i] = s / (z - a); } return r; }
 async function aprender() {
   if (A.corre) { A.corre = false; return refrescar(); } A.corre = true; await listas(); refrescar(); let n = 0;
   for (const p of porAprender()) {
     if (!A.corre) break; if (document.hidden) { await espera(1500); }
-    try { const g = rastroPasos(enUnCanal(await decodificar(p, HZ_RASTRO))); let paso = g.next(); while (!paso.done) { await espera(0); paso = g.next(); } const r = paso.value; if (!r.h.length) throw new Error('vacía'); await db.guardar('varios', r, llaveR(p)); A.hechas.add(p.id); } catch (e) { if (e?.name === 'QuotaExceededError') { PO.avisar('No queda espacio para aprender más canciones.'); break; } A.malas.add(p.id); }
+    try { const r = await medirAparte('rastro', await decodificar(p, HZ_RASTRO)); if (!r.h.length) throw new Error('vacía'); await db.guardar('varios', r, llaveR(p)); A.hechas.add(p.id); } catch (e) { if (e?.name === 'QuotaExceededError') { PO.avisar('No queda espacio para aprender más canciones.'); break; } A.malas.add(p.id); }
     const b = document.querySelector('#aprendidas'); if (b) b.textContent = avanceTexto(); if (++n % 2 === 0) await espera(30);
   }
   A.corre = false; refrescar();
@@ -41,7 +41,7 @@ async function oirAqui() {
   if (!enOido()) { via.getTracks().forEach((t) => t.stop()); O.estado = 'nada'; return; }
   const C = window.AudioContext || window.webkitAudioContext; const yo = cinta = { via, viva: true, ctx: new C(), ini: performance.now(), l: [], n: 0 }; await yo.ctx.resume().catch(() => {}); O.ini = Date.now(); medidor(yo);
   const toma = yo.ctx.createScriptProcessor(4096, 1, 1); const mudo = yo.ctx.createGain(); mudo.gain.value = 0; yo.fuente.connect(toma).connect(mudo).connect(yo.ctx.destination); toma.onaudioprocess = (e) => { yo.l.push(e.inputBuffer.getChannelData(0).slice()); yo.n += 4096; };
-  const oido = () => { const hz = yo.ctx.sampleRate; const x = new Float32Array(yo.n); let k = 0; for (const t of yo.l) { x.set(t, k); k += t.length; } return enUnCanal({ getChannelData: () => x, numberOfChannels: 1, sampleRate: hz }); };
+  const oido = () => { const hz = yo.ctx.sampleRate; const x = new Float32Array(yo.n); let k = 0; for (const t of yo.l) { x.set(t, k); k += t.length; } return aRastro(x, hz); };
   for (const [i, s] of INTENTOS.entries()) { const ultimo = i === INTENTOS.length - 1; while (yo.viva && yo.n / yo.ctx.sampleRate < s && performance.now() - yo.ini < (s + 2) * 1000) await espera(80); if (!yo.viva) break; if (ultimo) { O.estado = 'buscando'; refrescar(); } try { await comparada(oido(), ultimo); } catch { O.estado = 'error'; O.texto = 'No se pudo entender lo que oyó el micrófono. Intenta otra vez.'; } if (O.estado !== 'oyendo') break; }
   via.getTracks().forEach((t) => t.stop()); yo.ctx.close().catch(() => {}); if (cinta === yo) cinta = null; if (!yo.viva) O.estado = 'nada'; if (O.estado === 'si' && S.ajustes.sentir !== false) navigator.vibrate?.(40); refrescar();
 }

@@ -3,7 +3,7 @@ import { ES_ANDROID, esc, fechaLarga, haceCuanto, num, plural, veces } from './b
 import { S, ENGANCHE, guardarAjustes, todasLasObras, datos } from './estado.js';
 import { analizar, llave, llaveArtista } from './identidad.js';
 import { portada, icono } from './arte.js';
-import { SERVICIOS } from './puentes.js';
+import { SERVICIOS, puedeAqui } from './puentes.js';
 import { arteObra, boton, soloIcono, ruta } from './vistas.js';
 import { laBase } from './trivia.js';
 
@@ -47,7 +47,7 @@ export function leerResumen(texto, hoy = new Date()) {
 // ---- Por oír ----
 export const deseosDe = () => { const obras = todasLasObras(); return Object.entries(S.ajustes.deseos).map(([k, [t, ti, ar, de]]) => { const o = obras.get(k); return { k, t, ti, ar, de, oida: o && o.ultima > t ? o : null }; }).sort((a, b) => b.t - a.t); };
 export async function guardarDeseo(ti, ar, de = '') { const k = analizar({ ti, ar }).obra; const ya = !!S.ajustes.deseos[k]; S.ajustes.deseos[k] = [ya ? S.ajustes.deseos[k][0] : Date.now(), ti, ar, de]; await guardarAjustes(); return ya; }
-const filaDeseo = (x) => `<li class="fila"><a href="${ruta('cancion', x.k)}">${portada(x.k, arteObra(x.k))}<span class="txt"><strong>${esc(x.ti)}</strong><small>${esc(x.ar || 'Artista sin anotar')}${x.oida ? ` · ${veces(x.oida.n)}` : x.de ? ` · ${esc(x.de)}` : ''}</small></span></a>${x.oida ? '' : S.ajustes.casa && SERVICIOS[S.ajustes.casa]?.url ? soloIcono('escuchar', 'afuera', `Abrir ${x.ti} en ${SERVICIOS[S.ajustes.casa].n}`, { k: x.k }) : soloIcono('otros-servicios', 'afuera', `Escuchar ${x.ti}`, { k: x.k })}${soloIcono('deseo-quitar', 'cerrar', `Quitar ${x.ti}`, { k: x.k })}</li>`;
+const filaDeseo = (x) => `<li class="fila"><a href="${ruta('cancion', x.k)}">${portada(x.k, arteObra(x.k))}<span class="txt"><strong>${esc(x.ti)}</strong><small>${esc(x.ar || 'Artista sin anotar')}${x.oida ? ` · ${veces(x.oida.n)}` : x.de ? ` · ${esc(x.de)}` : ''}</small></span></a>${x.oida ? '' : puedeAqui(S.ajustes.casa || 'youtube') ? soloIcono('escuchar', 'play', `Escuchar ${x.ti}`, { k: x.k }) : S.ajustes.casa && SERVICIOS[S.ajustes.casa]?.url ? soloIcono('escuchar', 'afuera', `Abrir ${x.ti} en ${SERVICIOS[S.ajustes.casa].n}`, { k: x.k }) : soloIcono('otros-servicios', 'afuera', `Escuchar ${x.ti}`, { k: x.k })}${soloIcono('deseo-quitar', 'cerrar', `Quitar ${x.ti}`, { k: x.k })}</li>`;
 export function vDeseos() {
   const l = deseosDe(); const faltan = l.filter((x) => !x.oida); const ya = l.filter((x) => x.oida);
   return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Por oír</h1></header><p class="entrada">Las que te recomendaron, las que sonaron por ahí y las que no quieres olvidar. Cuando las oigas, pasan solas a la lista de abajo.</p>

@@ -2,7 +2,8 @@
 import { ES_ANDROID } from './base.js';
 import { S } from './estado.js';
 import { rige } from './acceso.js';
-import { PASO, golpeador, nivelEn, pulsoDe, vivoAhora } from './pulso.js';
+import { golpeador, nivelEn, pulsoDe, vivoAhora } from './pulso.js';
+import { PASO } from './medida.js';
 import { enFoco, posFoco } from './puentes.js';
 
 /** Lo que el celular dijo de sí mismo. En la web solo se sabe si existe la función de vibrar. */

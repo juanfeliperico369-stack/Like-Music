@@ -1,5 +1,5 @@
 // Mr Music: el guía de la app. Es opcional: si no lo quieres, no aparece. Todo lo que sabe está aquí adentro; no consulta internet ni guarda lo que le preguntas.
-import { $, esc, plural, sinMover } from './base.js';
+import { $, ES_TV, esc, plural, sinMover } from './base.js';
 import { S, guardarAjustes } from './estado.js';
 import { llave } from './identidad.js';
 import { icono } from './arte.js';
@@ -13,6 +13,7 @@ export const mrMusic = (clase = '') => `<svg class="mr ${clase}" viewBox="0 0 10
 /** Lecciones cortas por pantalla: [título, [[dónde mirar, qué decir]…]]. Los pasos cuyo sitio no está en pantalla se saltan. */
 export const LECCIONES = {
   jam: ['Jam', [['.caminos', 'Escoge cómo están: juntos en el mismo wifi, o lejos con un código.'], ['.invita', 'Muestra este código. Tus amigos apuntan la cámara y entran.'], ['#j-cola', 'Aquí piden todos. Va por turnos, y los votos adelantan.'], ['.reacciones', 'Un toque y tu reacción flota en todos los celulares.'], ['.juntos', 'Luces, letra a dos voces y una mezcla con los gustos del grupo.']]],
+  tele: ['En la tele', [['.ol-c', 'Escoge cómo es tu tele. Si es Android, instala la misma app y manda tu música por wifi.']]],
   carro: ['Modo carro', [['.quien', 'Dime quién mira: quien maneja ve teclas enormes; los demás, el Cine.']]],
   juegos: ['Juegos', [['.juegos', 'La canción que suena es el nivel. Cada golpe es un salto o una puerta.']]],
   calma: ['Calma', [['.calmas', 'Escoge para qué y cuántos minutos. Uso lo que esté sonando.'], ['.origen', 'Y aquí te cuento qué se sabe de verdad y qué no.']]],
@@ -81,7 +82,7 @@ export const SABIDURIA = [
 const MR = { paso: -1, tipo: '', dicho: '', q: '', dato: 0 }; let irDonde = () => {};
 export const iniciarGuia = (x) => { irDonde = x.andarA; };
 /** La bolita va siempre, menos para quien la escondió o dijo que no quería guía. */
-export const conBola = () => S.ajustes.bola ?? S.ajustes.guia !== false; const siGuia = () => S.ajustes.guia === true; const hechasMr = () => (S.ajustes.guiaHechas ||= {}); const pasosDe = (tipo) => (LECCIONES[tipo]?.[1] || []).filter(([s]) => document.querySelector(s));
+export const conBola = () => !ES_TV && (S.ajustes.bola ?? S.ajustes.guia !== false); const siGuia = () => !ES_TV && S.ajustes.guia === true; const hechasMr = () => (S.ajustes.guiaHechas ||= {}); const pasosDe = (tipo) => (LECCIONES[tipo]?.[1] || []).filter(([s]) => document.querySelector(s));
 const TODO_MR = () => [...RESPUESTAS_MR.map(([p, r, h]) => ({ p, r, h })), ...FUNCIONES.map(([, n, d, h, p]) => ({ p: `${n} ${n} ${d} ${p}`, n, r: d, h }))];
 /** Palabras que están en cualquier pregunta y no dicen nada. */
 const VACIAS = new Set(llave('Cómo hago puedo quiero hacer para que una uno del las los con por sin está hay mis esta este the app canción canciones música').split(' '));

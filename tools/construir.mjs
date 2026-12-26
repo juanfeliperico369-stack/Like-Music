@@ -4,12 +4,13 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync, cpSync, rmSync } f
 const raiz = new URL('../', import.meta.url); const lee = (r) => readFileSync(new URL(r, raiz), 'utf8');
 const { version } = JSON.parse(lee('package.json'));
 // El orden importa: cada archivo solo usa al cargar lo que ya está arriba.
-const ORDEN = ['base', 'identidad', 'perfiles', 'retrato', 'capas', 'metricas', 'historia', 'actos', 'saber', 'cultura', 'rastro', 'almacen', 'estado', 'acceso', 'nube', 'catalogo', 'etiquetas', 'importar', 'trazos', 'marca', 'esteticas', 'arte', 'sonido', 'reproductor', 'golpe', 'pulso', 'director', 'cuerpo', 'boca', 'fusion', 'taller', 'versus', 'inmersion', 'escenas', 'escenas2', 'lente', 'escenas3', 'elenco', 'viaje', 'mesa', 'cinta', 'ejemplo', 'puentes', 'tacto', 'reconocer', 'privacidad', 'acogida', 'camino', 'larga', 'vistas', 'relatos', 'galeria', 'letra', 'sala', 'karaoke', 'mundo', 'antena', 'radio', 'mapa', 'amigos', 'trivia', 'dinamico', 'despertar', 'deseos', 'oido', 'espejo', 'buscador', 'fila', 'mando', 'video', 'atiempo', 'cine', 'tarima', 'dj', 'estudio', 'voz', 'corrido', 'cuadros', 'canal', 'jam', 'juntos', 'carro', 'guia', 'calma', 'juegos', 'ambiente', 'bola', 'accesible', 'cuenta', 'salida', 'app'];
+import { hacerZip } from './zip.mjs';
+const ORDEN = ['base', 'identidad', 'perfiles', 'retrato', 'capas', 'metricas', 'historia', 'actos', 'saber', 'cultura', 'rastro', 'almacen', 'estado', 'acceso', 'nube', 'catalogo', 'etiquetas', 'importar', 'trazos', 'marca', 'esteticas', 'arte', 'sonido', 'reproductor', 'golpe', 'medida', 'pulso', 'director', 'cuerpo', 'boca', 'fusion', 'taller', 'versus', 'inmersion', 'escenas', 'escenas2', 'lente', 'escenas3', 'elenco', 'tinta', 'viaje', 'mesa', 'cinta', 'ejemplo', 'puentes', 'tacto', 'reconocer', 'privacidad', 'acogida', 'camino', 'larga', 'vistas', 'relatos', 'galeria', 'letra', 'sala', 'karaoke', 'mundo', 'antena', 'radio', 'mapa', 'amigos', 'trivia', 'generos', 'dinamico', 'despertar', 'deseos', 'oido', 'espejo', 'buscador', 'fila', 'video', 'aqui', 'mando', 'atiempo', 'cine', 'tarima', 'dj', 'estudio', 'voz', 'corrido', 'cuadros', 'canal', 'jam', 'juntos', 'carro', 'tele', 'guia', 'calma', 'juegos', 'ambiente', 'bola', 'accesible', 'cuenta', 'salida', 'app'];
 const vistos = new Map(); let js = ''; let plantilla = ''; const paquete = empacar(); const cerrar = (s) => s.replaceAll('</script', '<\\/script');
 for (const n of ORDEN) {
   let t = lee(`web/js/${n}.js`);
   for (const m of t.matchAll(/^import \{([^}]+)\} from '\.\/(\w+)\.js';$/gm)) for (const x of m[1].split(',').map((s) => s.trim())) if (vistos.get(x) !== m[2]) throw new Error(`${n}.js importa «${x}» de ${m[2]}.js, pero ahí no existe o va después`);
-  for (const m of t.matchAll(/^(export )?(?:async )?(?:const|let|function|class) ([\w$]+)/gm)) { if (vistos.has(m[2])) throw new Error(`«${m[2]}» está repetido en ${n}.js`); vistos.set(m[2], m[1] ? n : `${n} (privado)`); }
+  for (const m of t.matchAll(/^(export )?(?:async )?(?:const|let|function\*?|class) ([\w$]+)/gm)) { if (vistos.has(m[2])) throw new Error(`«${m[2]}» está repetido en ${n}.js`); vistos.set(m[2], m[1] ? n : `${n} (privado)`); }
   t = t.replace(/^import .*$/gm, '').replace(/^export /gm, '');
   js += `\n// ---- ${n}.js ----\n${t}`; plantilla += `\n// ---- ${n}.js ----\n${paquete.archivo(n, t)}`;
 }
@@ -22,10 +23,12 @@ const nav = ['inicio', 'biblioteca', 'mando', 'metricas', 'puentes'].map((r, i) 
 const base = lee('web/base.json'); // las canciones de la trivia, dentro del mismo archivo para que sirvan sin internet
 // Las sombras (GLSL) van sin comentarios ni sangría.
 const sombras = Object.fromEntries(readdirSync(new URL('web/sombras/', raiz)).filter((f) => f.endsWith('.glsl')).sort().map((f) => [f.slice(0, -5), lee(`web/sombras/${f}`).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s+/gm, '').trim()]));
+// El hilo que mide el sonido lleva solo lo suyo: cálculo puro, sin pantalla.
+const obrero = `${['rastro', 'golpe', 'medida'].map((n) => lee(`web/js/${n}.js`).replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n')}\nonmessage = async ({ data: { n, que, l, hz } }) => { try { postMessage({ n, r: await MEDIDAS[que](l, hz) }); } catch (e) { postMessage({ n, mal: String(e.message || e) }); } };`; new Function(obrero);
 const html = lee('web/index.html')
   .replace('<!--CABEZA-->', () => `<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono/icono-192.png"><link rel="apple-touch-icon" href="icono/icono-192.png">\n<style>${lee('web/letras.css')}${lee('web/estilos.css')}</style>`)
   .replace('<!--NAV-->', () => nav).replace('<!--MARCA-->', () => marcaChica())
-  .replace('<!--CODIGO-->', () => `<script type="application/json" id="base" data-fecha="${JSON.parse(base).fecha}">${base.replaceAll('</', '<\\/')}</script>\n<script type="application/json" id="emisoras">${lee('web/emisoras.json').trim()}</script>\n<script type="text/plain" id="codigo">const __VERSION__='${version}';\nconst SOMBRAS=${cerrar(JSON.stringify(sombras))};\n${cerrar(plantilla)}\n</script>\n${Object.entries(idiomas).map(([i, x]) => `<script type="application/json" data-idioma="${i}">${JSON.stringify(x).replaceAll('</', '<\\/')}</script>\n`).join('')}<script>${CARGADOR}</script>`);
+  .replace('<!--CODIGO-->', () => `<script type="application/json" id="base" data-fecha="${JSON.parse(base).fecha}">${base.replaceAll('</', '<\\/')}</script>\n<script type="application/json" id="emisoras">${lee('web/emisoras.json').trim()}</script>\n<script type="text/plain" id="codigo">const __VERSION__='${version}';\nconst SOMBRAS=${cerrar(JSON.stringify(sombras))};\nconst OBRERO=${cerrar(JSON.stringify(obrero))};\n${cerrar(plantilla)}\n</script>\n${Object.entries(idiomas).map(([i, x]) => `<script type="application/json" data-idioma="${i}">${JSON.stringify(x).replaceAll('</', '<\\/')}</script>\n`).join('')}<script>${CARGADOR}</script>`);
 rmSync(new URL('dist/', raiz), { recursive: true, force: true }); mkdirSync(new URL('dist/', raiz));
 writeFileSync(new URL('dist/index.html', raiz), html);
 // Página pública de privacidad en cada idioma: el mismo texto de la app, sin código ni nada de afuera.
@@ -38,5 +41,7 @@ for (const i of ['es', ...IDIOMAS]) {
 writeFileSync(new URL('dist/base.json', raiz), base); // la que piden cada semana las apps ya instaladas
 writeFileSync(new URL('dist/sw.js', raiz), lee('web/sw.js').replace('__VERSION__', version).replace('__MANIFIESTOS__', IDIOMAS.map((i) => `'manifest.${i}.webmanifest'`).join(', ')));
 cpSync(new URL('web/manifest.webmanifest', raiz), new URL('dist/manifest.webmanifest', raiz)); cpSync(new URL('web/icono/', raiz), new URL('dist/icono/', raiz), { recursive: true });
-const act = new URL('android/app/src/main/assets/', raiz); mkdirSync(act, { recursive: true }); cpSync(new URL('dist/index.html', raiz), new URL('index.html', act));
+// La extensión que cuenta lo que suena en otras pestañas, en un ZIP que se baja de la misma página.
+const piezas = readdirSync(new URL('extension/', raiz)).filter((f) => /\.(js|json)$/.test(f)).sort().map((f) => [f, readFileSync(new URL(`extension/${f}`, raiz))]); writeFileSync(new URL('dist/extension.zip', raiz), hacerZip([...piezas, ['icono.png', readFileSync(new URL('web/icono/icono-192.png', raiz))]].map(([n, b]) => [`Like-Music-extension/${n}`, b])));
+const act = new URL('android/app/src/main/assets/', raiz); mkdirSync(act, { recursive: true }); cpSync(new URL('dist/index.html', raiz), new URL('index.html', act)); cpSync(new URL('web/recibir.html', raiz), new URL('recibir.html', act));
 console.log(`Like Music ${version}: dist/index.html, ${(html.length / 1024).toFixed(0)} KB`);
