@@ -23,7 +23,7 @@ export function iniciarSalida({ avisar, abrirHoja, pintar }) {
   return {
     'ida-si': async () => { const x = ida; document.querySelector('#hoja').close(); olvidarIda(); if (!x) return; const dur = Math.max(0, ...S.escuchas.filter((e) => obraDe(e) === x.k).map((e) => e.dur || 0)); await agregarEscuchas([{ id: `m:${x.t}`, t: x.t, d: Math.min(salio, dur || 240000), dur, ti: x.ti, ar: x.ar, al: '', f: x.s, via: 'abrir' }]); pintar(); avisar('Sumada.'); },
     'ida-no': () => { olvidarIda(); document.querySelector('#hoja').close(); },
-    'ida-nunca': async () => { olvidarIda(); document.querySelector('#hoja').close(); S.ajustes.contarIda = false; await guardarAjustes(); pintar(); avisar('Listo. Lo vuelves a encender en Puentes, Ajustes.'); },
+    'ida-nunca': async () => { olvidarIda(); document.querySelector('#hoja').close(); S.ajustes.contarIda = false; await guardarAjustes(); pintar(); avisar('Listo. Lo vuelves a encender en Ajustes.'); },
   };
 }
 /** Abre la canción y se acuerda de cuál era. La app escogida queda como la de siempre. */

@@ -37,6 +37,7 @@ import { vDeseos, vResumenes, accionesDeseos } from './deseos.js';
 import { vOido, accionesOido, callarOido, buscarFrase, olvidarRastro } from './oido.js';
 import { vEspejo, accionesEspejo, ponerNacio } from './espejo.js';
 import { deseoValido, resumenValido } from './nube.js';
+import { PESTANAS, caminoDe, caminoSano, cimaDe, irEn, atrasEn, sinEncima } from './camino.js';
 import { abrirDuelo, cerrarDuelo, dueloActivo, posDuelo, alternarDuelo, irDuelo, pasarA } from './versus.js';
 
 const vista = $('#vista'); let pestana = 'metricas'; let rutaActual = ''; const alturas = new Map();
@@ -44,13 +45,37 @@ const vista = $('#vista'); let pestana = 'metricas'; let rutaActual = ''; const 
 const lugarDe = (h) => (h.startsWith('#/biblioteca') ? `${h}|${S.filtroBib}` : h || '#/inicio');
 const irAltura = (y) => { scrollTo(0, y); moverLargas(); };
 const recordarAltura = () => { alturas.set(lugarDe(rutaActual), scrollY); if (alturas.size > 60) alturas.delete(alturas.keys().next().value); };
-/** Si la app se cierra y se abre el mismo día, sigue en la misma pantalla, a la misma altura. */
-let cuantasHubo = 0; const LUGAR = 'lm-lugar'; const DURA_LUGAR = 12 * 36e5; const SIN_REGRESO = ['', 'inicio', 'bienvenida', 'escena', 'karaoke', 'versus', 'que-suena', 'trivia', 'cuenta'];
-function guardarLugar() { if (rutaActual !== location.hash) return; recordarAltura(); try { localStorage.setItem(LUGAR, JSON.stringify({ t: Date.now(), h: location.hash, f: S.filtroBib, q: S.busqueda, a: [...alturas].slice(-20) })); } catch { /* sin espacio: abre en Inicio */ } }
+/** Si la app se cierra y se abre el mismo día, sigue en la misma pantalla, a la misma altura y con lo que había debajo. */
+let cuantasHubo = 0; const LUGAR = 'lm-lugar'; const DURA_LUGAR = 12 * 36e5; const SIN_REGRESO = ['bienvenida', 'escena', 'karaoke', 'versus', 'que-suena', 'trivia', 'cuenta'];
+let CAMINO = caminoDe(''); const rotulos = new Map();
+function guardarLugar() { if (rutaActual !== location.hash) return; recordarAltura(); try { localStorage.setItem(LUGAR, JSON.stringify({ t: Date.now(), h: location.hash, c: CAMINO, n: [...rotulos].slice(-40), f: S.filtroBib, q: S.busqueda, a: [...alturas].slice(-20) })); } catch { /* sin espacio: abre en Inicio */ } }
+const anotarCamino = (nueva) => history[nueva ? 'pushState' : 'replaceState']({ c: CAMINO }, '', cimaDe(CAMINO));
 function volverAlLugar() {
-  if (location.hash || location.search) return; let x; try { x = JSON.parse(localStorage.getItem(LUGAR)); } catch { return; } if (!x || !(Date.now() - x.t < DURA_LUGAR) || !/^#\//.test(x.h)) return;
-  for (const [k, y] of x.a || []) alturas.set(k, +y || 0); S.filtroBib = x.f || 'canciones'; S.busqueda = x.q || ''; if (SIN_REGRESO.includes(x.h.slice(2).split(/[/?]/)[0])) return;
-  history.replaceState(null, '', '#/inicio'); history.pushState(null, '', x.h);
+  if (location.search) return; let x = null; try { x = JSON.parse(localStorage.getItem(LUGAR)); } catch { /* dañado: se empieza en Inicio */ } if (!x || !(Date.now() - x.t < DURA_LUGAR) || !/^#\//.test(x.h)) x = null;
+  if (x) { for (const [k, y] of x.a || []) alturas.set(k, +y || 0); for (const [k, n] of x.n || []) rotulos.set(k, String(n)); S.filtroBib = x.f || 'canciones'; S.busqueda = x.q || ''; }
+  if (location.hash) { if (!/^#\//.test(location.hash)) return; const c = caminoSano(history.state?.c); CAMINO = c && cimaDe(c) === location.hash ? c : caminoDe(location.hash); }
+  else if (x) { CAMINO = caminoSano(x.c) || caminoDe(x.h); CAMINO = { ...CAMINO, h: { ...CAMINO.h, [CAMINO.t]: sinEncima(CAMINO.h[CAMINO.t], SIN_REGRESO) } }; }
+  anotarCamino(false);
+}
+/** Todo cambio de pantalla pasa por aquí. */
+function andarA(h, barra = false) {
+  const r = irEn(CAMINO, h, barra); if (r.modo === 'arriba') { if ($('#hoja').open) cerrarHoja(); return scrollTo({ top: 0, behavior: SIN_MOVER.matches ? 'auto' : 'smooth' }); }
+  CAMINO = r.c; anotarCamino(['entra', 'sube', 'pestana'].includes(r.modo)); alNavegar(r.modo);
+}
+function volver() { if ($('#hoja').open) return cerrarHoja(); const r = atrasEn(CAMINO); if (!r) { if (ES_ANDROID) window.LMAndroid.orden('{"o":"salir"}'); return; } CAMINO = r.c; anotarCamino(false); alNavegar(r.modo); }
+document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#/"]'); if (!a || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return; e.preventDefault(); andarA(a.getAttribute('href'), !!a.closest('#nav')); });
+/** Los botones del navegador, y las acciones que cambian la dirección a mano. */
+function alHistorial(e) { const c = caminoSano(e.state?.c); if (c) { CAMINO = c; return alNavegar('vuelve'); } if (!/^(#\/.*)?$/.test(location.hash)) return; const r = irEn(CAMINO, location.hash || '#/inicio'); CAMINO = r.c; anotarCamino(false); alNavegar(r.modo); }
+const SIN_MOVER = matchMedia('(prefers-reduced-motion:reduce)');
+/** Entrar va hacia un lado, volver hacia el otro, y lo que suena sube desde abajo: el movimiento dice dónde estás. */
+const PASOS_V = { entra: 'translateX(26px)', vuelve: 'translateX(-26px)', sube: 'translateY(38px)', pestana: 'translateY(8px)', baja: 'none', cambia: 'none' };
+function moverVista(modo, tipo) { if (!PASOS_V[modo] || SIN_MOVER.matches || ['escena', 'versus', 'karaoke'].includes(tipo)) return; vista.animate([{ opacity: 0, transform: PASOS_V[modo] }, { opacity: 1, transform: 'none' }], { duration: modo === 'sube' ? 240 : 170, easing: 'cubic-bezier(.2,.8,.2,1)' }); }
+function marcarPestana() { for (const a of $$('#nav a:not(.marca)')) if (a.dataset.r === CAMINO.t) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }
+/** El botón de volver dice a dónde lleva. Cada pantalla se llama como su título. */
+function ponerHilo(tipo) {
+  const aqui_ = cimaDe(CAMINO).split('?')[0]; const t = PESTANAS.includes(tipo) ? $(`#nav [data-r=${tipo}] span`)?.textContent : tipo === 'sonando' ? 'Lo que suena' : vista.querySelector('h1')?.textContent; if (t) { rotulos.delete(aqui_); rotulos.set(aqui_, t.trim()); if (rotulos.size > 80) rotulos.delete(rotulos.keys().next().value); }
+  const b = vista.querySelector('.cab>[data-a=volver]'); const r = b && atrasEn(CAMINO); if (!r) return; const h = cimaDe(r.c).split('?')[0]; const n = rotulos.get(h) || $(`#nav [data-r=${h.slice(2)}] span`)?.textContent; if (!n) return;
+  b.setAttribute('aria-label', `Volver a ${n}`); if (b.closest('.trivia')) return; b.classList.add('hilo-v'); b.insertAdjacentHTML('beforeend', `<span>${esc(n)}</span>`); if (b.parentElement.querySelector('h1')) b.insertAdjacentHTML('afterend', '<i class="salto-v"></i>');
 }
 
 function leerRuta() {
@@ -111,8 +136,7 @@ function pintar() {
   else if (['lista', 'artista-bib', 'album-bib'].includes(tipo)) h = vGrupo(tipo, k);
   else h = PRINCIPALES.inicio();
   vista.innerHTML = h; document.documentElement.dataset.v = tipo;
-  const madre = { karaoke: 'mando', radio: 'mando', emisoras: 'mando', mapa: 'metricas', todas: 'metricas', amigos: 'metricas', deseos: 'biblioteca', 'que-suena': 'inicio', resumenes: 'metricas', espejo: 'metricas', cuenta: 'puentes', estetica: 'puentes', privacidad: 'puentes', bienvenida: 'inicio', trivia: 'inicio', sonido: 'mando', letra: 'mando', cancion: 'metricas', artista: 'metricas', corte: 'metricas', calendario: 'metricas', galeria: 'metricas', museo: 'metricas', actos: 'metricas', dia: 'metricas', mezcla: 'biblioteca', lista: 'biblioteca', 'artista-bib': 'biblioteca', 'album-bib': 'biblioteca' }[tipo] || tipo;
-  for (const a of $$('#nav a')) a.toggleAttribute('aria-current', a.dataset.r === madre);
+  marcarPestana(); ponerHilo(tipo);
   if (foco) document.getElementById(foco)?.focus({ preventScroll: true });
   montarLargas(vista); irAltura(y); pintarMini(); if (tipo === 'radio') montarGlobo(); if (tipo === 'karaoke') entrarKaraoke(); centrarMapa(); if (tipo === 'galeria') pintarGaleria(vista); if (tipo === 'inicio') guardarEntrada();
 }
@@ -129,17 +153,18 @@ function vestir() {
 function pintarMini() { const m = $('#mini'); const f = enFoco(); const de = leerRuta().tipo; const fuera = f?.tipo === 'ext'; m.innerHTML = fuera ? vMiniExterna(f) : vMini(); m.hidden = !f || OSCURAS.includes(de) || de === 'mando' || (fuera && de === 'inicio'); vestir(); }
 /** En Android, las escenas oyen lo que sale del celular aunque venga de otra app. */
 let vivos = false; function nivelesVivos(si) { si = si && enFoco()?.tipo !== 'local'; if (!ES_ANDROID || vivos === si) return; vivos = si; window.LMAndroid.orden(JSON.stringify({ o: 'vista', si })); if (!si) ponerVivo(null); }
-function alNavegar() {
+function alNavegar(modo = 'vuelve') {
   recordarAltura(); const antes = rutaActual; rutaActual = location.hash; if (antes.startsWith('#/que-suena') && antes !== rutaActual) callarOido();
   const r = leerRuta(); pestana = r.info ? 'info' : 'metricas';
   if ($('#hoja').open) $('#hoja').close();
-  pintar(); irAltura(alturas.get(lugarDe(rutaActual)) || 0);
+  // Lo nuevo empieza arriba; a donde vuelves, donde lo dejaste.
+  pintar(); if (modo !== 'mismo') { irAltura(['entra', 'sube', 'cambia'].includes(modo) ? 0 : alturas.get(lugarDe(rutaActual)) || 0); moverVista(modo, r.tipo); if (document.activeElement === document.body) vista.focus({ preventScroll: true }); }
   if (r.tipo === 'cancion' && r.k) informar(r.k);
 }
 /** Repinta sin estorbar: no mientras se escribe ni con la pantalla apagada. */
 let pendiente = 0;
 function repintar() { clearTimeout(pendiente); pendiente = setTimeout(() => { if (document.hidden || (document.activeElement?.matches('input:not([type=range]):not([type=checkbox]),select') && vista.contains(document.activeElement))) return; pintar(); }, 60); }
-addEventListener('pagehide', guardarLugar);
+history.scrollRestoration = 'manual'; addEventListener('pagehide', guardarLugar);
 document.addEventListener('visibilitychange', () => { if (document.hidden) guardarLugar(); else { repintar(); drenarNativo().then((n) => n && repintar()); } });
 
 let relojAviso = 0;
@@ -237,9 +262,9 @@ const opcion = (a, t, d = {}) => `<li><button type="button" data-a="${a}"${Objec
 const cerrarSiAbierta = () => { if ($('#hoja').open) cerrarHoja(); };
 const salirYa = async (d) => { await salirA(d.s, { k: d.k, texto: d.t || textoDe(d.k), ...(d.t ? {} : nombres(d.k)) }); pintar(); };
 const ACCIONES = {
-  volver: () => (history.length > 1 ? history.back() : (location.hash = '#/inicio')), 'cerrar-hoja': cerrarHoja,
+  volver, 'cerrar-hoja': cerrarHoja,
   periodo: (d) => { S.ajustes.periodo = d.p; guardarAjustes(); pintar(); }, filtro: (d) => { recordarAltura(); S.filtroBib = d.f; pintar(); irAltura(alturas.get(lugarDe(rutaActual)) || 0); },
-  pestana: (d) => { pestana = d.p; pintar(); const { k } = leerRuta(); if (d.p === 'info') informar(k); },
+  pestana: (d) => andarA(`${ruta('cancion', leerRuta().k)}${d.p === 'info' ? '?info' : ''}`),
   'elegir-audio': () => elegir('#f-audio'), 'elegir-carpeta': elegirCarpeta, 'elegir-historial': () => elegir('#f-historial'),
   'permiso-audio': () => window.LMAndroid.pedir('audio'), 'permiso-oido': () => window.LMAndroid.pedir('oido'), 'info-app': () => window.LMAndroid.pedir('info'), bateria: () => window.LMAndroid.pedir('bateria'),
   'tocar-bib': (d) => { const l = listaVisible(); tocarGrupos(l, l[+d.i].k); }, 'ir-a-suena': () => { const p = actual(); irAFila(p ? listaVisible().findIndex((g) => g.k === obraDePista(p)) : -1); }, 'tocar-todo': () => tocarGrupos(listaVisible(), '', false), 'azar-todo': () => tocarGrupos(listaVisible(), '', true),
@@ -276,7 +301,7 @@ const ACCIONES = {
   compartir: async (d) => { const o = todasLasObras().get(d.k); if (!o?.n) return avisar('Escúchala primero para compartir tu cuenta.'); entregar(await tarjeta({ antes: 'Escuchaste', grande: o.titulo, n: o.n, tras: o.n === 1 ? 'vez' : 'veces', semilla: o.k, despues: `La versión que más escuchaste fue: ${describir(o.versiones[0])}`, versiones: o.versiones }), 'like-music-cancion.png', `Escuché ${o.titulo} ${veces(o.n)}`); },
   'compartir-resumen': async () => { const { resumen: r } = datos(); const o = r.lista[0]; const p = PERIODOS.find((x) => x[0] === S.ajustes.periodo)[1]; entregar(await tarjeta({ antes: 'Mi música', grande: p, n: r.n, tras: 'escuchas', semilla: o.k, despues: `${num(r.canciones)} canciones. La más escuchada: ${o.titulo}, ${veces(o.n)}. Artista del periodo: ${r.artistas[0]?.nombre || o.artista}.`, versiones: r.lista.flatMap((x) => x.versiones) }), 'like-music-resumen.png'); },
   'compartir-corte': async () => { const { r, c } = datosCorte(); const o = r.lista[0]; const x = ROCAS[c.roca]; entregar(await tarjeta({ antes: `Mi música en ${nombrePeriodo().replace('toda tu', 'toda mi')} es`, grande: x.n, n: r.n, tras: 'escuchas', semilla: o.k, despues: `Son ${num(r.canciones)} canciones. La capa más gruesa: ${o.titulo}${o.artista ? `, de ${o.artista}` : ''}, ${veces(o.n)}.`, versiones: r.lista.flatMap((y) => y.versiones) }), 'like-music-corte.png'); },
-  'versus-pasar': (d) => { if (dueloActivo()?.listo) { if (!dueloActivo().suena) { pasarA(+d.i); alternarDuelo(); } else pasarA(+d.i); } }, 'versus-alternar': () => dueloActivo()?.listo && alternarDuelo(), 'volver-versus': (d) => { if (history.length > 1) history.back(); else location.hash = ruta('cancion', d.k); },
+  'versus-pasar': (d) => { if (dueloActivo()?.listo) { if (!dueloActivo().suena) { pasarA(+d.i); alternarDuelo(); } else pasarA(+d.i); } }, 'versus-alternar': () => dueloActivo()?.listo && alternarDuelo(),
   'versus-ciego': () => { E.ciego = !E.ciego; E.revelado = false; E.orden = E.ciego && Math.random() < 0.5 ? [1, 0] : [0, 1]; if (E.ciego && dueloActivo()?.listo && Math.random() < 0.5) pasarA(1 - dueloActivo().cual); pintarVersus(E.k); if (E.ciego) avisar('No sabrás cuál es cuál hasta que escojas.'); },
   'versus-prefiero': async () => { const d = dueloActivo(); if (!d?.listo) return; const c = caraDe(E.par[d.cual]); const m = S.ajustes.duelos[E.k] ||= {}; m[c.version] = { t: c.t, n: (m[c.version]?.n || 0) + 1 }; await guardarAjustes(); const ciego = E.ciego && !E.revelado; E.revelado = true; pintarVersus(E.k); avisar(`${ciego ? 'Era esta: ' : 'Anotado: '}${c.t}. La has preferido ${veces(m[c.version].n)}.`); },
   'versus-elegir': () => { const ps = pistasDe(E.k); abrirHoja('Comparar', `<form data-f="versus" class="apilado">${['Primera', 'Segunda'].map((t, i) => `<label>${t}<select name="v${i}">${ps.map((p) => `<option value="${esc(p.id)}" ${p.id === E.par[i].id ? 'selected' : ''}>${esc(caraDe(p).t)}</option>`).join('')}</select></label>`).join('')}<button class="principal">Comparar</button></form>`); },
@@ -284,7 +309,7 @@ const ACCIONES = {
   'compartir-sala': async (d) => { const s = salasDe(+d.anio)[+d.m]; entregar(await tarjeta({ antes: `${s.mes[0].toUpperCase()}${s.mes.slice(1)} de ${d.anio}`, grande: s.titulo, n: s.n, tras: s.n === 1 ? 'vez' : 'veces', semilla: s.semilla, despues: `La canción de mi mes${s.artista ? `, de ${s.artista}` : ''}.`, versiones: s.versiones }), `like-music-${s.mes}-${d.anio}.png`); },
   'compartir-museo': async (d) => entregar(await cartelMuseo(+d.anio), `like-music-museo-${d.anio}.png`),
   'compartir-obra': async (d) => entregar(await cartelObra(d.o), `like-music-${d.o === 'clave' ? 'clave' : 'partitura'}.png`), 'oir-clave': oirClave,
-  sentir: (d, b) => { S.ajustes.sentir = !S.ajustes.sentir; guardarAjustes(); b.setAttribute('aria-pressed', S.ajustes.sentir); if (S.ajustes.sentir) navigator.vibrate?.(35); mostrarMandos(); avisar(S.ajustes.sentir ? 'El celular vibra con los golpes. Gasta un poco más de batería.' : 'Sin vibración.'); }, 'volver-escena': () => location.replace('#/sonando'), 'sobre-escena': (d) => abrirHoja(ESCENAS[d.id].n, `<p>${ESCENAS[d.id].d}</p><p class="nota">${ESCENAS[d.id].de}</p>`),
+  sentir: (d, b) => { S.ajustes.sentir = !S.ajustes.sentir; guardarAjustes(); b.setAttribute('aria-pressed', S.ajustes.sentir); if (S.ajustes.sentir) navigator.vibrate?.(35); mostrarMandos(); avisar(S.ajustes.sentir ? 'El celular vibra con los golpes. Gasta un poco más de batería.' : 'Sin vibración.'); }, 'sobre-escena': (d) => abrirHoja(ESCENAS[d.id].n, `<p>${ESCENAS[d.id].d}</p><p class="nota">${ESCENAS[d.id].de}</p>`),
   'compartir-escena': async () => { const e = escenaActiva(); if (!e) return; const { ti, ar } = nombres(e.k); entregar(await cartelEscena({ titulo: ti, artista: ar }), `like-music-${e.id}.png`); },
   'borrar-luz': () => { escenaActiva()?.limpiar?.(); $('#pie-escena').textContent = 'Toca y arrastra mientras suena.'; },
   'acto-hecho': async (d) => { const a = S.ajustes.actos; if (a[d.dia]) delete a[d.dia]; else { a[d.dia] = S.ajustes.acto.id; avisar(`«${ACTOS.find((x) => x.id === a[d.dia]).t}» quedó entre tus actos.`); } await guardarAjustes(); pintar(); },
@@ -302,10 +327,10 @@ const ACCIONES = {
   exportar: async () => { const letras = await cargarLetras(); entregar(new Blob([JSON.stringify({ app: 'Like Music', formato: 1, cuando: new Date().toISOString(), escuchas: S.escuchas, ajustes: S.ajustes, letras })], { type: 'application/json' }), `like-music-${new Date().toISOString().slice(0, 10)}.json`); },
   'borrar-todo': () => abrirHoja('¿Borrar todas tus escuchas?', `<p>Se borran ${plural(S.escuchas.length, 'escucha', 'escuchas')} de este dispositivo. ${cuentaActiva() ? 'También se desconecta de tu cuenta, para que la copia de allá quede intacta.' : 'No se puede deshacer si no tienes una copia.'}</p><p class="acciones"><button type="button" data-a="exportar">Guardar copia primero</button><button type="button" class="peligro" data-a="borrar-seguro">Borrar escuchas</button></p>`),
   estetica: async (d) => { S.ajustes.estetica = d.cual; vestir(); await guardarAjustes(); pintar(); $(`[data-cual="${d.cual}"]`)?.focus({ preventScroll: true }); },
-  visto: async () => { S.ajustes.visto = 1; await guardarAjustes(); pintar(); avisar('La cambias cuando quieras en Puentes, Ajustes.'); },
+  visto: async () => { S.ajustes.visto = 1; await guardarAjustes(); pintar(); avisar('La cambias cuando quieras en Ajustes.'); },
   juntar: (d) => { const i = +d.i; S.juntas = S.juntas.includes(i) ? (i ? S.juntas.filter((x) => x !== i) : S.juntas) : [...S.juntas, i]; pintar(); $(`[data-a=juntar][data-i="${i}"]`)?.focus({ preventScroll: true }); if (S.juntas.length === JUNTAR.length) navigator.vibrate?.(20); },
   idioma: (d) => cambiarIdioma(d.i),
-  empezar: async () => { S.ajustes.visto = 1; await guardarAjustes(); if (leerRuta().tipo === 'bienvenida') location.hash = '#/inicio'; else { pintar(); scrollTo(0, 0); $('#vista').focus({ preventScroll: true }); } },
+  empezar: async () => { S.ajustes.visto = 1; await guardarAjustes(); if (leerRuta().tipo === 'bienvenida') volver(); else { pintar(); scrollTo(0, 0); $('#vista').focus({ preventScroll: true }); } },
   'ver-bienvenida': () => { S.juntas = [0]; location.hash = '#/bienvenida'; },
   'borrar-app': () => abrirHoja('¿Borrar todo?', '<p>No se puede deshacer si no tienes una copia.</p><p class="acciones"><button type="button" data-a="exportar">Guardar copia primero</button><button type="button" class="peligro" data-a="borrar-app-si">Borrar todo</button></p>'),
   'borrar-app-si': async () => { if (R.sonando) alternar(); await desconectar(); for (const a of ['escuchas', 'pistas', 'catalogo', 'varios']) await db.vaciar(a); clearTimeout(relojEntrada); removeEventListener('pagehide', guardarLugar); try { localStorage.removeItem(ENTRADA); localStorage.removeItem(LUGAR); } catch { /* nada guardado */ } location.hash = '#/inicio'; location.reload(); },
@@ -410,15 +435,15 @@ async function arrancar() {
   try { await cargarEstado(); } catch { S.ajustes = { ...AJUSTES_BASE }; avisar('Este navegador no deja guardar datos. Sal del modo privado para conservar tus escuchas.'); }
   vista.inert = false; vestir(); db.borrar('varios', 'spotify').catch(() => {}); // la llave que guardaban las versiones 1.0 a 1.5
   conectarLetra(() => { const r = leerRuta().tipo; if (r === 'letra' || r === 'karaoke') { pintar(); seguirLetra(); } }); conectarComparar(); await ponerNombres().catch(() => {}); if (ES_ANDROID) refrescarSonido();
-  addEventListener('hashchange', alNavegar); rutaActual = location.hash; if (leerRuta().info) pestana = 'info'; pintar(); irAltura(alturas.get(lugarDe(rutaActual)) || 0);
+  if (/^#\//.test(location.hash) && location.hash !== cimaDe(CAMINO)) CAMINO = caminoDe(location.hash); anotarCamino(false); addEventListener('popstate', alHistorial); rutaActual = location.hash; if (leerRuta().info) pestana = 'info'; pintar(); irAltura(alturas.get(lugarDe(rutaActual)) || 0);
   const r = leerRuta(); if (r.tipo === 'cancion' && r.k) informar(r.k);
   Object.assign(ACCIONES, ACCIONES_CUENTA, iniciarSalida({ avisar, abrirHoja, pintar }));
   OYENTES.pistas = () => { ponerNombres().then((n) => n && repintar()).catch(() => {}); clearTimeout(relojNombres); relojNombres = setTimeout(arreglarNombres, 5000); }; if (!ES_ANDROID) relojNombres = setTimeout(arreglarNombres, 5000);
   OYENTES.salida = (e) => llegoSalida(e, () => { if (['sonido', 'mando'].includes(leerRuta().tipo)) repintar(); }); OYENTES.apps = (e) => { S.apps = e.apps; S.fm = e.fm; if (['mando', 'radio'].includes(leerRuta().tipo)) repintar(); };
-  OYENTES.vista = (e) => ponerVivo(e.b); OYENTES.muesca = (e) => document.body.style.setProperty('--muesca', `${e.px}px`); OYENTES.ir = (e) => { location.hash = `#/${e.a}`; }; OYENTES['sonido-apagado'] = () => { S.ajustes.sonido.todas = false; guardarAjustes(); if (leerRuta().tipo === 'sonido') repintar(); };
+  OYENTES.vista = (e) => ponerVivo(e.b); OYENTES.muesca = (e) => document.body.style.setProperty('--muesca', `${e.px}px`); OYENTES.ir = (e) => andarA(`#/${e.a}`); OYENTES['sonido-apagado'] = () => { S.ajustes.sonido.todas = false; guardarAjustes(); if (leerRuta().tipo === 'sonido') repintar(); };
   OYENTES.compartido = (e) => deseos.recibir(e.texto, e.asunto);
-  conectarNativo((que) => { if (que === 'atras') { if ($('#hoja').open) return cerrarHoja(); if (['', '#/inicio'].includes(location.hash)) return window.LMAndroid.orden('{"o":"salir"}'); return history.length > 1 ? history.back() : (location.hash = '#/inicio'); } if (que === 'biblioteca' && cuantasHubo !== S.pistas.length && (cuantasHubo = S.pistas.length)) avisar(`${plural(S.pistas.length, 'canción', 'canciones')} en tu biblioteca.`); if (que !== 'externa') return repintar(); pintarMini(); const r = leerRuta(); if (r.tipo === 'escena') pintarEscena(r.k); else if (r.tipo === 'mando' && S.externas.length < 2) refrescarMando(); else if (['inicio', 'mando', 'letra', 'karaoke'].includes(r.tipo)) repintar(); });
-  const llego = new URLSearchParams(location.search); if (llego.has('texto') || llego.has('enlace')) { history.replaceState(null, '', location.pathname + (location.hash || '#/deseos')); rutaActual = location.hash; pintar(); deseos.recibir(`${llego.get('texto') || ''} ${llego.get('enlace') || ''}`.trim(), llego.get('titulo') || ''); }
+  conectarNativo((que) => { if (que === 'atras') return volver(); if (que === 'biblioteca' && cuantasHubo !== S.pistas.length && (cuantasHubo = S.pistas.length)) avisar(`${plural(S.pistas.length, 'canción', 'canciones')} en tu biblioteca.`); if (que !== 'externa') return repintar(); pintarMini(); const r = leerRuta(); if (r.tipo === 'escena') pintarEscena(r.k); else if (r.tipo === 'mando' && S.externas.length < 2) refrescarMando(); else if (['inicio', 'mando', 'letra', 'karaoke'].includes(r.tipo)) repintar(); });
+  const llego = new URLSearchParams(location.search); if (llego.has('texto') || llego.has('enlace')) { history.replaceState(null, '', location.pathname); CAMINO = caminoDe('#/deseos'); anotarCamino(false); rutaActual = location.hash; pintar(); deseos.recibir(`${llego.get('texto') || ''} ${llego.get('enlace') || ''}`.trim(), llego.get('titulo') || ''); }
   navigator.storage?.persist?.(); reconocerFondo(); renovarBase().catch(() => {});
   iniciarCuenta({ avisar, abrirHoja, cerrarHoja, pintar: (soloCuenta) => { if (!soloCuenta || leerRuta().tipo === 'cuenta') repintar(); } }, regreso).catch(() => {});
   if ('serviceWorker' in navigator && location.protocol === 'https:' && !ES_ANDROID) navigator.serviceWorker.register('sw.js').catch(() => {});

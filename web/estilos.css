@@ -295,3 +295,8 @@ html[data-v=biblioteca] .pestanas{position:sticky;top:env(safe-area-inset-top,0p
 .filtro-radio{width:100%;height:46px;margin:.6rem 0;border:1px solid var(--linea);border-radius:6px;background:var(--sup);padding:0 .8rem}.propia{margin:.8rem 0 1.4rem}.propia summary{padding:.7rem 0;cursor:pointer}:is(.radio,html[data-v=emisoras]) .corrida{display:flex;gap:.5rem;margin-block:.6rem}:is(.radio,html[data-v=emisoras]) .corrida .btn{flex:none;white-space:nowrap}
 .caratula+.sobre{margin-top:1.4rem}
 .pie.llega{animation:llega 5s ease both}@keyframes llega{0%{opacity:0;transform:translateY(8px)}15%,75%{opacity:1;transform:none}100%{opacity:0}}
+/* 2.3: el camino */
+.cab .ic.hilo-v{width:auto;max-width:100%;gap:.15rem;padding-right:.6rem;color:var(--accion);font:600 .98rem/1.1 var(--cuerpo);justify-content:flex-start}.hilo-v span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:min(58vw,20rem)}.hilo-v svg{flex:none}.salto-v{flex:0 0 100%;height:0;margin-top:-.4rem}.sobre-arte .hilo-v{border-radius:22px;padding:0 .9rem 0 .4rem}.escena .hilo-v{color:var(--tinta)}
+#nav a svg{transition:transform .22s cubic-bezier(.2,1.4,.4,1)}#nav a[aria-current] svg{transform:translateY(-1px) scale(1.12)}#vista:focus{outline:0}
+.explora{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.6rem,1fr));gap:0 1.2rem;margin:1.2rem 0 1.6rem}.explora a{display:block;padding:.7rem 0;min-height:60px;text-decoration:none;border-top:1px solid var(--linea)}.explora b{display:block;font:var(--peso) 1.2rem/1.15 var(--cond);color:var(--accion)}.explora small{color:var(--suave);font-size:.88rem;line-height:1.25;display:block;margin-top:.15rem}
+html[data-v=corte] .cab{scroll-snap-align:start;scroll-margin-top:1rem}
