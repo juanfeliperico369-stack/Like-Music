@@ -1,4 +1,4 @@
-# Relevo · Like Music (26-dic-2026, versión 2.4.0)
+# Relevo · Like Music (26-dic-2026, versión 2.5.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -13,7 +13,14 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 - Registro corto con estados. Español de Colombia, para todo público.
 
 ## Estado
-- **2.4.0 (26-dic):** «únelo a main y empieza la 2.4». PR #7 (2.3) unido a `main` con su permiso. La 2.4 está en la rama, **sin PR**.
+- **2.5.0 (26-dic):** «Si hazlo»: PR #8 (2.4) unido a `main` con su permiso. La 2.5 está en la rama, **sin PR**.
+  - **Ecualizador que escucha:** cada canción se mide aparte (volumen, contraste y diez zonas) y se acerca a lo usual en su género. Quien ya usaba «Ajustar el sonido» lo recibe encendido; se apaga en Sonido.
+  - **Video:** solo con el reproductor de YouTube y solo cuando la persona lo abre. Spotify y Android no entregan video de otras apps.
+  - **Dormir y despertar**, **widget** de lo que suena en cualquier app, y **Bosque, Órbita y Vuelo**.
+  - **Comprobado:** 53 pruebas; Java y JavaScript miden igual (0,00 dB) y el volumen coincide con ffmpeg; en Chromium a 412×860, medir y corregir archivos, video con un YouTube simulado, alarma que suena a su hora y las tres escenas, sin errores; APK firmada y lint sin errores.
+  - **Sin probar:** YouTube real dentro de la app, y en un celular: la alarma con la app cerrada, el widget, la pantalla completa del video y la medida de otras apps, que depende de cada fabricante.
+  - **Sigue:** 2.6, accesibilidad. La app de lectura espera la decisión del autor (`docs/PLAN-VIVO.md`).
+- **2.4.0 (26-dic):** «únelo a main y empieza la 2.4». PR #7 (2.3) unido a `main` con su permiso. PR #8 unido a `main`.
   - **Buscador de todo** (`#/buscar`, tecla «/»): lo propio sale con cada letra; las emisoras, al dejar de escribir; el catálogo mundial, solo con un botón.
   - **Video de la escena:** el botón de la cámara en cualquier escena. Se dibuja cuadro por cuadro, así sale parejo aunque el celular sea lento. Empieza solo cerca del cambio más fuerte. Si la música es de otra app, sale en silencio.
   - **Comprobado:** 50 pruebas; las 17 escenas filmadas en Chromium (H.264, 1088×1920) y decodificadas con ffmpeg; sonido Opus real y AAC armado aparte; cancelar a medias; emisoras y catálogo reales; lint y APK firmada.
@@ -59,7 +66,7 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 ## Qué falta de verdad
 | Falta | De quién depende | Estado |
 |---|---|---|
-| Probar la 2.4 en el celular: la radio, el gesto de atrás y crear un video (la 2.0 ya se probó y le encantó; no dio detalle del sonido, el Mando ni el karaoke) | Autor | 🔄 |
+| Probar la 2.5 en el celular: la radio, el gesto de atrás, crear un video, ver un video, la alarma con la app cerrada, el widget y el ecualizador (la 2.0 ya se probó y le encantó; no dio detalle del sonido, el Mando ni el karaoke) | Autor | 🔄 |
 | Web pública: Settings → Pages → Source: GitHub Actions | Autor, un clic | ⏳ |
 | Entrar con Google: identificador web (`docs/PUBLICAR.md`) | Autor | ⏳ |
 | Anuncios y pago único de 3 dólares | Cuentas de AdMob y Google Play del autor; después, desarrollo | ⏳ 2.0 |

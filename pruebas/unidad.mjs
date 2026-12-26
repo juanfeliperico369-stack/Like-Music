@@ -9,6 +9,10 @@ import { placa, MODOS, ESCENAS, HACER, semilla } from '../web/js/escenas.js';
 import { CON_LENTE } from '../web/js/escenas3.js';
 import { armarMp4, mejorTramo } from '../web/js/cinta.js';
 import { cuadre, parecidas } from '../web/js/buscador.js';
+import { claveArtista, compensar, correccion, estiloDe, medirRetrato, metaDe } from '../web/js/retrato.js';
+import { idYouTube } from '../web/js/video.js';
+import { diasEnPalabras, proximaAlarma } from '../web/js/despertar.js';
+import { abrirBase } from '../web/js/cultura.js';
 import { partesDe, rutaDe } from '../web/js/viaje.js';
 import { abrirEmisoras, nombreEmisora, unicas } from '../web/js/radio.js';
 import { nitidez } from '../web/js/lente.js';
@@ -151,10 +155,24 @@ await prueba('letras: tiempos, repeticiones, corrida y vuelta a .lrc', async () 
   assert.deepEqual(leerLrc(escribirLrc(l.lineas)).lineas, l.lineas); assert.equal(lineaEn(l.lineas, 0), -1); assert.equal(lineaEn(l.lineas, 10000), 1); assert.equal(lineaEn(l.lineas, 9e9), 2);
   const s = leerLrc('\n[Coro]\nuna línea\n\notra\n'); assert.ok(!s.conTiempo); assert.equal(s.lineas.length, 4);
 });
-await prueba('sonido: ReplayGain en texto simple o UTF-16 y volumen medio sin silencios', async () => {
-  const { gananciaAnotada, volumenMedio, ajusteDe } = await import('../web/js/sonido.js'); const t = new TextEncoder();
-  assert.equal(gananciaAnotada(t.encode('..REPLAYGAIN_TRACK_GAIN=-7.25 dB')), -7.25); assert.equal(gananciaAnotada(Uint8Array.from([...'replaygain_track_gain'].flatMap((c) => [c.charCodeAt(0), 0]).concat([0, 0, 0xff, 0xfe], [...'+2.10 dB'].flatMap((c) => [c.charCodeAt(0), 0])))), 2.1); assert.equal(gananciaAnotada(t.encode('nada')), null);
-  const x = new Float32Array(44100); for (let i = 0; i < 22050; i++) x[i] = 0.5 * Math.sin(i / 5); assert.ok(Math.abs(volumenMedio(x, 11025) - -9.03) < 0.6); assert.equal(volumenMedio(new Float32Array(9000), 11025), null); assert.equal(ajusteDe(4), 0); assert.equal(ajusteDe(-40), -15);
+await prueba('sonido: ReplayGain en texto simple o UTF-16, y solo se baja', async () => {
+  const { gananciaAnotada, ajusteDe } = await import('../web/js/sonido.js'); const t = new TextEncoder();
+  assert.equal(gananciaAnotada(t.encode('..REPLAYGAIN_TRACK_GAIN=-7.25 dB')), -7.25); assert.equal(gananciaAnotada(Uint8Array.from([...'replaygain_track_gain'].flatMap((c) => [c.charCodeAt(0), 0]).concat([0, 0, 0xff, 0xfe], [...'+2.10 dB'].flatMap((c) => [c.charCodeAt(0), 0])))), 2.1); assert.equal(gananciaAnotada(t.encode('nada')), null); assert.equal(ajusteDe(4), 0); assert.equal(ajusteDe(-40), -15);
+});
+await prueba('retrato: mide con la norma, reconoce el género y corrige con medida', () => {
+  // Un tono de 997 Hz a −20 dBFS en los dos lados mide −20 LUFS en la norma BS.1770 (−23 por lado, más los 3 de sumarlos).
+  const hz = 48000; const x = Float32Array.from({ length: hz * 6 }, (_, i) => 0.1 * Math.sin((2 * Math.PI * 997 * i) / hz)); const r = medirRetrato([x, x], hz); assert.ok(Math.abs(r.v - -20) < 0.2, String(r.v)); assert.ok(r.d < 0.5); assert.equal(r.b.indexOf(Math.max(...r.b)), 5); assert.equal(medirRetrato([new Float32Array(hz)], hz), null);
+  for (const [g, f] of [['rock latino', 'rock'], ['reguetón', 'urbano'], ['rhythm and blues', 'soul'], ['banda sonora', ''], ['vallenato', 'tropical'], ['ópera', 'clasica'], ['dance pop', 'pop'], ['cosa rara', '']]) assert.equal(estiloDe([g]), f, g); assert.equal(claveArtista('KAROL G, Shakira'), claveArtista('KarolGVEVO')); assert.equal(claveArtista('The Beatles - Topic'), 'beatles');
+  const plano = metaDe('pop').map((v) => v - 14); assert.ok(correccion(plano, 'pop').g.every((v) => Math.abs(v) < 0.05), 'lo que ya suena bien no se toca'); const opaca = plano.map((v, i) => v - (i > 6 ? 14 : 0)); const c = correccion(opaca, 'pop'); assert.ok(c.g[8] > 1 && c.g.every((v) => Math.abs(v) <= 4)); assert.ok(correccion(opaca, 'pop', { viejo: true }).g[9] <= 0); assert.ok(correccion(opaca, 'pop', { cuanto: 0 }).g.every((v) => Math.abs(v) < 0.05)); assert.ok(Math.abs(correccion(opaca, 'pop', { vivo: true }).g[8] * 2 - c.g[8]) < 0.2);
+  assert.ok(compensar(1).every((v) => v === 0) && compensar(0.1)[0] === 5);
+});
+await prueba('video de la canción: reconoce los enlaces de YouTube y la base trae los suyos', () => {
+  for (const u of ['https://youtu.be/fJ9rUzIMcZQ?si=a', 'https://www.youtube.com/watch?app=desktop&v=fJ9rUzIMcZQ&t=3', 'mira https://music.youtube.com/watch?v=fJ9rUzIMcZQ', 'https://youtube.com/shorts/fJ9rUzIMcZQ']) assert.equal(idYouTube(u), 'fJ9rUzIMcZQ', u); for (const u of ['', 'https://youtube.com/watch?v=corto', 'https://open.spotify.com/track/fJ9rUzIMcZQ']) assert.equal(idYouTube(u), '');
+  const b = abrirBase(JSON.parse(readFileSync(new URL('../web/base.json', import.meta.url), 'utf8'))); const con = b.canciones.filter((x) => x.video); assert.ok(con.length > 1500 && con.every((x) => /^[\w-]{11}$/.test(x.video)) && b.canciones.every((x) => Array.isArray(x.raices)));
+});
+await prueba('despertador: la próxima vez cae en el día y la hora pedidos', () => {
+  const vie = +new Date(2026, 11, 25, 8, 30); const en = (a) => { const d = new Date(proximaAlarma(a, vie)); return `${d.getDate()} ${d.getHours()}:${d.getMinutes()}`; };
+  assert.equal(en({ h: 9, m: 0, d: '0000000' }), '25 9:0'); assert.equal(en({ h: 7, m: 15, d: '' }), '26 7:15'); assert.equal(en({ h: 7, m: 0, d: '1111100' }), '28 7:0'); assert.equal(en({ h: 8, m: 30, d: '0000100' }), '1 8:30'); assert.equal(diasEnPalabras('0000011'), 'Fines de semana');
 });
 await prueba('cara a cara: encaja dos versiones con otro tempo y otro comienzo, y reconoce las que no son', () => {
   globalThis.File = class { constructor(x) { this.b = x[0]; } }; const leer = (f, corre = 0) => { const w = new Int16Array(f.archivo.b.slice(44)); const x = new Float32Array(w.length + corre); for (let i = 0; i < w.length; i++) x[i + corre] = w[i] / 32768; return x; };

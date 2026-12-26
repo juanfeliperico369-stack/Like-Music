@@ -4,40 +4,54 @@ import { S, guardarAjustes } from './estado.js';
 import { db } from './almacen.js';
 import { BANDAS, CURVAS, claseDe, colchon, curvaEn, perfilNuevo } from './perfiles.js';
 import { Capas, PARTES } from './capas.js';
+import { correccion, medirRetrato, sumarPerfil } from './retrato.js';
 
-const TOPE_MEDIR = 15 * 60000; const REFERENCIA = -18; // dBFS
+const TOPE_MEDIR = 15 * 60000; const REFERENCIA = -18; // LUFS, la misma de ReplayGain
 
 /** Volumen que ya trae anotado el archivo (ReplayGain), en decibeles. Null si no lo trae. */
 export function gananciaAnotada(d) {
   let s = ''; for (const b of d) if (b) s += String.fromCharCode(b); // sin ceros: así sirve también para textos en UTF-16
   const m = /replaygain_track_gain[^-+\d]{0,6}([-+]?\d{1,2}(?:\.\d+)?)/i.exec(s); return m ? +m[1] : null;
 }
-/** Volumen medio en dBFS. Los silencios no cuentan: una canción con pausas no es una canción suave. */
-export function volumenMedio(x, hz) {
-  const n = Math.max(1, Math.round(hz * 0.4)); const l = [];
-  for (let i = 0; i + n <= x.length; i += n) { let s = 0; for (let j = i; j < i + n; j++) s += x[j] * x[j]; const e = s / n; if (e > 1e-5) l.push(e); }
-  if (!l.length) return null; const media = (v) => v.reduce((a, b) => a + b, 0) / v.length; const corte = media(l) / 10;
-  return 10 * Math.log10(media(l.filter((e) => e >= corte)));
-}
 /** Solo se baja lo que suena fuerte; subir lo suave podría distorsionar. */
 export const ajusteDe = (db_) => Math.max(-15, Math.min(0, db_));
 
-let volumenes = null; const midiendo = new Set();
-async function volumenDe(p, leer) {
-  volumenes ||= (await db.leer('varios', 'volumenes').catch(() => null)) || {};
-  if (volumenes[p.id] !== undefined || midiendo.has(p.id)) return volumenes[p.id] ?? null;
-  midiendo.add(p.id); let v = 0;
-  try {
-    const f = await leer(p); const anotada = gananciaAnotada(new Uint8Array(await f.slice(0, 131072).arrayBuffer()));
-    if (anotada !== null) v = ajusteDe(anotada);
-    else if (f.size < 6e7 && !(p.dur > TOPE_MEDIR)) { const b = await new OfflineAudioContext(1, 1, 11025).decodeAudioData(await f.arrayBuffer()); const m = volumenMedio(b.getChannelData(0), b.sampleRate); if (m !== null) v = ajusteDe(REFERENCIA - m); }
-  } catch { /* formato que no se deja medir: queda a su volumen */ }
-  midiendo.delete(p.id); volumenes[p.id] = Math.round(v * 10) / 10; db.guardar('varios', volumenes, 'volumenes').catch(() => {}); return volumenes[p.id];
+let retratos = null; const midiendo = new Map();
+/** Lo que dinamico.js sabe de cada canción: { familia, viejo, vivo }. */
+export const GENERO = { de: () => ({ familia: '', viejo: false, vivo: false }) };
+/** El retrato de un archivo: { a: cuánto bajar, v: volumen, d: contraste, b: diez bandas }. Se mide una vez y queda guardado. */
+export async function retratoDe(p, leer, dur = 0) {
+  retratos ||= (await db.leer('varios', 'retratos').catch(() => null)) || {}; if (retratos[p.id]) return retratos[p.id]; if (midiendo.has(p.id)) return midiendo.get(p.id);
+  const medir = (async () => {
+    const r = { a: 0 }; const largo = p.dur || dur;
+    try {
+      const f = await leer(p); const anotada = gananciaAnotada(new Uint8Array(await f.slice(0, 131072).arrayBuffer()));
+      if (f.size < 6e7 && !(largo > TOPE_MEDIR)) {
+        // Una canción muy larga se mide con menos detalle para no llenar la memoria del celular.
+        const fino = largo && largo < 7.5 * 60000; const b = await new OfflineAudioContext(fino ? 2 : 1, 1, fino ? 44100 : 11025).decodeAudioData(await f.arrayBuffer());
+        const m = medirRetrato(Array.from({ length: b.numberOfChannels }, (_, i) => b.getChannelData(i)), b.sampleRate); if (m) Object.assign(r, m, { a: ajusteDe(REFERENCIA - m.v) });
+      }
+      if (anotada !== null) r.a = ajusteDe(anotada);
+    } catch { /* formato que no se deja medir: queda a su volumen */ }
+    r.a = Math.round(r.a * 10) / 10; retratos[p.id] = r; midiendo.delete(p.id); db.guardar('varios', retratos, 'retratos').catch(() => {}); return r;
+  })(); midiendo.set(p.id, medir); return medir;
+}
+const duraAudio = (a) => (a.duration > 0 ? Promise.resolve(a.duration * 1000) : new Promise((ok) => { const f = () => ok(Number.isFinite(a.duration) ? a.duration * 1000 : 0); a.addEventListener('loadedmetadata', f, { once: true }); setTimeout(f, 4000); }));
+/** Lo que está sonando aquí, con su retrato y lo que se le retoca. La pantalla de Sonido lo muestra; en Android llega de allá. */
+export const SUENA = { p: null, retrato: null, familia: '', cambio: null, oyente() {} };
+export async function escucharPista(a, p, leer) {
+  if (ES_ANDROID) return; if (SUENA.p === p && SUENA.retrato) return decidir(); SUENA.p = p; SUENA.retrato = null; SUENA.familia = ''; SUENA.cambio = null; const s = S.ajustes.sonido; if (!s.si || !s.din) return; if (p.url) return decidir();
+  decidir(); const r = await retratoDe(p, leer, await duraAudio(a)); if (SUENA.p !== p) return; SUENA.retrato = r.v === undefined ? null : r; decidir();
+}
+/** Vuelve a calcular el retoque de lo que suena: cambió el retrato, el género o cuánto se quiere. */
+export function decidir() {
+  const { p, retrato: r } = SUENA; const s = S.ajustes.sonido; if (ES_ANDROID || !p) return; const x = GENERO.de(p); SUENA.familia = x.familia;
+  SUENA.cambio = s.si && s.din && (r || x.familia) && salidaAhora().clase !== 'auditivo' ? correccion(r?.b || null, x.familia, { cuanto: s.cuanto, viejo: x.viejo, vivo: x.vivo }) : null; aplicarSonido(); SUENA.oyente();
 }
 /** Deja un <audio> al volumen que le toca. Mientras se mide suena normal y después baja con suavidad. */
 export async function emparejar(a, p, leer) {
   a.dataset.p = p.id; if (!S.ajustes.parejo || p.url) { a.volume = 1; return; }
-  const v = await volumenDe(p, leer); if (v === null || a.dataset.p !== p.id) return;
+  const { a: v } = await retratoDe(p, leer, await duraAudio(a)); if (a.dataset.p !== p.id) return;
   const meta = S.ajustes.parejo ? 10 ** (v / 20) : 1; if (a.paused) { a.volume = meta; return; }
   const ini = a.volume; let i = 0; const r = setInterval(() => { i++; if (a.dataset.p === p.id) a.volume = ini + (meta - ini) * (i / 10); if (i === 10) clearInterval(r); }, 30);
 }
@@ -78,18 +92,18 @@ async function ponerCapa() {
     const u = URL.createObjectURL(new Blob([codigo], { type: 'text/javascript' })); await ctx.audioWorklet.addModule(u); URL.revokeObjectURL(u); const n = new AudioWorkletNode(ctx, 'capas', { outputChannelCount: [2] }); conectar(n, (g) => n.port.postMessage(g));
   } catch { const n = ctx.createScriptProcessor(4096, 2, 2); const c = new Capas(ctx.sampleRate); n.onaudioprocess = ({ inputBuffer: a, outputBuffer: b }) => c.pasar(a.getChannelData(0), a.getChannelData(1), b.getChannelData(0), b.getChannelData(1)); conectar(n, (g) => c.poner(g)); }
 }
-const mandarNativo = () => { const s = S.ajustes.sonido; window.LMAndroid.orden(JSON.stringify({ o: 'sonido', si: s.si, todas: s.todas, metodo: s.metodo, parejo: S.ajustes.parejo, general: s.general, perfiles: s.perfiles })); };
+const mandarNativo = () => { const s = S.ajustes.sonido; window.LMAndroid.orden(JSON.stringify({ o: 'sonido', si: s.si, todas: s.todas, metodo: s.metodo, parejo: S.ajustes.parejo, general: s.general, perfiles: s.perfiles, vistos: s.vistos, din: s.din, cuanto: s.cuanto, suave: s.suave })); };
 let crudo = false; /** Mientras se mantiene oprimido «Comparar» suena sin cambios. */
 export function oirCrudo(si) { crudo = si; if (ES_ANDROID) window.LMAndroid.orden(JSON.stringify({ o: 'crudo', si })); else aplicarSonido(); }
 export function aplicarMezcla() { if (ES_ANDROID) window.LMAndroid.orden(JSON.stringify({ o: 'capas', g: gananciasMezcla(), si: mezclaMovida(), tono: MEZCLA.tono, ritmo: MEZCLA.ritmo })); else { if (mezclaMovida()) ponerCapa(); capa?.g(gananciasMezcla()); } }
 export function aplicarSonido(...audios) {
   if (ES_ANDROID) { mandarNativo(); return; }
-  const { si } = S.ajustes.sonido; const p = si && !crudo ? perfilActivo() : perfilNuevo();
+  const { si } = S.ajustes.sonido; const p = !si || crudo ? perfilNuevo() : SUENA.cambio ? sumarPerfil(perfilActivo(), SUENA.cambio) : perfilActivo();
   if ((si || mezclaMovida()) && !ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' }); red = armarRed(); }
   if (!ctx) return;
   for (const a of audios) if (a) { ecualizar(a); a.preservesPitch = true; a.playbackRate = a.defaultPlaybackRate = a.ajeno ? 1 : MEZCLA.ritmo / 100; }
   if (ctx.state === 'suspended') ctx.resume().catch(() => {}); if (mezclaMovida() || capa) aplicarMezcla();
-  const pon = (x, v) => x.setTargetAtTime(v, ctx.currentTime, 0.03); const lin = (d) => 10 ** (d / 20);
+  const pon = (x, v) => x.setTargetAtTime(v, ctx.currentTime, audios.length ? 0.03 : 0.25); const lin = (d) => 10 ** (d / 20);
   // Lo que se sube en una banda se descuenta de la entrada; el refuerzo va después y el tope impide que reviente.
   pon(red.previo.gain, lin(-colchon(p) * 0.7)); red.bandas.forEach((f, i) => pon(f.gain, curvaEn(p, BANDAS[i])));
   const an = 1 + p.espacio * 0.07; const [m, l] = [(1 + an) / 2, (1 - an) / 2]; const [bi, bd] = [Math.min(1, 1 - p.balance / 10), Math.min(1, 1 + p.balance / 10)]; pon(red.cruz[0][0].gain, m * bi); pon(red.cruz[1][0].gain, l * bi); pon(red.cruz[0][1].gain, l * bd); pon(red.cruz[1][1].gain, m * bd);

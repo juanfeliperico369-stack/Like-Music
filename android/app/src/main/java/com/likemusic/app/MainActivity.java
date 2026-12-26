@@ -53,7 +53,7 @@ import org.json.JSONObject;
 /** La pantalla: muestra la web empacada en la app y le presta lo que un navegador no puede hacer. */
 public final class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
-    private static final int PIDE_AUDIO = 1, PIDE_ARCHIVO = 2, PIDE_CUENTA = 3, PIDE_COPIA = 4, PIDE_MICROFONO = 5, PIDE_VISTA = 6;
+    private static final int PIDE_AUDIO = 1, PIDE_ARCHIVO = 2, PIDE_CUENTA = 3, PIDE_COPIA = 4, PIDE_MICROFONO = 5, PIDE_VISTA = 6, PIDE_RETRATO = 8;
     private static WeakReference<MainActivity> visible = new WeakReference<>(null);
 
     /** Solo la página propia conoce esta clave: un marco ajeno (YouTube) no puede usar el puente. */
@@ -123,12 +123,12 @@ public final class MainActivity extends Activity {
     @Override protected void onDestroy() { if (visible.get() == this) visible.clear(); marco.removeView(web); web.destroy(); web = null; super.onDestroy(); }
     /** Desde Android 16 el botón atrás ya no pasa por onBackPressed: llega por el despachador (API 33 en adelante). */
     @SuppressWarnings("deprecation")
-    @Override public void onBackPressed() { if (lista) emitir("atras", null); else super.onBackPressed(); }
-    private void atras() { if (lista) emitir("atras", null); else moveTaskToBack(true); }
+    @Override public void onBackPressed() { if (completa != null) quitarCompleta(); else if (lista) emitir("atras", null); else super.onBackPressed(); }
+    private void atras() { if (completa != null) quitarCompleta(); else if (lista) emitir("atras", null); else moveTaskToBack(true); }
 
     private void contarTodo() {
-        try { emitir("permisos", new JSONObject().put("oido", EscuchaExterna.permitida(this)).put("audio", tieneAudio())); } catch (JSONException e) { throw new IllegalStateException(e); }
-        ServicioMusica.avisarPantalla(this); EscuchaExterna.avisarPantalla(); Sonido.de(this).avisar(); Apps.avisar(this); emitir("registro", null);
+        try { emitir("permisos", new JSONObject().put("oido", EscuchaExterna.permitida(this)).put("audio", tieneAudio()).put("microfono", checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)); } catch (JSONException e) { throw new IllegalStateException(e); }
+        ServicioMusica.avisarPantalla(this); EscuchaExterna.avisarPantalla(); Sonido.de(this).contarTodo(); Apps.avisar(this); Despertador.avisar(this); emitir("registro", null);
     }
 
     // ---- La página ----
@@ -168,7 +168,12 @@ public final class MainActivity extends Activity {
             abrir(new Intent(Intent.ACTION_VIEW, r.getUrl())); return true;
         }
     }
+    /** Un video a pantalla completa: se pone encima de la página y se quita con el botón atrás. */
+    private View completa; private WebChromeClient.CustomViewCallback cierraCompleta;
+    private void quitarCompleta() { if (completa == null) return; marco.removeView(completa); completa = null; web.setVisibility(View.VISIBLE); inmersa = false; barras(); marco.requestApplyInsets(); setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED); WebChromeClient.CustomViewCallback q = cierraCompleta; cierraCompleta = null; if (q != null) q.onCustomViewHidden(); }
     private final class Cromo extends WebChromeClient {
+        @Override public void onShowCustomView(View v, CustomViewCallback q) { if (completa != null) { q.onCustomViewHidden(); return; } completa = v; cierraCompleta = q; web.setVisibility(View.INVISIBLE); marco.addView(v); inmersa = true; barras(); marco.requestApplyInsets(); setRequestedOrientation(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR); }
+        @Override public void onHideCustomView() { quitarCompleta(); }
         /** Solo la página propia y solo el micrófono, para «¿Qué suena?». Android pregunta la primera vez. */
         @Override public void onPermissionRequest(PermissionRequest r) {
             String[] q = r.getResources(); if (!HOST.equals(r.getOrigin().getHost()) || q.length != 1 || !PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(q[0])) { r.deny(); return; }
@@ -205,6 +210,7 @@ public final class MainActivity extends Activity {
             if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) m.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE}); else m.deny();
             return;
         }
+        if (q == PIDE_RETRATO) { Sonido.de(this).afinar(); contarTodo(); return; }
         if (q == PIDE_VISTA) { if (r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED) mirar(true); return; }
         if (q != PIDE_AUDIO) return;
         if (tieneAudio()) leerBiblioteca(); else if (!shouldShowRequestPermissionRationale(permisoAudio())) ajustesApp();
@@ -238,6 +244,10 @@ public final class MainActivity extends Activity {
                 switch (q) {
                     case "salir": moveTaskToBack(true); return;
                     case "sonido": s.poner(o); ServicioMusica.mandar(MainActivity.this, o); return;
+                    case "familias": s.familias(o); return;
+                    case "retrato": s.afinar(); return;
+                    case "despertadores": Despertador.poner(MainActivity.this, o.optJSONArray("l") == null ? new JSONArray() : o.optJSONArray("l")); return;
+                    case "despierta": if (o.optBoolean("si")) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); return;
                     case "crudo": s.crudo(o.optBoolean("si")); return;
                     case "volumen": s.volumen(o.optInt("v")); return;
                     case "inmersa": inmersa = o.optBoolean("si"); barras(); marco.requestApplyInsets(); return;
@@ -253,6 +263,9 @@ public final class MainActivity extends Activity {
                         if (tieneAudio()) { leerBiblioteca(); break; }
                         requestPermissions(Build.VERSION.SDK_INT >= 33 ? new String[]{permisoAudio(), Manifest.permission.POST_NOTIFICATIONS} : new String[]{permisoAudio()}, PIDE_AUDIO); break;
                     case "oido": abrir(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)); break;
+                    case "alarma": if (Build.VERSION.SDK_INT < 31 || !abrir(new Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.fromParts("package", getPackageName(), null)))) ajustesApp(); break;
+                    case "avisos": if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7); break;
+                    case "microfono": if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, PIDE_RETRATO); else Sonido.de(MainActivity.this).afinar(); break;
                     case "bluetooth": abrir(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); break;
                     case "salidas": abrir(Sonido.panel()); break;
                     case "bateria": if (!abrir(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) ajustesApp(); break;

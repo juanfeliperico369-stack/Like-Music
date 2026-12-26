@@ -5,22 +5,35 @@ import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
-/** Le cuenta a las escenas cómo se mueve el sonido ahora mismo, venga de la app que venga. Solo mira niveles: no graba. */
+/** Mira los niveles de lo que sale del celular, venga de la app que venga. Lo usan las escenas y el retrato de las canciones de otras apps. No graba. */
 final class Vista {
     private static final int BARRAS = 16; private static Visualizer v;
     private Vista() { }
+    interface Listo { void bandas(double[] b); }
+    private static boolean escena; private static Listo pide; private static double[] suma; private static int cuadros;
 
-    static boolean poner(boolean si) {
-        if (v != null) { try { v.setEnabled(false); v.release(); } catch (RuntimeException e) { /* ya no existía */ } v = null; }
-        if (!si) return true;
+    static boolean poner(boolean si) { escena = si; return poner(); }
+    /** Junta unos 25 segundos de sonido y entrega cuánto hay en cada octava. Se cancela con null. */
+    static void retratar(Listo l) { pide = l; suma = new double[10]; cuadros = 0; poner(); }
+
+    private static boolean poner() {
+        boolean si = escena || pide != null; if (si == (v != null)) return true;
+        if (!si) { try { v.setEnabled(false); v.release(); } catch (RuntimeException e) { /* ya no existía */ } v = null; return true; }
         try {
             v = new Visualizer(0); v.setCaptureSize(Math.min(1024, Visualizer.getCaptureSizeRange()[1])); v.setScalingMode(Visualizer.SCALING_MODE_NORMALIZED);
             v.setDataCaptureListener(new Visualizer.OnDataCaptureListener() {
                 @Override public void onWaveFormDataCapture(Visualizer x, byte[] o, int hz) { }
-                @Override public void onFftDataCapture(Visualizer x, byte[] f, int mhz) { contar(f, mhz / 1000); }
+                @Override public void onFftDataCapture(Visualizer x, byte[] f, int mhz) { if (escena) contar(f, mhz / 1000); if (pide != null) juntar(f, mhz / 1000); }
             }, Math.min(20000, Visualizer.getMaxCaptureRate()), false, true);
             v.setEnabled(true); return true;
-        } catch (RuntimeException | UnsatisfiedLinkError e) { v = null; return false; }
+        } catch (RuntimeException | UnsatisfiedLinkError e) { v = null; pide = null; return false; }
+    }
+    private static void juntar(byte[] f, int hz) {
+        double[] s = new double[10]; double todo = 0; int n = f.length / 2;
+        for (int k = 1; k < n; k++) { double x = (double) k * hz / f.length, e = f[2 * k] * f[2 * k] + f[2 * k + 1] * f[2 * k + 1]; int b = (int) Math.round(Math.log(x / 1000) / Math.log(2)) + 5; if (b >= 0 && b < 10) s[b] += e; todo += e; }
+        if (todo < 50) return; for (int i = 0; i < 10; i++) suma[i] += s[i];
+        if (++cuadros < 480) return; double[] r = new double[10]; for (int i = 0; i < 10; i++) r[i] = 10 * Math.log10(suma[i] / cuadros + 1e-3); r[0] = Double.NaN; // el analizador del sistema no distingue lo más grave
+        Listo l = pide; pide = null; poner(); l.bandas(r);
     }
     private static void contar(byte[] f, int hz) {
         int n = f.length / 2; double[] s = new double[BARRAS]; int[] m = new int[BARRAS];

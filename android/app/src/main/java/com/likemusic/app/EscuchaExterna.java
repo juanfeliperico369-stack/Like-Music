@@ -87,6 +87,8 @@ public final class EscuchaExterna extends NotificationListenerService {
             if (s != null) o.put("app", s.c.getPackageName()).put("nombre", s.app).put("ti", s.ti).put("ar", s.ar).put("al", s.al).put("sonando", s.suena()).put("dur", s.dur);
             JSONArray l = new JSONArray(); for (Seguidor x : seguidores.values()) if (x.ti != null) l.put(new JSONObject().put("app", x.c.getPackageName()).put("nombre", x.app).put("ti", x.ti).put("ar", x.ar).put("al", x.al).put("sonando", x.suena()).put("pos", x.posicion()).put("dur", x.dur).put("mueve", x.mueve()));
             MainActivity.emitir("externa", o.put("todas", l));
+            Sonido.de(this).suenaAjena(s != null && s.suena() ? new Sonido.Suena(Retrato.clave(s.ar) + "|" + Retrato.clave(s.ti), s.ar, "", false, false, false) : null);
+            if (s != null) { MediaMetadata m = s.c.getMetadata(); Widget.externa(this, s.c.getPackageName(), s.app, s.ti, s.ar, s.suena(), m == null ? null : arteDe(m)); } else Widget.externa(this, "", "", "", "", false, null);
         } catch (JSONException e) { throw new IllegalStateException(e); }
     }
 
@@ -95,9 +97,15 @@ public final class EscuchaExterna extends NotificationListenerService {
     /** La carátula que la otra app está mostrando. */
     static Bitmap arte(String app) {
         EscuchaExterna v = viva; if (v == null) return null;
-        for (Seguidor s : new ArrayList<>(v.seguidores.values())) if (s.c.getPackageName().equals(app)) { MediaMetadata m = s.c.getMetadata(); if (m == null) continue; for (String k : new String[]{MediaMetadata.METADATA_KEY_ALBUM_ART, MediaMetadata.METADATA_KEY_ART, MediaMetadata.METADATA_KEY_DISPLAY_ICON}) { Bitmap b = m.getBitmap(k); if (b != null) return b; } }
+        for (Seguidor s : new ArrayList<>(v.seguidores.values())) if (s.c.getPackageName().equals(app)) { MediaMetadata m = s.c.getMetadata(); if (m == null) continue; Bitmap b = arteDe(m); if (b != null) return b; }
         return null;
     }
+    private static Bitmap arteDe(MediaMetadata m) { for (String k : new String[]{MediaMetadata.METADATA_KEY_ALBUM_ART, MediaMetadata.METADATA_KEY_ART, MediaMetadata.METADATA_KEY_DISPLAY_ICON}) { Bitmap b = m.getBitmap(k); if (b != null) return b; } return null; }
+
+    /** Apagar la otra app después de un rato, cuando aquí no suena nada. */
+    static long dormir; private static final Handler reloj = new Handler(Looper.getMainLooper()); private static final Runnable callar = () -> { dormir = 0; callar(); };
+    static void dormir(long min) { reloj.removeCallbacks(callar); dormir = min > 0 ? System.currentTimeMillis() + min * 60000 : 0; if (min > 0) reloj.postDelayed(callar, min * 60000); }
+    static void callar() { if (viva != null) for (Seguidor s : new ArrayList<>(viva.seguidores.values())) if (s.suena()) s.c.getTransportControls().pause(); }
 
     static void mandar(JSONObject o) {
         String orden = o.optString("o"), app = o.optString("app"); Seguidor s = viva == null ? null : viva.principal();
@@ -106,6 +114,8 @@ public final class EscuchaExterna extends NotificationListenerService {
         MediaController.TransportControls t = s.c.getTransportControls();
         switch (orden) {
             case "ext-alternar": if (s.suena()) t.pause(); else t.play(); break;
+            case "ext-pausar": t.pause(); break;
+            case "ext-seguir": t.play(); break;
             case "ext-siguiente": t.skipToNext(); break;
             case "ext-anterior": t.skipToPrevious(); break;
             case "ext-buscar": t.seekTo(o.optLong("ms")); break;

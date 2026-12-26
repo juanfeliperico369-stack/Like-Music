@@ -3,7 +3,7 @@ import { ES_ANDROID } from './base.js';
 import { S, agregarEscuchas, guardarAjustes } from './estado.js';
 import { db } from './almacen.js';
 import { cuenta } from './metricas.js';
-import { aplicarSonido, ecualizar, emparejar, mezclaMovida } from './sonido.js';
+import { GENERO, aplicarSonido, ecualizar, emparejar, escucharPista, mezclaMovida } from './sonido.js';
 
 export const R = { cola: [], i: -1, sonando: false, pos: 0, dur: 0, error: '', dormir: 0, radio: null, cargando: false };
 export const actual = () => R.cola[R.i] || null;
@@ -39,7 +39,7 @@ function crearAudio() {
   a.onplaying = mio(() => { fallos = 0; marcar(true); }); a.onpause = mio(() => { if (!a.ended) marcar(false); }); a.onwaiting = mio(() => contador?.suena(false));
   a.ontimeupdate = mio(() => { R.pos = a.currentTime * 1000; emitir('tiempo'); if (a.duration - a.currentTime < 25) prepararRelevo(); });
   a.ondurationchange = mio(() => { R.dur = Number.isFinite(a.duration) ? a.duration * 1000 : 0; emitir('tiempo'); });
-  a.onended = mio(() => avanzar(1, true));
+  a.onended = mio(() => { if (R.dormir === -1) { R.dormir = 0; marcar(false); return; } avanzar(1, true); });
   a.onerror = mio(() => { if (!a.src || !actual()) return; R.error = 'Este archivo no se puede reproducir en el navegador.'; emitir('error'); if (++fallos < 4) avanzar(1, true); else { fallos = 0; R.sonando = false; emitir(); } });
   return a;
 }
@@ -49,11 +49,11 @@ if (!ES_ANDROID && typeof Audio !== 'undefined') { audio = crearAudio(); addEven
 export function proxima() { if (S.ajustes.repetir === 'una') return actual(); return R.cola[R.i + 1] || (S.ajustes.repetir === 'todo' ? R.cola[0] : null) || null; }
 function soltarRelevo() { if (!relevo) return; const r = relevo; relevo = null; r.a.removeAttribute('src'); URL.revokeObjectURL(r.url); }
 async function prepararRelevo() {
-  const p = proxima(); if (p?.url || actual()?.url) return; if (preparando || relevo?.p === p) return; soltarRelevo(); if (!p || p.manejador) { if (!p || await p.manejador.queryPermission({ mode: 'read' }) !== 'granted') return; }
+  if (R.dormir === -1) return soltarRelevo(); const p = proxima(); if (p?.url || actual()?.url) return; if (preparando || relevo?.p === p) return; soltarRelevo(); if (!p || p.manejador) { if (!p || await p.manejador.queryPermission({ mode: 'read' }) !== 'granted') return; }
   preparando = true;
   try { const f = await archivoDe(p); const r = { p, a: crearAudio(), url: URL.createObjectURL(f) }; r.a.src = r.url; soltarRelevo(); relevo = r; ecualizar(r.a); emparejar(r.a, p, archivoDe); } catch { /* si no se puede, la canción se carga cuando le toque */ } finally { preparando = false; }
 }
-export const refrescarSonido = () => { aplicarSonido(audio?.src ? audio : null, relevo?.a); if (!ES_ANDROID) { if (actual() && audio.src) emparejar(audio, actual(), archivoDe); if (relevo) emparejar(relevo.a, relevo.p, archivoDe); } };
+export const refrescarSonido = () => { aplicarSonido(audio?.src ? audio : null, relevo?.a); if (!ES_ANDROID) { if (actual() && audio.src) { emparejar(audio, actual(), archivoDe); escucharPista(audio, actual(), archivoDe); } if (relevo) emparejar(relevo.a, relevo.p, archivoDe); } };
 
 export async function archivoDe(p) {
   if (p.archivo) return p.archivo;
@@ -81,7 +81,7 @@ async function cargarWeb() {
     if (relevo?.p === p) {
       const r = relevo; const [viejo, vieja] = [audio, url]; relevo = null; audio = r.a; url = r.url; viejo.pause();
       if (Number.isFinite(audio.duration)) R.dur = audio.duration * 1000;
-      sesion(p); emitir('pista');
+      sesion(p); emitir('pista'); escucharPista(audio, p, archivoDe);
       try { await audio.play(); viejo.removeAttribute('src'); if (vieja) URL.revokeObjectURL(vieja); return; } catch (e) {
         if (mio !== pedido) return; // Algunos navegadores solo dejan sonar al primer reproductor: se vuelve a él.
         URL.revokeObjectURL(r.url); audio = viejo; url = vieja; if (e.name === 'AbortError') return;
@@ -89,7 +89,7 @@ async function cargarWeb() {
     }
     const f = await archivoDe(p); if (mio !== pedido) return;
     if (url) URL.revokeObjectURL(url);
-    url = URL.createObjectURL(f); audio.src = url; emparejar(audio, p, archivoDe);
+    url = URL.createObjectURL(f); audio.src = url; emparejar(audio, p, archivoDe); escucharPista(audio, p, archivoDe);
     sesion(p); emitir('pista'); await audio.play();
   } catch (e) { if (e.name === 'AbortError' || mio !== pedido) return; R.error = e.message; R.sonando = false; emitir('error'); }
 }
@@ -110,7 +110,8 @@ function sesion(p) {
 }
 
 const mandar = (o, x = {}) => window.LMAndroid.orden(JSON.stringify({ o, ...x }));
-const paraNativo = (p) => (p.url ? { id: p.id, url: p.url, url2: p.url2 || '', c: p.c, lat: p.lat, lon: p.lon, tags: p.tags, ti: p.ti, ar: p.ar, al: '', arte: p.icono || '' } : { id: p.nid, ti: p.ti, ar: p.ar, al: p.al, dur: p.dur });
+const paraOido = (p) => { const x = GENERO.de(p); return { ...(x.familia ? { fam: x.familia } : {}), ...(x.viejo ? { viejo: true } : {}), ...(x.vivo ? { vivo: true } : {}) }; };
+export const paraNativo = (p) => (p.url ? { id: p.id, url: p.url, url2: p.url2 || '', c: p.c, lat: p.lat, lon: p.lon, tags: p.tags, ti: p.ti, ar: p.ar, al: '', arte: p.icono || '' } : { id: p.nid, ti: p.ti, ar: p.ar, al: p.al, dur: p.dur, ...paraOido(p) });
 
 export function tocar(lista, i = 0, azar = S.ajustes.azar) {
   if (!lista.length) return;
@@ -151,11 +152,14 @@ export function cambiarAzar() {
   if (p && S.ajustes.azar) { const resto = barajar(R.cola.slice(R.i + 1)); R.cola = [...R.cola.slice(0, R.i + 1), ...resto]; if (ES_ANDROID) mandar('reordenar', { cola: R.cola.map(paraNativo), i: R.i }); }
   emitir('cola');
 }
+/** Minutos; 0 es no apagar y −1, al terminar esta canción. */
 export function dormirEn(min) {
-  R.dormir = min ? Date.now() + min * 60000 : 0;
-  if (ES_ANDROID) mandar('dormir', { min }); else { clearTimeout(relojDormir); if (min) relojDormir = setTimeout(() => { R.dormir = 0; pausar(); }, min * 60000); }
+  R.dormir = min > 0 ? Date.now() + min * 60000 : min;
+  if (ES_ANDROID) mandar('dormir', { min }); else { clearTimeout(relojDormir); if (min > 0) relojDormir = setTimeout(() => { R.dormir = 0; pausar(); }, min * 60000); }
   emitir();
 }
+/** Al despertar, en la web, el sonido sube de a poco. */
+export function subirPoco(min) { if (ES_ANDROID || !audio || !min) return; const a = audio; const fin = a.volume || 1; const t0 = Date.now(); a.volume = 0.05; const r = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / (min * 60000)); if (a !== audio || k >= 1) clearInterval(r); a.volume = Math.min(1, 0.05 + (fin - 0.05) * k); }, 500); }
 let marca = 0;
 /** Posición fina, en milisegundos: entre un aviso y otro del servicio se calcula con el reloj. */
 export const posAhora = () => (ES_ANDROID ? R.pos + (R.sonando ? Math.min(500, performance.now() - marca) : 0) : (audio?.currentTime || 0) * 1000);

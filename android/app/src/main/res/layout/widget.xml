@@ -4,6 +4,7 @@
     <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:layout_weight="1" android:orientation="vertical">
         <TextView android:id="@+id/w_titulo" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="@string/app" android:textColor="#EEF1FF" android:textSize="15sp" android:textStyle="bold" />
         <TextView android:id="@+id/w_artista" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="@string/w_vacio" android:textColor="#A4ACCF" android:textSize="13sp" />
+        <TextView android:id="@+id/w_donde" android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:textColor="#2CE5C8" android:textSize="11sp" android:visibility="gone" />
     </LinearLayout>
     <ImageButton android:id="@+id/w_ant" android:layout_width="44dp" android:layout_height="48dp" android:background="?android:attr/selectableItemBackgroundBorderless" android:contentDescription="@string/w_ant" android:src="@drawable/ic_ant" />
     <ImageButton android:id="@+id/w_play" android:layout_width="48dp" android:layout_height="48dp" android:background="?android:attr/selectableItemBackgroundBorderless" android:contentDescription="@string/w_play" android:src="@drawable/ic_play" android:tint="#2CE5C8" />
