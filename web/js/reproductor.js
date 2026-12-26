@@ -95,12 +95,17 @@ async function cargarWeb() {
 }
 /** La radio suena en un reproductor propio: así no pasa por el ecualizador, que el navegador no permite con sonido de otros sitios. */
 let emisora = null; let suenaDesde = 0; const cerrarTiempo = (p) => { if (suenaDesde) window.dispatchEvent(new CustomEvent('lm-radio', { detail: { id: p.id, n: p.ti, ms: Date.now() - suenaDesde } })); suenaDesde = 0; };
-function soltarEmisora() { if (!emisora) return; const e = emisora; emisora = null; cerrarTiempo(e.p); R.cargando = false; e.a.pause(); e.a.removeAttribute('src'); e.a.load(); if (audio === e.a) audio = crearAudio(); }
+function soltarEmisora() { if (!emisora) return; const e = emisora; emisora = null; cerrarTiempo(e.p); R.cargando = false; e.ctx?.close().catch(() => {}); e.a.pause(); e.a.removeAttribute('src'); e.a.load(); if (audio === e.a) audio = crearAudio(); }
 async function tocarEmisora(p, mio) {
   soltarEmisora(); contador = null; audio.pause(); audio.removeAttribute('src'); if (url) { URL.revokeObjectURL(url); url = ''; } soltarRelevo(); Object.assign(R, { pos: 0, dur: 0, error: '', sonando: false, cargando: true });
-  const a = new Audio(); a.ajeno = true; emisora = { a, p }; audio = a; const si = (f) => () => { if (emisora?.a === a) f(); };
-  const quieta = () => { R.cargando = false; }; a.onplaying = si(() => { suenaDesde ||= Date.now(); quieta(); marcar(true); emitir('pista'); }); a.onwaiting = si(() => { R.cargando = true; emitir('pista'); }); a.onpause = si(() => { cerrarTiempo(p); marcar(false); }); a.onerror = si(() => { quieta(); R.error = 'Esta emisora no respondió. Prueba otra.'; cerrarTiempo(p); R.sonando = false; emitir('error'); });
-  a.src = p.url; sesion(p); emitir('pista'); try { await a.play(); } catch (e) { if (mio === pedido && e.name !== 'AbortError' && !R.error) { quieta(); R.error = 'Esta emisora no respondió. Prueba otra.'; emitir('error'); } }
+  const a = new Audio(); a.ajeno = true; let abierta = true; a.crossOrigin = 'anonymous'; // si la emisora lo permite, las escenas pueden ver su sonido emisora = { a, p }; audio = a; const si = (f) => () => { if (emisora?.a === a) f(); };
+  const quieta = () => { R.cargando = false; }; a.onplaying = si(() => { suenaDesde ||= Date.now(); a.vueltas = 0; a.onended = si(() => a.onerror()); quieta(); marcar(true); emitir('pista'); }); a.onwaiting = si(() => { R.cargando = true; emitir('pista'); }); a.onpause = si(() => { cerrarTiempo(p); marcar(false); }); a.onerror = si(() => { if (abierta && !suenaDesde) { abierta = false; a.removeAttribute('crossorigin'); a.src = p.url; a.play().catch(() => {}); return; } if (suenaDesde || a.vueltas) { if ((a.vueltas = (a.vueltas || 0) + 1) < 30 && mio === pedido) { cerrarTiempo(p); R.cargando = true; emitir('pista'); setTimeout(si(() => { a.src = p.url; a.play().catch(() => {}); }), Math.min(20000, 1000 * a.vueltas)); return; } } quieta(); R.error = 'Esta emisora no respondió. Prueba otra.'; cerrarTiempo(p); R.sonando = false; emitir('error'); });
+  a.src = p.url; sesion(p); emitir('pista'); try { await a.play(); } catch (e) { if (mio === pedido && e.name !== 'AbortError' && e.name !== 'NotSupportedError' && !R.error) { quieta(); R.error = 'Esta emisora no respondió. Prueba otra.'; emitir('error'); } }
+}
+/** Los niveles de la emisora en la web, cuando ella deja leer su sonido. Devuelve cómo soltarlos, o null. */
+export function oirEmisora(poner) {
+  const e = emisora; if (!e || !e.a.crossOrigin) return null; try { if (!e.an) { const C = window.AudioContext || window.webkitAudioContext; e.ctx = new C(); e.an = e.ctx.createAnalyser(); e.an.fftSize = 1024; e.an.smoothingTimeConstant = 0.3; const f = e.ctx.createMediaElementSource(e.a); f.connect(e.an); e.an.connect(e.ctx.destination); } if (e.ctx.state !== 'running') e.ctx.resume(); } catch { return null; }
+  const d = new Uint8Array(e.an.frequencyBinCount); const hz = e.ctx.sampleRate; const r = setInterval(() => { if (emisora !== e || e.a.paused) return; e.an.getByteFrequencyData(d); const s = new Float32Array(16); const m = new Uint16Array(16); for (let k = 1; k < d.length; k++) { const b = Math.max(0, Math.floor((Math.log((k * hz) / 1024 / 40) / Math.log(400)) * 16)); if (b < 16) { s[b] += d[k]; m[b]++; } } poner(Array.from(s, (v, b) => (m[b] ? Math.min(100, (v / m[b] / 255) * (70 + b * 5)) : b ? s[b - 1] / 2.55 : 0))); }, 45); return () => clearInterval(r);
 }
 function sesion(p) {
   if (!('mediaSession' in navigator)) return;
@@ -134,12 +139,13 @@ export function avanzar(n, solo = false) {
   if (solo && S.ajustes.repetir === 'una' && !R.error) return cargarWeb();
   if (n < 0 && R.pos > 4000) return buscar(0);
   let j = R.i + n;
-  if (j >= R.cola.length) { if (solo && S.ajustes.repetir !== 'todo') { contador?.cerrar(R.dur); contador = null; R.sonando = false; pedido++; audio.removeAttribute('src'); R.pos = 0; emitir(); return; } j = 0; }
+  if (j >= R.cola.length) { if (solo && S.ajustes.repetir !== 'todo') { contador?.cerrar(R.dur); contador = null; R.sonando = false; pedido++; audio.removeAttribute('src'); R.pos = 0; emitir(); emitir('fin'); return; } j = 0; }
   R.i = j < 0 ? R.cola.length - 1 : j; cargarWeb();
 }
 export function buscar(ms) { if (actual()?.url) return; R.pos = ms; if (ES_ANDROID) mandar('buscar', { ms: Math.round(ms) }); else if (audio.src) audio.currentTime = ms / 1000; emitir('tiempo'); }
 export function irA(i) { if (!R.cola[i]) return; if (ES_ANDROID) mandar('ir', { i }); else { R.i = i; cargarWeb(); } }
 export function ponerDespues(p) { if (!R.cola.length) return tocar([p]); R.cola.splice(R.i + 1, 0, p); if (ES_ANDROID) mandar('insertar', { p: paraNativo(p), i: R.i + 1 }); emitir('cola'); }
+export function ponerAlFinal(p) { if (!R.cola.length) return tocar([p]); R.cola.push(p); cambiarCola(); }
 /** Cambia lo que sigue sin tocar lo que suena. */
 function cambiarCola() { if (ES_ANDROID) mandar('reordenar', { cola: R.cola.map(paraNativo), i: R.i }); emitir('cola'); }
 export function quitarDeCola(i) { if (i <= R.i || !R.cola[i]) return; R.cola.splice(i, 1); cambiarCola(); }
@@ -162,16 +168,22 @@ export function dormirEn(min) {
 export function subirPoco(min) { if (ES_ANDROID || !audio || !min) return; const a = audio; const fin = a.volume || 1; const t0 = Date.now(); a.volume = 0.05; const r = setInterval(() => { const k = Math.min(1, (Date.now() - t0) / (min * 60000)); if (a !== audio || k >= 1) clearInterval(r); a.volume = Math.min(1, 0.05 + (fin - 0.05) * k); }, 500); }
 let marca = 0;
 /** Posición fina, en milisegundos: entre un aviso y otro del servicio se calcula con el reloj. */
-export const posAhora = () => (ES_ANDROID ? R.pos + (R.sonando ? Math.min(500, performance.now() - marca) : 0) : (audio?.currentTime || 0) * 1000);
+/** Cambió el nombre de lo que pone la emisora. */
+export const avisarRadio = () => emitir('pista');
+let ritmoReal = 1; const alReloj = () => (actual()?.url ? R.pos : Math.min(R.dur || Infinity, R.pos + (R.sonando && !R.cargando ? (performance.now() - marca) * ritmoReal : 0)));
+export const posAhora = () => (ES_ANDROID ? alReloj() : (audio?.currentTime || 0) * 1000);
+/** El servicio dice por dónde va de verdad. Una diferencia chiquita se corrige de a poco para que la letra no salte. */
+export function posNativa(e) { if (e.i !== R.i || !R.sonando) return; ritmoReal = e.ritmo || 1; const d = e.pos - alReloj(); R.pos = alReloj() + (Math.abs(d) < 120 ? d * 0.4 : d); marca = performance.now(); }
 /** El servicio nativo avisa su estado; la cola puede venir de una sesión anterior de la pantalla. */
 export function desdeNativo(e) {
+  const acabo_ = R.sonando && !e.sonando && R.i === R.cola.length - 1 && R.dur > 0 && R.pos > R.dur - 2500 && !actual()?.url;
   const antes = actual()?.id; const huella = () => [R.radio?.ti, R.cargando].join(); const era = huella(); const mal = R.error;
   if (e.cola) { const m = new Map(S.pistas.map((p) => [String(p.nid), p])); R.cola = e.cola.map((c) => (c.url ? { ...c } : m.get(String(c.id)) || { ...c, id: `a${c.id}`, nid: c.id })); }
-  Object.assign(R, { i: e.i, sonando: e.sonando, pos: e.pos, dur: e.dur, dormir: e.dormir || 0, error: e.error || '', radio: e.radio || null, cargando: !!(e.cargando && e.radio) });
+  Object.assign(R, { i: e.i, sonando: e.sonando, pos: e.pos, dur: e.dur, dormir: e.dormir || 0, error: e.error || '', radio: e.radio ? { ...e.radio, t0: performance.now() - (e.radio.va || 0) } : null, cargando: !!(e.cargando && e.radio) }); ritmoReal = e.ritmo || 1;
   marca = performance.now();
-  emitir(R.error && R.error !== mal ? 'error' : antes !== actual()?.id || era !== huella() || mal !== R.error || e.cola ? 'pista' : 'estado');
+  emitir(R.error && R.error !== mal ? 'error' : antes !== actual()?.id || era !== huella() || mal !== R.error || e.cola ? 'pista' : 'estado'); if (acabo_) emitir('fin');
 }
-if (ES_ANDROID) setInterval(() => { if (R.sonando && !document.hidden) { R.pos = Math.min(R.dur || Infinity, R.pos + 500); marca = performance.now(); emitir('tiempo'); } }, 500);
+if (ES_ANDROID) setInterval(() => { if (R.sonando && !document.hidden) { R.pos = alReloj(); marca = performance.now(); emitir('tiempo'); } }, 500);
 
 export async function agregarPistas(entradas, leer, progreso) {
   const ya = new Set(S.pistas.map((p) => p.id)); let n = 0;

@@ -7,7 +7,8 @@ final class Tramas {
         Formato(String mime, int hz, int canales, byte[] clave) { this.mime = mime; this.hz = hz; this.canales = canales; this.clave = clave; }
         boolean igual(Formato f) { return f != null && mime.equals(f.mime) && hz == f.hz && canales == f.canales && java.util.Arrays.equals(clave, f.clave); }
     }
-    static final class Trama { final byte[] d; final Formato f; final long us; Trama(byte[] d, Formato f, long us) { this.d = d; this.f = f; this.us = us; } }
+    /** titulo: lo que la emisora empezó a decir justo en esta trama, o null. */
+    static final class Trama { String titulo; final byte[] d; final Formato f; final long us; Trama(byte[] d, Formato f, long us) { this.d = d; this.f = f; this.us = us; } }
 
     private static final int[] HZ = {96000, 88200, 64000, 48000, 44100, 32000, 24000, 22050, 16000, 12000, 11025, 8000, 7350};
     private static final int[][] KB = {{0, 32, 64, 96, 128, 160, 192, 224, 256, 288, 320, 352, 384, 416, 448}, {0, 32, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 384}, {0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320}, {0, 32, 48, 56, 64, 80, 96, 112, 128, 144, 160, 176, 192, 224, 256}, {0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160}};

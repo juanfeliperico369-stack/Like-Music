@@ -7,7 +7,7 @@ import { APARATO, ahoraSuena, moverTacto, vibrarYa } from './tacto.js';
 import { PASO, nivelEn, vivoAhora } from './pulso.js';
 import { enFoco } from './puentes.js';
 import { partesDe } from './viaje.js';
-import { letraVigente, lineaEn } from './letra.js';
+import { letraVigente, lineaEn, msLetra } from './letra.js';
 import { arteObra, boton, soloIcono } from './vistas.js';
 import { guiaVoz } from './voz.js';
 
@@ -83,7 +83,7 @@ function pintarCinta(t) {
 let guardaHuella = 0; let lineaDicha = '';
 function pasoSentir() {
   if (document.hidden) return; const t = ahoraSuena(); if (!t || !$('#cinta-viva')) return; if (!t.pulso && performance.now() - guardaHuella >= 80) { guardaHuella = performance.now(); huellaV.push([t.g, t.a]); if (huellaV.length > 130) huellaV.shift(); } pintarContada(t); pintarCinta(t);
-  const L = letraVigente(); const i = L.lineas ? lineaEn(L.lineas, t.ms) : -1; const dice = L.lineas ? L.lineas[i]?.x || '♪' : ''; if (dice !== lineaDicha || !$('#linea-viva').textContent) { lineaDicha = dice; $('#linea-viva').textContent = dice; }
+  const L = letraVigente(); const i = L.lineas ? lineaEn(L.lineas, msLetra(t.ms)) : -1; const dice = L.lineas ? L.lineas[i]?.x || '♪' : ''; if (dice !== lineaDicha || !$('#linea-viva').textContent) { lineaDicha = dice; $('#linea-viva').textContent = dice; }
   const n = $('#parte-viva'); let que = ''; if (contada) { const j = contada.findLastIndex((y) => y.de <= t.ms); const y = contada[j]; const s = contada[j + 1]; const faltan = s ? Math.ceil((s.de - t.ms) / 1000) : 99; que = s && faltan <= 10 ? `${s.sube > 0 ? 'Sube' : s.sube < 0 ? 'Baja' : 'Cambia'} en ${faltan}…` : y ? NIVELES[y.nivel] : ''; const li = $('#contada li[aria-current]'); const va = j >= 0 && $(`#contada li:nth-child(${j + 1})`); if (va && li !== va) { li?.removeAttribute('aria-current'); va.setAttribute('aria-current', 'true'); } } else if (!t.pulso && ES_ANDROID && t.f.tipo !== 'local' && t.suena && !vivoAhora()) que = 'Con el permiso de micrófono se ve el sonido de las otras apps; no se graba nada.'; if (n.textContent !== que) n.textContent = que;
 }
 export function entrarSentir() { llaveV = ''; lineaDicha = ''; huellaV.length = 0; clearInterval(relojV); relojV = setInterval(pasoSentir, rige('quieto') ? 500 : 50); pasoSentir(); }

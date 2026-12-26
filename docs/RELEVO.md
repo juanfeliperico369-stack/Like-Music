@@ -1,4 +1,4 @@
-# Relevo · Like Music (26-dic-2026, versión 2.6.0)
+# Relevo · Like Music (26-dic-2026, versión 2.7.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -13,6 +13,13 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 - Registro corto con estados. Español de Colombia, para todo público.
 
 ## Estado
+- **2.7.0 (26-dic):** en la rama `claude/epic-darwin-sdneeh` junto con la 2.6, **sin PR**. Unirlas pide permiso nuevo.
+  - **Nuevo:** DJ, estudio, Mr Music, cine, «Lo que sigue», tablet, reconocedor y escenas en la radio. El detalle por pedido está en `docs/PLAN-VIVO.md`.
+  - **Los cortes en segundo plano:** al ceder el sonido un momento (una llamada, un aviso) el servicio dejaba de estar en primer plano y no lo recuperaba; además no volvía si Android lo cerraba, y la radio se rendía al minuto. Ahora recupera el primer plano, vuelve solo, insiste con la emisora y sigue la cola con la pantalla cerrada. Si Android la cierra, Inicio explica qué permiso dar según la marca.
+  - **La letra corrida:** el tiempo se sumaba de a medio segundo sin preguntar la posición real. Ahora hay un reloj anclado a la posición. Con archivos propios la letra se cuadra sola con la voz; en lo demás, con un toque.
+  - **Comprobado:** 61 pruebas; navegador en teléfono y tablet, con Android simulado; axe-core en 38 pantallas y al 200 %; el reloj avanzó 3.000 ms en 3.006; APK firmada y lint sin errores.
+  - **Sin probar:** nada de esto en un celular o tablet reales. En especial: horas de música con la pantalla cerrada, `ext-fila` en cada app y la página de lo que suena de las emisoras contra emisoras reales (desde aquí la red no dejó).
+  - **Límites:** Android no da por partes la canción de otra app; un video de YouTube se detiene con la pantalla apagada; en la web, las escenas siguen la radio solo si la emisora lo permite.
 - **2.6.0 (26-dic):** «Hazlo»: PR #9 (2.5) unido a `main` con su permiso. La 2.6 está en la rama, **sin PR**.
   - **Accesibilidad** (`#/accesible`): texto hasta 200 %, contraste, letra sencilla, espacio, botones grandes, menos movimiento, escenas sin destellos, mono, anuncio de cada canción y atajos.
   - **Ver y sentir** (`#/sentir`), **modo fácil** (`#/facil`) y **hablarle a la app** (tecla V, o mantener pulsado el ícono en Android).
@@ -71,7 +78,7 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 ## Qué falta de verdad
 | Falta | De quién depende | Estado |
 |---|---|---|
-| Probar la 2.6 en el celular: hablarle, la vibración, TalkBack, la radio, el gesto de atrás, crear un video, ver un video, la alarma con la app cerrada, el widget y el ecualizador (la 2.0 ya se probó y le encantó; no dio detalle del sonido, el Mando ni el karaoke) | Autor | 🔄 |
+| Probar la 2.7 en el celular y la tablet: música con la pantalla cerrada, lo que sigue en Spotify, la letra, la radio, el DJ; y de la 2.6: hablarle, la vibración, TalkBack, la radio, el gesto de atrás, crear un video, ver un video, la alarma con la app cerrada, el widget y el ecualizador (la 2.0 ya se probó y le encantó; no dio detalle del sonido, el Mando ni el karaoke) | Autor | 🔄 |
 | Web pública: Settings → Pages → Source: GitHub Actions | Autor, un clic | ⏳ |
 | Entrar con Google: identificador web (`docs/PUBLICAR.md`) | Autor | ⏳ |
 | Anuncios y pago único de 3 dólares | Cuentas de AdMob y Google Play del autor; después, desarrollo | ⏳ 2.0 |

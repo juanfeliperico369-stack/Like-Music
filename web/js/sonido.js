@@ -73,6 +73,8 @@ const lineal = (d) => (d <= CALLA ? 0 : 10 ** (d / 20));
 export const gananciasMezcla = () => PARTES.map((k) => lineal(MEZCLA[k]));
 
 let ctx = null; let red = null; let capa = null;
+/** En la web, lo que se demora el sonido en salir cuando pasa por el ecualizador. */
+export const retardoWeb = () => (ctx && !ES_ANDROID ? Math.min(600, ((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000) : 0);
 /** Pasa un <audio> por la cadena. Solo si hace falta: sin ella, el navegador suena por su camino normal. */
 export function ecualizar(a) { if (!ctx || a.conectado || a.ajeno) return; ctx.createMediaElementSource(a).connect(red.entra); a.conectado = true; }
 function armarRed() {
@@ -120,3 +122,7 @@ export function tonoOido(hz, nivel) {
   for (let i = 0; i < 40; i++) { const o = c.createOscillator(); const g = c.createGain(); const mio = i % 2; const t = t0 + i * 0.55; o.frequency.value = mio ? hz : 1000; const v = 0.05 * 10 ** ((mio ? nivel : 0) / 20); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.04); g.gain.setValueAtTime(v, t + 0.38); g.gain.linearRampToValueAtTime(0, t + 0.45); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.5); }
 }
 export function callarTono() { const c = oye; oye = null; c?.close().catch(() => {}); }
+/** La voz de lo que suena en otra app. No viene separada: se aleja o se acerca con el ecualizador del aparato. De -10 a 10; 0 la deja como es. */
+export const AJENA = { v: 0 };
+export function vozAjena(v) { AJENA.v = v; if (ES_ANDROID) window.LMAndroid.orden(JSON.stringify({ o: 'voz-fuera', v })); }
+export const textoAjena = (v) => (v <= -8 ? 'Lejos' : v < 0 ? 'Atrás' : v >= 8 ? 'Casi sola' : v > 0 ? 'Adelante' : 'Normal');

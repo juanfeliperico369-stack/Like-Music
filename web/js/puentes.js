@@ -3,7 +3,7 @@ import { ES_ANDROID } from './base.js';
 import { S, agregarEscuchas, guardarAjustes, invalidar, obraDe } from './estado.js';
 import { cuenta } from './metricas.js';
 import { pareceMusica, analizar } from './identidad.js';
-import { R, actual, posAhora, buscar, alternar, avanzar, desdeNativo } from './reproductor.js';
+import { R, actual, posAhora, buscar, alternar, avanzar, desdeNativo, posNativa } from './reproductor.js';
 import { db } from './almacen.js';
 
 const q = encodeURIComponent;
@@ -67,7 +67,7 @@ export const OYENTES = {};
 export function conectarNativo(repintar) {
   if (!ES_ANDROID) return;
   window.LMEvento = async (e) => {
-    if (OYENTES[e.k]) OYENTES[e.k](e); else if (e.k === 'estado') desdeNativo(e);
+    if (OYENTES[e.k]) OYENTES[e.k](e); else if (e.k === 'estado') desdeNativo(e); else if (e.k === 'pos') posNativa(e);
     else if (e.k === 'externa') {
       const huella_ = (l) => l.map((x) => `${x.app}|${x.ti}|${x.sonando}`).join('/'); const era = huella_(S.externas); const ya = performance.now();
       S.externas = (e.todas || []).flatMap((x) => { const n = appActiva(x.app) && nombreExterno(x); return n ? [{ ...x, ...n, visto: ya }] : []; }).sort((a, b) => b.sonando - a.sonando); [S.externa = null] = S.externas; if (era !== huella_(S.externas)) repintar('externa');
@@ -93,9 +93,9 @@ export function enFoco() {
   const p = actual(); const e = S.externa;
   if (e && (!p || (e.sonando && !R.sonando))) { const f = fuenteDe(e.app); const q = { id: `ext:${e.app}:${e.ti}`, ti: e.ti, ar: e.ar, al: e.al, dur: e.dur, ajena: true }; return { tipo: 'ext', app: e.app, nombre: e.nombre, p: q, k: obraDe({ ti: e.ti, ar: e.ar, al: e.al, f: f === 'youtube' ? f : 'ext' }), dur: e.dur, suena: e.sonando, mueve: e.mueve }; }
   if (!p) return null; if (!p.url) return { tipo: 'local', p, k: obraDe({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' }), dur: R.dur, suena: R.sonando, mueve: true };
-  const c = R.radio?.ti ? R.radio : null; return { tipo: 'radio', emisora: p, nombre: p.ti, p: { id: `radio:${p.id}:${c?.ti || ''}`, ti: c?.ti || p.ti, ar: c?.ar || p.ar, al: '', dur: 0, ajena: true }, k: c ? obraDe({ ti: c.ti, ar: c.ar, al: '', f: 'radio' }) : `radio|${p.id}`, dur: 0, suena: R.sonando, mueve: false, cancion: !!c };
+  const c = R.radio?.ti ? R.radio : null; return { tipo: 'radio', emisora: p, nombre: p.ti, p: { id: `radio:${p.id}:${c?.ti || ''}`, ti: c?.ti || p.ti, ar: c?.ar || p.ar, al: '', dur: c?.dur || 0, ajena: true }, k: c ? obraDe({ ti: c.ti, ar: c.ar, al: '', f: 'radio' }) : `radio|${p.id}`, dur: c?.dur || 0, desde: !!c?.vio, suena: R.sonando, mueve: false, cancion: !!c };
 }
-export function posFoco() { const f = enFoco(); if (!f) return 0; if (f.tipo !== 'ext') return posAhora(); const e = S.externa; return e.pos + (e.sonando ? performance.now() - e.visto : 0); }
+export function posFoco() { const f = enFoco(); if (!f) return 0; if (f.tipo === 'radio') return R.radio?.t0 ? Math.max(0, performance.now() - R.radio.t0) : 0; if (f.tipo !== 'ext') return posAhora(); const e = S.externa; return e.pos + (e.sonando ? (performance.now() - e.visto) * (e.vel > 0 ? e.vel : 1) : 0); }
 export function buscarFoco(ms) { const f = enFoco(); if (!f?.mueve) return; if (f.tipo === 'ext') { mandoExterno('buscar', f.app, { ms: Math.round(ms) }); S.externa.pos = ms; S.externa.visto = performance.now(); } else buscar(ms); }
 export function alternarFoco() { const f = enFoco(); if (f?.tipo === 'ext') mandoExterno('alternar', f.app); else alternar(); }
 export function avanzarFoco(n) { const f = enFoco(); if (f?.tipo === 'ext') mandoExterno(n > 0 ? 'siguiente' : 'anterior', f.app); else avanzar(n); }

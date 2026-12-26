@@ -121,14 +121,14 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() { super.onResume(); visible = new WeakReference<>(this); web.onResume(); if (lista) contarTodo(); }
     @Override protected void onPause() { Vista.poner(false); emitir("vista", null); super.onPause(); }
-    @Override protected void onDestroy() { if (visible.get() == this) { visible.clear(); Voz.soltar(); } marco.removeView(web); web.destroy(); web = null; super.onDestroy(); }
+    @Override protected void onDestroy() { if (visible.get() == this) { visible.clear(); Voz.soltar(); Sonido.de(this).vozAjena(0); } marco.removeView(web); web.destroy(); web = null; super.onDestroy(); }
     /** Desde Android 16 el botón atrás ya no pasa por onBackPressed: llega por el despachador (API 33 en adelante). */
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() { if (completa != null) quitarCompleta(); else if (lista) emitir("atras", null); else super.onBackPressed(); }
     private void atras() { if (completa != null) quitarCompleta(); else if (lista) emitir("atras", null); else moveTaskToBack(true); }
 
     private void contarTodo() {
-        try { emitir("permisos", new JSONObject().put("oido", EscuchaExterna.permitida(this)).put("audio", tieneAudio()).put("microfono", checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)); } catch (JSONException e) { throw new IllegalStateException(e); }
+        try { emitir("permisos", new JSONObject().put("oido", EscuchaExterna.permitida(this)).put("audio", tieneAudio()).put("ahorro", !((android.os.PowerManager) getSystemService(POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName())).put("marca", android.os.Build.MANUFACTURER).put("corte", ServicioMusica.corte(this)).put("microfono", checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)); } catch (JSONException e) { throw new IllegalStateException(e); }
         AccessibilityManager am = (AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
         try { emitir("acceso", new JSONObject().put("lector", am.isEnabled() && am.isTouchExplorationEnabled()).put("vibra", Tacto.hay(this))); } catch (JSONException e) { throw new IllegalStateException(e); }
         ServicioMusica.avisarPantalla(this); EscuchaExterna.avisarPantalla(); Sonido.de(this).contarTodo(); Apps.avisar(this); Despertador.avisar(this); emitir("registro", null);
@@ -141,12 +141,13 @@ public final class MainActivity extends Activity {
             String p = String.valueOf(u.getPath());
             if (p.startsWith("/arte/")) return arte(p.substring(6));
             if (p.startsWith("/sonido/")) return sonido(p.substring(8));
+            if (p.equals("/radio-oido")) { byte[] b = Sintonia.oido(); return b == null ? nada() : new WebResourceResponse("application/octet-stream", null, 200, "OK", Collections.singletonMap("Cache-Control", "no-store"), new ByteArrayInputStream(b)); }
             if (p.startsWith("/icono/")) return imagen(Apps.icono(MainActivity.this, p.substring(7)), "image/png", "max-age=86400");
             if (p.startsWith("/arte-ext/")) { Bitmap b = EscuchaExterna.arte(p.substring(10)); if (b == null) return nada(); ByteArrayOutputStream o = new ByteArrayOutputStream(); b.compress(Bitmap.CompressFormat.JPEG, 85, o); return imagen(o.toByteArray(), "image/jpeg", "no-store"); }
             if (!p.equals("/index.html") && !p.equals("/")) return nada();
             try (InputStream in = getAssets().open("index.html")) {
                 ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[16384]; for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
-                String puente = "<script>(()=>{const n=window.LMNativo,k='" + clave + "';window.LMAndroid=Object.fromEntries(['listo','orden','escuchas','confirmar','abrirEn','pedir','compartir','compartirTexto','tema','cuenta','archivo','idioma','pedazo','aac','compartirArchivo','guardarVideo'].map(m=>[m,(...a)=>n[m](k,...a)]))})()</script>";
+                String puente = "<script>(()=>{const n=window.LMNativo,k='" + clave + "';window.LMAndroid=Object.fromEntries(['listo','orden','escuchas','confirmar','abrirEn','pedir','compartir','compartirTexto','tema','cuenta','archivo','idioma','pedazo','aac','compartirArchivo','guardarVideo','guardarMusica'].map(m=>[m,(...a)=>n[m](k,...a)]))})()</script>";
                 String h = o.toString("UTF-8").replaceFirst("<head>", "<head>" + java.util.regex.Matcher.quoteReplacement(puente));
                 return new WebResourceResponse("text/html", "utf-8", new ByteArrayInputStream(h.getBytes(StandardCharsets.UTF_8)));
             } catch (IOException e) { throw new IllegalStateException(e); }
@@ -222,7 +223,7 @@ public final class MainActivity extends Activity {
     /** El idioma en que se le habla a la app mientras Android pide el permiso del micrófono. */
     private String lengua = "es";
     private void oir(String l) { lengua = l; if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) Voz.oir(this, l); else requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, PIDE_VOZ); }
-    private void mirar(boolean si) { if (si && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, PIDE_VISTA); return; } Vista.poner(si); }
+    private void mirar(boolean si) { if (si && !Vista.propia() && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, PIDE_VISTA); return; } Vista.poner(si); }
     private void leerBiblioteca() {
         new Thread(() -> {
             JSONArray l = new JSONArray(); String[] c = {MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM, MediaStore.Audio.Media.DURATION, MediaStore.Audio.Media.YEAR, MediaStore.Audio.Media.DISPLAY_NAME};
@@ -263,6 +264,7 @@ public final class MainActivity extends Activity {
                     case "di": Voz.decir(MainActivity.this, o.optString("t"), o.optString("l")); return;
                     case "no-voz": Voz.callar(); return;
                     case "vista": mirar(o.optBoolean("si")); return;
+                    case "voz-fuera": Sonido.de(MainActivity.this).vozAjena(o.optDouble("v", 0)); return;
                     default: if (q.startsWith("ext-")) EscuchaExterna.mandar(o); else ServicioMusica.mandar(MainActivity.this, o);
                 }
             });
@@ -315,6 +317,7 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void pedazo(String k, String nombre, String b64, boolean primero) throws IOException { revisar(k); try (FileOutputStream o = new FileOutputStream(propio(nombre), !primero)) { o.write(Base64.decode(b64, Base64.DEFAULT)); } }
         @JavascriptInterface public String aac(String k, String nombre, int hz) throws IOException { revisar(k); File f = propio(nombre); try { return Base64.encodeToString(Cinta.aac(f, hz), Base64.NO_WRAP); } finally { f.delete(); } }
         @JavascriptInterface public void compartirArchivo(String k, String nombre, String mime, String texto) { revisar(k); compartirYa(propio(nombre), mime, texto); }
+        @JavascriptInterface public boolean guardarMusica(String k, String nombre, String titulo) { revisar(k); boolean si = Cinta.guardarMusica(MainActivity.this, propio(nombre), titulo); if (si) runOnUiThread(MainActivity.this::leerBiblioteca); return si; }
         @JavascriptInterface public boolean guardarVideo(String k, String nombre) { revisar(k); return Cinta.guardar(MainActivity.this, propio(nombre)); }
         @JavascriptInterface public void compartirTexto(String k, String texto) {
             revisar(k); Intent x = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, texto); runOnUiThread(() -> startActivity(Intent.createChooser(x, null)));

@@ -37,7 +37,7 @@ const aCrudo = (s, q) => s.replace(/\\/g, '\\\\').replace(/\n/g, '\\n').replaceA
 const parece = (t) => PALABRAS.has(t) || (LETRA.test(t) && (t === 'es-CO' || /^\s*[A-ZÁÉÍÓÚÑ¿¡«][a-záéíóúñü]/.test(t) || /[áéíóúñü¿¡«»…]/.test(t) || (/[a-záéíóúñ]{2,} |^ ?[a-záéíóúñ]+ $| [a-záéíóúñ]{2,}/.test(t) && !/^[a-z-]+( [a-z-]+)*$/.test(t)) || /^[a-záéíóúñ]+( [a-záéíóúñ]+)+$/.test(t)));
 // Una palabra suelta también es texto en estos casos: los dos lados de un plural y esta lista corta.
 const EN_PLURAL = /(?:\b(?:tras: |unidad = )|=== 1 \? (?:\u0000 : )?|\bplural\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*,\s*(?:\u0000,\s*)?)$/;
-const PALABRAS = new Set(['ahora', 'ayer', 'lunes', 'martes', 'jueves', 'viernes', 'domingo', 'celular', 'dispositivo', 'mes', ' (aprox.)', ' (saltada)', 'a. m.', 'p. m.']);
+const PALABRAS = new Set(['ahora', 'ayer', 'lunes', 'martes', 'jueves', 'viernes', 'domingo', 'dispositivo', 'mes', ' (aprox.)', ' (saltada)', 'a. m.', 'p. m.']);
 // Código que se parece a un texto: selectores, direcciones, atributos, medidas y nombres de error.
 const CODIGO = /:\/\/|rgba\(|registerProcessor|^[\w -]{400,}$|^[[#]|^\.[\w-]|\{\d\}px|hsla?\(|xmlns|viewBox|data-|\b(?:style|class|stroke|transform|lang)=|aria-current|^[\w-]+:\{\d\}|\w\(\{|=\{|^\/|Error$|^[\w-]+-\{0\}|\{0\}\.\w+$|\bAND\b|prefers-|image\/|^Content-Type|Bearer|\{0\}(?:&|#|\?\w)/;
 const CODIGO_2 = /^(?:[MLQH]|c[ft])(?:[MLQHVAZzlqhTtSs]|\{\d+\}|[\d\s.,-])+$|^\d{3} \d+px |^HTTP |^rgid:|^\{\d\}(?::00Z|T1| UTC)|^<svg$|^(?:reto|trivia|a)\{0\}$|^(?:width=device|strict-origin|body\{)|^\{0\}\/(?:files|about|\{1\}\?)/;
@@ -129,12 +129,21 @@ export function armar(plantilla, textos, base) {
   const leerHasta = () => { let o = ''; while (i < P.length) { const x = P[i]; if (x === '\uE001' || x === '\uE002') return o; i++; if (x !== '\uE000') { o += x; continue; } const n = leerHasta(); const h = []; while (P[i] === '\uE001') { i++; h.push(leerHasta()); } i++; o += (textos[n] || base[n]).replace(/\uE003(\d+)\uE004/g, (_, k) => '${' + h[k] + '}'); } return o; };
   return leerHasta();
 }
+/** En una tablet los textos dicen tablet. Las reglas arreglan también el artículo; las palabras no cambian en los nombres internos. */
+export const PALABRA_TABLETA = {
+  es: [['([Tt]u|[Ss]u) celular', '$1 tablet'], ['([Dd])el celular', '$1e la tablet'], ['([Aa])l celular', '$1 la tablet'], ['El mismo celular', 'La misma tablet'], ['el mismo celular', 'la misma tablet'], ['El celular', 'La tablet'], ['el celular', 'la tablet'], ['([EeUu]ste|[Uu]n|[Ee]se) celular', (_, a) => `${{ este: 'esta', Este: 'Esta', un: 'una', Un: 'Una', ese: 'esa', Ese: 'Esa' }[a] || a} tablet`], ['celular', 'tablet'], ['Celular', 'Tablet']],
+  en: [['phone', 'tablet'], ['Phone', 'Tablet']], pt: [['celular', 'tablet'], ['Celular', 'Tablet']], it: [['telefono', 'tablet'], ['Telefono', 'Tablet']], nl: [['telefoon', 'tablet'], ['Telefoon', 'Tablet']], id: [['ponsel', 'tablet'], ['Ponsel', 'Tablet'], ['ponselmu', 'tabletmu'], ['Ponselmu', 'Tabletmu']],
+  fr: [['([Dd])u téléphone', '$1e la tablette'], ['([Aa])u téléphone', 'à la tablette'], ['Le téléphone', 'La tablette'], ['le téléphone', 'la tablette'], ['Ton téléphone', 'Ta tablette'], ['ton téléphone', 'ta tablette'], ['Ce téléphone', 'Cette tablette'], ['ce téléphone', 'cette tablette'], ['([Uu])n téléphone', '$1ne tablette'], ['téléphone', 'tablette'], ['Téléphone', 'Tablette']],
+  de: [['Handys', 'Tablets'], ['Handy', 'Tablet']], ca: [['([Dd])el mòbil', '$1e la tauleta'], ['([Aa])l mòbil', '$1 la tauleta'], ['El teu mòbil', 'La teva tauleta'], ['el teu mòbil', 'la teva tauleta'], ['([Dd])el teu mòbil', '$1e la teva tauleta'], ['([Dd])el mateix mòbil', '$1e la mateixa tauleta'], ['teu mòbil', 'teva tauleta'], ['El mòbil', 'La tauleta'], ['el mòbil', 'la tauleta'], ['Aquest mòbil', 'Aquesta tauleta'], ['aquest mòbil', 'aquesta tauleta'], ['([Uu])n mòbil', '$1na tauleta'], ['mòbil', 'tauleta'], ['Mòbil', 'Tauleta']],
+};
+export function paraTableta(reglas, t) { let r = t; for (const [a, b] of reglas) r = r.replace(new RegExp(`(?<![\\p{L}])${a}(?![\\p{L}])`, 'gu'), b); return r; }
 /** Lo que corre primero en la página: escoge el idioma (el elegido, el del sistema o inglés), cambia lo fijo y pone a andar la app. */
 const cargador = () => {
   const uno = (q) => document.getElementById(q); const C = uno('codigo').textContent; const cajas = Object.fromEntries([...document.querySelectorAll('script[data-idioma]')].map((x) => [x.dataset.idioma, x]));
   let suyo = ''; try { suyo = localStorage.getItem('lm-idioma') || ''; } catch { /* sin permiso para guardar: manda el del sistema */ }
   const l = [suyo, ...(navigator.languages || [navigator.language])].map((x) => String(x).slice(0, 2).toLowerCase()).find((x) => cajas[x]) || 'en';
   const [T, es] = [l, 'es'].map((i) => JSON.parse(cajas[i].textContent)); const F = T.f; for (const x of [uno('codigo'), ...Object.values(cajas)]) x.remove(); // solo se lee el idioma que se usa
+  const ancha = Math.min(screen.width, screen.height) >= 600 && (window.LMAndroid || /Android|iPad/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent))); window.LM_TABLETA = !!ancha; if (ancha) for (const x of [T.t, es.t]) x.forEach((t, i) => { if (t) x[i] = paraTableta(PALABRA_TABLETA[x === es.t ? 'es' : l] || [], t); });
   if (F) {
     document.documentElement.lang = T.l; const n = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (n.nextNode()) { const x = n.currentNode; const v = F[x.data.trim()]; if (v) x.data = v; }
     for (const e of document.querySelectorAll('[aria-label],meta[name=description]')) { const a = e.localName === 'meta' ? 'content' : 'aria-label'; const v = F[e.getAttribute(a)]; if (v) e.setAttribute(a, v); }
@@ -142,7 +151,7 @@ const cargador = () => {
   }
   const s = document.createElement('script'); s.textContent = `'use strict';(()=>{const __NOMBRES__=${JSON.stringify(T.n || {})};${armar(C, T.t, es.t)}})();`; document.body.append(s);
 };
-export const CARGADOR = `(()=>{${armar.toString()}\n(${cargador.toString()})();})();`;
+export const CARGADOR = `(()=>{const PALABRA_TABLETA={${Object.entries(PALABRA_TABLETA).map(([k, l]) => `${k}:[${l.map(([a, b]) => `[${JSON.stringify(a)},${typeof b === 'string' ? JSON.stringify(b) : b.toString()}]`).join()}]`).join()}};${paraTableta.toString()}\n${armar.toString()}\n(${cargador.toString()})();})();`;
 /** Textos fijos, nombres de lugares y código de idioma para la página. */
 export function fijos(i) { const f = {}; for (const t of inventario().pagina) { const v = traducir(i, 'pagina', t); if (v) f[t] = v; } const n = JSON.parse(leer('web/idiomas/nombres.json')); return { l: LISTA[i][0], f, n: Object.fromEntries(Object.entries(n).filter(([k, v]) => v[i] && v[i] !== k).map(([k, v]) => [k, v[i]])) }; }
 

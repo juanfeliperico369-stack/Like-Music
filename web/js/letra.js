@@ -1,11 +1,14 @@
 // Letras: la que trae el archivo, un .lrc, la que la persona pega o, si no hay ninguna, la de LRCLIB. Sirve para lo que suene en cualquier app.
 import { $, $$, esc, reloj, sinMover } from './base.js';
-import { S, ENGANCHE } from './estado.js';
+import { S, ENGANCHE, guardarAjustes } from './estado.js';
 import { db } from './almacen.js';
 import { analizar } from './identidad.js';
 import { leerEtiquetas } from './etiquetas.js';
 import { audioDe } from './reproductor.js';
-import { enFoco, posFoco } from './puentes.js';
+import { decodificar } from './pulso.js';
+import { correrLetra, vozEn } from './boca.js';
+import { retardoWeb } from './sonido.js';
+import { enFoco, mandoExterno, posFoco } from './puentes.js';
 import { letraEnLinea } from './reconocer.js';
 import { boton, soloIcono } from './vistas.js';
 
@@ -17,7 +20,8 @@ export function leerLrc(texto) {
     if (/^\s*\[(ar|ti|al|au|by|length|re|ve|la|tool|#)\s*:.*\]\s*$/i.test(cruda)) continue;
     const marcas = [...cruda.matchAll(/\[(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?\]/g)]; const x = cruda.replace(/\[\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?\]|<\d{1,3}:\d{1,2}(?:[.:]\d{1,3})?>/g, '').trim();
     if (!marcas.length) { sueltas.push({ t: 0, x }); continue; }
-    for (const [, m, s, d = '0'] of marcas) lineas.push({ t: Math.max(0, m * 60000 + s * 1000 + Math.round(`0.${d}` * 1000) - corrida), x });
+    const enMs = (m, s, d = '0') => Math.max(0, m * 60000 + s * 1000 + Math.round(`0.${d}` * 1000) - corrida); const pal = [...cruda.matchAll(/<(\d{1,3}):(\d{1,2})(?:[.:](\d{1,3}))?>\s*([^<]*)/g)].filter((w) => w[4].trim()); // algunas letras traen el momento de cada palabra
+    for (const [, m, s, d] of marcas) lineas.push({ t: enMs(m, s, d), x, ...(pal.length > 1 && marcas.length === 1 ? { w: pal.map((w) => enMs(w[1], w[2], w[3])), px: pal.map((w) => w[4].trim()) } : {}) });
   }
   if (lineas.length) return { conTiempo: true, lineas: lineas.sort((a, b) => a.t - b.t) };
   while (sueltas.length && !sueltas[0].x) sueltas.shift(); while (sueltas.length && !sueltas.at(-1).x) sueltas.pop();
@@ -53,6 +57,30 @@ function pedirLetra(p, pintar) {
 /** Para el karaoke: { lineas } con tiempos, { espera }, o { x } si la letra no los trae. */
 let memoVigente = {};
 export function letraVigente() { const p = pistaLetra(); if (!p) return {}; const b = buscarLetra(p, () => repintarLetra()); if (b.espera) return { espera: true }; if (!b.x) return {}; if (memoVigente.x !== b.x) { const l = leerLrc(b.x); memoVigente = { x: b.x, id: p.id, ...(l.conTiempo ? { lineas: l.lineas } : {}) }; } return memoVigente; }
+// ---- En el momento justo ----
+/** Cuánto se le suma a la posición. Manda lo que cuadró la persona; si no, lo que halló la app en el archivo; y siempre, lo del parlante o los audífonos. */
+const DL = { auto: null, pide: '', voz: new Map(), radio: {}, tocando: false, voy: '' }; const claveD = () => { const f = enFoco(); const p = pistaLetra(); return p ? `${claveLetra(p)[0]}@${f.tipo === 'ext' ? f.app : f.tipo}` : ''; }; const salidaD = () => S.salida?.id || 'parlante';
+const desfases = () => (S.ajustes.desfases ||= {}); const mioD = () => { const f = enFoco(); return f?.tipo === 'radio' ? DL.radio[f.p.id] : desfases()[claveD()]; };
+export function desfaseLetra() { const p = pistaLetra(); if (!p) return 0; const m = mioD(); return (m ?? DL.auto?.[p.id] ?? 0) + (S.ajustes.desfaseSalida?.[salidaD()] || 0); }
+export const msLetra = (ms = posFoco()) => ms + desfaseLetra() - (enFoco()?.tipo === 'local' ? retardoWeb() : 0);
+/** Dónde canta la voz del archivo que suena, o null. */
+export const vozDeFoco = () => DL.voz.get(pistaLetra()?.id) || null;
+/** Oye el archivo una vez, busca dónde entra la voz y corre la letra si venía de otra edición. */
+async function cuadrarSola() {
+  const f = enFoco(); if (f?.tipo !== 'local' || !DL.auto || DL.pide === f.p.id) return; const l = letraVigente(); if (!l.lineas) return; DL.pide = f.p.id; const { id } = f.p; if (DL.voz.has(id)) return;
+  try { const b = await decodificar(f.p, 11025); const L = b.getChannelData(0); const v = vozEn(L, b.numberOfChannels > 1 ? b.getChannelData(1) : L, b.sampleRate); if (DL.voz.size > 2) DL.voz.clear(); DL.voz.set(id, v); if (DL.auto[id] === undefined) { const d = correrLetra(l.lineas, v); DL.auto[id] = d || 0; db.guardar('varios', DL.auto, 'desfases').catch(() => {}); if (d) refrescarCuadre(); } } catch { /* sin archivo a mano, queda como venía */ }
+}
+const textoD = () => { const d = desfaseLetra() / 1000; return !d ? 'A tiempo' : `${d > 0 ? '+' : '−'}${Math.abs(d).toFixed(1).replace('.', ',')} s`; };
+/** Los botones para cuadrar la letra; sirven en la letra y en el karaoke. */
+export function vCuadre() {
+  const f = enFoco(); if (!f) return ''; const m = mioD(); const auto = m === undefined && DL.auto?.[f.p.id];
+  return `<div class="cuadre" id="cuadre" role="group" aria-label="Momento de la letra">${boton('letra-tarde', 'Más tarde', { clase: 'leve' })}<output aria-live="polite">${textoD()}</output>${boton('letra-pronto', 'Más pronto', { clase: 'leve' })}${boton('letra-toque', DL.tocando ? 'Toca la línea que están cantando' : 'Cuadrar con un toque', { clase: DL.tocando ? 'principal' : '' })}${m !== undefined && f.tipo !== 'radio' ? boton('letra-suelta', 'Quitar mi ajuste', { clase: 'leve' }) + boton('letra-todas', 'Usar en todas por esta salida', { clase: 'leve' }) : ''}${auto ? '<small>La app la cuadró con la voz de tu archivo.</small>' : f.tipo === 'radio' && !f.desde && m === undefined ? '<small>Entraste con la canción empezada: toca la línea que están cantando y sigue sola.</small>' : ''}</div>`;
+}
+const refrescarCuadre = () => { const n = $('#cuadre'); if (n) { const a = document.activeElement?.dataset?.a; n.outerHTML = vCuadre(); if (a) $(`#cuadre [data-a="${a}"]`)?.focus({ preventScroll: true }); } ultima = -2; };
+async function ponerD(d) { const f = enFoco(); if (!f) return; if (f.tipo === 'radio') DL.radio = { [f.p.id]: d }; else { desfases()[claveD()] = Math.round(d); const l = Object.keys(desfases()); if (l.length > 600) delete desfases()[l[0]]; await guardarAjustes(); } refrescarCuadre(); }
+const baseD = () => S.ajustes.desfaseSalida?.[salidaD()] || 0;
+/** Tocaron una línea justo cuando la cantan. */
+export function tocarLinea(t) { const f = enFoco(); if (!DL.tocando && f?.mueve) return false; DL.tocando = false; ponerD(t + (f?.tipo === 'local' ? retardoWeb() : 0) - posFoco() - baseD()); return true; }
 let repintarLetra = () => {}; let vigente = null;
 export function vLetra() {
   const p = pistaLetra(); const cab = `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Letra</h1>${p ? '<a class="btn" href="#/karaoke">Karaoke</a>' : ''}</header>`; vigente = null; ultima = -2;
@@ -69,21 +97,26 @@ export function vLetra() {
   }
   if (l.conTiempo) vigente = l.lineas;
   return `${cab}${nombre}${b.otra ? '<p class="nota">Es la letra que guardaste para otra versión; los tiempos pueden variar.</p>' : ''}
-  ${/^\[by:LRCLIB\]/.test(b.x) ? '<p class="nota">Letra de <a href="https://lrclib.net/" target="_blank" rel="noopener">LRCLIB</a>, escrita por voluntarios.</p>' : ''}<ol class="letra${l.conTiempo ? ' viva' : ''}">${l.lineas.map((y) => (l.conTiempo ? `<li><button type="button" data-a="saltar-a" data-t="${y.t}">${esc(y.x) || `<span aria-label="Instrumental, ${reloj(y.t)}">· · ·</span>`}</button></li>` : `<li>${esc(y.x) || '&nbsp;'}</li>`)).join('')}</ol>
+  ${l.conTiempo ? vCuadre() : ''}${/^\[by:LRCLIB\]/.test(b.x) ? '<p class="nota">Letra de <a href="https://lrclib.net/" target="_blank" rel="noopener">LRCLIB</a>, escrita por voluntarios.</p>' : ''}<ol class="letra${l.conTiempo ? ' viva' : ''}">${l.lineas.map((y) => (l.conTiempo ? `<li><button type="button" data-a="saltar-a" data-t="${y.t}">${esc(y.x) || `<span aria-label="Instrumental, ${reloj(y.t)}">· · ·</span>`}</button></li>` : `<li>${esc(y.x) || '&nbsp;'}</li>`)).join('')}</ol>
   <p class="acciones">${l.conTiempo ? '' : boton('empezar-marcar', 'Ponerle tiempos', {})}${boton('escribir-letra', 'Editar', { clase: 'leve' })}${b.mia ? boton('borrar-letra', 'Borrar', { clase: 'leve' }) : ''}</p>`;
 }
 export function seguirLetra() {
-  if (!vigente) return; const i = lineaEn(vigente, posFoco() + 150); if (i === ultima) return; ultima = i;
+  if (!vigente) return; const i = lineaEn(vigente, msLetra() + 90); if (i === ultima) return; ultima = i;
   const l = $$('.letra li'); l.forEach((n, j) => { n.classList.toggle('va', j === i); n.classList.toggle('ya', j < i); });
   if (l[i] && !document.hidden) l[i].scrollIntoView({ block: 'center', behavior: sinMover() ? 'auto' : 'smooth' });
 }
 export const textoLetra = () => { const p = pistaLetra(); const b = p ? buscarLetra(p, () => {}) : {}; return (b.x || '').replace(/^\[by:LRCLIB\]\n/, ''); };
 
 export const ACCIONES_LETRA = {
+  'letra-tarde': () => ponerD(desfaseLetra() - baseD() - 200), 'letra-pronto': () => ponerD(desfaseLetra() - baseD() + 200), 'letra-toque': () => { DL.tocando = !DL.tocando; if (location.hash.startsWith('#/letra')) refrescarCuadre(); else location.hash = '#/letra'; }, 'letra-suelta': async () => { delete desfases()[claveD()]; await guardarAjustes(); refrescarCuadre(); },
+  'letra-todas': async () => { const d = desfaseLetra(); (S.ajustes.desfaseSalida ||= {})[salidaD()] = Math.round(d - (DL.auto?.[pistaLetra()?.id] || 0)); delete desfases()[claveD()]; await guardarAjustes(); refrescarCuadre(); },
   'empezar-marcar': () => { const p = pistaLetra(); marcando = { p: p.id, i: 0, lineas: leerLrc(textoLetra()).lineas.filter((x) => x.x).map((x) => ({ ...x })) }; repintarLetra(); },
   'marcar-linea': async () => { const m = marcando; m.lineas[m.i].t = Math.max(0, Math.round(posFoco())); m.i++; if (m.i === m.lineas.length) { marcando = null; await ponerLetra(pistaLetra(), escribirLrc(m.lineas)); } repintarLetra(); },
   'desmarcar-linea': () => { marcando.i--; repintarLetra(); },
   'dejar-marcar': () => { marcando = null; repintarLetra(); },
   'borrar-letra': async () => { await ponerLetra(pistaLetra(), ''); repintarLetra(); },
 };
-export function conectarLetra(pintar) { repintarLetra = pintar; setInterval(() => { if (vigente && $('.letra') && enFoco()?.suena) seguirLetra(); }, 200); }
+export function conectarLetra(pintar) {
+  repintarLetra = pintar; db.leer('varios', 'desfases').catch(() => null).then((x) => { DL.auto = x || {}; }); let vez = 0;
+  setInterval(() => { const f = enFoco(); if (!f?.suena || document.hidden) return; if (vigente && $('.letra')) seguirLetra(); if (++vez % 25 || !/^#\/(letra|karaoke|cine|sentir)/.test(location.hash)) return; cuadrarSola(); if (f.tipo === 'ext' && vez % 50 === 0) mandoExterno('contar'); }, 80);
+}

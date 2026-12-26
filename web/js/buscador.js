@@ -11,7 +11,12 @@ import { arteObra, artePista, boton, filaGrupo, filaObra, gruposBib, ruta, soloI
 import { filaEm, hallarRadio, ponerHalladas, sitiosRadio } from './radio.js';
 
 /** Lo que la app sabe hacer: grupo, nombre, qué es, a dónde lleva y otras palabras con las que alguien lo buscaría. «@» es una acción; «=», un título o un ajuste dentro de Ajustes. */
-const FUNCIONES = [
+export const FUNCIONES = [
+  ['Oír', 'Cine', 'La canción como una película, con créditos y letra', '#/cine', 'película pantalla completa inmersión cinematográfico grande tele'],
+  ['Oír', 'Lo que sigue', 'La lista de lo que viene, para ordenar y agregar', '#/mando', 'cola fila siguiente agregar próxima editar lista spotify youtube'],
+  ['Crear', 'Modo DJ', 'Mezcla tus canciones con dos platos', '#/dj', 'mezclar scratch platos fiesta tornamesa bpm remix transición'],
+  ['Crear', 'Estudio', 'Arma un ritmo, canta encima y descarga tu canción', '#/estudio', 'producir producción beat componer batería sintetizador secuenciador grabar instrumentos crear'],
+  ['Ajustes', 'Mr Music', 'El guía que explica cada pantalla', '#/mr-music', 'ayuda tutorial guía cómo funciona personaje aprender manual'],
   ['Oír', 'Radio', 'Emisoras de todo el mundo en un globo', '#/radio', 'emisora fm am estación globo mundo en vivo'],
   ['Oír', 'Escenas', 'Entra a la música: concierto, mar, fogata y más', '#/escena/viaje', 'visual visualizador animación viaje carretera lluvia bosque espacio nubes inmersivo'],
   ['Oír', 'Video de la canción', 'Un video corto de la escena para compartir', '@video', 'grabar clip estado historia reel tiktok instagram whatsapp exportar'],
@@ -81,7 +86,7 @@ export const cancionesHalladas = () => halladas_.map((x) => x.g).filter(Boolean)
 
 const irA_ = ([, n, , r]) => (r[0] === '#' ? `<a href="${r}">` : `<button type="button" class="toca" data-a="${r === '=' ? 'ir-ajuste' : r === '@video' ? 'ir-video' : r === '@hablar' ? 'hablar' : 'dormir'}" data-t="${n}">`);
 const filaT = (abre, dibujo, n, d, extra = '') => `<li class="fila">${abre}${dibujo}<span class="txt"><strong>${esc(n)}</strong>${d ? `<small>${esc(d)}</small>` : ''}</span>${extra}</${abre.startsWith('<a') ? 'a' : 'button'}></li>`;
-const CAJON = { Oír: 'escena', 'Tu historia': 'metricas', Ajustes: 'puentes' };
+const CAJON = { Oír: 'escena', Crear: 'caras', 'Tu historia': 'metricas', Ajustes: 'puentes' };
 const deFuncion = (f) => filaT(irA_(f), `<i class="hace">${icono(CAJON[f[0]])}</i>`, f[1], f[2]);
 const escenasQue = (q) => mejores(Object.entries(ESCENAS), ([, e]) => llave(e.n), q).map(([[k, e], p]) => [['Oír', e.n, 'Escena', `#/escena/${k}`], p]);
 

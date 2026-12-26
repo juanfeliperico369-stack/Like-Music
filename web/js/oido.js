@@ -5,7 +5,7 @@ import { db } from './almacen.js';
 import { describir, analizar } from './identidad.js';
 import { decodificar } from './pulso.js';
 import { HZ_RASTRO, rastroDe, rastroPasos, reconocer, comparar } from './rastro.js';
-import { R, alternar } from './reproductor.js';
+import { R, actual, alternar } from './reproductor.js';
 import { portada, icono } from './arte.js';
 import { arteObra, boton, soloIcono, ruta } from './vistas.js';
 
@@ -51,9 +51,18 @@ function medidor(yo) {
     const paso = () => { if (cinta !== yo) return; n.getByteFrequencyData(d); const l = document.querySelectorAll('#oreja i'); l.forEach((b, i) => { b.style.transform = `scaleY(${Math.max(0.06, d[2 + i * 5] / 255)})`; }); const f = document.querySelector('#falta'); if (f) f.textContent = `${Math.max(1, Math.ceil(SEGUNDOS - (performance.now() - inicio) / 1000))}`; requestAnimationFrame(paso); }; paso();
   } catch { /* sin medidor también oye */ }
 }
+/** Con la radio de la app no hace falta el micrófono: se comparan los últimos doce segundos que ya sonaron. */
+const enEmisora = () => ES_ANDROID && !!actual()?.url && R.sonando;
+async function oirEmisoraAqui() {
+  await listas(); O.p = null; O.contada = false; O.estado = 'buscando'; refrescar();
+  try { const r = await fetch(`/radio-oido?${Date.now()}`); if (!r.ok) throw new Error('corto'); const b = await r.arrayBuffer(); const hz = new DataView(b).getInt32(0, true); const m = new Int16Array(b.slice(4)); const n = Math.floor((m.length * HZ_RASTRO) / hz); const x = new Float32Array(n); for (let i = 0; i < n; i++) { const q = (i * hz) / HZ_RASTRO; const a = Math.floor(q); const f = q - a; x[i] = (m[a] * (1 - f) + (m[a + 1] ?? m[a]) * f) / 32768; } O.ini = Date.now() - (n / HZ_RASTRO) * 1000; await comparada(x); } catch { O.estado = 'error'; O.texto = 'La emisora apenas empieza. Espera unos segundos y vuelve a intentar.'; } refrescar();
+}
 async function buscarla(blob) {
   const Fuera = window.OfflineAudioContext || window.webkitOfflineAudioContext; let c; try { c = new Fuera(1, 1, HZ_RASTRO); } catch { c = new Fuera(1, 1, 44100); }
-  const x = enUnCanal(await c.decodeAudioData(await blob.arrayBuffer())); let alto = 0; for (const v of x) alto = Math.max(alto, Math.abs(v)); if (alto < 0.003) { O.estado = 'error'; O.texto = 'El micrófono no oyó nada. Acércalo al parlante.'; return; }
+  const x = enUnCanal(await c.decodeAudioData(await blob.arrayBuffer())); return comparada(x);
+}
+async function comparada(x) {
+  let alto = 0; for (const v of x) alto = Math.max(alto, Math.abs(v)); if (alto < 0.003) { O.estado = 'error'; O.texto = 'El micrófono no oyó nada. Acércalo al parlante.'; return; }
   // Un susurro y un parlante a todo volumen quedan al mismo nivel antes de comparar.
   for (let i = 0; i < x.length; i++) x[i] *= 0.5 / alto;
   const q = rastroDe(x); let mejor = null; const ps = S.pistas.filter((p) => A.hechas.has(p.id)); const finalistas = [];
@@ -68,7 +77,7 @@ export function vOido() {
   if (!A.hechas) listas().then(refrescar); const oyendo = O.estado === 'oyendo'; const busca = O.estado === 'buscando'; const k = O.p && obraDePista(O.p); const faltan = A.hechas ? porAprender().length : 0;
   const otraVia = `<ul class="opciones"><li><button type="button" data-a="abrir-shazam">Preguntarle a Shazam</button></li><li><button type="button" data-a="buscar-frase">Recuerdo un pedazo de la letra</button></li><li><a class="btn" href="#/deseos">Anotarla en Por oír</a></li></ul>`;
   const cuerpo = O.estado === 'si' ? `<section class="hallada" role="status">${portada(k, arteObra(k, 500), 'grande')}<div><h2><a href="${ruta('cancion', k)}">${esc(analizar({ ti: O.p.ti, ar: O.p.ar, al: O.p.al, f: 'local' }).titulo)}</a></h2><p>${esc(O.p.ar || '')}</p><p>${esc(describir(analizar({ ti: O.p.ti, ar: O.p.ar, al: O.p.al, f: 'local' })))}, por el ${reloj(O.ms)}.</p></div></section><p class="acciones">${O.contada ? '<b>Contada.</b>' : boton('oido-contar', 'Contar esta escucha', { clase: 'principal' })}${boton('oido-seguir', 'Seguirla desde ahí')}${boton('oido-oir', 'Oír otra')}</p>`
-    : `<section class="oreja"><div id="oreja" aria-hidden="true">${'<i></i>'.repeat(15)}</div><button type="button" class="principal" data-a="oido-oir" ${busca ? 'disabled' : ''}>${icono('oido')}${oyendo ? 'Parar' : busca ? 'Buscando…' : 'Escuchar'}</button><p role="status">${oyendo ? 'Oyendo. Faltan <b id="falta">9</b> segundos.' : busca ? 'Comparando con tus canciones.' : O.estado === 'no' ? `<b>No está entre tus canciones aprendidas.</b> ${faltan ? 'Todavía faltan por aprender.' : 'Puede ser otra grabación.'}` : O.estado === 'error' ? esc(O.texto) : 'Acerca el micrófono a la música.'}</p></section>${O.estado === 'no' ? otraVia : ''}`;
+    : `<section class="oreja"><div id="oreja" aria-hidden="true">${'<i></i>'.repeat(15)}</div><button type="button" class="principal" data-a="oido-oir" ${busca ? 'disabled' : ''}>${icono('oido')}${oyendo ? 'Parar' : busca ? 'Buscando…' : 'Escuchar'}</button><p role="status">${oyendo ? 'Oyendo. Faltan <b id="falta">9</b> segundos.' : busca ? 'Comparando con tus canciones.' : O.estado === 'no' ? `<b>No está entre tus canciones aprendidas.</b> ${faltan ? 'Todavía faltan por aprender.' : 'Puede ser otra grabación.'}` : O.estado === 'error' ? esc(O.texto) : enEmisora() ? 'Compara lo que acaba de sonar en la emisora, sin usar el micrófono.' : 'Acerca el micrófono a la música.'}</p></section>${O.estado === 'no' ? otraVia : ''}`;
   return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>¿Qué suena?</h1></header>${cuerpo}
   <section class="bloque"><h2>Lo que conoce</h2>${S.pistas.length ? `<p id="aprendidas">${A.hechas ? avanceTexto() : 'Contando…'}</p>${faltan ? `<p>${A.corre ? 'Aprendiendo. Puedes seguir usando la app.' : 'Aprende el sonido de cada archivo una sola vez. Con muchas canciones tarda varios minutos y gasta batería.'}</p>${boton('oido-aprender', A.corre ? 'Pausar' : 'Aprender mis canciones')}` : ''}` : `<p>Reconoce los archivos de tu biblioteca, sin internet. Todavía no hay ninguno.</p><a class="btn" href="#/biblioteca">Agregar música</a>`}</section>
   ${O.estado === 'no' ? '' : `<section class="bloque"><h2>Si no la tienes</h2><p>Ninguna app gratuita conoce toda la música sin un servicio pago detrás. Por eso Like Music te pasa a quien sí la conoce y guarda la respuesta cuando la compartes de vuelta.</p>${otraVia}</section>`}
@@ -78,7 +87,7 @@ export function vOido() {
 export function accionesOido({ pintar, avisar, abrirHoja, tocar, buscar }) {
   PO = { pintar, avisar };
   return {
-    'oido-oir': oirAqui, 'oido-aprender': aprender,
+    'oido-oir': () => (enEmisora() ? oirEmisoraAqui() : oirAqui()), 'oido-aprender': aprender,
     'oido-contar': async () => { if (O.contada || !O.p) return; O.contada = true; const p = O.p; await agregarEscuchas([{ id: `aire:${O.t}`, t: O.t, d: 0, dur: p.dur || 0, ti: p.ti, ar: p.ar || '', al: p.al || '', f: 'aire', via: 'aire' }]); pintar(); avisar('Contada como oída en el ambiente.'); },
     'oido-seguir': async () => { const p = O.p; const donde = O.ms + Date.now() - O.ini; await tocar([p]); if (donde < (p.dur || Infinity) - 3000) setTimeout(() => buscar(donde), 400); location.hash = '#/sonando'; },
     'abrir-shazam': () => { avisar('Cuando la encuentre, toca Compartir y escoge Like Music.'); if (ES_ANDROID) window.LMAndroid.abrirEn('com.shazam.android', '', 'https://www.shazam.com/', '', ''); else window.open('https://www.shazam.com/', '_blank', 'noopener'); },

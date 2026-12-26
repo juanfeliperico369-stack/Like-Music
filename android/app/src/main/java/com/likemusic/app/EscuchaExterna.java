@@ -85,8 +85,8 @@ public final class EscuchaExterna extends NotificationListenerService {
         try {
             JSONObject o = new JSONObject();
             if (s != null) o.put("app", s.c.getPackageName()).put("nombre", s.app).put("ti", s.ti).put("ar", s.ar).put("al", s.al).put("sonando", s.suena()).put("dur", s.dur);
-            JSONArray l = new JSONArray(); for (Seguidor x : seguidores.values()) if (x.ti != null) l.put(new JSONObject().put("app", x.c.getPackageName()).put("nombre", x.app).put("ti", x.ti).put("ar", x.ar).put("al", x.al).put("sonando", x.suena()).put("pos", x.posicion()).put("dur", x.dur).put("mueve", x.mueve()));
-            MainActivity.emitir("externa", o.put("todas", l));
+            JSONArray l = new JSONArray(); for (Seguidor x : seguidores.values()) if (x.ti != null) l.put(new JSONObject().put("app", x.c.getPackageName()).put("nombre", x.app).put("ti", x.ti).put("ar", x.ar).put("al", x.al).put("sonando", x.suena()).put("pos", x.posicion()).put("vel", x.c.getPlaybackState() == null ? 1 : x.c.getPlaybackState().getPlaybackSpeed()).put("dur", x.dur).put("mueve", x.mueve()).put("pide", x.pide()).put("cola", x.cola()));
+            MainActivity.emitir("externa", o.put("todas", l)); vigilarFila();
             Sonido.de(this).suenaAjena(s != null && s.suena() ? new Sonido.Suena(Retrato.clave(s.ar) + "|" + Retrato.clave(s.ti), s.ar, "", false, false, false) : null);
             if (s != null) { MediaMetadata m = s.c.getMetadata(); Widget.externa(this, s.c.getPackageName(), s.app, s.ti, s.ar, s.suena(), m == null ? null : arteDe(m)); } else Widget.externa(this, "", "", "", "", false, null);
         } catch (JSONException e) { throw new IllegalStateException(e); }
@@ -107,7 +107,24 @@ public final class EscuchaExterna extends NotificationListenerService {
     static void dormir(long min) { reloj.removeCallbacks(callar); dormir = min > 0 ? System.currentTimeMillis() + min * 60000 : 0; if (min > 0) reloj.postDelayed(callar, min * 60000); }
     static void callar() { if (viva != null) for (Seguidor s : new ArrayList<>(viva.seguidores.values())) if (s.suena()) s.c.getTransportControls().pause(); }
 
+    // ---- La fila: lo que la persona quiere oír después, en la app que ya está sonando y sin abrirla ----
+    private static JSONArray fila = new JSONArray(); private String pedida = "", antesDe = "";
+    private final Runnable alFinal = () -> { Seguidor s = principal(); if (s == null || !s.suena() || s.dur <= 0 || fila.length() == 0) return; if (s.dur - s.posicion() > 1600) vigilarFila(); else pasarFila(s); };
+    /** Pide la siguiente un instante antes del final: así la otra app no alcanza a poner la suya. */
+    private void vigilarFila() {
+        ui.removeCallbacks(alFinal); Seguidor s = principal(); if (s == null || !s.suena() || s.dur <= 0 || fila.length() == 0 || !s.pide()) return;
+        ui.postDelayed(alFinal, Math.max(200, s.dur - s.posicion() - 900));
+    }
+    private void pasarFila(Seguidor s) { JSONObject x = fila.optJSONObject(0); if (x == null) return; fila.remove(0); poner(s, x); try { MainActivity.emitir("fila", new JSONObject().put("va", x.optString("u")).put("quedan", fila.length())); } catch (JSONException e) { throw new IllegalStateException(e); } }
+    private void poner(Seguidor s, JSONObject x) {
+        String ti = x.optString("ti"), ar = x.optString("ar"); android.os.Bundle b = new android.os.Bundle(); b.putString("android.intent.extra.focus", "vnd.android.cursor.item/audio"); b.putString("android.intent.extra.title", ti); if (!ar.isEmpty()) b.putString("android.intent.extra.artist", ar);
+        pedida = ti; antesDe = String.valueOf(s.ti); s.c.getTransportControls().playFromSearch((ti + " " + ar).trim(), b);
+        ui.postDelayed(() -> { if (!pedida.equals(ti)) return; pedida = ""; if (antesDe.equals(String.valueOf(s.ti)) && !Retrato.clave(antesDe).equals(Retrato.clave(ti))) try { MainActivity.emitir("fila", new JSONObject().put("falla", s.app).put("va", x.optString("u"))); } catch (JSONException e) { throw new IllegalStateException(e); } }, 6000);
+    }
+
     static void mandar(JSONObject o) {
+        if (o.optString("o").equals("ext-contar")) { avisarPantalla(); return; }
+        if (o.optString("o").equals("ext-fila")) { fila = o.optJSONArray("l") == null ? new JSONArray() : o.optJSONArray("l"); if (viva != null) viva.ui.post(viva::vigilarFila); return; }
         String orden = o.optString("o"), app = o.optString("app"); Seguidor s = viva == null ? null : viva.principal();
         if (viva != null && !app.isEmpty()) for (Seguidor x : viva.seguidores.values()) if (x.ti != null && x.c.getPackageName().equals(app)) { s = x; if (x.suena()) break; }
         if (s == null) return;
@@ -116,7 +133,9 @@ public final class EscuchaExterna extends NotificationListenerService {
             case "ext-alternar": if (s.suena()) t.pause(); else t.play(); break;
             case "ext-pausar": t.pause(); break;
             case "ext-seguir": t.play(); break;
-            case "ext-siguiente": t.skipToNext(); break;
+            case "ext-siguiente": if (fila.length() > 0 && s.pide()) viva.pasarFila(s); else t.skipToNext(); break;
+            case "ext-poner": viva.poner(s, o); break;
+            case "ext-ir": t.skipToQueueItem(o.optLong("id")); break;
             case "ext-anterior": t.skipToPrevious(); break;
             case "ext-buscar": t.seekTo(o.optLong("ms")); break;
             default:
@@ -137,6 +156,15 @@ public final class EscuchaExterna extends NotificationListenerService {
         boolean suena() { return desde > 0; }
         long posicion() { PlaybackState p = c.getPlaybackState(); if (p == null || p.getPosition() < 0) return 0; long t = p.getPosition(); return suena() && p.getLastPositionUpdateTime() > 0 ? t + (long) ((SystemClock.elapsedRealtime() - p.getLastPositionUpdateTime()) * p.getPlaybackSpeed()) : t; }
         boolean mueve() { PlaybackState p = c.getPlaybackState(); return p != null && (p.getActions() & PlaybackState.ACTION_SEEK_TO) != 0; }
+
+        /** ¿Deja escoger una canción desde afuera, con sus propios controles? */
+        boolean pide() { PlaybackState p = c.getPlaybackState(); return p != null && (p.getActions() & PlaybackState.ACTION_PLAY_FROM_SEARCH) != 0; }
+        /** La cola que la app muestra, si la muestra: lo que sigue después de lo que suena. */
+        JSONArray cola() throws JSONException {
+            JSONArray r = new JSONArray(); List<MediaSession.QueueItem> q = c.getQueue(); PlaybackState p = c.getPlaybackState(); if (q == null || p == null) return r; long va = p.getActiveQueueItemId(); int i = 0; for (int j = 0; j < q.size(); j++) if (q.get(j).getQueueId() == va) i = j + 1;
+            for (int j = i; j < q.size() && r.length() < 20; j++) { android.media.MediaDescription d = q.get(j).getDescription(); if (d.getTitle() != null) r.put(new JSONObject().put("id", q.get(j).getQueueId()).put("ti", d.getTitle().toString()).put("ar", d.getSubtitle() == null ? "" : d.getSubtitle().toString())); } return r;
+        }
+        @Override public void onQueueChanged(List<MediaSession.QueueItem> q) { contar(); }
 
         private String etiqueta(String p) {
             try { PackageManager m = getPackageManager(); return m.getApplicationLabel(m.getApplicationInfo(p, 0)).toString(); } catch (PackageManager.NameNotFoundException e) { return p; }

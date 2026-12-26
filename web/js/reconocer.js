@@ -5,7 +5,7 @@ import { analizar, llave, llaveArtista, limpiarArchivo } from './identidad.js';
 import { espera } from './base.js';
 
 const SITIO = 'https://lrclib.net/api/search?';
-const pedirLibre = async (x) => { const r = await fetch(SITIO + new URLSearchParams(x), { signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(`LRCLIB ${r.status}`); const l = await r.json(); return Array.isArray(l) ? l : []; };
+export const pedirLibre = async (x) => { const r = await fetch(SITIO + new URLSearchParams(x), { signal: AbortSignal.timeout(12000) }); if (!r.ok) throw new Error(`LRCLIB ${r.status}`); const l = await r.json(); return Array.isArray(l) ? l : []; };
 const palabras = (s) => new Set(llave(s).split(' ').filter((w) => w.length > 1 || /\d/.test(w)));
 
 /** De los resultados, el que de verdad es esta canción; null si no hay seguridad. dur en milisegundos.
@@ -15,11 +15,11 @@ export function elegirNombre(resultados, texto, dur = 0) {
   for (const r of resultados) {
     const ti = analizar({ ti: r.trackName || '', ar: r.artistName || '', f: 'spotify' }); const pt = palabras(ti.titulo); if (!pt.size || !ti.artista) continue; if (![...pt].every((w) => todo.has(w))) continue;
     const pa = palabras(ti.artista); const conArtista = pa.size > 0 && [...pa].every((w) => todo.has(w)); const cerca = dur > 0 && Math.abs(r.duration * 1000 - dur) < 4000; const sobra = [...todo].filter((w) => !pt.has(w) && !pa.has(w)).length;
-    if (!cerca && !conArtista) continue; const v = (conArtista ? 6 : 0) + (cerca ? 3 : 0) - Math.min(4, sobra); const k = ti.obra; let x = cuenta_.get(k); if (!x) cuenta_.set(k, x = { v: -9, n: 0, conArtista, ti: ti.titulo, ar: ti.artista, al: r.albumName || '' }); x.n++; if (v > x.v) Object.assign(x, { v, conArtista, al: r.albumName && r.albumName !== 'null' ? r.albumName : x.al });
+    if (!cerca && !conArtista) continue; const v = (conArtista ? 6 : 0) + (cerca ? 3 : 0) - Math.min(4, sobra); const k = ti.obra; let x = cuenta_.get(k); if (!x) cuenta_.set(k, x = { v: -9, n: 0, conArtista, dur: Math.round((r.duration || 0) * 1000), ti: ti.titulo, ar: ti.artista, al: r.albumName || '' }); x.n++; if (v > x.v) Object.assign(x, { v, conArtista, al: r.albumName && r.albumName !== 'null' ? r.albumName : x.al });
   }
   const l = [...cuenta_.values()].sort((a, b) => b.v - a.v || b.n - a.n); if (!l.length) return null; const [a, b] = l;
   // Solo por duración hay homónimas: tiene que ganar claro.
-  if (!a.conArtista && (a.v < 2 || (b && b.n * 2 > a.n))) return null; return { ti: a.ti, ar: a.ar, al: a.al };
+  if (!a.conArtista && (a.v < 2 || (b && b.n * 2 > a.n))) return null; return { ti: a.ti, ar: a.ar, al: a.al, dur: a.dur };
 }
 /** ¿Vale la pena preguntar por este archivo? Sin artista, o con el nombre de un archivo en vez del de una canción. */
 export const dudosa = (p) => { const a = analizar({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' }); return !p.ar || !a.artista || /kbps|\.(com|net|mp3)|official|oficial|"|_/i.test(p.ti); };

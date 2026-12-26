@@ -1,13 +1,15 @@
 // El video de lo que suena. Se ve con el reproductor oficial de YouTube, entero y sin nada encima; Like Music solo encuentra cuál es, lo abre en el mismo punto y devuelve la canción a su app cuando terminas.
 import { $, ES_ANDROID, IDIOMA, esc, espera } from './base.js';
-import { S, guardarAjustes, obraDe, pistasDe } from './estado.js';
+import { S, guardarAjustes, obraDe, obraDePista, pistasDe } from './estado.js';
 import { db } from './almacen.js';
 import { limpiar, llaveArtista } from './identidad.js';
 import { fichaDe } from './cultura.js';
-import { Contador, R, alternar, buscar, pausar } from './reproductor.js';
+import { Contador, R, alternar, buscar, irA, pausar } from './reproductor.js';
 import { SERVICIOS, abrirEn, enFoco, mandoExterno, posFoco } from './puentes.js';
-import { boton, soloIcono } from './vistas.js';
+import { boton, soloIcono, ruta } from './vistas.js';
+import { icono, tonoDe } from './arte.js';
 import { laBase } from './trivia.js';
+import { SIGUE, anotarOida, ponerItem, sacarSiguiente, vFila } from './fila.js';
 
 const YT_CASA = 'https://www.youtube-nocookie.com'; const ESPERA_YT = 9000; const PIDE_VIDEO = 'lm-video-pedido'; const DURA_PEDIDO = 30 * 60000;
 /** El código de un video en cualquiera de las formas en que YouTube escribe sus enlaces. */
@@ -46,11 +48,34 @@ if (typeof document !== 'undefined') addEventListener('message', (e) => {
 });
 /** Suena uno solo: apenas arranca el video se calla lo demás, y ese rato cuenta como escucha. */
 function estadoVideo(n) {
-  const va = n === 1; if (va === V.va) return; V.va = va; if (ES_ANDROID) window.LMAndroid.orden(JSON.stringify({ o: 'despierta', si: va }));
-  if (va) { if (V.de === 'ext' && S.externa?.sonando) mandoExterno('pausar', V.app); if (R.sonando) pausar(); V.cuenta ||= new Contador({ ti: V.ti, ar: V.ar, f: 'youtube' }); V.empezo = true; } V.cuenta?.suena(va); if (n === 0 && V.cuenta) { V.cuenta.cerrar(V.dur); V.cuenta = null; }
+  const va = n === 1; if (n === 3 || (va === V.va && n !== 0)) return; V.va = va; const m = $('[data-a=video-pausa]'); if (m) { m.innerHTML = icono(va ? 'pausa' : 'play'); m.setAttribute('aria-label', va ? 'Pausar' : 'Reproducir'); } if (ES_ANDROID) window.LMAndroid.orden(JSON.stringify({ o: 'despierta', si: va }));
+  if (va) { if (V.de === 'ext' && S.externa?.sonando) mandoExterno('pausar', V.app); if (R.sonando) pausar(); V.cuenta ||= new Contador({ ti: V.ti, ar: V.ar, f: 'youtube' }); V.empezo = true; } V.cuenta?.suena(va); if (n === 0) { if (V.cuenta) { V.cuenta.cerrar(V.dur); V.cuenta = null; } if (V.empezo) seguirVideo(1); }
 }
+/** La que viene en la cola de tus archivos, contando las que ya se vieron en video. */
+const deLaCola = (n) => { if (V.de !== 'local') return null; const i = V.salto + n; const p = R.cola[R.i + i]; if (!p || R.i + i < 0) return null; const { ti, ar } = PV.nombres(obraDePista(p)); return { k: obraDePista(p), ti, ar, salto: i }; };
+let PV = { nombres: () => ({}), avisar() {}, irCine() {}, mover() {} };
+export const iniciarVideo = (x) => Object.assign(PV, x);
+/** El video se acabó o tocaron «Siguiente»: busca una que se pueda ver y entra sin cerrar el reproductor. */
+export async function seguirVideo(n = 1) {
+  const mio = V; if (!mio || mio.buscando) return; mio.buscando = true; const antes = mio.vistas || []; anotarOida(mio.k); try {
+    if (n < 0) { const x = antes.at(-1); if (x) { await entrarVideo(x, antes.slice(0, -1)); return; } const y = deLaCola(-1); if (y) { const [id] = await hallarVideo(y.k, y.ti, y.ar).catch(() => ['']); if (V === mio && id) await entrarVideo({ ...y, id }, []); } else aYT('seekTo', [0, true]); return; }
+    let salto = 0; for (let i = 0; i < 8 && V === mio; i++) {
+      const c = SIGUE.l.length ? null : deLaCola(salto + 1); if (c) salto++; const x = c || sacarSiguiente(true); if (!x) break; const [id] = await hallarVideo(x.k, x.ti, x.ar).catch(() => ['']); if (V !== mio) return;
+      if (id) { await entrarVideo({ ...x, id }, [...antes, { k: mio.k, ti: mio.ti, ar: mio.ar, id: mio.id, salto: mio.salto }].slice(-30)); return; }
+      if (x.u && (pistasDe(x.k).length || S.externa?.pide)) { PV.avisar(`${x.ti} no tiene video: sigue el sonido.`); ponerItem(x); PV.irCine(); return; } PV.avisar(`${x.ti} no tiene video conocido. Sigue la próxima.`);
+    } if (V === mio) { mio.estado = 'fin'; pintarPie(); }
+  } finally { mio.buscando = false; }
+}
+/** Cambia de canción dentro del mismo marco: no hay pantalla en negro ni hay que volver a tocar «play». */
+async function entrarVideo(x, vistas) {
+  V.cuenta?.cerrar(V.dur); V.va = false; Object.assign(V, { k: x.k, ti: x.ti, ar: x.ar || '', id: x.id, salto: x.salto ?? V.salto, vistas, cuenta: null, pos: 0, dur: 0, desde: 0, parado: 0, durCancion: 0, nombre: '', empezo: false, estado: 'listo' }); const t = $('.titulos-v'); if (t) t.innerHTML = titulosV(); if (V.marco && V.habla) aYT('loadVideoById', [x.id]); else ponerMarco(); pintarPie(); vestirSala(); const n = $('#siguen'); if (n) n.outerHTML = vFila('video'); PV.mover(ruta('video', x.k));
+}
+const titulosV = () => `<h2>${esc(V.ti)}</h2><p>${esc(V.ar || '')}</p>`;
+/** La luz de la sala sale de los colores de la canción. No toca el video: lo rodea. */
+function vestirSala() { const n = $('.sala-v'); if (n) n.style.cssText = tonoDe(V.k); }
+function mandosV() { return `<div class="mandos">${soloIcono('video-ant', 'ant', 'Video anterior')}${soloIcono('video-pausa', V.va ? 'pausa' : 'play', V.va ? 'Pausar' : 'Reproducir', {}, 'central')}${soloIcono('video-sig', 'sig', 'Video siguiente')}</div>`; }
 const FALLAS_YT = { 101: 'Quien subió este video no deja verlo fuera de YouTube.', 150: 'Quien subió este video no deja verlo fuera de YouTube.', 100: 'Ese video ya no está en YouTube.', 2: 'Ese enlace no abre un video.' };
-function fallaVideo(n) { if (!V) return; V.marco?.remove(); V.marco = null; V.estado = 'falla'; V.dice = FALLAS_YT[n] || 'YouTube no abrió el video aquí.'; pintarPie(); }
+function fallaVideo(n) { if (!V) return; if (n && V.vistas.length && !V.empezo) { seguirVideo(1); return; } V.marco?.remove(); V.marco = null; V.estado = 'falla'; V.dice = FALLAS_YT[n] || 'YouTube no abrió el video aquí.'; pintarPie(); }
 function ponerMarco() {
   const caja = $('#caja-video'); if (!caja || !V.id) return; V.marco?.remove(); V.habla = false; V.va = false;
   // Suelto o en la vista previa, YouTube no acepta el marco: se dice de una y se ofrece abrirlo allá.
@@ -61,9 +86,10 @@ function ponerMarco() {
   caja.replaceChildren(m); V.marco = m; V.estado = 'listo';
 }
 function pie() {
+  if (V.estado === 'fin') return `<p class="entrada">Se acabó la lista. Agrega canciones abajo, o deja que siga sola.</p>`;
   if (V.estado === 'buscando') return '<p class="nota" role="status">Buscando el video…</p>'; const enYT = (t, clase = '') => boton('video-buscar', t, { ic: 'afuera', clase });
   const vuelve = V.de && V.de !== 'nada' ? boton('video-seguir', V.de === 'ext' ? `Seguir en ${esc(V.nombreApp)}` : 'Seguir con la canción', { ic: 'play', clase: V.estado === 'listo' ? 'principal' : '' }) : '';
-  if (V.estado === 'listo') return `<p class="acciones">${vuelve}${boton('video-otro', 'No es este', { clase: 'leve' })}</p>`;
+  if (V.estado === 'listo') return `${mandosV()}<p class="acciones centro"><button type="button" data-a="video-luces" aria-pressed="${!!S.ajustes.oscuras}">${icono('escena')}<span>Apagar las luces</span></button>${vuelve}${boton('video-otro', 'No es este', { clase: 'leve' })}</p>`;
   if (V.estado === 'falla') return `<p class="entrada">${V.dice}</p><p class="acciones">${boton('video-abrir', 'Verlo en YouTube', { ic: 'afuera', clase: 'principal' })}${vuelve}${boton('video-otro', 'Poner otro', { clase: 'leve' })}</p>`;
   return `<p class="entrada">${S.ajustes.enLinea ? 'Todavía no sabemos cuál es su video.' : 'La consulta en internet está apagada, así que solo se buscó en lo que ya tienes.'}</p><p>Búscalo en YouTube y ${ES_ANDROID ? 'toca Compartir → Like Music' : 'pega aquí su enlace'}. Queda guardado para la próxima.</p><p class="acciones">${enYT('Buscarlo en YouTube', 'principal')}${vuelve}</p>${formaVideo()}`;
 }
@@ -74,8 +100,8 @@ export async function pintarVideo(vista, k, nombres) {
   if (V && V.k === k && $('#caja-video')) return; cerrarVideo(); const f = enFoco(); if (!k) k = f && f.tipo !== 'radio' || f?.cancion ? f.k : ''; const suyo = f?.k === k;
   if (!k) { vista.innerHTML = `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Video</h1></header><section class="vacio"><h2>No hay nada sonando</h2><p>${ES_ANDROID ? 'Pon una canción en cualquier app y aquí ves su video.' : 'Pon una canción y aquí ves su video.'}</p></section>`; return; }
   const { ti, ar } = suyo && f.tipo !== 'local' ? f.p : nombres(k);
-  V = { k, ti, ar, id: '', estado: 'buscando', dice: '', de: !suyo ? 'nada' : f.tipo, app: f?.app || '', nombreApp: f?.nombre || '', desde: 0, parado: 0, durCancion: suyo ? f.dur : 0, pos: 0, dur: 0, va: false, empezo: false, cuenta: null, marco: null, nombre: '', habla: false }; const mio = V; if (suyo && f.tipo !== 'radio' && f.suena) V.desde = V.parado = Math.max(0, posFoco()); if (!pistasDe(k).length && V.de === 'local') V.de = 'nada';
-  vista.innerHTML = `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Video</h1></header><div id="caja-video" class="sin"></div><section class="titulos-v"><h2>${esc(ti)}</h2><p>${esc(ar || '')}</p></section><div id="pie-video">${pie()}</div>
+  V = { k, ti, ar, id: '', estado: 'buscando', dice: '', salto: 0, vistas: [], de: !suyo ? 'nada' : f.tipo, app: f?.app || '', nombreApp: f?.nombre || '', desde: 0, parado: 0, durCancion: suyo ? f.dur : 0, pos: 0, dur: 0, va: false, empezo: false, cuenta: null, marco: null, nombre: '', habla: false }; const mio = V; if (suyo && f.tipo !== 'radio' && f.suena) V.desde = V.parado = Math.max(0, posFoco()); if (!pistasDe(k).length && V.de === 'local') V.de = 'nada';
+  vista.innerHTML = `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Video</h1></header><div class="sala-v" style="${tonoDe(k)}"${S.ajustes.oscuras ? ' data-oscura' : ''}><div class="halo" aria-hidden="true"></div><div id="caja-video" class="sin"></div></div><div class="junto-v"><div><section class="titulos-v">${titulosV()}</section><div id="pie-video">${pie()}</div></div>${vFila('video')}</div>
   <details class="nota-v"><summary>Por qué desde YouTube</summary><p>Spotify, Amazon y las demás apps no le entregan su video a nadie, ni a Android. YouTube sí ofrece un reproductor para otras apps: por eso el video siempre sale de allá, aunque la canción esté sonando en otra parte. Puede traer anuncios de YouTube, y la vista le cuenta al artista.</p><p>Lo poco conocido: muchos videos no duran lo mismo que la canción. Traen escenas al comienzo o cortes para la imagen, y por eso a veces no caen en el mismo segundo.</p></details>`;
   let id = ''; try { [id] = await hallarVideo(k, ti, ar); } catch { /* sin conexión: se puede pegar el enlace */ } if (V !== mio) return; V.id = id; if (id) { if (suyo && f.suena && V.desde) V.desde = Math.max(0, posFoco()); ponerMarco(); } else V.estado = 'no'; pintarPie();
 }
@@ -92,8 +118,9 @@ export async function videoPedido(texto) {
 export const accionesVideo = ({ volver, repintarVideo, avisar }) => ({ acciones: {
   'video-seguir': () => {
     const v = V; if (!v) return; aYT('pauseVideo'); v.cuenta?.suena(false); const cuadra = v.empezo && v.dur && v.durCancion && Math.abs(v.dur - v.durCancion) < 4000; const ms = Math.round(cuadra ? v.pos : v.parado); // si duran distinto, vuelve a donde iba
-    if (v.de === 'ext') { if (ms) mandoExterno('buscar', v.app, { ms }); mandoExterno('seguir', v.app); } else { if (ms) buscar(ms); if (!R.sonando) alternar(); } volver();
+    if (v.de === 'ext') { if (ms) mandoExterno('buscar', v.app, { ms }); mandoExterno('seguir', v.app); } else { if (v.salto) irA(R.i + v.salto); else { if (ms) buscar(ms); if (!R.sonando) alternar(); } } volver();
   },
+  'video-sig': () => seguirVideo(1), 'video-ant': () => seguirVideo(-1), 'video-pausa': () => aYT(V?.va ? 'pauseVideo' : 'playVideo'), 'video-luces': () => { S.ajustes.oscuras = !S.ajustes.oscuras; guardarAjustes(); $('.sala-v')?.toggleAttribute('data-oscura', S.ajustes.oscuras); document.documentElement.toggleAttribute('data-luces', S.ajustes.oscuras); pintarPie(); },
   'video-abrir': () => { const v = V; if (v?.id) { const u = `https://www.youtube.com/watch?v=${v.id}`; if (ES_ANDROID) window.LMAndroid.abrirEn(SERVICIOS.youtube.pkg, '', u, '', ''); else window.open(u, '_blank', 'noopener'); } },
   'video-buscar': () => { if (!V) return; try { localStorage.setItem(PIDE_VIDEO, JSON.stringify({ k: V.k, t: Date.now() })); } catch { /* se puede pegar a mano */ } abrirEn('youtube', `${V.ti} ${V.ar || ''} video`, V.ti, V.ar); },
   'video-otro': () => { V.marco?.remove(); V.marco = null; V.cuenta?.suena(false); V.va = false; V.estado = 'no'; $('#caja-video').replaceChildren(); pintarPie(); },

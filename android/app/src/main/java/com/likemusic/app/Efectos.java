@@ -37,11 +37,16 @@ final class Efectos {
     boolean fino() { return dp != null; }
 
     private static double loma(double hz, double c, double a) { double z = Math.log(hz / c) / Math.log(2) / a; return Math.exp(-z * z); }
+    /** La voz de otra app: no se puede separar, pero sí acercar (v > 0) o alejar (v < 0). De -10 a 10. */
+    static double vozAjena(double v, double hz) {
+        if (v < 0) return v * 1.5 * loma(hz, 1300, 1.25); if (v == 0) return 0;
+        double grave = hz < 240 ? -Math.min(1, Math.log(240 / hz) / Math.log(2) / 1.3) : 0, agudo = hz > 5200 ? -Math.min(1, Math.log(hz / 5200) / Math.log(2) / 1.2) : 0; return v * (2.2 * grave + 1.5 * agudo + .35 * loma(hz, 1800, 1.1));
+    }
     /** La misma curva de web/js/perfiles.js. */
     static double curva(JSONObject p, double hz) {
         JSONArray g = p.optJSONArray("g"); double v = 0;
         if (g != null) { if (hz <= HZ[0]) v = g.optDouble(0, 0); else if (hz >= HZ[9]) v = g.optDouble(9, 0); else { int k = 0; while (hz > HZ[k + 1]) k++; double a = Math.log(hz / HZ[k]) / Math.log((double) HZ[k + 1] / HZ[k]), s = a * a * (3 - 2 * a); v = g.optDouble(k, 0) * (1 - s) + g.optDouble(k + 1, 0) * s; } }
-        return v + p.optDouble("golpe", 0) * .9 * (hz < 70 ? 1 : loma(hz, 70, .8)) + p.optDouble("claridad", 0) * .6 * (hz > 7000 ? 1 : loma(hz, 7000, 1.2)) + p.optDouble("voz", 0) * loma(hz, 1500, 1.5);
+        return v + vozAjena(p.optDouble("fuera", 0), hz) + p.optDouble("golpe", 0) * .9 * (hz < 70 ? 1 : loma(hz, 70, .8)) + p.optDouble("claridad", 0) * .6 * (hz > 7000 ? 1 : loma(hz, 7000, 1.2)) + p.optDouble("voz", 0) * loma(hz, 1500, 1.5);
     }
 
     void aplicar(JSONObject p) {

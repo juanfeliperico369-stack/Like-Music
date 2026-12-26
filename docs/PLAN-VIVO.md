@@ -70,9 +70,19 @@ Los 10 idiomas y el documento de historia del mismo mensaje son de HILVANA (`Tri
 ## Pedidos del 26-dic-2026 → 2.7.0
 | Pedido | Estado | Dónde quedó |
 |---|---|---|
-| Modo DJ para mezclar y jugar con la música | ⏳ | Fase 19 |
-| Hacer pequeñas producciones y descargarlas | ⏳ | Fase 19 |
-| Un personaje opcional, «Mr Music», que enseña toda la app | ⏳ | Fase 19 |
+| Modo DJ para mezclar y jugar con la música | ✅ | `#/dj`: `golpe.js`, `mesa.js`, `dj.js` |
+| Hacer pequeñas producciones y descargarlas | ✅ M4A y WAV | `#/estudio`: `taller.js`, `estudio.js` |
+| Un personaje opcional, «Mr Music», que enseña toda la app | ✅ | `#/mr-music`: `guia.js` |
+| Que la tablet se reconozca como tablet | ✅ · 🔄 falta su tablet | textos por aparato (`paraTableta`) y pantalla ancha |
+| Dejar solo la voz en otras apps | 🔄 Se aleja o se acerca; separarla del todo no lo permite Android | `Efectos.java`, Mando |
+| «Lo que sigue» en el Mando: ver, ordenar y agregar sin salir | ✅ · 🔄 algunas apps no aceptan que otra escoja la canción | `fila.js`, `EscuchaExterna.java` |
+| Al acabar un video sigue el próximo | ✅ | `video.js` + `fila.js` |
+| Inmersión casi cinematográfica con la canción | ✅ créditos, capítulos y letra en escena, cinco direcciones | `#/cine`: `cine.js` |
+| Más diseños y dinámicas en lo nuevo | ✅ público, banda y retos | `tarima.js` |
+| La música se corta en segundo plano | ✅ causa hallada y corregida · 🔄 falta el celular | `ServicioMusica.java` |
+| Mejor reconocedor de canciones en la radio | ✅ | `antena.js`, `Cartelera.java`, `oido.js` |
+| Escenas en la radio | ✅ siguen el sonido de la emisora sin pedir micrófono | `Sintonia.java`, `Vista.java` |
+| La letra, en el momento exacto | ✅ | `boca.js`, `letra.js`, reloj de `reproductor.js` |
 
 ## Pedidos del 26-dic-2026 → 2.6.0
 «Probado» aquí es en el navegador y con un Android simulado; falta el celular real y, sobre todo, personas que usen estas ayudas.
@@ -159,7 +169,7 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 16. **Buscar y filmar (2.4.0).** ✅ Buscador de todo y video de las escenas.
 17. **La intención de cada canción (2.5.0).** ✅ (falta probar en celular real) Ecualizador que escucha, video, dormir y despertar, widget de lo que suena y tres lugares nuevos.
 18. **Para todas las personas (2.6.0).** ✅ en código (🔄 falta que la revisen personas que usen estas ayudas) Lector de pantalla, ver y sentir, voz, modo fácil, texto al doble, contraste, menos movimiento, escenas sin destellos y mono.
-19. **Jugar con la música (2.7.0).** 🔄 Modo DJ, estudio para hacer pistas y descargarlas, y Mr Music, el guía opcional.
+19. **Jugar con la música (2.7.0).** ✅ en código (🔄 falta probarla en celular y tablet) Modo DJ, estudio, Mr Music, cine, lo que sigue, segundo plano, radio que reconoce y letra exacta.
 20. **Lanzamiento.** ⏳ Auditoría completa, anuncios, pago único, Google Play y web pública. Después, computador y iPhone.
 
 ## La app de lectura (aprobada el 26-dic; el diseño completo está en `docs/APP-DE-LECTURA.md`)

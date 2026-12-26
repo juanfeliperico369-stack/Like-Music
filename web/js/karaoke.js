@@ -4,9 +4,11 @@ import { S, guardarAjustes } from './estado.js';
 import { analizar } from './identidad.js';
 import { enFoco, posFoco } from './puentes.js';
 import { decodificar } from './pulso.js';
-import { MEZCLA, aplicarMezcla } from './sonido.js';
+import { AJENA, MEZCLA, aplicarMezcla, vozAjena } from './sonido.js';
+import { vVozAjena } from './sala.js';
 import { boton, soloIcono } from './vistas.js';
-import { letraVigente, lineaEn } from './letra.js';
+import { desfaseLetra, letraVigente, lineaEn, msLetra, vCuadre, vozDeFoco } from './letra.js';
+import { cantado } from './boca.js';
 
 const SALTO_K = 40; // milisegundos entre notas
 /** Tono de un trozo de sonido (YIN): devuelve la nota MIDI, o 0 si no hay una clara. */
@@ -36,21 +38,21 @@ export function vKaraoke() {
   const a = analizar({ ti: f.p.ti, ar: f.p.ar, al: f.p.al, f: f.p.ajena ? 'spotify' : 'local' }); const l = letraVigente(); const local = f.tipo === 'local'; const { voz } = S.ajustes.karaoke;
   return `<div class="cante">${cab(esc(a.titulo))}<div id="cante" aria-live="off">${l.espera ? '<p class="nota" role="status">Buscando la letra…</p>' : l.lineas ? '' : `<section class="vacio"><h2>${l.x ? 'Esta letra no trae los tiempos' : 'No encontramos la letra'}</h2><p>${l.x ? 'En «Letra» le pones los tiempos mientras suena, con un toque por línea.' : 'En «Letra» puedes pegar una que tengas.'}</p><a class="btn principal" href="#/letra">Abrir la letra</a></section>`}</div>
   <canvas id="afinador"${sesion_?.mic ? '' : ' hidden'} role="img" aria-label="La melodía y tu voz"></canvas><p id="puntaje" class="nota" aria-live="polite"></p>
-  <div class="cabina">${local ? `<label class="dial"><span>Voz del disco</span><input type="range" min="-24" max="0" step="1" value="${voz}" data-k="voz" aria-label="Voz del disco"><output>${voz <= -24 ? 'Fuera' : voz ? `${voz} dB` : 'Normal'}</output></label>${ES_ANDROID ? `<label class="dial"><span>Tono</span><input type="range" min="-6" max="6" step="1" value="${MEZCLA.tono}" data-k="tono" aria-label="Tono"><output>${MEZCLA.tono > 0 ? '+' : ''}${MEZCLA.tono}</output></label>` : ''}<label class="dial"><span>Ritmo</span><input type="range" min="60" max="130" step="5" value="${MEZCLA.ritmo}" data-k="ritmo" aria-label="Ritmo"><output>${MEZCLA.ritmo} %</output></label>` : `<p class="nota">Suena en ${esc(f.nombre)}. Apartar la voz solo se puede con tus archivos.</p>`}
-  <p class="acciones centro">${boton('foco-alternar', f.suena ? 'Pausar' : 'Reproducir', { ic: f.suena ? 'pausa' : 'play', clase: 'principal' })}${boton('cante-mic', sesion_?.mic ? 'Dejar de oírme' : 'Oír mi voz', { ic: 'oido' })}</p></div></div>`;
+  <div class="cabina">${local ? `<label class="dial"><span>Voz del disco</span><input type="range" min="-24" max="0" step="1" value="${voz}" data-k="voz" aria-label="Voz del disco"><output>${voz <= -24 ? 'Fuera' : voz ? `${voz} dB` : 'Normal'}</output></label>${ES_ANDROID ? `<label class="dial"><span>Tono</span><input type="range" min="-6" max="6" step="1" value="${MEZCLA.tono}" data-k="tono" aria-label="Tono"><output>${MEZCLA.tono > 0 ? '+' : ''}${MEZCLA.tono}</output></label>` : ''}<label class="dial"><span>Ritmo</span><input type="range" min="60" max="130" step="5" value="${MEZCLA.ritmo}" data-k="ritmo" aria-label="Ritmo"><output>${MEZCLA.ritmo} %</output></label>` : vVozAjena(f.k) || `<p class="nota">Suena en ${esc(f.nombre)}. Para apartar la voz hace falta un archivo tuyo.</p>`}
+  <p class="acciones centro">${boton('foco-alternar', f.suena ? 'Pausar' : 'Reproducir', { ic: f.suena ? 'pausa' : 'play', clase: 'principal' })}${boton('cante-mic', sesion_?.mic ? 'Dejar de oírme' : 'Oír mi voz', { ic: 'oido' })}</p>${l.lineas ? `<details class="nota-v"><summary>¿La letra va corrida?</summary>${vCuadre()}</details>` : ''}</div></div>`;
 }
 /** Dibuja la letra: la línea que va, cómo va llenándose, la que sigue y la cuenta antes de entrar. */
 function pintarCante() {
   const s = sesion_; if (!s) return; s.raf = requestAnimationFrame(pintarCante); const n = $('#cante'); if (!n || document.hidden) return; const l = letraVigente(); if (!l.lineas) { if (s.habia !== l.espera) { s.habia = l.espera; } return; }
-  const ls = l.lineas; const ms = posFoco() + 60; const i = lineaEn(ls, ms); const va = ls[i]; const sig = ls.slice(i + 1).find((x) => x.x); const falta = sig ? sig.t - ms : 0; const fin = ls[i + 1]?.t ?? (va ? va.t + 5000 : 0);
+  const ls = l.lineas; const ms = msLetra() + 40; const i = lineaEn(ls, ms); const va = ls[i]; const sig = ls.slice(i + 1).find((x) => x.x); const falta = sig ? sig.t - ms : 0; const fin = ls[i + 1]?.t ?? (va ? va.t + 5000 : 0);
   const calla = !va?.x || (falta > 6000 && ms - va.t > Math.min(9000, 1500 + va.x.length * 120)); const forma = `${i}|${calla}|${l.id}`;
   if (s.forma !== forma) {
-    s.forma = forma; const partes = (x) => x.split(' ').map((w) => `<span>${esc(w)}</span>`).join(' ');
+    s.forma = forma; const partes = (x) => (va.px || x.split(' ')).map((w) => `<span>${esc(w)}</span>`).join(' ');
     n.innerHTML = `<p class="paso">${esc(ls[i - 1]?.x || '')}</p>${calla ? `<p class="entra"><i></i><i></i><i></i><i></i><b></b></p>` : `<p class="va">${partes(va.x)}</p>`}<p class="viene">${esc(sig?.x || '')}</p><p class="viene lejos">${esc(ls.slice(ls.indexOf(sig) + 1).find((x) => x.x)?.x || '')}</p>`; s.w = [...n.querySelectorAll('.va span')]; const t = s.w.map((w) => w.textContent.length + 1.5); const tot = t.reduce((a, b) => a + b, 0) || 1; let c = 0; s.cortes = t.map((x) => { const y = [c / tot, (c + x) / tot]; c += x; return y; });
   }
-  if (calla) { const q = Math.ceil(falta / 1000); n.querySelectorAll('.entra i').forEach((x, j) => x.classList.toggle('ya', falta > 0 && falta < (4 - j) * 700)); n.querySelector('.entra b').textContent = falta > 4000 ? reloj(falta) : falta > 0 && q > 0 ? 'Entras' : ''; } else {
+  if (calla) { const q = Math.ceil(falta / 1000); n.querySelectorAll('.entra i').forEach((x, j) => x.classList.toggle('ya', falta > 0 && falta < (4 - j) * 700)); n.querySelector('.entra b').textContent = falta > 4000 ? reloj(falta) : falta > 0 && q > 0 ? 'Entras' : ''; } else if (va.w) { s.w.forEach((w, j) => { const a = va.w[j]; const b = Math.min(va.w[j + 1] ?? Math.min(fin, a + 900), a + 1800); w.style.setProperty('--q', `${Math.max(0, Math.min(1, (ms - a) / Math.max(80, b - a))) * 100}%`); }); } else {
     // Sin tiempos por palabra, se reparte la línea según el largo de cada una y se deja un respiro al final.
-    const canta = Math.min(fin - va.t, 700 + va.x.length * 105); const q = Math.min(1, (ms - va.t) / canta); s.w.forEach((w, j) => { const [a, b] = s.cortes[j]; w.style.setProperty('--q', `${Math.max(0, Math.min(1, (q - a) / (b - a))) * 100}%`); });
+    const canta = Math.min(fin - va.t, 700 + va.x.length * 105); const voz = vozDeFoco(); const real = desfaseLetra(); const q = voz ? cantado(voz, va.t - real, Math.min(fin, va.t + canta * 1.8) - real, ms - real) : Math.min(1, (ms - va.t) / canta); s.w.forEach((w, j) => { const [a, b] = s.cortes[j]; w.style.setProperty('--q', `${Math.max(0, Math.min(1, (q - a) / (b - a))) * 100}%`); });
   }
   if (s.mic) afinar_(s, ms);
 }
@@ -70,9 +72,9 @@ function cerrarMic(s) { s.mic?.getTracks().forEach((t) => t.stop()); s.ctx?.clos
 /** Se llama en cada repintado de #/karaoke; entra una sola vez por canción. */
 export function entrarKaraoke() {
   const f = enFoco(); const id = f?.p.id || ''; if (sesion_ && sesion_.id !== id) { sesion_.id = id; Object.assign(sesion_, { mel: null, notas: [], bien: 0, total: 0, medio: 0 }); } if (sesion_) { sesion_.forma = ''; return; }
-  sesion_ = { id, forma: '', raf: 0, antes: MEZCLA.voz, bloqueo: null }; if (f?.tipo === 'local') { MEZCLA.voz = S.ajustes.karaoke.voz; aplicarMezcla(); } navigator.wakeLock?.request('screen').then((x) => { if (sesion_) sesion_.bloqueo = x; else x.release(); }).catch(() => {}); pintarCante();
+  sesion_ = { id, forma: '', raf: 0, antes: MEZCLA.voz, ajena: AJENA.v, bloqueo: null }; if (f?.tipo === 'local') { MEZCLA.voz = S.ajustes.karaoke.voz; aplicarMezcla(); } navigator.wakeLock?.request('screen').then((x) => { if (sesion_) sesion_.bloqueo = x; else x.release(); }).catch(() => {}); pintarCante();
 }
-export function salirKaraoke() { const s = sesion_; if (!s) return; sesion_ = null; cancelAnimationFrame(s.raf); cerrarMic(s); s.bloqueo?.release().catch(() => {}); MEZCLA.voz = s.antes; MEZCLA.tono = 0; MEZCLA.ritmo = 100; aplicarMezcla(); }
+export function salirKaraoke() { const s = sesion_; if (!s) return; sesion_ = null; cancelAnimationFrame(s.raf); cerrarMic(s); s.bloqueo?.release().catch(() => {}); MEZCLA.voz = s.antes; if (AJENA.v !== s.ajena) vozAjena(s.ajena); MEZCLA.tono = 0; MEZCLA.ritmo = 100; aplicarMezcla(); }
 export const accionesKaraoke = ({ pintar, avisar }) => ({ 'cante-mic': () => oirVoz(pintar).catch(() => avisar('Sin permiso para el micrófono no se puede oír tu voz.')) });
 /** Los diales de la cabina. Devuelve el texto del valor. */
 export function moverCabina(k, v) { MEZCLA[k] = v; if (k === 'voz') { S.ajustes.karaoke.voz = v; guardarAjustes(); } aplicarMezcla(); return k === 'voz' ? (v <= -24 ? 'Fuera' : v ? `${v} dB` : 'Normal') : k === 'ritmo' ? `${v} %` : `${v > 0 ? '+' : ''}${v}`; }
