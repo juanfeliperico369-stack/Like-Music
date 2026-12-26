@@ -1,0 +1,24 @@
+// La marca: sale del dibujo del autor. Una figura de neón con dos máscaras por cabeza, un anillo de planeta, una luz en el pecho y una onda que la atraviesa.
+export const TINTAS_MARCA = { noche: '#0B1526', rojo: '#FF2B45', crema: '#F3E7D2', onda: '#2FBF8F', luz: '#FFF4DC' };
+/** La cara de cerca: es la que va en el ícono y en la barra. Cuadro de 100. */
+export const RIE = 'M17 15C29 20 40 16 52 9C55 28 51 45 37 56C24 49 16 33 17 15z';
+export const LLORA = 'M53 11C62 18 72 22 84 20C83 38 76 51 62 56C57 54 53 51 50 47C55 37 56 24 53 11z';
+export const RIE_CARA = 'M23.500 27q4-6 9.500-2M38 23q5-5 9.500 0M26 38Q37 42 47 33Q45 47 37 49Q29 46 26 38z';
+export const LLORA_CARA = 'M58 29q4 4 7.500 1.500M71 31q4 3 7 .5M60 47Q67 37 75 46';
+const HOMBROS = 'M42 57V65C28 67 20 73 18 86L15 101M58 57V65C72 67 80 73 82 86L85 101M33 101L31 85M67 101L69 85';
+const elipse = (x, y, a, b) => `M${x - a} ${y}A${a} ${b} 0 0 1 ${x + a} ${y}`; const elipseAdelante = (x, y, a, b) => `M${x - a} ${y}A${a} ${b} 0 0 0 ${x + a} ${y}`;
+const ONDA = 'M-4 90C4 74 9 74 12 84S20 100 27 86S38 66 45 82S57 99 64 80S74 62 80 74S90 88 104 62';
+/** Lo que se dibuja, en orden: [trazo, qué color, grueso (0 es relleno), opacidad, giro]. Lo usan la web, los íconos y Android. */
+export const PIEZAS_MARCA = [
+  [elipse(50, 79, 45, 11), 'crema', 5.5, 0.5, 14], [ONDA, 'onda', 2.6, 1, 0], [HOMBROS, 'rojo', 4.6, 1, 0], [LLORA, 'noche', 0, 1, 0], [LLORA, 'rojo', 3.6, 1, 0], [LLORA_CARA, 'rojo', 3, 1, 0], [RIE, 'noche', 0, 1, 0], [RIE, 'rojo', 4.2, 1, 0], [RIE_CARA, 'rojo', 3, 1, 0], [elipseAdelante(50, 79, 45, 11), 'crema', 5.5, 1, 14], ['M50 69Q51 78 60 79Q51 80 50 89Q49 80 40 79Q49 78 50 69z', 'luz', 0, 1, 0],
+];
+const pintarPieza = ([d, c, w, o, g], col) => `<path d="${d}" ${w ? `fill="none" stroke="${col[c]}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"` : `fill="${col[c]}"`}${o < 1 ? ` opacity="${o}"` : ''}${g ? ` transform="rotate(${g} 50 79)"` : ''}/>`;
+export const marcaChica = (clase = '', col = TINTAS_MARCA) => `<svg class="marca-s ${clase}" viewBox="0 0 100 100" aria-hidden="true">${PIEZAS_MARCA.map((p) => pintarPieza(p, col)).join('')}</svg>`;
+/** La figura entera, con el cuerpo de contorno humano del dibujo original. Medio cuerpo se dibuja y el otro medio es su espejo. */
+const MEDIO = 'M271 399L270 414Q268 421 252 425C222 432 205 446 203 478C199 520 199 540 190 560C172 600 170 612 156 622Q146 630 131 636Q126 640 138 647L141 640Q144 660 150 676Q156 684 163 676L166 650Q177 634 178 612C196 586 218 556 230 504C236 530 238 548 236 574C229 616 226 640 230 676C236 716 249 760 246 796C236 830 244 852 258 884Q264 910 259 934Q240 940 241 946Q246 950 278 949Q280 930 277 914C284 880 276 850 276 822C276 780 284 740 281 710Q280 676 289 658';
+const espejoD = (d) => d.replace(/([MLQC]?)(-?[\d.]+) (-?[\d.]+)/g, (_, l, x, y) => `${l}${Math.round((578 - x) * 10) / 10} ${y}`);
+const RIE_G = 'M233 320Q266 327 298 315Q304 322 303 342Q290 356 292 368Q286 392 268 398Q250 388 242 366Q233 344 233 320z'; const LLORA_G = 'M303 317Q328 338 359 339Q357 372 340 388Q328 398 316 398Q300 392 293 372Q292 358 303 342z';
+const SESO = 'M275 344q-3-9 7-11q4-9 14-7q8-4 13 2q9 0 9 8q6 5 1 11q1 8-9 8q-6 6-13 1q-9 4-12-3q-9 0-10-9zM284 336q6-3 9 3t9 0M299 328q-3 6 4 8t9-3M279 346q8-5 11 2t11 1t9-2M302 352q0-6 7-7';
+/** La onda del osciloscopio: sube de izquierda a derecha y se abre en el pecho. */
+const ondaLarga = (k, f) => { let d = ''; for (let i = 0; i <= 150; i++) { const q = i / 150; const a = Math.sin(q * Math.PI * 9 + f * 2) * (60 + 130 * Math.sin(q * Math.PI)) * k; d += `${i ? 'L' : 'M'}${Math.round(60 + q * 450 - a * 0.32)} ${Math.round(730 - q * 230 - a)}`; } return d; };
+export const marcaEntera = (clase = '') => `<svg class="marca-e ${clase}" viewBox="90 292 398 680" aria-hidden="true"><g class="me-atras"><path d="${elipse(293, 537, 184, 58)}" transform="rotate(23 293 537)"/><path class="fino" d="${elipse(293, 537, 160, 44)}" transform="rotate(23 293 537)"/></g><g class="me-onda"><path d="${ondaLarga(1, 0)}"/><path class="fino" d="${ondaLarga(0.8, 0.5)}"/></g><g class="me-cuerpo"><path d="${MEDIO}"/><path d="${espejoD(MEDIO)}"/></g><g class="me-llora"><path class="tapa" d="${LLORA_G}"/><path class="fino" d="M330 351q8 8 16 2M296 380Q312 366 327 384Q312 376 296 380z"/></g><g class="me-rie"><path class="tapa" d="${RIE_G}"/><path class="fino" d="M244 338q6-9 14-2M243 350q8-7 17-1M252 370Q268 378 287 366Q283 385 268 387Q256 384 252 370z"/></g><path class="me-seso" d="${SESO}"/><g class="me-ante"><path d="${elipseAdelante(293, 537, 184, 58)}" transform="rotate(23 293 537)"/><path class="fino" d="${elipseAdelante(293, 537, 160, 44)}" transform="rotate(23 293 537)"/></g><circle class="me-halo" cx="292" cy="534" r="46"/><path class="me-luz" d="M292 498Q294 530 318 534Q294 538 292 590Q290 538 266 534Q290 530 292 498z"/></svg>`;

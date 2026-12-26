@@ -6,7 +6,7 @@ import { claveDia } from './base.js';
 import { sonidoAlDia } from './perfiles.js';
 import { tramoAnterior } from './historia.js';
 
-export const AJUSTES_BASE = { tema: 'propia', estetica: 'vineta', fotos: true, visto: 0, estilo: 3, periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, notas: {}, duelos: {}, sonido: null, radio: null, reconocer: true, karaoke: { voz: -24, mic: false }, amigos: [], videos: {}, despertar: [], parejo: false, repetir: 'no', azar: false, acto: null, actos: {}, trivia: null, deseos: {}, resumenes: {}, casa: '', contarIda: true, sentir: false, acceso: null, ejemplo: false, corteVisto: 0, desfases: {}, desfaseSalida: {} };
+export const AJUSTES_BASE = { tema: 'propia', estetica: 'cosmos', cara: 3, fotos: true, visto: 0, estilo: 3, periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, notas: {}, duelos: {}, sonido: null, radio: null, reconocer: true, karaoke: { voz: -24, mic: false }, amigos: [], videos: {}, despertar: [], parejo: false, repetir: 'no', azar: false, acto: null, actos: {}, trivia: null, deseos: {}, resumenes: {}, casa: '', contarIda: true, sentir: false, acceso: null, ejemplo: false, corteVisto: 0, desfases: {}, desfaseSalida: {} };
 export const S = { escuchas: [], pistas: [], catalogo: {}, ajustes: { ...AJUSTES_BASE }, externa: null, externas: [], salida: null, apps: [], fm: '', permisos: {}, busqueda: '', filtroBib: 'canciones' };
 
 /** La primera 1.4.0 guardaba cada voto suelto; ahora es un marcador por versión. */
@@ -19,6 +19,8 @@ export async function cargarEstado() {
   S.escuchas = escuchas.sort((a, b) => a.t - b.t);
   S.pistas = pistas;
   S.catalogo = Object.fromEntries(catalogo.map((c) => [c.k, c]));
+  // La cara de la app cambió en la 3.0. Quien seguía con la de fábrica pasa a la nueva, una sola vez; quien había escogido otra se queda con la suya.
+  if (ajustes && ajustes.cara !== 3) { ajustes.cara = 3; if (!ajustes.estetica || ajustes.estetica === 'vineta') ajustes.estetica = 'cosmos'; }
   S.ajustes = limpiarAjustes({ ...AJUSTES_BASE, ...(ajustes || {}) });
   S.ajustes.duelos = votosAlDia(S.ajustes.duelos); S.ajustes.sonido = sonidoAlDia(S.ajustes); S.ajustes.karaoke = { voz: -24, ...(S.ajustes.karaoke || {}) }; S.ajustes.amigos ||= []; S.ajustes.radio = radioAlDia(S.ajustes.radio);
   if (window.LM_ENLACE) S.ajustes.enLinea = false;

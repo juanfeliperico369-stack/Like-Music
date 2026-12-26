@@ -77,7 +77,7 @@ public final class MainActivity extends Activity {
     @SuppressLint("SetJavaScriptEnabled")
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b); visible = new WeakReference<>(this);
-        marco = new FrameLayout(this); marco.setBackgroundColor(getPreferences(MODE_PRIVATE).getInt("fondo", Color.parseColor("#0C0F22"))); web = new WebView(this); web.setBackgroundColor(Color.TRANSPARENT); marco.addView(web); setContentView(marco);
+        marco = new FrameLayout(this); marco.setBackgroundColor(getPreferences(MODE_PRIVATE).getInt("fondo", Color.parseColor("#0B1526"))); web = new WebView(this); web.setBackgroundColor(Color.TRANSPARENT); marco.addView(web); setContentView(marco);
         marco.setOnApplyWindowInsetsListener((v, x) -> {
             if (Build.VERSION.SDK_INT >= 30) { Insets s = x.getInsets(inmersa ? WindowInsets.Type.ime() : WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime()); muesca(x.getInsets(WindowInsets.Type.displayCutout()).top); v.setPadding(s.left, s.top, s.right, s.bottom); return WindowInsets.CONSUMED; }
             if (Build.VERSION.SDK_INT >= 28) muesca(x.getDisplayCutout() == null ? 0 : x.getDisplayCutout().getSafeInsetTop());
@@ -284,6 +284,7 @@ public final class MainActivity extends Activity {
                     case "bluetooth": abrir(new Intent(Settings.ACTION_BLUETOOTH_SETTINGS)); break;
                     case "accesibilidad": abrir(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)); break;
                     case "salidas": abrir(Sonido.panel()); break;
+                    case "proyectar": if (!abrir(new Intent("android.settings.CAST_SETTINGS")) && !abrir(new Intent("com.samsung.wfd.LAUNCH_WFD_PICKER_DLG"))) abrir(new Intent(Settings.ACTION_DISPLAY_SETTINGS)); break;
                     case "bateria": if (!abrir(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) ajustesApp(); break;
                     default: ajustesApp();
                 }

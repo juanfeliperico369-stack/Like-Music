@@ -1,11 +1,14 @@
-// Dibuja los íconos PNG desde el símbolo de los estratos. Solo hace falta si cambia el logo. Requiere Playwright.
-import { createRequire } from 'node:module';
-const { chromium } = createRequire(import.meta.url)('playwright');
-const capas = [['#2CE5C8', 13], ['#F2407A', 25], ['#FFB02E', 34], ['#5B6CFF', 25], ['#D98BFF', 13]];
-const svg = (esc, radio) => `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 48 48"><rect width="48" height="48" rx="${radio}" fill="#0C0F22"/><g transform="translate(24 24) scale(${esc}) translate(-23.5 -24)">${capas.map(([c, w], i) => `<rect x="8" y="${5 + i * 8}" width="${w}" height="6" rx="1" fill="${c}"/>`).join('')}</g></svg>`;
+// Dibuja los íconos de la web y de Android desde web/js/marca.js. Solo hace falta si cambia el logo. Requiere Playwright.
+import { createRequire } from 'node:module'; import { writeFileSync } from 'node:fs';
+import { PIEZAS_MARCA, TINTAS_MARCA, marcaChica } from '../web/js/marca.js';
+const { chromium } = createRequire(import.meta.url)('playwright'); const F = TINTAS_MARCA.noche; const aqui = (x) => new URL(`../${x}`, import.meta.url).pathname;
+/** esc: cuánto ocupa la marca; radio: las esquinas. El fondo lleva la luz de la nebulosa del dibujo original. */
+const hoja = (t, esc, radio) => `<style>*{margin:0}body{width:${t}px;height:${t}px;overflow:hidden;border-radius:${radio}px;background:radial-gradient(circle at 50% 64%,#24386B 0,#16264A 30%,${F} 68%)}svg{position:absolute;left:${t * (1 - esc) / 2}px;top:${t * (1 - esc) / 2 + (esc < 0.8 ? 0 : t * 0.012)}px;width:${t * esc}px;height:${t * esc}px;filter:drop-shadow(0 0 ${t * 0.02}px #FF2B4588)}</style>${marcaChica()}`;
 const n = await chromium.launch(); const p = await n.newPage();
-for (const [nombre, t, e, r] of [['icono-192', 192, 0.74, 9], ['icono-512', 512, 0.74, 9], ['icono-mascara-512', 512, 0.6, 0]]) {
-  await p.setViewportSize({ width: t, height: t }); await p.setContent(`<style>*{margin:0}svg{display:block;width:${t}px;height:${t}px}</style>${svg(e, r)}`);
-  await p.screenshot({ path: new URL(`../web/icono/${nombre}.png`, import.meta.url).pathname, omitBackground: true });
-}
+for (const [donde, t, e, r] of [['web/icono/icono-192.png', 192, 0.94, 36], ['web/icono/icono-512.png', 512, 0.94, 96], ['web/icono/icono-mascara-512.png', 512, 0.7, 0], ['android/app/src/main/res/mipmap-xxxhdpi/icono.png', 192, 0.94, 36], ['docs/marca/icono-1024.png', 1024, 1, 0]]) { await p.setViewportSize({ width: t, height: t }); await p.setContent(hoja(t, e, r)); await p.screenshot({ path: aqui(donde), omitBackground: true }); }
 await n.close();
+/** Los dibujos de Android. En los de un solo color, lo que tapa se deja por fuera y las piezas van enteras. */
+const vector = (lado, caja, esc, tx, ty, piezas, uno) => `<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="${lado}dp" android:height="${lado}dp" android:viewportWidth="${caja}" android:viewportHeight="${caja}"><group android:scaleX="${esc}" android:scaleY="${esc}" android:translateX="${tx}" android:translateY="${ty}">${piezas.map(([d, c, w, o, g]) => { const col = uno ? '#FFFFFFFF' : TINTAS_MARCA[c]; const x = `<path ${w ? `android:strokeColor="${col}" android:strokeWidth="${uno ? w * 1.15 : w}" android:strokeLineCap="round" android:strokeLineJoin="round"${o < 1 ? ` android:strokeAlpha="${o}"` : ''}` : `android:fillColor="${col}"`} android:pathData="${d}"/>`; return g ? `<group android:rotation="${g}" android:pivotX="50" android:pivotY="79">${x}</group>` : x; }).join('')}</group></vector>`;
+const D = 'android/app/src/main/res/drawable'; writeFileSync(aqui(`${D}/frente.xml`), vector(108, 108, 0.62, 23, 21.5, PIEZAS_MARCA)); const solo = PIEZAS_MARCA.filter((x) => x[1] !== 'noche'); writeFileSync(aqui(`${D}/mono.xml`), vector(108, 108, 0.62, 23, 21.5, solo, true));
+// En la barra de arriba mide 24 puntos: solo las máscaras y el anillo.
+writeFileSync(aqui(`${D}/aviso.xml`), vector(24, 100, 1.06, -3, 2, PIEZAS_MARCA.filter((x) => !['noche', 'onda', 'luz'].includes(x[1])).map(([d, c, w, o, g]) => [d, c, w * 1.35, 1, g]), true));

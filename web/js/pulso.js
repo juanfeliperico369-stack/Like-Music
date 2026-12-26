@@ -36,8 +36,10 @@ const medidos = new Map();
 export function pulsoDe(p) {
   if (!p) return Promise.resolve(null);
   if (!medidos.has(p.id)) { medidos.set(p.id, medirPista(p).catch(() => null)); if (medidos.size > 4) medidos.delete(medidos.keys().next().value); }
-  const r = medidos.get(p.id); medidos.delete(p.id); medidos.set(p.id, r); return r;
+  const r = medidos.get(p.id); medidos.delete(p.id); medidos.set(p.id, r); r.then((x) => { r.ya = x; }); return r;
 }
+/** El pulso si ya está medido; si no, lo manda a medir y devuelve null. */
+export function pulsoListo(p) { if (!p || p.url) return null; const r = medidos.get(p.id); if (!r) pulsoDe(p); return r?.ya || null; }
 /** Abre el archivo de una pista y lo deja en memoria a la frecuencia pedida. */
 export async function decodificar(p, hz) {
   if (p.dur > LARGA) throw new Error('Esta versión dura más de 15 minutos.');

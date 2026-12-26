@@ -14,6 +14,9 @@ export const mrMusic = (clase = '') => `<svg class="mr ${clase}" viewBox="0 0 10
 export const LECCIONES = {
   jam: ['Jam', [['.caminos', 'Escoge cómo están: juntos en el mismo wifi, o lejos con un código.'], ['.invita', 'Muestra este código. Tus amigos apuntan la cámara y entran.'], ['#j-cola', 'Aquí piden todos. Va por turnos, y los votos adelantan.'], ['.reacciones', 'Un toque y tu reacción flota en todos los celulares.'], ['.juntos', 'Luces, letra a dos voces y una mezcla con los gustos del grupo.']]],
   carro: ['Modo carro', [['.quien', 'Dime quién mira: quien maneja ve teclas enormes; los demás, el Cine.']]],
+  juegos: ['Juegos', [['.juegos', 'La canción que suena es el nivel. Cada golpe es un salto o una puerta.']]],
+  calma: ['Calma', [['.calmas', 'Escoge para qué y cuántos minutos. Uso lo que esté sonando.'], ['.origen', 'Y aquí te cuento qué se sabe de verdad y qué no.']]],
+  colores: ['Oír colores', [['.sonar', 'Toca y suena una nota.'], ['.paleta', 'Escoge su color. Cuando las domines, aparece otra.']]],
   auto: ['DJ automático', [['.encender', 'Enciéndelo y las canciones se unen solas.'], ['#proxima', 'Aquí ves la mezcla que viene: qué entra, cuándo y a qué velocidad.'], ['.animos', 'Escoge un ánimo y una duración: ordeno tus canciones para que cada una lleve a la otra.']]],
   inicio: ['Inicio', [['.al-buscador', 'Aquí se busca todo: canciones, emisoras y hasta funciones de la app. Si no sabes dónde está algo, escríbelo.'], ['.atajos', 'Los atajos llevan a lo que más se usa.'], ['#nav', 'Con estas cinco puertas nunca te pierdes. Si tocas la puerta donde ya estás, vuelves al comienzo.']]],
   biblioteca: ['Biblioteca', [['[data-a=elegir-audio],[data-a=permiso-audio]', 'Por aquí entran tus archivos. No se suben a ninguna parte.'], ['.pestanas', 'Mira tu música por canción, artista, álbum o lista.'], ['.explora', 'Y aquí se crea: el modo DJ para mezclar y el estudio para componer.']]],
@@ -36,10 +39,16 @@ export const CAMINOS_MR = [
   ['Empezar', 'Lo básico en cinco minutos', [['biblioteca', 'Pon tu música'], ['sonando', 'Mira lo que suena'], ['mando', 'Maneja las otras apps'], ['radio', 'Oye una emisora lejana'], ['estetica', 'Escoge cómo se ve']]],
   ['Vivir una canción', 'Para oír con todo', [['cine', 'Mírala como una película'], ['escena', 'Entra a una escena'], ['karaoke', 'Cántala'], ['sentir', 'Siéntela en la mano'], ['video', 'Mira su video']]],
   ['Hacer música', 'De cero a tu primera canción', [['dj', 'Mezcla dos canciones'], ['estudio', 'Arma un ritmo'], ['sonido', 'Afina tus audífonos']]],
+  ['Oír de verdad', 'Para el cuerpo y la cabeza', [['calma', 'Date un rato de calma'], ['colores', 'Aprende a oír colores'], ['juegos', 'Juega con la canción']]],
   ['Conocer tu historia', 'Lo que tu música dice de ti', [['metricas', 'Mira tus números'], ['corte', 'Baja por El Corte'], ['mapa', 'Encuentra tus raíces'], ['galeria', 'Visita la galería'], ['espejo', 'Mírate en el espejo']]],
 ];
 /** Lo que se suele preguntar con otras palabras: [palabras, respuesta, a dónde llevar]. */
 const RESPUESTAS_MR = [
+  ['jugar juego minijuego saltar bola nivel puntos', 'Pon una canción y abre Juegos: en Salto brincas en cada golpe y en Rueda llevas una bola por las puertas.', '#/juegos'],
+  ['estrés dormir relajar calmar ansiedad concentrar estudiar respirar tranquilo meditar', 'En Calma hay ratos para concentrarte, bajar el ritmo o solo oír. Al final dejo un momento casi en silencio.', '#/calma'],
+  ['color colores notas sinestesia oído entrenar', 'Cada nota tiene su color en las escenas. En Oír colores lo aprendes de oído, de tres en tres.', '#/colores'],
+  ['otra animación repetir escena distinta vibra personajes baile cambiar toma', 'En el Cine toca «Otra toma» y la misma canción va por otro camino. En el botón de al lado escoges la vibra.', '#/cine'],
+  ['luces destellos parpadean titilan epilepsia molestan', 'Los destellos fuertes vienen apagados. En Accesibilidad se prenden, o se quita también el golpe de luz.', '#/accesible'],
   ['jam amigos juntos grupo invitar código fiesta votar pedir compartir sala', 'Abre un Jam. En el mismo wifi tus amigos solo escanean un código, sin instalar nada. De lejos, entran con un código de diez letras.', '#/jam'],
   ['mezclar solo automático transición corrido sin pausa crossfade sesión', 'En DJ automático enciende «Mezclar solo». También armo sesiones: escoges el ánimo y la duración, y yo ordeno.', '#/auto'],
   ['quitar voz sola instrumental pista sin cantante separar acapella', 'Con tus archivos la voz se separa en Sonido, en «Capas de la canción». Con otras apps Android no entrega la canción por partes: ahí se puede alejar o acercar desde el Mando.', '#/sonido'],
@@ -71,7 +80,8 @@ export const SABIDURIA = [
 
 const MR = { paso: -1, tipo: '', dicho: '', q: '', dato: 0 }; let irDonde = () => {};
 export const iniciarGuia = (x) => { irDonde = x.andarA; };
-const siGuia = () => S.ajustes.guia === true; const hechasMr = () => (S.ajustes.guiaHechas ||= {}); const pasosDe = (tipo) => (LECCIONES[tipo]?.[1] || []).filter(([s]) => document.querySelector(s));
+/** La bolita va siempre, menos para quien la escondió o dijo que no quería guía. */
+export const conBola = () => S.ajustes.bola ?? S.ajustes.guia !== false; const siGuia = () => S.ajustes.guia === true; const hechasMr = () => (S.ajustes.guiaHechas ||= {}); const pasosDe = (tipo) => (LECCIONES[tipo]?.[1] || []).filter(([s]) => document.querySelector(s));
 const TODO_MR = () => [...RESPUESTAS_MR.map(([p, r, h]) => ({ p, r, h })), ...FUNCIONES.map(([, n, d, h, p]) => ({ p: `${n} ${n} ${d} ${p}`, n, r: d, h }))];
 /** Palabras que están en cualquier pregunta y no dicen nada. */
 const VACIAS = new Set(llave('Cómo hago puedo quiero hacer para que una uno del las los con por sin está hay mis esta este the app canción canciones música').split(' '));
@@ -83,11 +93,14 @@ export function responderGuia(q, lista) {
 const dibujoMr = () => mrMusic(sinMover() ? 'quieto' : '');
 /** En Inicio se presenta una sola vez y pregunta. */
 export const tarjetaGuia = () => (S.ajustes.guia === undefined || S.ajustes.guia === null ? `<section class="mr-hola">${dibujoMr()}<div><h2>Mucho gusto, Mr Music</h2><p>Conozco cada rincón de esta app. ¿Te acompaño? Si no, me quedo callado en Ajustes.</p><p class="acciones">${boton('mr-si', 'Sí, acompáñame', { clase: 'principal' })}${boton('mr-no', 'No, gracias', { clase: 'leve' })}</p></div></section>` : '');
-function respuestaMr() { if (!MR.q) return ''; const l = responderGuia(MR.q, TODO_MR()); return l.length ? `<ul class="lista mr-resp">${l.map((x) => `<li><p>${x.n ? `<strong>${esc(x.n)}.</strong> ` : ''}${esc(x.r)}</p>${x.h[0] === '#' ? `<a class="btn" href="${x.h}">Llévame</a>` : x.h === '=' ? '<a class="btn" href="#/puentes">Llévame</a>' : `<button type="button" data-a="${x.h === '@video' ? 'ir-video' : x.h === '@hablar' ? 'hablar' : 'dormir'}">Llévame</button>`}</li>`).join('')}</ul>` : '<p class="nota">Esa no me la sé. Prueba con otras palabras, o busca una canción en Inicio.</p>'; }
+export const respuestasGuia = (q) => { const l = responderGuia(q, TODO_MR()); return l.length ? listaMr(l) : ''; };
+const listaMr = (l) => `<ul class="lista mr-resp">${l.map((x) => `<li><p>${x.n ? `<strong>${esc(x.n)}.</strong> ` : ''}${esc(x.r)}</p>${x.h[0] === '#' ? `<a class="btn" href="${x.h}">Llévame</a>` : x.h === '=' ? '<a class="btn" href="#/puentes">Llévame</a>' : `<button type="button" data-a="${x.h === '@video' ? 'ir-video' : x.h === '@hablar' ? 'hablar' : 'dormir'}">Llévame</button>`}</li>`).join('')}</ul>`;
+function respuestaMr() { return !MR.q ? '' : respuestasGuia(MR.q) || '<p class="nota">Esa no me la sé. Prueba con otras palabras, o busca una canción en Inicio.</p>'; }
 export function vGuia() {
   const h = hechasMr(); const d = SABIDURIA[MR.dato % SABIDURIA.length]; return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Mr Music</h1></header>
-  <section class="mr-sala">${dibujoMr()}<div class="mr-globo"><p>${siGuia() ? 'Aquí me tienes. En cada pantalla hay un botón con mi sombrero: tócalo y te explico lo que ves.' : 'Pregúntame lo que quieras. Si me enciendes, te acompaño en cada pantalla.'}</p></div></section>
-  <label class="casilla"><span><strong>Que me acompañe</strong><small>Su botón aparece en cada pantalla.</small></span><input type="checkbox" data-mr="si" ${siGuia() ? 'checked' : ''}></label>
+  <section class="mr-sala">${dibujoMr()}<div class="mr-globo"><p>${siGuia() ? 'Aquí me tienes. Mi bolita flota en cada pantalla: tócala y pregúntame, o pídeme que ponga algo.' : 'Pregúntame lo que quieras. Si me enciendes, te acompaño en cada pantalla.'}</p></div></section>
+  <label class="casilla"><span><strong>Que me acompañe</strong><small>Me presento y sigo tu camino por la app.</small></span><input type="checkbox" data-mr="si" ${siGuia() ? 'checked' : ''}></label>
+  <label class="casilla"><span><strong>Mi bolita</strong><small>Flota en el borde. Se arrastra, y con un toque me preguntas o me pides algo.</small></span><input type="checkbox" data-mr="bola" ${conBola() ? 'checked' : ''}></label>
   <section class="bloque"><h2>¿Cómo hago…?</h2><form data-f="mr" class="enlinea"><input name="x" value="${esc(MR.q)}" maxlength="120" placeholder="Quitar la voz, mezclar, una alarma…" aria-label="Pregúntale a Mr Music" enterkeyhint="search" autocomplete="off"><button class="principal">Preguntar</button></form><div id="mr-resp" role="status">${respuestaMr()}</div></section>
   <section><h2>Caminos</h2><ul class="mr-caminos">${CAMINOS_MR.map(([n, t, ps]) => { const van = ps.filter(([r]) => h[r]).length; return `<li class="bloque"><h3>${n}</h3><p class="nota">${t}. ${van === ps.length ? 'Completo.' : `${van} de ${ps.length}`}</p><progress max="${ps.length}" value="${van}" aria-label="${n}"></progress><ol>${ps.map(([r, x]) => `<li${h[r] ? ' class="ya"' : ''}><a href="#/${r === 'escena' ? 'escena/viaje' : r}">${x}${h[r] ? '<span class="oculto"> (hecho)</span>' : ''}</a></li>`).join('')}</ol></li>`; }).join('')}</ul></section>
   <section class="bloque mr-dato"><h2>Para contar en una reunión</h2><p><small>Lo que casi todos saben</small>${d[0]}</p><p><small>Lo poco conocido</small>${d[1]}</p><p class="acciones">${boton('mr-dato', 'Otro dato', { ic: 'azar' })}${boton('mr-leer-dato', 'Léemelo', { ic: 'parlante', clase: 'leve' })}</p></section>
@@ -96,7 +109,7 @@ export function vGuia() {
 /** Se llama después de pintar cada pantalla: anota el camino y pone o quita el botón. */
 export function seguirGuia(tipo) {
   if (CAMINOS_MR.some(([, , ps]) => ps.some(([r]) => r === tipo)) && !hechasMr()[tipo]) { hechasMr()[tipo] = 1; guardarAjustes().catch(() => {}); }
-  if (MR.tipo !== tipo) { MR.tipo = tipo; cerrarMr(); } const hay = siGuia() && !!LECCIONES[tipo]; let b = $('#mr-boton'); if (!hay) { b?.remove(); return; } if (!b) { b = document.createElement('button'); b.id = 'mr-boton'; b.type = 'button'; b.className = 'llano-b'; b.dataset.a = 'mr-abrir'; b.setAttribute('aria-label', 'Mr Music: qué hay en esta pantalla'); b.innerHTML = mrMusic('quieto'); } const cab = document.querySelector('#vista .cab'); if (cab) { if (b.parentElement !== cab) cab.append(b); } else if (b.parentElement !== document.body) document.body.append(b); b.hidden = MR.paso >= 0; if (MR.paso >= 0) señalar();
+  if (MR.tipo !== tipo) { MR.tipo = tipo; cerrarMr(); } const hay = siGuia() && !conBola() && !!LECCIONES[tipo]; let b = $('#mr-boton'); if (!hay) { b?.remove(); return; } if (!b) { b = document.createElement('button'); b.id = 'mr-boton'; b.type = 'button'; b.className = 'llano-b'; b.dataset.a = 'mr-abrir'; b.setAttribute('aria-label', 'Mr Music: qué hay en esta pantalla'); b.innerHTML = mrMusic('quieto'); } const cab = document.querySelector('#vista .cab'); if (cab) { if (b.parentElement !== cab) cab.append(b); } else if (b.parentElement !== document.body) document.body.append(b); b.hidden = MR.paso >= 0; if (MR.paso >= 0) señalar();
 }
 function cerrarMr() { MR.paso = -1; $('#mr-panel')?.remove(); document.querySelector('.mr-aqui')?.classList.remove('mr-aqui'); const b = $('#mr-boton'); if (b) b.hidden = false; }
 function señalar(mueve) { const l = pasosDe(MR.tipo); document.querySelector('.mr-aqui')?.classList.remove('mr-aqui'); const n = l[MR.paso] && document.querySelector(l[MR.paso][0]); if (!n || n === $('#vista')) return; n.classList.add('mr-aqui'); if (mueve) n.scrollIntoView({ block: 'center', behavior: sinMover() ? 'auto' : 'smooth' }); }
@@ -105,7 +118,7 @@ function pasoMr(i) {
   p.innerHTML = `${mrMusic(sinMover() ? 'quieto' : 'habla')}<div><p class="sobre">${LECCIONES[MR.tipo][0]}, ${i + 1} de ${l.length}</p><p id="mr-dice" tabindex="-1">${l[i][1]}</p><p class="acciones">${i ? boton('mr-ant', 'Atrás', { clase: 'leve' }) : ''}${boton('mr-sig', i < l.length - 1 ? 'Sigue' : 'Listo', { clase: 'principal' })}${soloIcono('mr-leer', 'parlante', 'Léemelo')}${soloIcono('mr-cerrar', 'cerrar', 'Cerrar')}</p></div>`; const b = $('#mr-boton'); if (b) b.hidden = true; $('#mr-dice').focus({ preventScroll: true }); setTimeout(() => $('#mr-panel .mr')?.classList.remove('habla'), 2600); señalar(true);
 }
 export const preguntarMr = (q) => { MR.q = q.trim(); $('#mr-resp').innerHTML = respuestaMr(); };
-export const cambioGuia = (t, pintar) => { if (t.dataset.mr !== 'si') return false; S.ajustes.guia = t.checked; guardarAjustes(); pintar(); return true; };
+export const cambioGuia = (t, pintar) => { if (!t.dataset.mr) return false; S.ajustes[t.dataset.mr === 'si' ? 'guia' : 'bola'] = t.checked; guardarAjustes(); pintar(); return true; };
 export const accionesGuia = ({ pintar, avisar }) => ({
   'mr-si': () => { S.ajustes.guia = true; guardarAjustes(); pintar(); pasoMr(0); }, 'mr-no': () => { S.ajustes.guia = false; guardarAjustes(); pintar(); avisar('Listo. Si cambias de idea, está en Ajustes.'); }, 'mr-abrir': () => pasoMr(0), 'mr-sig': () => pasoMr(MR.paso + 1), 'mr-ant': () => pasoMr(MR.paso - 1), 'mr-cerrar': () => { cerrarMr(); $('#mr-boton')?.focus(); }, 'mr-leer': () => decirVoz($('#mr-dice').textContent),
   'mr-dato': () => { MR.dato++; pintar(); }, 'mr-leer-dato': () => decirVoz(SABIDURIA[MR.dato % SABIDURIA.length].join(' ')), 'mr-retos': () => { S.ajustes.retosT.no = false; guardarAjustes(); pintar(); avisar('Los retos vuelven.'); },

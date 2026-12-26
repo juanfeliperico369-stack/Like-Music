@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync, cpSync, rmSync } f
 const raiz = new URL('../', import.meta.url); const lee = (r) => readFileSync(new URL(r, raiz), 'utf8');
 const { version } = JSON.parse(lee('package.json'));
 // El orden importa: cada archivo solo usa al cargar lo que ya está arriba.
-const ORDEN = ['base', 'identidad', 'perfiles', 'retrato', 'capas', 'metricas', 'historia', 'actos', 'saber', 'cultura', 'rastro', 'almacen', 'estado', 'acceso', 'nube', 'catalogo', 'etiquetas', 'importar', 'trazos', 'esteticas', 'arte', 'sonido', 'reproductor', 'golpe', 'pulso', 'director', 'cuerpo', 'boca', 'fusion', 'taller', 'versus', 'inmersion', 'escenas', 'escenas2', 'lente', 'escenas3', 'elenco', 'viaje', 'mesa', 'cinta', 'ejemplo', 'puentes', 'tacto', 'reconocer', 'privacidad', 'acogida', 'camino', 'larga', 'vistas', 'relatos', 'galeria', 'letra', 'sala', 'karaoke', 'mundo', 'antena', 'radio', 'mapa', 'amigos', 'trivia', 'dinamico', 'despertar', 'deseos', 'oido', 'espejo', 'buscador', 'fila', 'mando', 'video', 'atiempo', 'cine', 'tarima', 'dj', 'estudio', 'voz', 'corrido', 'cuadros', 'canal', 'jam', 'juntos', 'carro', 'guia', 'accesible', 'cuenta', 'salida', 'app'];
+const ORDEN = ['base', 'identidad', 'perfiles', 'retrato', 'capas', 'metricas', 'historia', 'actos', 'saber', 'cultura', 'rastro', 'almacen', 'estado', 'acceso', 'nube', 'catalogo', 'etiquetas', 'importar', 'trazos', 'marca', 'esteticas', 'arte', 'sonido', 'reproductor', 'golpe', 'pulso', 'director', 'cuerpo', 'boca', 'fusion', 'taller', 'versus', 'inmersion', 'escenas', 'escenas2', 'lente', 'escenas3', 'elenco', 'viaje', 'mesa', 'cinta', 'ejemplo', 'puentes', 'tacto', 'reconocer', 'privacidad', 'acogida', 'camino', 'larga', 'vistas', 'relatos', 'galeria', 'letra', 'sala', 'karaoke', 'mundo', 'antena', 'radio', 'mapa', 'amigos', 'trivia', 'dinamico', 'despertar', 'deseos', 'oido', 'espejo', 'buscador', 'fila', 'mando', 'video', 'atiempo', 'cine', 'tarima', 'dj', 'estudio', 'voz', 'corrido', 'cuadros', 'canal', 'jam', 'juntos', 'carro', 'guia', 'calma', 'juegos', 'ambiente', 'bola', 'accesible', 'cuenta', 'salida', 'app'];
 const vistos = new Map(); let js = ''; let plantilla = ''; const paquete = empacar(); const cerrar = (s) => s.replaceAll('</script', '<\\/script');
 for (const n of ORDEN) {
   let t = lee(`web/js/${n}.js`);
@@ -17,14 +17,14 @@ const { malos, faltan } = revisar(); if (malos.length) throw new Error(`Traducci
 if (armar(plantilla, paquete.t.es, paquete.t.es) !== js) throw new Error('El código en español no se volvió a armar igual: revisa tools/idiomas.mjs');
 new Function(js); for (const i of IDIOMAS) new Function(armar(plantilla, paquete.t[i], paquete.t.es)); // falla aquí si una traducción rompe el código
 const idiomas = { es: { t: paquete.t.es }, ...Object.fromEntries(IDIOMAS.map((i) => [i, { ...fijos(i), t: paquete.t[i] }])) };
-const { ICONOS } = await import('../web/js/arte.js');
+const { ICONOS } = await import('../web/js/arte.js'); const { marcaChica } = await import('../web/js/marca.js');
 const nav = ['inicio', 'biblioteca', 'mando', 'metricas', 'puentes'].map((r, i) => [r, NAV[i]]).map(([r, t]) => `<a href="#/${r}" data-r="${r}">${ICONOS[r]}<span>${t}</span></a>`).join('');
 const base = lee('web/base.json'); // las canciones de la trivia, dentro del mismo archivo para que sirvan sin internet
 // Las sombras (GLSL) van sin comentarios ni sangría.
 const sombras = Object.fromEntries(readdirSync(new URL('web/sombras/', raiz)).filter((f) => f.endsWith('.glsl')).sort().map((f) => [f.slice(0, -5), lee(`web/sombras/${f}`).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s+/gm, '').trim()]));
 const html = lee('web/index.html')
   .replace('<!--CABEZA-->', () => `<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono/icono-192.png"><link rel="apple-touch-icon" href="icono/icono-192.png">\n<style>${lee('web/letras.css')}${lee('web/estilos.css')}</style>`)
-  .replace('<!--NAV-->', () => nav)
+  .replace('<!--NAV-->', () => nav).replace('<!--MARCA-->', () => marcaChica())
   .replace('<!--CODIGO-->', () => `<script type="application/json" id="base" data-fecha="${JSON.parse(base).fecha}">${base.replaceAll('</', '<\\/')}</script>\n<script type="application/json" id="emisoras">${lee('web/emisoras.json').trim()}</script>\n<script type="text/plain" id="codigo">const __VERSION__='${version}';\nconst SOMBRAS=${cerrar(JSON.stringify(sombras))};\n${cerrar(plantilla)}\n</script>\n${Object.entries(idiomas).map(([i, x]) => `<script type="application/json" data-idioma="${i}">${JSON.stringify(x).replaceAll('</', '<\\/')}</script>\n`).join('')}<script>${CARGADOR}</script>`);
 rmSync(new URL('dist/', raiz), { recursive: true, force: true }); mkdirSync(new URL('dist/', raiz));
 writeFileSync(new URL('dist/index.html', raiz), html);

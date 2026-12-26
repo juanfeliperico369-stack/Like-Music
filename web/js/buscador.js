@@ -12,6 +12,10 @@ import { filaEm, hallarRadio, ponerHalladas, sitiosRadio } from './radio.js';
 
 /** Lo que la app sabe hacer: grupo, nombre, qué es, a dónde lleva y otras palabras con las que alguien lo buscaría. «@» es una acción; «=», un título o un ajuste dentro de Ajustes. */
 export const FUNCIONES = [
+  ['Oír', 'Juegos', 'La canción que suena es el nivel: salta o rueda en cada golpe', '#/juegos', 'jugar minijuego salto rueda bola geometría ritmo puntos arcade'],
+  ['Oír', 'Calma', 'Concentrarte, bajar el ritmo u oír por capas', '#/calma', 'relajar respirar estudiar meditar dormir estrés ansiedad foco concentración bienestar'],
+  ['Oír', 'Oír colores', 'Aprende qué color tiene cada nota', '#/colores', 'sinestesia notas oído entrenar color'],
+  ['Oír', 'Vibra de una canción', 'Fiesta, calma, gala, espacio… y otra toma', '#/cine', 'escena animación personajes baile teatro cambiar'],
   ['Oír', 'Jam', 'La misma música entre amigos: piden, votan y reaccionan', '#/jam', 'amigos fiesta grupo juntos compartir sala invitar código qr votar colaborativo reunión'],
   ['Oír', 'Modo carro', 'Teclas enormes para manejar y Cine para cuando estés quieto', '#/carro', 'carro auto coche manejar conducir vehículo android auto carplay viaje carretera tablero'],
   ['Oír', 'Cuadrar luces y letra', 'Toca al ritmo y los audífonos sin cable quedan a tiempo', '#/cine', 'sincronizar sincronía desfase retraso atraso bluetooth latencia tarde'],
@@ -45,6 +49,7 @@ export const FUNCIONES = [
   ['Tu historia', 'Resúmenes', 'Los de cada app, juntos', '#/resumenes', 'wrapped replay recap spotify apple'],
   ['Ajustes', 'Trae tu historial', 'Años de Spotify, YouTube o Last.fm', '=', 'importar zip archivo escuchas pasadas'],
   ['Ajustes', 'Tu cuenta', 'Tu historia en otros equipos', '#/cuenta', 'google copia respaldo sincronizar computador nube'],
+  ['Ajustes', 'Luces de fondo', 'El color de la canción se mueve detrás de la app', '#/estetica', 'ambiente luz computador pantalla grande'],
   ['Ajustes', 'Estética', 'Letras, formas y colores', '#/estetica', 'tema oscuro claro color fuente apariencia diseño'],
   ['Oír', 'Ver y sentir', 'La música con los ojos y con la mano', '#/sentir', 'sordo sorda sordera hipoacusia vibración vibrar subtítulos visual'],
   ['Oír', 'Hablarle a la app', 'Pide música con la voz', '@hablar', 'voz micrófono comando asistente manos libres dictar'],

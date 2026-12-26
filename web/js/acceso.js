@@ -20,3 +20,5 @@ export function aplicarAcceso() {
 export const intensas = () => !!rige('intensas') && !rige('liso') && !rige('quieto');
 export async function ponerAcceso(k, v) { S.ajustes.acceso = { ...accesoAlDia(S.ajustes.acceso), [k]: v }; aplicarAcceso(); await guardarAjustes(); }
 if (typeof document !== 'undefined') { aplicarAcceso(); for (const q of Object.values(DEL_SISTEMA)) matchMedia(q).addEventListener('change', aplicarAcceso); }
+/** Luces de fondo: de fábrica van en pantallas grandes; en el celular las prende quien quiera. */
+export const conAmbiente = () => S.ajustes.ambiente ?? (typeof matchMedia === 'function' && matchMedia('(min-width:900px)').matches);

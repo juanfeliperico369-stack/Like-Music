@@ -3,12 +3,16 @@
 import { huella } from './base.js';
 import { S } from './estado.js';
 import { LETRAS_CARTEL } from './trazos.js';
+import { LLORA, LLORA_CARA, RIE, RIE_CARA } from './marca.js';
 
 export const ESTETICAS = {
+  cosmos: { n: 'Cosmos', d: 'La cara de la app: neón en el espacio, las dos máscaras y un anillo de planeta.', noche: true },
   vineta: { n: 'Viñeta', d: 'Novela gráfica: tinta gruesa, trama de puntos y dos colores que cambian con cada canción.', noche: false },
   neon: { n: 'Neón', d: 'Avisos de tubo sobre la cordillera, con uno siempre fundido.', noche: true },
   cartel: { n: 'Cartel', d: 'Afiche de concierto: papel rosado, dos tintas y una letra enorme.', noche: false },
   vitral: { n: 'Vitral', d: 'Vidrio de colores, líneas de plomo y luz por detrás.', noche: true },
+  onda: { n: 'Onda', d: 'Los ochenta sin nostalgia: figuras sueltas, franjas y tinta índigo.', noche: false },
+  gala: { n: 'Gala', d: 'Salón de baile: oro, abanicos y una letra de etiqueta.', noche: true },
 };
 const CLAVES = Object.keys(ESTETICAS);
 /** «Cambiante» no es un azar: cada artista tiene siempre la misma, y la app se viste de lo que suena. */
@@ -16,6 +20,21 @@ export const esteticaDe = (semilla) => { const e = S.ajustes.estetica; return ES
 
 // Cinco colores por juego. El primero es siempre el más oscuro y los dos últimos, los más vivos: las escenas cuentan con ese orden.
 const COLORES = {
+  cosmos: [
+    ['#0B1526', '#1B2F5C', '#C4203A', '#F3E7D2', '#3FE0A0'], ['#0C1230', '#3A2680', '#7A4BE0', '#F3E7D2', '#FF4A5E'],
+    ['#0A1A2A', '#0F4A5E', '#1FA088', '#FF6B7A', '#F6D58A'], ['#150F2C', '#5A1E5C', '#E0355A', '#FFC27A', '#7FE8D8'],
+    ['#0B1526', '#23407E', '#3F7BE8', '#F3E7D2', '#FF5468'], ['#1A0D1E', '#6E1836', '#FF2B45', '#FFD9A0', '#6FC8FF'],
+  ],
+  onda: [
+    ['#1B1464', '#6A1B9A', '#E5177B', '#FFD23F', '#2FD6C6'], ['#101A5E', '#1557B0', '#00A7C4', '#FF7FB0', '#FFE04A'],
+    ['#2A0F52', '#8A1F8E', '#FF5A3C', '#8CE8D8', '#FFD84D'], ['#132A4A', '#0F7A78', '#17B890', '#FFC0D6', '#FF7A4D'],
+    ['#1E1250', '#3A3FD0', '#7F6BFF', '#FFE27A', '#FF6FA8'],
+  ],
+  gala: [
+    ['#120D0A', '#4A1420', '#A3222F', '#E3B95B', '#F7EBD0'], ['#0C1018', '#173052', '#2F5E94', '#E3B95B', '#FFE9B8'],
+    ['#0D120E', '#143E2E', '#1F7A56', '#E9C46A', '#F7EBD0'], ['#150C16', '#48204E', '#8B3F8E', '#EBC06A', '#FFE3D0'],
+    ['#14100A', '#5A3A10', '#A8721E', '#F2CF7E', '#FFF1D0'],
+  ],
   neon: [
     ['#0B1030', '#14365C', '#1A7A94', '#2DE2D0', '#FF6F91'], ['#140E33', '#34207A', '#6A3FD1', '#A98BFF', '#C8F550'],
     ['#0A1436', '#173A8A', '#2F6BE0', '#5FB4FF', '#FFA24D'], ['#1D0B30', '#5A1A6E', '#B02FA8', '#FF6BD6', '#5CF2B8'],
@@ -87,7 +106,38 @@ const VINETAS = [
   /** El pájaro que canta con el pico en el disco. */
   (m, az, { disco }) => `<rect width="100" height="100" fill="${m[3]}"/>${trama(0, 40, 7, m[4], 4.6)}${disco(26, 92, 44)}${pieza('M98 34C99 58 86 74 66 74C54 74 50 64 52 55L36 62L50 45C52 30 63 22 74 25C82 27 85 33 85 38L104 22z', m[2], m[0], 2.4, 1.2)}${pieza('M64 52C74 46 86 50 90 44C90 58 80 66 70 63C64 61 62 57 64 52z', m[1], m[0], 1.8)}<path d="${redondel(64, 38, 4.4, az)}" fill="${PAPEL}" stroke="${m[0]}" stroke-width="1.6"/><path d="${redondel(63, 38.500, 1.8, az)}" fill="${m[0]}"/>${pieza('M50 45L35 63L54 53z', m[4], m[0], 1.8)}${pluma('M70 74l-2 14M78 72l1 14M31 58l-8-3M33 53l-5-8M39 50l-1-9', m[0], 2)}`,
 ];
+/** Estrellas y rayones del papel, como en el dibujo de la marca. */
+const cielo_ = (az, n, col) => { let e = ''; let r = ''; for (let i = 0; i < n; i++) e += `M${f1(az() * 100)} ${f1(az() * 100)}h0`; for (let i = 0; i < 7; i++) { const x = az() * 100; const y = az() * 100; r += `M${f1(x)} ${f1(y)}l${f1((az() - 0.5) * 9)} ${f1(5 + az() * 16)}`; } return `<path d="${e}" stroke="${col}" stroke-width=".9" stroke-linecap="round" opacity=".75"/><path d="${r}" stroke="${col}" stroke-width=".22" opacity=".3"/>`; };
+const anillo_ = (x, y, a, b, g, col, w, adelante) => `<path d="M${f1(x - a)} ${f1(y)}A${f1(a)} ${f1(b)} 0 0 ${adelante ? 0 : 1} ${f1(x + a)} ${f1(y)}" fill="none" stroke="${col}" stroke-width="${w}" transform="rotate(${f1(g)} ${f1(x)} ${f1(y)})"/>`;
+const ondaD = (az, y, a, n, sube = 0) => { let d = `M-3 ${f1(y)}`; const paso = 106 / n; for (let i = 0; i < n; i++) { const k = a * (0.45 + az() * 0.8) * (i % 2 ? 1 : -1); const x = -3 + paso * i; d += `C${f1(x + paso * 0.35)} ${f1(y - sube * i + k * 1.5)} ${f1(x + paso * 0.65)} ${f1(y - sube * (i + 1) + k * 1.5)} ${f1(x + paso)} ${f1(y - sube * (i + 1))}`; } return d; };
 const DIBUJOS = {
+  cosmos(m, az) {
+    const cual = Math.floor(az() * 6); const cx = 40 + az() * 20; const cy = 42 + az() * 14; const id = `co${++serieE}`; const g = -28 + az() * 56; const neon_ = (d, c, w = 2) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w * 3}" stroke-linecap="round" stroke-linejoin="round" opacity=".22"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    const suelo = `<defs><radialGradient id="${id}" cx="${f1(cx)}%" cy="${f1(cy)}%" r="70%"><stop offset="0" stop-color="${m[2]}" stop-opacity=".85"/><stop offset=".35" stop-color="${m[1]}"/><stop offset="1" stop-color="${m[0]}"/></radialGradient></defs><rect width="100" height="100" fill="url(#${id})"/>${cielo_(az, 34, '#fff')}`; const luz = (x, y, r) => `<path d="M${f1(x)} ${f1(y - r)}Q${f1(x + r * 0.09)} ${f1(y - r * 0.09)} ${f1(x + r * 0.6)} ${f1(y)}Q${f1(x + r * 0.09)} ${f1(y + r * 0.09)} ${f1(x)} ${f1(y + r)}Q${f1(x - r * 0.09)} ${f1(y + r * 0.09)} ${f1(x - r * 0.6)} ${f1(y)}Q${f1(x - r * 0.09)} ${f1(y - r * 0.09)} ${f1(x)} ${f1(y - r)}z" fill="#FFF6E2"/>`;
+    if (cual === 0) { const r = 17 + az() * 8; return `${suelo}${anillo_(cx, cy, r * 1.9, r * 0.5, g, m[3], 4.5)}<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(r)}" fill="${m[0]}"/>${neon_(redondel(cx, cy, r, az, 0.01), m[4], 1.8)}${anillo_(cx, cy, r * 1.9, r * 0.5, g, m[3], 4.5, true)}${anillo_(cx, cy, r * 1.55, r * 0.36, g, m[3], 1, true)}${luz(cx, cy, r * 0.5)}`; }
+    if (cual === 1) return `${suelo}<g transform="translate(${f1(cx - 50)} ${f1(cy - 34)}) rotate(${f1(g / 3)} 50 40)"><path d="${LLORA}" fill="${m[0]}"/>${neon_(LLORA, m[3], 2)}${neon_(LLORA_CARA, m[3], 1.8)}<path d="${RIE}" fill="${m[0]}"/>${neon_(RIE, m[4], 2.4)}${neon_(RIE_CARA, m[4], 1.8)}</g>`;
+    if (cual === 2) return `${suelo}${[0, 1, 2].map((i) => neon_(ondaD(az, cy + 14 - i * 3, 26 - i * 6, 9 + i * 2, 2.5), [m[4], m[3], m[2]][i], [1.8, 1, 0.8][i])).join('')}${luz(cx, cy, 15)}`;
+    if (cual === 3) { let s = ''; for (let i = 5; i > 0; i--) s += `<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${i * 6.4}" fill="${i === 5 ? m[3] : 'none'}" stroke="${i === 5 ? m[3] : m[0]}" stroke-width=".7"/>`; const p = []; for (let i = 0; i < 14; i++) p.push(`M${f1(cx)} ${f1(cy)}L${polar(cx, cy, 7 + az() * 21, az() * 6.28)}`); return `${suelo}${s}<path d="${p.join('')}" stroke="${m[2]}" stroke-width=".9"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="4.6" fill="${m[4]}"/><circle cx="${f1(cx)}" cy="${f1(cy)}" r="1.3" fill="${m[0]}"/>`; } // el disco de las sondas
+    if (cual === 4) { let s = ''; for (let i = 0; i < 5; i++) s += anillo_(cx, cy, 13 + i * 9, (13 + i * 9) * 0.42, g, m[i % 2 ? 3 : 2], 0.9) + anillo_(cx, cy, 13 + i * 9, (13 + i * 9) * 0.42, g, m[i % 2 ? 3 : 2], 0.9, true); for (let i = 0; i < 5; i++) { const a = az() * 6.28; const R = 13 + i * 9; const x = Math.cos(a) * R; const y = Math.sin(a) * R * 0.42; const t = g * Math.PI / 180; s += `<circle cx="${f1(cx + x * Math.cos(t) - y * Math.sin(t))}" cy="${f1(cy + x * Math.sin(t) + y * Math.cos(t))}" r="${f1(1.8 + az() * 3)}" fill="${m[i % 2 ? 4 : 3]}"/>`; } return `${suelo}${s}${luz(cx, cy, 12)}`; }
+    const h = 34 + az() * 8; return `${suelo}<path d="M-2 ${f1(cy + 4)}L${f1(cx - 8)} ${f1(cy)}" stroke="#fff" stroke-width="1.6"/>${[m[2], m[3], '#FFF6E2', m[4], m[1]].map((c, i) => `<path d="M${f1(cx + 7)} ${f1(cy)}L104 ${f1(cy - 24 + i * 11)}V${f1(cy - 13 + i * 11)}z" fill="${c}" opacity=".85"/>`).join('')}<path d="M${f1(cx)} ${f1(cy - h * 0.6)}L${f1(cx + h * 0.58)} ${f1(cy + h * 0.42)}H${f1(cx - h * 0.58)}z" fill="${m[0]}"/>${neon_(`M${f1(cx)} ${f1(cy - h * 0.6)}L${f1(cx + h * 0.58)} ${f1(cy + h * 0.42)}H${f1(cx - h * 0.58)}z`, m[4], 1.8)}`; // la luz se parte en colores
+  },
+  onda(m, az) {
+    const cual = Math.floor(az() * 5); const p = az() < 0.5 ? m[4] : m[3]; const q = p === m[4] ? m[3] : m[4]; const cx = 30 + az() * 40; const cy = 32 + az() * 26; const zig = (x, y, n, c, w = 3) => { let d = `M${f1(x)} ${f1(y)}`; for (let i = 0; i < n; i++) d += `l5 ${i % 2 ? 6 : -6}`; return `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`; }; let pun = ''; for (let i = 0; i < 16; i++) pun += `M${f1(68 + (i % 4) * 7)} ${f1(70 + Math.floor(i / 4) * 7)}h0`;
+    const extra = `<path d="${pun}" stroke="${m[0]}" stroke-width="2.600" stroke-linecap="round"/>${zig(4 + az() * 20, 84 + az() * 8, 7, m[2])}<path d="M${f1(80 + az() * 8)} 8l12 5-10 9z" fill="${m[2]}"/><circle cx="${f1(10 + az() * 10)}" cy="${f1(12 + az() * 10)}" r="5" fill="none" stroke="${m[1]}" stroke-width="3"/>`; const suelo = `<rect width="100" height="100" fill="${p}"/>`;
+    if (cual === 0) { let s = ''; for (let i = 0; i < 6; i++) s += `<path d="M0 ${f1(cy + 4 + i * 6)}H100" stroke="${p}" stroke-width="${f1(1 + i * 0.9)}"/>`; let r = ''; for (let i = 0; i <= 10; i++) r += `M50 74L${i * 22 - 60} 104`; return `${suelo}<circle cx="${f1(cx)}" cy="${f1(cy + 6)}" r="29" fill="${m[2]}"/>${s}<rect y="74" width="100" height="30" fill="${m[0]}"/><path d="${r}M0 79H100M0 86H100M0 95H100" stroke="${q}" stroke-width="1"/><path d="M${f1(80 + az() * 8)} 8l12 5-10 9z" fill="${m[1]}"/>${zig(6, 18, 6, m[1])}`; }
+    if (cual === 1) return `${suelo}${extra}<g transform="rotate(${f1(-14 + az() * 28)} 50 46)"><rect x="17" y="25" width="68" height="44" rx="5" fill="${m[0]}"/><rect x="14" y="22" width="68" height="44" rx="5" fill="${m[2]}"/><path d="M14 40H82V47H14z" fill="${m[1]}"/><path d="M20 27H76V38H20z" fill="${q}"/><rect x="26" y="41" width="44" height="17" rx="8.500" fill="${m[0]}"/><circle cx="35" cy="49.500" r="5.500" fill="${p}"/><circle cx="61" cy="49.500" r="5.500" fill="${p}"/><path d="M27 66l4-7h34l4 7z" fill="${m[0]}"/></g>`;
+    if (cual === 2) { const k = 23 + az() * 5; return `${suelo}${extra}<path d="M28 104V76Q28 66 40 64V52H60V64Q72 66 72 76V104z" fill="${m[2]}"/><path d="${redondel(50, 36, k, az, 0.02)}" fill="${q}"/><path d="M${f1(50 - k)} 34Q${f1(44 - k)} 4 50 ${f1(8 - az() * 4)}Q${f1(60 + k)} 0 ${f1(51 + k)} 30Q40 22 ${f1(50 - k)} 34z" fill="${m[0]}"/><path d="M26 34H74L70 45Q61 50 53 41H47Q39 50 30 45z" fill="${m[1]}"/><path d="M33 37l8 0-5 6z" fill="${p}"/><path d="M43 52h14" stroke="${m[2]}" stroke-width="3.500" stroke-linecap="round"/>`; }
+    if (cual === 3) { let t = ''; for (let i = 0; i < 9; i++) t += `<rect x="${11 + i * 8.8}" y="0" width="8" height="46" fill="${i % 3 === 1 ? m[2] : '#FFFDF4'}"/>`; for (const i of [0, 1, 3, 4, 5, 7]) t += `<rect x="${16.5 + i * 8.8}" y="0" width="5.400" height="28" fill="${m[0]}"/>`; return `${suelo}<g transform="translate(0 30) rotate(-12 50 24)"><rect x="6" y="-6" width="90" height="58" fill="${m[0]}"/>${t}</g>${zig(8, 90, 9, m[1])}<path d="${pun}" stroke="${m[2]}" stroke-width="2.600" stroke-linecap="round"/><path d="M8 8h18L17 23z" fill="${m[1]}"/>`; }
+    let f = ''; for (let i = 0; i < 7; i++) f += `<path d="M${f1(-20 + i * 20)} 104L${f1(10 + i * 20)} -4h10L${f1(-10 + i * 20)} 104z" fill="${i % 2 ? m[2] : q}"/>`; return `${suelo}${f}<path d="${redondel(cx, cy + 12, 24, az, 0.01)}" fill="${m[0]}"/><circle cx="${f1(cx)}" cy="${f1(cy + 12)}" r="17" fill="none" stroke="${p}" stroke-width=".7"/><circle cx="${f1(cx)}" cy="${f1(cy + 12)}" r="9" fill="${m[4]}"/><circle cx="${f1(cx)}" cy="${f1(cy + 12)}" r="2" fill="${m[0]}"/>${zig(48, 88, 7, m[0], 3.5)}`;
+  },
+  gala(m, az) {
+    const cual = Math.floor(az() * 5); const o = m[3]; let s = `<rect width="100" height="100" fill="${m[0]}"/>`; const abanico = (x, y, r, n, c1, c2, de = Math.PI, a = Math.PI) => { let t = ''; for (let i = 0; i < n; i++) { const a0 = de + (i / n) * a; const a1 = de + ((i + 1) / n) * a; t += `<path d="M${f1(x)} ${f1(y)}L${polar(x, y, r, a0)}A${f1(r)} ${f1(r)} 0 0 1 ${polar(x, y, r, a1)}z" fill="${i % 2 ? c1 : c2}"/>`; } return t; };
+    if (cual === 0) { const n = 4; const r = 100 / n; for (let y = 5; y > -1; y--) for (let x = -1; x <= n; x++) { const X = x * r + (y % 2 ? r / 2 : 0) + r / 2; const Y = y * r * 0.62 + 10; s += abanico(X, Y, r * 0.62, 7, m[1], m[2]) + `<path d="M${f1(X - r * 0.62)} ${f1(Y)}A${f1(r * 0.62)} ${f1(r * 0.62)} 0 0 1 ${f1(X + r * 0.62)} ${f1(Y)}M${f1(X - r * 0.3)} ${f1(Y)}A${f1(r * 0.3)} ${f1(r * 0.3)} 0 0 1 ${f1(X + r * 0.3)} ${f1(Y)}" fill="none" stroke="${o}" stroke-width="1.300"/>`; } return s; }
+    if (cual === 1) { s += abanico(50, 78, 92, 22, m[1], m[0], Math.PI, Math.PI); s += `<circle cx="50" cy="56" r="23" fill="${m[4]}"/><circle cx="42" cy="49" r="4" fill="${o}" opacity=".4"/><circle cx="58" cy="62" r="6" fill="${o}" opacity=".35"/>`; let c = ''; for (let i = 0; i < 9; i++) { const h = 12 + az() * 26; const x = i * 11.4; c += `M${f1(x)} 104V${f1(100 - h)}h4v-4h3v4h4V104z`; } return `${s}<path d="${c}" fill="${m[0]}" stroke="${o}" stroke-width=".9"/>`; }
+    if (cual === 2) { s += abanico(50, 50, 80, 32, m[1], m[2], 0, Math.PI * 2); return `${s}<circle cx="50" cy="50" r="33" fill="${m[0]}" stroke="${o}" stroke-width="2"/>${[28, 24, 20, 16].map((r) => `<circle cx="50" cy="50" r="${r}" fill="none" stroke="${o}" stroke-width=".5" opacity=".7"/>`).join('')}<circle cx="50" cy="50" r="12" fill="${o}"/><path d="M50 40l2.500 7.500H60l-6 4.500 2 7.500-6-4.500-6 4.500 2-7.500-6-4.500h7.500z" fill="${m[1]}"/>`; }
+    if (cual === 3) { s += abanico(50, 104, 120, 18, m[1], m[2]); return `${s}<path d="M34 104h32l-4-6H38zM48 60h4v40h-4z" fill="${o}"/><rect x="35" y="12" width="30" height="48" rx="15" fill="${m[4]}" stroke="${o}" stroke-width="2.500"/><path d="M36 26H64M36 32H64M36 40H64M50 13V26M43 15V26M57 15V26M40 42V56M46 42V59M54 42V59M60 42V56" stroke="${m[0]}" stroke-width="1.800"/>`; }
+    for (let i = 0; i < 7; i++) s += `<rect x="${f1(4 + i * 6.4)}" y="${f1(4 + i * 6.4)}" width="${f1(92 - i * 12.8)}" height="${f1(92 - i * 12.8)}" fill="${i % 2 ? m[1] : m[2]}" stroke="${o}" stroke-width="1"/>`; return `${s}<path d="M50 34L58 50L50 66L42 50z" fill="${m[4]}"/><path d="M4 4L43 43M96 4L57 43M4 96L43 57M96 96L57 57" stroke="${o}" stroke-width=".8"/>`;
+  },
   /** Aviso de tubos sobre la cordillera: el tubo se interrumpe donde lo sujetan, como los de verdad. */
   neon(m, az) {
     const cual = Math.floor(az() * 6); const cx = 24 + az() * 50; const cy = 30 + az() * 10; const r = 19 + az() * 6;
