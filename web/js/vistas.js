@@ -1,4 +1,5 @@
 // Pantallas. Cada función devuelve HTML a partir del estado; ninguna lo cambia.
+import { marcaEntera } from './marca.js';
 import { ES_ANDROID, IDIOMA, esc, num, veces, plural, reloj, duracionLarga, fechaLarga, haceCuanto, horaDe } from './base.js';
 import { S, datos, resumenAnterior, fuentesOidas, todasLasObras, obraDePista, obraDe, pistasDe } from './estado.js';
 import { describir, familiaDe, FAMILIAS, TIPOS, llave, analizar } from './identidad.js';
@@ -74,7 +75,7 @@ export function vInicio(acto = '', reto = '', cuenta = '', buscar = '') {
   if (!S.escuchas.length) return externa() + (S.ajustes.visto || S.pistas.length ? bienvenida(cuenta) : vPresenta());
   const { resumen: r } = datos(); const o = r.lista[0];
   const rec = S.escuchas.filter((e) => !e.s).slice(-5).reverse();
-  return `${buscar}${externa()}${cuenta}${avisoEjemplo()}${periodo()}${o ? `<section class="heroe">${frase(o)}${fraseVersion(o)}</section>
+  return `${buscar}${externa()}${cuenta}${avisoEjemplo()}${periodo()}${o ? `<section class="heroe">${S.ajustes.estetica === 'cosmos' ? marcaEntera('cara') : ''}${frase(o)}${fraseVersion(o)}</section>
   ${cifras(r, [['Escuchas', num(r.n), 'n'], ['Tiempo', duracionLarga(r.ms), 'ms'], ['Canciones', num(r.canciones), 'canciones']], 'tres')}${r.n >= 10 ? entradaCorte() : ''}`
     : '<section class="vacio"><h1>Nada en este periodo</h1><p>Elige uno más largo o pon a sonar algo.</p></section>'}
   ${atajos()}${disenos()}${acto}${reto}${momentos()}

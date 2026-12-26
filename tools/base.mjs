@@ -5,7 +5,7 @@ const RUTA = new URL('../web/base.json', import.meta.url); const espera = (ms) =
 async function pedir(q) {
   for (let i = 0; ; i++) {
     try {
-      const r = await fetch('https://query.wikidata.org/sparql', { method: 'POST', headers: { Accept: 'application/sparql-results+json', 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'LikeMusic/1.7 (base de datos musical libre)' }, body: new URLSearchParams({ query: q }), signal: AbortSignal.timeout(65000) });
+      const r = await fetch('https://query.wikidata.org/sparql', { method: 'POST', headers: { Accept: 'application/sparql-results+json', 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'LikeMusic/3.0 (base de datos musical libre)' }, body: new URLSearchParams({ query: q }), signal: AbortSignal.timeout(65000) });
       if (r.ok) return (await r.json()).results.bindings.map((b) => Object.fromEntries(Object.entries(b).map(([k, v]) => [k, v.value.replace('http://www.wikidata.org/entity/', '')])));
       if (i >= 3) throw new Error(`Wikidata respondió ${r.status}`); await espera(1000 * (+r.headers.get('retry-after') || 4 * (i + 1)));
     } catch (e) { if (i >= 3) throw e; await espera(4000 * (i + 1)); }
@@ -17,7 +17,7 @@ const partes = (l, n) => Array.from({ length: Math.ceil(l.length / n) }, (_, i) 
 
 // 1. Qué canciones entran: conocidas en varios idiomas. Con las de habla hispana y portuguesa se pide menos, para que no gane solo lo anglo.
 const CLASES = 'wd:Q7366 wd:Q134556 wd:Q105543609 wd:Q7302866 wd:Q55850593 wd:Q108352648';
-const entran = (await enTandas([`FILTER(?l>=18)`, `?s wdt:P407 wd:Q1321. FILTER(?l>=1)`, `?s wdt:P407 wd:Q5146. FILTER(?l>=4)`, `?s wdt:P495/wdt:P30 wd:Q18. FILTER(?l>=3)`, `?s wdt:P5707 []. FILTER(?l>=9)`, `?s wdt:P144 []. FILTER(?l>=9)`],
+const entran = (await enTandas([`FILTER(?l>=11)`, `?s wdt:P407 wd:Q1321. FILTER(?l>=1)`, `?s wdt:P407 wd:Q5146. FILTER(?l>=2)`, `?s wdt:P495/wdt:P30 wd:Q18. FILTER(?l>=2)`, `?s wdt:P5707 []. FILTER(?l>=6)`, `?s wdt:P144 []. FILTER(?l>=6)`],
   (f) => pedir(`SELECT DISTINCT ?s ?l WHERE { VALUES ?c {${CLASES}} ?s wdt:P31 ?c; wdt:P175 []; wikibase:sitelinks ?l. ${f} }`))).flat();
 const fama = new Map(); for (const x of entran) fama.set(x.s, +x.l); const ids = [...fama.keys()]; console.log(`${ids.length} canciones candidatas`);
 

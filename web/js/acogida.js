@@ -4,6 +4,7 @@ import { S } from './estado.js';
 import { conAmbiente } from './acceso.js';
 import { cifraCapas, leyendaCapas, icono, portada } from './arte.js';
 import { ESTETICAS } from './esteticas.js';
+import { marcaEntera } from './marca.js';
 import { PRIVACIDAD, VIGENTE } from './privacidad.js';
 
 const boton1 = (a, txt, clase = '', extra = '') => `<button type="button" class="${clase}" data-a="${a}" ${extra}>${txt}</button>`;
@@ -33,7 +34,7 @@ const filaIdiomas = () => `<div class="idiomas" role="group" aria-label="Idioma"
 export const JUNTAR = [['original', 68, 'La original'], ['video', 31, 'El video oficial'], ['reedicion', 17, 'La remasterizada'], ['envivo', 9, 'La del concierto']];
 export function vPresenta() {
   const van = S.juntas ||= [0]; const pares = JUNTAR.filter((_, i) => van.includes(i)).map(([f, n]) => [f, n]); const n = pares.reduce((a, x) => a + x[1], 0); const lista = van.length === JUNTAR.length;
-  return `<section class="presenta"><h1>Tu canción favorita tiene muchas versiones</h1><p class="entrada">Cada app cuenta la suya por aparte. ${lista ? 'Aquí ya suman juntas.' : 'Tócalas para juntarlas.'}</p>
+  return `<section class="presenta">${marcaEntera('cara')}<h1>Tu canción favorita tiene muchas versiones</h1><p class="entrada">Cada app cuenta la suya por aparte. ${lista ? 'Aquí ya suman juntas.' : 'Tócalas para juntarlas.'}</p>
   <div class="numeral">${cifraCapas(n, pares)}<em>veces</em></div>${leyendaCapas(pares)}
   <div class="juntar" role="group" aria-label="Versiones">${JUNTAR.map(([, m, t], i) => boton1('juntar', `${t}${van.includes(i) ? '' : ` +${m}`}`, '', `data-i="${i}" aria-pressed="${van.includes(i)}"`)).join('')}</div>
   <p class="remate" aria-live="polite">${lista ? 'Eso hace Like Music con toda tu música: una canción, un solo número y cada capa a la vista.' : ''}</p>

@@ -155,8 +155,8 @@ await prueba('búsqueda en MusicBrainz: una fila por canción, la más editada p
   assert.equal(l.filter((x) => x.ar === 'John Lennon').length, 1); assert.deepEqual([l[0].ar, l[0].a, l[0].discos], ['John Lennon', 1971, 13]);
 });
 await prueba('estéticas: dibujos estables y distintos; la cambiante sigue al artista', () => {
-  const vistos = new Set(); for (const e of Object.keys(ESTETICAS)) for (const k of ['a|uno', 'a|dos', 'b|tres', '?|<', '|']) { const x = caratula(k, e); assert.equal(x.replace(/ct\d+/g, ''), caratula(k, e).replace(/ct\d+/g, '')); assert.ok(!/NaN|undefined/.test(x), `${e} ${k}`); assert.ok(x.length < 9000, `${e} pesa ${x.length}`); vistos.add(x); assert.equal(coloresDe(k, e).length, 5); }
-  assert.equal(vistos.size, 20); S.ajustes.estetica = 'cambia'; assert.equal(esteticaDe('a|uno'), esteticaDe('a|dos')); assert.equal(new Set([...'abcdefghijklmnop'].map((x) => esteticaDe(`${x}|z`))).size, 4); S.ajustes.estetica = 'vineta'; assert.equal(esteticaDe('a|uno'), 'vineta');
+  const vistos = new Set(); for (const e of Object.keys(ESTETICAS)) for (const k of ['a|uno', 'a|dos', 'b|tres', '?|<', '|']) { const x = caratula(k, e); assert.equal(x.replace(/c[a-z]\d+/g, ''), caratula(k, e).replace(/c[a-z]\d+/g, '')); assert.ok(!/NaN|undefined/.test(x), `${e} ${k}`); assert.ok(x.length < 9000, `${e} pesa ${x.length}`); vistos.add(x); assert.equal(coloresDe(k, e).length, 5); }
+  assert.equal(vistos.size, Object.keys(ESTETICAS).length * 5); S.ajustes.estetica = 'cambia'; assert.equal(esteticaDe('a|uno'), esteticaDe('a|dos')); assert.equal(new Set([...'abcdefghijklmnop'].map((x) => esteticaDe(`${x}|z`))).size, 4); S.ajustes.estetica = 'vineta'; assert.equal(esteticaDe('a|uno'), 'vineta');
   assert.deepEqual(limpiarAjustes({ spotifyId: 'x', lb: { u: 'y' }, azar: true }), { azar: true });
 });
 await prueba('pulso: encuentra los golpes graves y no confunde los agudos', () => {
@@ -254,6 +254,29 @@ await prueba('resúmenes: lee canciones, artistas y minutos', async () => {
   const b = L('Apple Music Replay 2024\n12,345 minutes\nTop Songs\n1\nHello\nAdele\n2\nOne\nU2\nTop Artists\n1\nAdele\n2\nU2'); assert.equal(b.minutos, 12345); assert.deepEqual(b.canciones, [['Hello', 'Adele'], ['One', 'U2']]); assert.deepEqual(b.artistas, ['Adele', 'U2']);
   assert.equal(L('Queen - Radio Ga Ga'), null); assert.equal(L('hola\nqué tal'), null);
 });
+await prueba('director: cada vibra tiene escenas, bailes, gestos y cambios que existen', () => {
+  for (const [k, v] of Object.entries(VIBRAS)) { assert.equal(v.l.length, 3, k); for (const x of v.l.flat()) assert.ok(HACER[x], `${k}: ${x}`); for (const l of v.l) assert.ok(new Set(l).size > 1, k); for (const x of v.b) assert.ok(BAILES[x], `${k}: ${x}`); for (const x of v.g) assert.ok(GESTOS[x], `${k}: ${x}`); for (const x of v.c) assert.ok(CRUCES[x], `${k}: ${x}`); }
+  assert.equal(vibraDe(null, 'Heavy metal', 'a|b'), 'furia'); assert.equal(vibraDe(null, 'Cumbia', 'a|b'), 'raiz'); assert.equal(vibraDe({ energia: 0.2, menor: true }, 'Heavy metal', 'a|b'), 'emotiva'); assert.equal(vibraDe(null, '', 'a|b'), vibraDe(null, '', 'a|b')); assert.equal(perfilDe(null), null);
+});
+await prueba('elenco: todo baile, gesto y oficio da un cuerpo entero en cualquier instante', () => {
+  for (const n of [...Object.keys(BAILES), ...Object.keys(GESTOS), ...Object.keys(OFICIOS)]) for (const b of [0, 0.3, 1.77, 63.5]) for (const e of [0, 1]) assert.ok(!/null|NaN/.test(JSON.stringify(huesos(poseDe(n, b, e)))), `${n} ${b}`);
+  for (const x of CON_ELENCO) assert.ok(HACER[x], x);
+});
+await prueba('juegos: el mismo nivel siempre, nunca dos saltos encimados y ninguna puerta imposible', async () => {
+  const { nivelSalto, nivelRueda } = await import('../web/js/juegos.js');
+  for (const bpm of [62, 96, 128, 174]) { const golpes = Array.from({ length: Math.floor(180 * bpm / 60) }, (_, i) => (i * 60) / bpm); const p = { n: 3600, g: new Uint8Array(3600).fill(150), a: new Uint8Array(3600).fill(90), rej: { bpm, golpes, uno: 0 }, notas: null };
+    const a = nivelSalto(p, 180000, 'x'); assert.deepEqual(a, nivelSalto(p, 180000, 'x')); assert.notDeepEqual(a, nivelSalto(p, 180000, 'y')); assert.ok(a.obs.length > 20, `${bpm}: ${a.obs.length}`); a.obs.forEach((x, i) => assert.ok(!i || x.t - a.obs[i - 1].t >= a.obs[i - 1].dura + 100, `${bpm} ${x.t}`)); assert.ok(a.obs[0].t > 1500);
+    const r = nivelRueda(p, 180000, 'x').puertas; assert.ok(r.length > 20); r.forEach((x, i) => { assert.ok(Math.abs(x.x) <= 1 && x.a > 0.2); if (i) assert.ok(Math.abs(x.x - r[i - 1].x) / ((x.t - r[i - 1].t) / 1000) < 1.9, `${bpm} ${i}`); }); }
+  assert.ok(nivelSalto(null, 200000, 'z').obs.length > 10);
+});
+await prueba('calma: respira seis veces por minuto y las notas se abren cuando se dominan', async () => {
+  const { abiertasDe, anotarNota, otraNota, respiroEn } = await import('../web/js/calma.js'); assert.equal(respiroEn(1).fase, 'entra'); assert.notEqual(respiroEn(6).fase, 'entra'); assert.equal(respiroEn(61).n, 6); assert.ok(respiroEn(0).q < 0.01 && Math.abs(respiroEn(4).q - 1) < 0.01);
+  const c = {}; assert.equal(abiertasDe(c).length, 3); let abrio = 0; for (let i = 0; i < 10; i++) abrio += anotarNota(c, 0, true) ? 1 : 0; assert.equal(abrio, 1); assert.equal(abiertasDe(c).length, 4); for (let i = 0; i < 40; i++) assert.ok(otraNota(c, () => i / 40, [0, 0]) !== 0);
+});
+await prueba('bolita: distingue preguntar de ordenar', async () => { const { queQuiere } = await import('../web/js/bola.js'); assert.equal(queQuiere('¿qué estoy oyendo?'), 'cancion'); assert.notEqual(queQuiere('¿cómo quito los anuncios?'), 'cancion'); });
+await prueba('oído: una emisora acelerada también se reconoce', async () => {
+  const { aVelocidad } = await import('../web/js/oido.js'); const x = Float32Array.from({ length: 1000 }, (_, i) => Math.sin(i / 9)); const y = aVelocidad(x, 1.04); assert.equal(y.length, Math.floor(1000 / 1.04)); assert.ok(Math.abs(aVelocidad(y, 1 / 1.04)[400] - x[400]) < 0.05); assert.deepEqual(aVelocidad(x, 1), x);
+});
 await prueba('rastro: reconoce una grabación con ruido y no inventa', async () => {
   const { rastroDe, reconocer, HZ_RASTRO: H } = await import('../web/js/rastro.js'); let z = 1; const az = () => (z = (z * 16807) % 2147483647) / 2147483647;
   const tema = (s, seg = 24) => { z = s * 7919 + 3; const x = new Float32Array(seg * H); for (let t = 0; t < seg; t += 0.22) { const f = 130 * 2 ** (Math.floor(az() * 34) / 12); const i0 = Math.floor(t * H); for (let i = 0; i < H * 0.6 && i0 + i < x.length; i++) { const e = Math.exp(-i / 1800) * 0.2; x[i0 + i] += e * (Math.sin((6.2832 * f * i) / H) + 0.5 * Math.sin((12.5664 * f * i) / H)); } } return x; };
@@ -316,7 +339,7 @@ await prueba('identidad: la película entre paréntesis no se vuelve título', (
 });
 await prueba('viaje: cambia donde la canción cambia, repite siempre la misma ruta y nunca se queda en el mismo lugar', () => {
   const n = 200 * 20; const fuerte = (i) => (i > 60 * 20 && i < 130 * 20); const p = { n, g: Uint8Array.from({ length: n }, (_, i) => (fuerte(i) ? 220 : 50)), a: Uint8Array.from({ length: n }, (_, i) => (fuerte(i) ? 200 : 60)), golpes: Array.from({ length: 140 }, (_, i) => 1200 + i * 10) };
-  const l = partesDe(p); assert.ok([60, 130].every((s) => l.some((x) => Math.abs(x.de / 1000 - s) <= 1)), JSON.stringify(l)); const az = () => semilla('una canción'); const r = caminoVibra(l, az(), 'fiesta'); assert.deepEqual(r, caminoVibra(l, az(), 'fiesta')); assert.equal(r[0].id, 'carretera'); assert.ok(r.every((x, i) => HACER[x.id] && x.id !== r[i - 1]?.id));
+  const l = partesDe(p); assert.ok([60, 130].every((s) => l.some((x) => Math.abs(x.de / 1000 - s) <= 1)), JSON.stringify(l)); const az = () => semilla('una canción'); const r = caminoVibra(l, az(), 'fiesta'); assert.deepEqual(r, caminoVibra(l, az(), 'fiesta')); assert.ok(VIBRAS.fiesta.l.flat().includes(r[0].id)); assert.ok(r.every((x, i) => HACER[x.id] && x.id !== r[i - 1]?.id));
   assert.deepEqual(partesDe({ n: 100, g: new Uint8Array(100), a: new Uint8Array(100), golpes: [] }), [{ de: 0, f: 0.5 }]); assert.ok(partesDe({ n: 6000, g: new Uint8Array(6000), a: new Uint8Array(6000), golpes: [] }).length >= 4);
 });
 await prueba('radio: el mapa de emisoras se abre bien y no quedan repetidas', () => {
