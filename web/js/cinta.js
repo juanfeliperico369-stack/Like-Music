@@ -31,11 +31,15 @@ function muestraA({ codec, hz, desc, kbps = 192 }) {
   return caja4('mp4a', base, llena('esds', 0, 0, describe(3, n16(2), [0], describe(4, [0x40, 0x15], enBytes(6144, 3), n32(kbps * 1000), n32(kbps * 1000), describe(5, desc)), describe(6, [2]))));
 }
 /** Empaca los cuadros y el sonido ya codificados. Pura: recibe { ancho, alto, codec, desc, color, cuadros: [{ d, clave }] } y { codec, hz, desc, por, tramas: [bytes] } o null, y devuelve los pedazos del archivo. */
+/** El nombre y el autor, donde los leen los reproductores. */
+function tituloM4a({ titulo, autor }) { const utf = (t) => [...new TextEncoder().encode(t)]; const dato = (k, t) => unir(n32(24 + utf(t).length), [0xa9], letras4(k), caja4('data', n32(1), n32(0), utf(t))); return caja4('udta', llena('meta', 0, 0, llena('hdlr', 0, 0, n32(0), letras4('mdirappl'), new Uint8Array(9)), caja4('ilst', dato('nam', titulo), autor ? dato('ART', autor) : [], dato('too', 'Like Music')))); }
+/** Solo sonido: un M4A que abre cualquier reproductor. Devuelve las partes del archivo. */
+export const armarM4a = (a, titulo, autor = '') => armarMp4(null, { ...a, titulo, autor });
 export function armarMp4(v, a, fps = FPS) {
-  const segundos = Math.ceil(v.cuadros.length / fps); const orden = []; let ia = 0;
+  const vista_ = v?.cuadros || []; const largo = v ? vista_.length / fps : (a.tramas.length * a.por) / a.hz; const segundos = Math.ceil(largo); const orden = []; let ia = 0;
   // Un segundo de imagen y uno de sonido, por turnos: así se puede ver mientras se descarga.
-  for (let s = 0; s < segundos; s++) { orden.push([0, v.cuadros.slice(s * fps, (s + 1) * fps).map((x) => x.d)]); if (a) { const hasta = s === segundos - 1 ? a.tramas.length : Math.min(a.tramas.length, Math.round(((s + 1) * a.hz) / a.por)); if (hasta > ia) orden.push([1, a.tramas.slice(ia, hasta)]); ia = Math.max(ia, hasta); } }
-  const dur = Math.round((v.cuadros.length / fps) * 1000); const escalaV = fps * 512;
+  for (let s = 0; s < segundos; s++) { if (v) orden.push([0, vista_.slice(s * fps, (s + 1) * fps).map((x) => x.d)]); if (a) { const hasta = s === segundos - 1 ? a.tramas.length : Math.min(a.tramas.length, Math.round(((s + 1) * a.hz) / a.por)); if (hasta > ia) orden.push([1, a.tramas.slice(ia, hasta)]); ia = Math.max(ia, hasta); } }
+  const dur = Math.round(largo * 1000); const escalaV = fps * 512;
   const pista = (n, i, base) => {
     const esV = !i; const m = orden.filter((x) => x[0] === i).map((x) => x[1]); const todas = m.flat(); const donde = []; let b = base; for (const [j, t] of orden) { if (j === i) donde.push(b); for (const x of t) b += x.length; }
     const grupos = []; m.forEach((t, j) => { if (grupos.at(-1)?.[1] !== t.length) grupos.push([j + 1, t.length]); }); const claves = esV ? v.cuadros.flatMap((x, j) => (x.clave ? n32(j + 1) : [])) : null;
@@ -44,7 +48,7 @@ export function armarMp4(v, a, fps = FPS) {
       caja4('mdia', llena('mdhd', 0, 0, n32(0), n32(0), n32(esV ? escalaV : a.hz), n32(todas.length * (esV ? 512 : a.por)), n16(0x55c4), n16(0)), llena('hdlr', 0, 0, n32(0), letras4(esV ? 'vide' : 'soun'), new Uint8Array(12), letras4('Like Music'), [0]),
         caja4('minf', esV ? llena('vmhd', 0, 1, new Uint8Array(8)) : llena('smhd', 0, 0, new Uint8Array(4)), caja4('dinf', llena('dref', 0, 0, n32(1), llena('url ', 0, 1))), tabla)));
   };
-  const cabeza = caja4('ftyp', letras4('isom'), n32(512), letras4('isomiso2avc1mp41')); const indice_ = (base) => caja4('moov', llena('mvhd', 0, 0, n32(0), n32(0), n32(1000), n32(dur), n32(0x10000), n16(256), new Uint8Array(10), MATRIZ, new Uint8Array(24), n32(3)), pista(1, 0, base), a ? pista(2, 1, base) : []);
+  const cabeza = caja4('ftyp', letras4(v ? 'isom' : 'M4A '), n32(512), letras4(v ? 'isomiso2avc1mp41' : 'M4A mp42isom')); const indice_ = (base) => caja4('moov', llena('mvhd', 0, 0, n32(0), n32(0), n32(1000), n32(dur), n32(0x10000), n16(256), new Uint8Array(10), MATRIZ, new Uint8Array(24), n32(3)), v ? pista(1, 0, base) : [], a ? pista(v ? 2 : 1, 1, base) : [], a?.titulo ? tituloM4a(a) : []);
   const moov = indice_(cabeza.length + indice_(0).length + 8); const datos_ = orden.flatMap((x) => x[1]); return [cabeza, moov, Uint8Array.from([...n32(datos_.reduce((s, x) => s + x.length, 8)), ...letras4('mdat')]), ...datos_];
 }
 /** Dónde empieza el mejor pedazo: deja el cambio más fuerte cerca de la mitad. En una canción pareja, el tramo con más energía. Pura, en milisegundos. */
@@ -86,7 +90,7 @@ async function sonidoAndroid({ hz, canales }) {
   const n = canales[0].length; const x = new Int16Array(n * 2); for (let i = 0; i < n; i++) for (let c = 0; c < 2; c++) x[i * 2 + c] = Math.max(-1, Math.min(1, canales[c][i])) * 32767; await pasarArchivo(new Blob([x]), 'cinta.pcm');
   const b = Uint8Array.from(atob(window.LMAndroid.aac('cinta.pcm', hz)), (y) => y.charCodeAt(0)); const tramas = []; for (let i = 0; i + 2 <= b.length;) { const k = b[i] * 256 + b[i + 1]; tramas.push(b.slice(i + 2, i + 2 + k)); i += 2 + k; } if (tramas.length < 2) return null; return { codec: 'aac', hz, desc: tramas[0], por: 1024, tramas: tramas.slice(1) };
 }
-const codificarSonido = async (s) => await sonidoWeb(s) || (ES_ANDROID ? await sonidoAndroid(s) : null);
+export const codificarSonido = async (s) => await sonidoWeb(s) || (ES_ANDROID ? await sonidoAndroid(s) : null);
 
 /** Lo que se lee sobre el video. Queda por encima de los botones que ponen encima las otras apps. */
 function rotulo(c, w, h, { titulo, artista, cuantas, plana }, entra) {

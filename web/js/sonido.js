@@ -1,6 +1,7 @@
 // Cómo suena todo: perfil por aparato, refuerzo de volumen, capas y volumen parejo. En Android lo aplica el sistema nativo, también a las otras apps; aquí va la web.
 import { ES_ANDROID } from './base.js';
 import { S, guardarAjustes } from './estado.js';
+import { rige } from './acceso.js';
 import { db } from './almacen.js';
 import { BANDAS, CURVAS, claseDe, colchon, curvaEn, perfilNuevo } from './perfiles.js';
 import { Capas, PARTES } from './capas.js';
@@ -72,6 +73,8 @@ const lineal = (d) => (d <= CALLA ? 0 : 10 ** (d / 20));
 export const gananciasMezcla = () => PARTES.map((k) => lineal(MEZCLA[k]));
 
 let ctx = null; let red = null; let capa = null;
+/** En la web, lo que se demora el sonido en salir cuando pasa por el ecualizador. */
+export const retardoWeb = () => (ctx && !ES_ANDROID ? Math.min(600, ((ctx.baseLatency || 0) + (ctx.outputLatency || 0)) * 1000) : 0);
 /** Pasa un <audio> por la cadena. Solo si hace falta: sin ella, el navegador suena por su camino normal. */
 export function ecualizar(a) { if (!ctx || a.conectado || a.ajeno) return; ctx.createMediaElementSource(a).connect(red.entra); a.conectado = true; }
 function armarRed() {
@@ -99,14 +102,14 @@ export function aplicarMezcla() { if (ES_ANDROID) window.LMAndroid.orden(JSON.st
 export function aplicarSonido(...audios) {
   if (ES_ANDROID) { mandarNativo(); return; }
   const { si } = S.ajustes.sonido; const p = !si || crudo ? perfilNuevo() : SUENA.cambio ? sumarPerfil(perfilActivo(), SUENA.cambio) : perfilActivo();
-  if ((si || mezclaMovida()) && !ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' }); red = armarRed(); }
+  const mono = rige('mono'); if ((si || mezclaMovida() || mono) && !ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' }); red = armarRed(); }
   if (!ctx) return;
   for (const a of audios) if (a) { ecualizar(a); a.preservesPitch = true; a.playbackRate = a.defaultPlaybackRate = a.ajeno ? 1 : MEZCLA.ritmo / 100; }
   if (ctx.state === 'suspended') ctx.resume().catch(() => {}); if (mezclaMovida() || capa) aplicarMezcla();
   const pon = (x, v) => x.setTargetAtTime(v, ctx.currentTime, audios.length ? 0.03 : 0.25); const lin = (d) => 10 ** (d / 20);
   // Lo que se sube en una banda se descuenta de la entrada; el refuerzo va después y el tope impide que reviente.
   pon(red.previo.gain, lin(-colchon(p) * 0.7)); red.bandas.forEach((f, i) => pon(f.gain, curvaEn(p, BANDAS[i])));
-  const an = 1 + p.espacio * 0.07; const [m, l] = [(1 + an) / 2, (1 - an) / 2]; const [bi, bd] = [Math.min(1, 1 - p.balance / 10), Math.min(1, 1 + p.balance / 10)]; pon(red.cruz[0][0].gain, m * bi); pon(red.cruz[1][0].gain, l * bi); pon(red.cruz[0][1].gain, l * bd); pon(red.cruz[1][1].gain, m * bd);
+  const an = 1 + p.espacio * 0.07; const [m, l] = mono ? [0.5, 0.5] : [(1 + an) / 2, (1 - an) / 2]; const [bi, bd] = [Math.min(1, 1 - p.balance / 10), Math.min(1, 1 + p.balance / 10)]; pon(red.cruz[0][0].gain, m * bi); pon(red.cruz[1][0].gain, l * bi); pon(red.cruz[0][1].gain, l * bd); pon(red.cruz[1][1].gain, m * bd);
   pon(red.nivel.threshold, -10 - p.nivelar * 2.4); pon(red.nivel.ratio, 1 + p.nivelar * 0.35); red.nivel.knee.value = 10; red.nivel.attack.value = 0.01; red.nivel.release.value = 0.2; pon(red.fuerza.gain, lin(p.fuerza));
 }
 /** Para medir desde afuera lo que sale (escenas en la web y pruebas). */
@@ -119,3 +122,7 @@ export function tonoOido(hz, nivel) {
   for (let i = 0; i < 40; i++) { const o = c.createOscillator(); const g = c.createGain(); const mio = i % 2; const t = t0 + i * 0.55; o.frequency.value = mio ? hz : 1000; const v = 0.05 * 10 ** ((mio ? nivel : 0) / 20); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.04); g.gain.setValueAtTime(v, t + 0.38); g.gain.linearRampToValueAtTime(0, t + 0.45); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.5); }
 }
 export function callarTono() { const c = oye; oye = null; c?.close().catch(() => {}); }
+/** La voz de lo que suena en otra app. No viene separada: se aleja o se acerca con el ecualizador del aparato. De -10 a 10; 0 la deja como es. */
+export const AJENA = { v: 0 };
+export function vozAjena(v) { AJENA.v = v; if (ES_ANDROID) window.LMAndroid.orden(JSON.stringify({ o: 'voz-fuera', v })); }
+export const textoAjena = (v) => (v <= -8 ? 'Lejos' : v < 0 ? 'Atrás' : v >= 8 ? 'Casi sola' : v > 0 ? 'Adelante' : 'Normal');

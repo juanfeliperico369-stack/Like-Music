@@ -51,6 +51,9 @@ final class Sonido {
 
     // ---- Órdenes ----
     void poner(JSONObject o) { ajustes = o; datos().edit().putString("sonido", o.toString()).apply(); mezclaFalla = false; if (todas()) ServicioSonido.arrancar(c); else ServicioSonido.parar(c); repartir(); afinar(); avisar(); }
+    /** Acercar o alejar la voz de lo que suena en otras apps. No se guarda: al cerrar la app todo vuelve a su sitio. */
+    private double fuera;
+    void vozAjena(double v) { fuera = Math.max(-10, Math.min(10, v)); if (fuera != 0) mezclaFalla = false; repartir(); avisar(); }
     void crudo(boolean si) { crudo = si; repartir(); }
     void apagarTodas() { try { poner(ajustes.put("todas", false)); } catch (JSONException e) { throw new IllegalStateException(e); } MainActivity.emitir("sonido-apagado", null); }
     boolean todas() { return ajustes.optBoolean("si") && ajustes.optBoolean("todas"); }
@@ -121,11 +124,12 @@ final class Sonido {
 
     /** Con «todas las apps» manda un solo efecto sobre la mezcla. Si el celular no lo deja, uno por cada app que avisa su sesión. */
     private void repartir() {
-        boolean si = ajustes.optBoolean("si") && !crudo; JSONObject p = perfil(); boolean porMezcla = si && todas() && ajustes.optInt("metodo") == 0 && !mezclaFalla;
+        boolean con = ajustes.optBoolean("si"), si = (con || fuera != 0) && !crudo, afuera = todas() || fuera != 0; JSONObject p = con ? perfil() : new JSONObject(); boolean porMezcla = si && afuera && (ajustes.optInt("metodo") == 0 || !con) && !mezclaFalla;
+        if (fuera != 0) try { p = new JSONObject(p.toString()).put("fuera", fuera); } catch (JSONException e) { throw new IllegalStateException(e); }
         if (porMezcla) { if (mezcla == null) try { mezcla = new Efectos(0, this::avisar); } catch (RuntimeException e) { mezclaFalla = true; porMezcla = false; } }
         else if (mezcla != null) { mezcla.soltar(); mezcla = null; }
         if (mezcla != null) mezcla.aplicar(p);
-        Map<Integer, Boolean> van = new HashMap<>(); if (si && !porMezcla) { if (propia != 0) van.put(propia, true); if (todas()) for (int s : ajenas.keySet()) van.put(s, true); }
+        Map<Integer, Boolean> van = new HashMap<>(); if (si && !porMezcla) { if (propia != 0 && con) van.put(propia, true); if (afuera) for (int s : ajenas.keySet()) van.put(s, true); }
         for (Iterator<Map.Entry<Integer, Efectos>> i = sueltas.entrySet().iterator(); i.hasNext(); ) { Map.Entry<Integer, Efectos> e = i.next(); if (!van.containsKey(e.getKey())) { e.getValue().soltar(); i.remove(); } }
         for (int s : van.keySet()) { if (!sueltas.containsKey(s)) try { sueltas.put(s, new Efectos(s, this::avisar)); } catch (RuntimeException e) { continue; } sueltas.get(s).aplicar(p); }
     }

@@ -11,7 +11,12 @@ import { arteObra, artePista, boton, filaGrupo, filaObra, gruposBib, ruta, soloI
 import { filaEm, hallarRadio, ponerHalladas, sitiosRadio } from './radio.js';
 
 /** Lo que la app sabe hacer: grupo, nombre, qué es, a dónde lleva y otras palabras con las que alguien lo buscaría. «@» es una acción; «=», un título o un ajuste dentro de Ajustes. */
-const FUNCIONES = [
+export const FUNCIONES = [
+  ['Oír', 'Cine', 'La canción como una película, con créditos y letra', '#/cine', 'película pantalla completa inmersión cinematográfico grande tele'],
+  ['Oír', 'Lo que sigue', 'La lista de lo que viene, para ordenar y agregar', '#/mando', 'cola fila siguiente agregar próxima editar lista spotify youtube'],
+  ['Crear', 'Modo DJ', 'Mezcla tus canciones con dos platos', '#/dj', 'mezclar scratch platos fiesta tornamesa bpm remix transición'],
+  ['Crear', 'Estudio', 'Arma un ritmo, canta encima y descarga tu canción', '#/estudio', 'producir producción beat componer batería sintetizador secuenciador grabar instrumentos crear'],
+  ['Ajustes', 'Mr Music', 'El guía que explica cada pantalla', '#/mr-music', 'ayuda tutorial guía cómo funciona personaje aprender manual'],
   ['Oír', 'Radio', 'Emisoras de todo el mundo en un globo', '#/radio', 'emisora fm am estación globo mundo en vivo'],
   ['Oír', 'Escenas', 'Entra a la música: concierto, mar, fogata y más', '#/escena/viaje', 'visual visualizador animación viaje carretera lluvia bosque espacio nubes inmersivo'],
   ['Oír', 'Video de la canción', 'Un video corto de la escena para compartir', '@video', 'grabar clip estado historia reel tiktok instagram whatsapp exportar'],
@@ -37,6 +42,10 @@ const FUNCIONES = [
   ['Ajustes', 'Trae tu historial', 'Años de Spotify, YouTube o Last.fm', '=', 'importar zip archivo escuchas pasadas'],
   ['Ajustes', 'Tu cuenta', 'Tu historia en otros equipos', '#/cuenta', 'google copia respaldo sincronizar computador nube'],
   ['Ajustes', 'Estética', 'Letras, formas y colores', '#/estetica', 'tema oscuro claro color fuente apariencia diseño'],
+  ['Oír', 'Ver y sentir', 'La música con los ojos y con la mano', '#/sentir', 'sordo sorda sordera hipoacusia vibración vibrar subtítulos visual'],
+  ['Oír', 'Hablarle a la app', 'Pide música con la voz', '@hablar', 'voz micrófono comando asistente manos libres dictar'],
+  ['Oír', 'Modo fácil', 'Botones enormes y nada más', '#/facil', 'mayores abuelos simple grande sencillo carro manejar'],
+  ['Ajustes', 'Accesibilidad', 'Ver, oír y tocar a tu manera', '#/accesible', 'discapacidad ciego baja visión texto grande contraste dislexia lector de pantalla talkback daltonismo epilepsia mono'],
   ['Ajustes', 'Idioma', 'Cambia los textos de la app', '=', 'language english português français deutsch'],
   ['Ajustes', 'Preferencias', 'Lo que hace sola y lo que consulta en internet', '=', 'configuración opciones internet nombres'],
   ['Ajustes', 'Tus datos', 'Qué se guarda y dónde', '#/privacidad', 'privacidad permisos borrar seguridad'],
@@ -56,6 +65,10 @@ export function cuadre(texto, q, tolera = false) {
   for (const x of qs) { let m = 0; for (const p of ps) { const v = p === x ? 3 : p.startsWith(x) ? 2 : x.length > 3 && p.includes(x) ? 1 : tolera && (parecidas(p, x) || p.length > x.length && parecidas(p.slice(0, x.length), x)) ? 0.6 : 0; if (v > m) m = v; if (m === 3) break; } if (!m) return 0; s += m; }
   return s / qs.length;
 }
+/** Las canciones con archivo que responden a lo pedido, de la que mejor cuadra a la que menos. Con el nombre de un artista vienen todas las suyas. */
+export function hallarMias(q) {
+  const { l } = canciones(); const mias = l.filter((x) => x.g); for (const tolera of [false, true]) { const h = mias.map((x) => [x, cuadre(x.t, q, tolera) + (llave(x.ti) === q ? 3 : 0) + Math.min(1, x.n / 100)]).filter((x) => x[1] >= 1).sort((a, b) => b[1] - a[1]); if (h.length) return { l: h.map((x) => x[0].g), artista: h.every((x) => llave(x[0].ar) === llave(h[0][0].ar)) && cuadre(llave(h[0][0].ar), q, tolera) > 0 ? h[0][0].ar : '' }; } return { l: [], artista: '' };
+}
 const mejores = (l, texto, q, peso = () => 0) => l.map((x) => { const p = cuadre(texto(x), q, TODO.tolera); return p && [x, p + peso(x)]; }).filter(Boolean).sort((a, b) => b[1] - a[1]);
 
 let reunido = { p: null, o: null };
@@ -71,9 +84,9 @@ let halladas_ = [];
 /** Las canciones con archivo que se encontraron, en orden: son la cola cuando se toca una. */
 export const cancionesHalladas = () => halladas_.map((x) => x.g).filter(Boolean);
 
-const irA_ = ([, n, , r]) => (r[0] === '#' ? `<a href="${r}">` : `<button type="button" class="toca" data-a="${r === '=' ? 'ir-ajuste' : r === '@video' ? 'ir-video' : 'dormir'}" data-t="${n}">`);
+const irA_ = ([, n, , r]) => (r[0] === '#' ? `<a href="${r}">` : `<button type="button" class="toca" data-a="${r === '=' ? 'ir-ajuste' : r === '@video' ? 'ir-video' : r === '@hablar' ? 'hablar' : 'dormir'}" data-t="${n}">`);
 const filaT = (abre, dibujo, n, d, extra = '') => `<li class="fila">${abre}${dibujo}<span class="txt"><strong>${esc(n)}</strong>${d ? `<small>${esc(d)}</small>` : ''}</span>${extra}</${abre.startsWith('<a') ? 'a' : 'button'}></li>`;
-const CAJON = { Oír: 'escena', 'Tu historia': 'metricas', Ajustes: 'puentes' };
+const CAJON = { Oír: 'escena', Crear: 'caras', 'Tu historia': 'metricas', Ajustes: 'puentes' };
 const deFuncion = (f) => filaT(irA_(f), `<i class="hace">${icono(CAJON[f[0]])}</i>`, f[1], f[2]);
 const escenasQue = (q) => mejores(Object.entries(ESCENAS), ([, e]) => llave(e.n), q).map(([[k, e], p]) => [['Oír', e.n, 'Escena', `#/escena/${k}`], p]);
 

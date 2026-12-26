@@ -41,6 +41,8 @@ export const haceCuanto = (t) => {
 };
 export const claveDia = (t) => { const d = new Date(t); return d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); };
 export const huella = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+/** ¿Hay que quedarse quieto? Lo decide el sistema o el ajuste de Accesibilidad. */
+export const sinMover = () => document.documentElement.classList.contains('quieto');
 export const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 export const sumar = (mapa, k, n = 1) => mapa.set(k, (mapa.get(k) || 0) + n);
 export const mayores = (mapa, n = Infinity) => [...mapa].sort((a, b) => b[1] - a[1]).slice(0, n);

@@ -114,6 +114,23 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - La cabecera lleva `soloIcono('volver', 'atras', 'Volver')` como hijo directo de `.cab` y un `h1`: `ponerHilo` escribe solo el nombre de la pantalla anterior.
 - La pestaña que se ve «Ajustes» usa la ruta `#/puentes`.
 
+## DJ, estudio, cine, fila, radio y letra (2.7)
+- **DJ:** `golpe.js` (tempo, rejilla y tono, puro) → `mesa.js` (platos, igualar, efectos, grabar) → `dj.js` (pantalla). **Estudio:** `taller.js` suma las notas a mano y solo usa OfflineAudio para sala y compresor: con miles de nodos tardaba 14 s; así, uno. Los sonidos se calculan; nunca meter grabaciones.
+- **Lo que sigue** (`fila.js`, `SIGUE`) manda en archivos, video y otras apps. En Android la misma lista viaja como `reserva` para seguir con la pantalla cerrada, y como `ext-fila` a la otra app.
+- **Cine:** `guionDe` es puro y no deja que dos cuadros se monten. Cada dirección trae su escena.
+- **Mr Music:** una pantalla nueva suma su lección en `LECCIONES` (selector y texto) y, si resuelve una duda, su fila en `RESPUESTAS_MR`.
+- **Segundo plano:** `ServicioMusica` entra con `adelante()` cada vez que vuelve a sonar, también tras ceder el sonido. No soltar el primer plano en una pausa pasajera.
+- **Radio:** `leerDicho` limpia lo que escribe la emisora y `enOrden` decide artista y título contra canciones conocidas. El título viaja con su trozo de sonido (`Sintonia`), no con el momento en que llegó. Las escenas usan `Vista.propia`, sin micrófono.
+- **Letra:** todo lo que siga la letra usa `msLetra()`, nunca `posFoco()`. El desfase se guarda por canción (`ajustes.desfases`) y por salida (`ajustes.desfaseSalida`). `correrLetra` devuelve `null` si no es claro: no adivinar.
+- **Tablet:** en el código se escribe «celular»; `paraTableta` lo cambia al mostrar.
+
+## Accesibilidad (2.6)
+- Los ajustes viven en `S.acceso` y se preguntan con `rige('…')`. Toda animación nueva pregunta `sinMover()`; toda escena con golpes de luz respeta `t.liso`.
+- Una pantalla nueva lleva `h1` (de ahí salen el título y el foco), botones con nombre, y se revisa al 200 % de letra: nada cortado.
+- Un aviso de texto nunca depende solo del color ni del sonido.
+- **Una orden de voz nueva** se agrega a `DICHOS` (`voz.js`) y a `hacerVoz` (`app.js`). La primera frase es la que se enseña; cada idioma escribe las suyas, no una traducción literal, y ninguna puede servir para dos órdenes (hay prueba).
+- La voz se entiende en el equipo si se puede; Like Music recibe texto y no lo guarda. `noVoz()` calla y deja de oír.
+
 ## Retrato, video y despertador (2.5)
 - **`retrato.js` y `Retrato.java` son la misma cuenta.** Si cambia una (filtros, zonas, metas o topes), cambia la otra, y `sh pruebas/retrato.sh` debe dar 0,00 dB. Las metas por género viven solo en `ESTILOS_F`; Android las recibe con la orden `familias`.
 - La corrección se queda corta a propósito: perdona diferencias pequeñas, corrige menos de la mitad y nunca pasa de 4 dB por zona. Antes de 1970 no se suben los extremos; en vivo va la mitad; con audífono médico, nada.

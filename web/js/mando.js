@@ -6,6 +6,8 @@ import { SERVICIOS, enFoco, posFoco, fuenteDe, mandoExterno } from './puentes.js
 import { arteObra, boton, soloIcono, ruta } from './vistas.js';
 import { CLASES } from './perfiles.js';
 import { salidaAhora } from './sonido.js';
+import { vVozAjena } from './sala.js';
+import { refrescarFila, vFila } from './fila.js';
 
 const arteFoco = (f) => (f.tipo === 'ext' ? `/arte-ext/${f.app}?${encodeURIComponent(f.p.ti)}` : arteObra(f.k, 500));
 const hoyDe = (f) => { const d = claveDia(Date.now()); let n = 0; for (let i = S.escuchas.length - 1; i >= 0 && claveDia(S.escuchas[i].t) === d; i--) if (!S.escuchas[i].s && S.escuchas[i].f === f) n++; return n; };
@@ -15,7 +17,7 @@ function tarjetaFoco() {
   const o = todasLasObras().get(f.k); return `<section class="ahora-si"><div class="arriba">${portada(f.k, arteFoco(f), 'media')}<div class="txt"><p class="sobre">${f.suena ? 'Sonando' : 'En pausa'} en ${esc(f.tipo === 'local' ? SERVICIOS.local.n : f.nombre)}</p><h2><a href="${f.tipo === 'ext' ? ruta('cancion', f.k) : '#/sonando'}">${esc(f.p.ti)}</a></h2><p>${esc(f.p.ar || '')}</p>${o?.n ? `<small>${num(o.n)} ${o.n === 1 ? 'escucha' : 'escuchas'}</small>` : ''}</div></div>
   ${f.dur ? `<input id="avance-mando" type="range" min="0" max="${Math.round(f.dur)}" value="${Math.round(posFoco())}" ${f.mueve ? '' : 'disabled'} aria-label="Avance"><div class="tiempos"><span id="mpos">${reloj(posFoco())}</span><span>${reloj(f.dur)}</span></div>` : ''}
   <div class="mandos grandes">${soloIcono('foco-ant', 'ant', 'Anterior')}${soloIcono('foco-alternar', f.suena ? 'pausa' : 'play', f.suena ? 'Pausar' : 'Reproducir', {}, 'central')}${soloIcono('foco-sig', 'sig', 'Siguiente')}</div>
-  <p class="acciones centro">${f.tipo === 'radio' && !f.cancion ? '' : `<a class="btn" href="${ruta('video', f.k)}">${icono('video')}Ver el video</a>`}<a class="btn" href="#/karaoke">Karaoke</a><a class="btn" href="#/letra">Letra</a><a class="btn" href="#/escena/${S.ajustes.escena || 'vinilo'}">Escenas</a>${f.tipo === 'ext' ? boton('abrir-app', 'Abrir la app', { d: { app: f.app } }) : ''}</p></section>`;
+  <p class="acciones centro">${f.tipo === 'radio' && !f.cancion ? '' : `<a class="btn" href="${ruta('video', f.k)}">${icono('video')}Ver el video</a>`}<a class="btn" href="#/cine">${icono('escena')}Cine</a><a class="btn" href="#/karaoke">Karaoke</a><a class="btn" href="#/letra">Letra</a><a class="btn" href="#/escena/${S.ajustes.escena || 'vinilo'}">Escenas</a>${f.tipo === 'ext' ? boton('abrir-app', 'Abrir la app', { d: { app: f.app } }) : ''}</p></section>`;
 }
 export function vMando() {
   const f = enFoco(); const otras = S.externas.filter((e) => e.app !== f?.app); const s = S.salida; const cual = nombreSalida();
@@ -23,7 +25,7 @@ export function vMando() {
   apps.sort((a, b) => hoyDe(b.f) - hoyDe(a.f));
   return `<header class="cab"><h1>Mando</h1>${ES_ANDROID && !S.permisos.oido ? '' : '<a class="btn" href="#/radio">Radio</a>'}</header>
   ${ES_ANDROID && !S.permisos.oido ? `<section class="bloque"><h2>Falta un permiso</h2><p>Con el «acceso a notificaciones», Like Music ve y maneja lo que suena en todas las apps. No lee tus mensajes.</p>${boton('permiso-oido', 'Activar', { clase: 'principal' })}</section>` : ''}
-  <div id="foco">${tarjetaFoco()}</div>
+  <div class="consola"><div id="foco">${tarjetaFoco()}</div><div>${f && f.tipo !== 'local' && ES_ANDROID ? vVozAjena(f.k) : ''}${f?.tipo === 'radio' ? '' : vFila(f?.tipo)}</div></div>
   ${s?.max ? `<section class="volumen"><label class="dial"><span>Volumen</span><input type="range" min="0" max="${s.max}" value="${s.vol}" data-vol aria-label="Volumen"><output>${Math.round((s.vol / s.max) * 100)} %</output></label><p class="acciones">${boton('salidas', 'Cambiar de aparato', { ic: 'parlante' })}${boton('bluetooth', 'Bluetooth', { clase: 'leve' })}</p></section>` : ''}
   <a class="al-corte" href="#/sonido"><span aria-hidden="true"><i class="f-original"></i><i class="f-video"></i><i class="f-reedicion"></i><i class="f-envivo"></i><i class="f-colaboracion"></i></span><b>Sonido</b><small>${cual ? esc(cual) : 'Ecualizador, volumen y capas'}${S.ajustes.sonido.si ? ` · ${S.ajustes.sonido.todas && ES_ANDROID ? 'en todas las apps' : 'encendido'}` : ''}</small></a>
   ${otras.length ? `<section><h2>También abiertas</h2><ul class="lista simple">${otras.map((e) => `<li class="fila"><span class="quieta">${portada(e.ti, `/arte-ext/${e.app}?${encodeURIComponent(e.ti)}`)}<span class="txt"><strong>${esc(e.ti)}</strong><small>${esc(e.ar)} · ${esc(e.nombre)}</small></span></span>${soloIcono('ext', e.sonando ? 'pausa' : 'play', e.sonando ? 'Pausar' : 'Reproducir', { o: 'alternar', app: e.app })}</li>`).join('')}</ul></section>` : ''}
@@ -31,7 +33,7 @@ export function vMando() {
 }
 setInterval(() => { const a = $('#avance-mando'); if (!a || a.matches(':active') || document.hidden) return; const p = posFoco(); a.value = p; $('#mpos').textContent = reloj(Math.min(p, +a.max)); }, 500);
 /** Cambia solo la tarjeta de arriba: el resto de la pantalla no salta con cada canción. */
-export const refrescarMando = () => { const n = $('#foco'); if (n) n.innerHTML = tarjetaFoco(); return !!n; };
+export const refrescarMando = () => { const n = $('#foco'); const f = enFoco(); const s = $('#siguen'); if (!n || (s && f && s.dataset.donde !== f.tipo) || !s === (!!f && f.tipo !== 'radio')) return false; n.innerHTML = tarjetaFoco(); refrescarFila(); return true; };
 export const accionesMando = ({ pasar }) => ({
   salidas: () => window.LMAndroid.pedir('salidas'), bluetooth: () => window.LMAndroid.pedir('bluetooth'),
   'abrir-app': (d) => window.LMAndroid.abrirEn(d.app, '', `https://play.google.com/store/apps/details?id=${d.app}`, '', ''), 'abrir-servicio': (d) => window.open(new URL(SERVICIOS[d.s].url('x')).origin, '_blank', 'noopener'),

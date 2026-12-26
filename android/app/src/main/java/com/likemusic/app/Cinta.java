@@ -72,4 +72,18 @@ final class Cinta {
             v.clear(); v.put(MediaStore.Video.Media.IS_PENDING, 0); r.update(u, v, null, null); return true;
         } catch (IOException | RuntimeException e) { if (u != null) r.delete(u, null, null); return false; }
     }
+
+    /** Una canción hecha aquí queda en Music/Like Music, donde la encuentran todas las apps. */
+    static boolean guardarMusica(Context c, File f, String titulo) {
+        if (Build.VERSION.SDK_INT < 29) return false;
+        ContentResolver r = c.getContentResolver(); ContentValues v = new ContentValues(); String n = f.getName(); int p = n.lastIndexOf('.'); String fin = p < 0 ? "" : n.substring(p);
+        String mime = fin.equals(".m4a") ? "audio/mp4" : fin.equals(".wav") ? "audio/x-wav" : fin.equals(".ogg") ? "audio/ogg" : "audio/webm";
+        v.put(MediaStore.Audio.Media.DISPLAY_NAME, (p < 0 ? n : n.substring(0, p)) + "-" + System.currentTimeMillis() / 1000 + fin); v.put(MediaStore.Audio.Media.MIME_TYPE, mime); v.put(MediaStore.Audio.Media.TITLE, titulo); v.put(MediaStore.Audio.Media.ALBUM, "Like Music"); v.put(MediaStore.Audio.Media.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/Like Music"); v.put(MediaStore.Audio.Media.IS_PENDING, 1);
+        Uri u = null;
+        try {
+            u = r.insert(MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), v); if (u == null) return false;
+            try (InputStream in = new FileInputStream(f); OutputStream o = r.openOutputStream(u)) { if (o == null) throw new IOException("sin salida"); byte[] b = new byte[65536]; for (int k; (k = in.read(b)) > 0; ) o.write(b, 0, k); }
+            v.clear(); v.put(MediaStore.Audio.Media.IS_PENDING, 0); r.update(u, v, null, null); return true;
+        } catch (IOException | RuntimeException e) { if (u != null) r.delete(u, null, null); return false; }
+    }
 }

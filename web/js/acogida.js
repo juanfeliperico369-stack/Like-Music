@@ -37,7 +37,7 @@ export function vPresenta() {
   <p class="remate" aria-live="polite">${lista ? 'Eso hace Like Music con toda tu música: una canción, un solo número y cada capa a la vista.' : ''}</p>
   <p class="acciones">${boton1('empezar', 'Empezar', 'principal')}${boton1('poner-ejemplo', 'Ver un ejemplo', 'leve')}</p></section>
   <section><h2>¿Cómo la quieres ver?</h2>${filaEsteticas()}</section>${filaIdiomas()}
-  <p class="nota">Todo queda guardado en este ${ES_ANDROID ? 'celular' : 'dispositivo'}, sin registro. <a href="#/cuenta">Ya la uso en otro equipo</a> · <a href="#/privacidad">Cómo cuidamos tus datos</a></p>`;
+  <p class="nota">Todo queda guardado en este dispositivo, sin registro. <a href="#/cuenta">Ya la uso en otro equipo</a> · <a href="#/privacidad">Cómo cuidamos tus datos</a></p>`;
 }
 
 export function vPrivacidad() {

@@ -62,7 +62,11 @@ public final class ServicioMusica extends Service {
     /** Voz, batería, bajo y resto: ver Capas.java. */
     private final float[] capas = {1, 1, 1, 1}; private boolean conCapas, conRitmo; private float tono = 1, ritmo = 1;
     /** Lo que la emisora dice que está sonando, y desde cuándo. */
-    private String rTi = "", rAr = "", rDice = "", error = ""; private boolean delSistema, espera; private long rInicio, rAntes; private WifiManager.WifiLock wifi;
+    private String rTi = "", rAr = "", rDice = "", error = ""; private boolean delSistema, espera; private long rInicio, rAntes, rDur; private boolean rVio; private WifiManager.WifiLock wifi;
+    /** La radio que ya sonó se vuelve a conectar sola; aquí va cuántas veces lo ha intentado. */
+    private boolean sono, frente; private int vueltas, quieta, latidos; private long ultimaPos; private PowerManager.WakeLock despierto; private android.net.ConnectivityManager.NetworkCallback red; private android.net.Network esta;
+    /** Lo que seguiría si se acaba la cola y la pantalla está cerrada. Lo escoge la página. */
+    private JSONArray reserva = new JSONArray();
     private long dormir, guardada;
     private long inicio, acumulado, desde;
     private MediaSession sesion;
@@ -77,7 +81,7 @@ public final class ServicioMusica extends Service {
     private final BroadcastReceiver ruido = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent x) { pausar(); } };
     private final AudioManager.OnAudioFocusChangeListener foco = f -> {
         if (f == AudioManager.AUDIOFOCUS_LOSS) { perdioFoco = false; pausar(); }
-        else if (f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) { boolean s = quiere; pausar(); perdioFoco = s; }
+        else if (f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) prestar();
         else if (f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) { bajito = true; ponerVolumen(); }
         else if (f == AudioManager.AUDIOFOCUS_GAIN) { bajito = false; ponerVolumen(); if (perdioFoco) { perdioFoco = false; reanudar(); } }
     };
@@ -147,12 +151,13 @@ public final class ServicioMusica extends Service {
 
     @Override public int onStartCommand(Intent x, int b, int id) {
         // Android exige mostrar la notificación enseguida, antes de cualquier otra cosa.
-        Notification n = notificacion();
-        if (Build.VERSION.SDK_INT >= 29) startForeground(AVISO, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK); else startForeground(AVISO, n);
+        adelante();
+        // Android cerró la app mientras sonaba y la vuelve a abrir: la música sigue donde iba.
+        if (x == null && ordenes.isEmpty()) { JSONObject g = guardado(this); if (g != null && g.optBoolean("sonando") && pista() != null) { anotarCorte(this); reanudar(); } else stopSelf(); }
         if (x != null && x.getAction() != null) try { hacer(new JSONObject().put("o", x.getAction())); } catch (JSONException e) { throw new IllegalStateException(e); }
         for (JSONObject o; (o = ordenes.poll()) != null; ) hacer(o);
-        if (!quiere && timbre == null) stopForeground(STOP_FOREGROUND_DETACH);
-        return START_NOT_STICKY;
+        if (!quiere && timbre == null && !perdioFoco) atras();
+        return quiere || perdioFoco ? START_STICKY : START_NOT_STICKY;
     }
 
     private void hacer(JSONObject o) {
@@ -169,6 +174,9 @@ public final class ServicioMusica extends Service {
             case "repetir": repetir = o.optString("modo", "no"); guardar(); alistar(); break;
             case "sonido": parejo = o.optBoolean("parejo"); ponerVolumen(); break;
             case "capas": aplicarCapas(o); break;
+            case "reserva": reserva = o.optJSONArray("l") == null ? new JSONArray() : o.optJSONArray("l"); break;
+            // La página comprobó cuál es el título y cuál el artista, o que no era una canción.
+            case "radio-nombre": if (radio() && !rDice.isEmpty() && o.optString("dice").equals(rDice)) { rTi = o.optString("ti"); rAr = o.optString("ar"); rDur = o.optLong("dur"); pintar(); } break;
             case "reordenar": reordenar(o); break;
             case "insertar": insertar(o.optJSONObject("p"), o.optInt("i")); break;
             case "dormir": ui.removeCallbacks(apagar); long min = o.optLong("min"), m = min * 60000; alFinal = min < 0; dormir = m > 0 ? System.currentTimeMillis() + m : m < 0 ? -1 : 0; if (m > 0) { ui.postDelayed(apagar, m); ui.removeCallbacks(mover); ui.postDelayed(mover, Math.max(0, m - BAJA) + 200); } alistar(); ponerVolumen(); avisar(false); break;
@@ -207,13 +215,13 @@ public final class ServicioMusica extends Service {
     private void poner(int n, long pos) {
         cerrarCuenta();
         i = n; JSONObject p = pista(); if (p == null) { detener(); return; }
-        soltarSiguiente(); if (mp != null) mp.release(); delSistema = espera = false;
-        quiere = true; arte = null; inicio = System.currentTimeMillis(); cargar(p, pos); leerArte(); pintar();
+        soltarSiguiente(); if (mp != null) mp.release(); mp = null; delSistema = espera = sono = rVio = false; vueltas = 0; rDice = ""; ui.removeCallbacks(otraVez);
+        quiere = true; arte = null; inicio = rInicio = System.currentTimeMillis(); mantener(); cargar(p, pos); leerArte(); pintar();
     }
     private boolean radio() { JSONObject p = pista(); return p != null && p.has("url"); }
     private void cargar(JSONObject p, long pos) {
         lista = false; guardada = radio() ? 0 : pos; conRitmo = false; MediaPlayer m = mp = nuevo(radio()); if (m instanceof Sintonia) ((Sintonia) m).otra = p.optString("url2");
-        m.setOnPreparedListener(x -> { if (x != mp) return; lista = true; fallos = 0; if (guardada > 0) x.seekTo((int) guardada); if (quiere) arrancar(); else pintar(); alistar(); });
+        m.setOnPreparedListener(x -> { if (x != mp) return; lista = true; fallos = 0; if (radio()) { sono = true; espera = false; } if (guardada > 0) x.seekTo((int) guardada); if (quiere) arrancar(); else pintar(); alistar(); });
         try { m.setDataSource(this, archivoDe(p)); m.prepareAsync(); } catch (IOException | RuntimeException e) { ui.post(() -> { if (m == mp) fallo(0); }); }
     }
     private static Uri archivoDe(JSONObject p) { if (p.has("url")) return Uri.parse(p.optString("url")); return ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, p.optLong("id")); }
@@ -221,9 +229,12 @@ public final class ServicioMusica extends Service {
         MediaPlayer m; if (radio && !delSistema) m = new Sintonia(oidoRadio); else if (conCapas && !radio) { Motor k = new Motor(); k.poner(capas); m = k; } else m = new MediaPlayer(); m.setAudioSessionId(sesionAudio); // una sola sesión: el ecualizador vale para todas
         m.setAudioAttributes(new AudioAttributes.Builder().setUsage(alarma ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
         m.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
-        m.setOnCompletionListener(x -> { if (x != mp || !lista) return; if (sigLista && iSig == proxima()) relevar(); else saltar(1, true); });
+        if (radio && delSistema) m.setOnTimedMetaDataAvailableListener((x, d) -> { String t = d == null ? "" : Cartelera.id3(d.getMetaData()); if (x == mp && !t.isEmpty()) oidoRadio.dice(t); });
+        m.setOnCompletionListener(x -> { if (x != mp || !lista) return; if (radio()) { reconectar(Sintonia.SIN_LLEGAR); return; } if (sigLista && iSig == proxima()) relevar(); else saltar(1, true); });
         m.setOnErrorListener((x, a, b) -> { if (x == sig) soltarSiguiente(); if (x != mp) return true;
-            if (a == Sintonia.AJENO && radio()) { String u = ((Sintonia) x).llego; delSistema = true; x.release(); JSONObject p = pista(); try { cargar(u.isEmpty() ? p : new JSONObject(p.toString()).put("url", u), 0); } catch (JSONException e) { throw new IllegalStateException(e); } pintar(); } else fallo(a);
+            if (a == Sintonia.AJENO && radio()) { String u = ((Sintonia) x).llego; delSistema = true; x.release(); JSONObject p = pista(); try { cargar(u.isEmpty() ? p : new JSONObject(p.toString()).put("url", u), 0); } catch (JSONException e) { throw new IllegalStateException(e); } pintar(); } else if (radio()) reconectar(a);
+            else if (a == MediaPlayer.MEDIA_ERROR_SERVER_DIED && fallos++ < 3) { lista = false; x.release(); cargar(pista(), ultimaPos); } // se cayó el reproductor del celular, no la canción
+            else fallo(a);
             return true; });
         return m;
     }
@@ -280,36 +291,89 @@ public final class ServicioMusica extends Service {
 
     @SuppressWarnings("deprecation")
     private void arrancar() {
-        if (audio.requestAudioFocus(foco, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { quiere = false; pintar(); return; }
-        bajito = false; error = ""; ponerVolumen(); mp.start(); ponerRitmo(); if (desde == 0) desde = SystemClock.elapsedRealtime(); sintonizar(); pintar();
+        if (audio.requestAudioFocus(foco, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { // hay una llamada: entra apenas termine
+            quiere = false; perdioFoco = true; pintar(); ui.removeCallbacks(insistir); ui.postDelayed(insistir, 3000); return; }
+        adelante(); mantener(); bajito = false; error = ""; ponerVolumen(); mp.start(); if (radio() && delSistema) try { MediaPlayer.TrackInfo[] l = mp.getTrackInfo(); for (int j = 0; j < l.length; j++) if (l[j].getTrackType() == MediaPlayer.TrackInfo.MEDIA_TRACK_TYPE_METADATA) mp.selectTrack(j); } catch (RuntimeException e) { /* no trae etiquetas */ } ponerRitmo(); if (desde == 0) desde = SystemClock.elapsedRealtime(); sintonizar(); pintar();
     }
     private void reanudar() {
-        if (timbre != null) finAlarma(); quiere = true; error = "";
+        if (timbre != null) finAlarma(); perdioFoco = false; quiere = true; error = ""; adelante(); mantener();
         if (mp != null && lista) arrancar(); else if (mp == null) poner(i < 0 ? 0 : i, guardada);
     }
+
+    // ---- Seguir sonando con la pantalla apagada ----
+    /** En primer plano: sin esto Android congela la app al minuto, aunque esté sonando. */
+    private void adelante() {
+        try { Notification n = notificacion(); if (Build.VERSION.SDK_INT >= 29) startForeground(AVISO, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK); else startForeground(AVISO, n); frente = true; }
+        catch (IllegalStateException e) { frente = false; } // Android 12 o más no lo deja en algunos momentos; se insiste en cada latido
+    }
+    private void atras() { frente = false; stopForeground(STOP_FOREGROUND_DETACH); }
+    private void mantener() {
+        if (despierto == null) { despierto = ((PowerManager) getSystemService(POWER_SERVICE)).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "likemusic:suena"); despierto.setReferenceCounted(false); }
+        despierto.acquire(600_000L); ui.removeCallbacks(latido); ui.postDelayed(latido, 2500);
+    }
+    private void soltar() { ui.removeCallbacks(latido); if (despierto != null && despierto.isHeld()) despierto.release(); }
+    /** Cada 2,5 segundos: dice por dónde va de verdad la canción y revisa que siga sonando. */
+    private final Runnable latido = new Runnable() { @Override public void run() {
+        if (!quiere) { soltar(); return; } if (++latidos % 40 == 0) despierto.acquire(600_000L); if (!frente) adelante();
+        if (mp != null && lista && !radio()) {
+            long p = posicion(); boolean parada = p == ultimaPos && p < duracion() - 1500; ultimaPos = p; quieta = parada ? quieta + 1 : 0;
+            if (quieta == 2) try { mp.start(); } catch (RuntimeException e) { /* se vuelve a abrir abajo */ }
+            if (quieta >= 5) { quieta = 0; soltarSiguiente(); mp.release(); cargar(pista(), p); }
+            else if (!parada) decirDonde();
+            if (latidos % 6 == 0) guardar();
+        }
+        ui.postDelayed(this, 2500);
+    } };
+    private void decirDonde() { try { MainActivity.emitir("pos", new JSONObject().put("i", i).put("pos", posicion()).put("ritmo", ritmo)); } catch (JSONException e) { throw new IllegalStateException(e); } }
+    /** Una llamada o un audio de WhatsApp: se calla un rato sin soltar el lugar, y vuelve sola. */
+    private void prestar() {
+        if (!quiere) return; quiere = false; perdioFoco = true; ui.removeCallbacks(otraVez);
+        if (radio()) { cerrarCuenta(); if (mp != null) mp.release(); mp = null; lista = false; }
+        else { if (mp != null && lista && mp.isPlaying()) mp.pause(); if (desde > 0) { acumulado += SystemClock.elapsedRealtime() - desde; desde = 0; } }
+        guardar(); pintar(); ui.removeCallbacks(rendirse); ui.postDelayed(rendirse, 45 * 60_000L);
+    }
+    private final Runnable rendirse = () -> { if (!quiere && perdioFoco) { perdioFoco = false; soltar(); atras(); } };
+    private final Runnable insistir = () -> { if (perdioFoco && !quiere) { perdioFoco = false; reanudar(); } };
+    private void anotarHueco() { if (desde > 0) { acumulado += SystemClock.elapsedRealtime() - desde; desde = 0; } }
+    /** La emisora se cayó después de haber sonado: se intenta cada vez más espaciado, y de una apenas vuelve la red. */
+    private void reconectar(int que) {
+        if (!quiere || !sono || ++vueltas > 60) { fallo(que); return; }
+        anotarHueco(); if (mp != null) mp.release(); mp = null; lista = false; delSistema = false; espera = true; pintar(); ui.removeCallbacks(otraVez); ui.postDelayed(otraVez, Math.min(30_000, 1000L << Math.min(5, vueltas)));
+    }
+    private final Runnable otraVez = () -> { if (quiere && radio() && mp == null) { cargar(pista(), 0); pintar(); } };
+    private void oirRed() {
+        if (red != null) return; android.net.ConnectivityManager m = (android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE); esta = m.getActiveNetwork();
+        red = new android.net.ConnectivityManager.NetworkCallback() { @Override public void onAvailable(android.net.Network n) { ui.post(() -> { if (vivo != ServicioMusica.this || n.equals(esta)) { if (mp == null) otraVez.run(); return; } esta = n; if (!quiere || !radio()) return; if (mp == null) { ui.removeCallbacks(otraVez); otraVez.run(); } else if (mp instanceof Sintonia) ((Sintonia) mp).otraRed(); }); } };
+        try { m.registerDefaultNetworkCallback(red); } catch (RuntimeException e) { red = null; }
+    }
+    private void dejarRed() { if (red != null) try { ((android.net.ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).unregisterNetworkCallback(red); } catch (RuntimeException e) { /* ya no estaba */ } red = null; }
+    private static void anotarCorte(Context c) { datos(c).edit().putLong("corte", System.currentTimeMillis()).apply(); }
+    /** Cuándo cerró Android la app mientras sonaba, o 0. */
+    static long corte(Context c) { if (vivo == null) { JSONObject g = guardado(c); if (g != null && g.optBoolean("sonando")) { if (archivo(c).lastModified() > System.currentTimeMillis() - SystemClock.elapsedRealtime()) anotarCorte(c); /* si se apagó el celular, no cuenta */ try (FileOutputStream o = new FileOutputStream(archivo(c))) { o.write(g.put("sonando", false).toString().getBytes(StandardCharsets.UTF_8)); } catch (IOException | JSONException e) { /* se verá otra vez */ } } } return datos(c).getLong("corte", 0); }
+
     // ---- Radio ----
     private void sintonizar() {
         if (!radio()) return; if (wifi == null) { wifi = ((WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE)).createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "likemusic:radio"); wifi.setReferenceCounted(false); }
-        wifi.acquire();
+        wifi.acquire(); oirRed();
     }
     private final Sintonia.Oyente oidoRadio = new Sintonia.Oyente() {
         @Override public void dice(String todo) {
-            if (!radio() || todo.equals(rDice)) return; String[] x = Tramas.titulo(todo); String nombre = pista().optString("ti"), ar = x[0], ti = x[1]; cerrarCancionRadio(); rDice = todo;
+            if (!radio() || todo.equals(rDice)) return; String[] x = Tramas.titulo(todo); String nombre = pista().optString("ti"), ar = x[0], ti = x[1]; boolean vio = !rDice.isEmpty(); cerrarCancionRadio(); rDice = todo; rVio = vio;
             boolean propia = ti.isEmpty() || ti.equalsIgnoreCase(nombre) || ar.equalsIgnoreCase(nombre); rTi = propia ? "" : ti; rAr = propia ? "" : ar; pintar();
         }
         @Override public void espera(boolean si) { espera = si; pintar(); }
     };
     private long oido() { return acumulado + (desde > 0 ? SystemClock.elapsedRealtime() - desde : 0); }
-    private void cerrarCancionRadio() { if (!rTi.isEmpty()) Registro.de(this).anotar("radio", pista() == null ? "" : pista().optString("ti"), rTi, rAr, "", rInicio, oido() - rAntes, 0); rTi = rAr = rDice = ""; rInicio = System.currentTimeMillis(); rAntes = oido(); }
-    private void apagarRadio() { if (wifi != null) wifi.release(); }
+    private void cerrarCancionRadio() { if (!rTi.isEmpty()) Registro.de(this).anotar("radio", pista() == null ? "" : pista().optString("ti"), rTi, rAr, "", rInicio, oido() - rAntes, 0); rTi = rAr = rDice = ""; rDur = 0; rInicio = System.currentTimeMillis(); rAntes = oido(); }
+    private void apagarRadio() { if (wifi != null) wifi.release(); dejarRed(); }
 
     private void pausar() {
-        quiere = false; perdioFoco = false; finAlarma();
+        quiere = false; perdioFoco = false; finAlarma(); soltar(); ui.removeCallbacks(otraVez); ui.removeCallbacks(insistir); ui.removeCallbacks(rendirse);
         // Una emisora no se pausa: se suelta, y al volver se oye lo que esté pasando en ese momento.
-        if (radio()) { cerrarCuenta(); soltarSiguiente(); if (mp != null) mp.release(); mp = null; lista = false; guardar(); pintar(); stopForeground(STOP_FOREGROUND_DETACH); return; }
+        if (radio()) { cerrarCuenta(); soltarSiguiente(); if (mp != null) mp.release(); mp = null; lista = false; guardar(); pintar(); atras(); return; }
         if (mp != null && lista && mp.isPlaying()) mp.pause();
         if (desde > 0) { acumulado += SystemClock.elapsedRealtime() - desde; desde = 0; }
-        guardar(); pintar(); stopForeground(STOP_FOREGROUND_DETACH);
+        guardar(); pintar(); atras();
     }
     private void saltar(int d, boolean sola) {
         if (cola.length() == 0) { detener(); return; }
@@ -317,6 +381,7 @@ public final class ServicioMusica extends Service {
         if (sola && repetir.equals("una")) { poner(i, 0); return; }
         if (d < 0 && posicion() > 4000) { buscar(0); return; }
         int n = i + d;
+        if (n >= cola.length() && sola && repetir.equals("no") && reserva.length() > 0) { JSONArray l = new JSONArray(); try { for (int j = Math.max(0, cola.length() - 200); j < cola.length(); j++) l.put(cola.get(j)); for (int j = 0; j < reserva.length(); j++) l.put(reserva.get(j)); } catch (JSONException e) { throw new IllegalStateException(e); } n = l.length() - reserva.length(); cola = l; reserva = new JSONArray(); poner(n, 0); guardar(); avisar(true); return; }
         if (n >= cola.length()) { if (sola && !repetir.equals("todo")) { detener(); return; } n = 0; }
         poner(n < 0 ? cola.length() - 1 : n, 0);
     }
@@ -326,9 +391,9 @@ public final class ServicioMusica extends Service {
         if (!radio() && ++fallos < Math.min(4, cola.length())) { avisar(false); saltar(1, true); } else { detener(); if (alarma) timbrar(); }
     }
     private void detener() {
-        cerrarCuenta(); soltarSiguiente(); quiere = false; lista = false; guardada = 0;
+        cerrarCuenta(); soltarSiguiente(); quiere = false; lista = false; guardada = 0; soltar(); ui.removeCallbacks(otraVez);
         if (mp != null) { mp.release(); mp = null; }
-        guardar(); pintar(); stopForeground(STOP_FOREGROUND_DETACH);
+        guardar(); pintar(); atras();
     }
     private void buscar(long ms) { if (radio()) return; guardada = ms; if (mp != null && lista) mp.seekTo((int) ms); pintar(ms); }
     private long posicion() { return mp != null && lista ? mp.getCurrentPosition() : guardada; }
@@ -342,7 +407,7 @@ public final class ServicioMusica extends Service {
     }
 
     private JSONObject estado(boolean conCola) throws JSONException {
-        JSONObject e = new JSONObject().put("i", i).put("sonando", quiere).put("pos", posicion()).put("dur", duracion()).put("dormir", dormir).put("repetir", repetir).put("lista", lista).put("cargando", quiere && (!lista || espera)); if (!error.isEmpty()) e.put("error", error); if (radio()) e.put("radio", new JSONObject().put("ti", rTi).put("ar", rAr).put("dice", rDice));
+        JSONObject e = new JSONObject().put("i", i).put("sonando", quiere).put("pos", posicion()).put("dur", duracion()).put("dormir", dormir).put("repetir", repetir).put("ritmo", ritmo).put("lista", lista).put("cargando", quiere && (!lista || espera)); if (!error.isEmpty()) e.put("error", error); if (radio()) e.put("radio", new JSONObject().put("ti", rTi).put("ar", rAr).put("dice", rDice).put("dur", rDur).put("vio", rVio).put("va", System.currentTimeMillis() - rInicio));
         return conCola ? e.put("cola", cola) : e;
     }
     private void avisar(boolean conCola) { try { MainActivity.emitir("estado", estado(conCola)); } catch (JSONException e) { throw new IllegalStateException(e); } }
@@ -388,7 +453,7 @@ public final class ServicioMusica extends Service {
     @Override public void onTaskRemoved(Intent x) { if (!quiere) stopSelf(); }
     @SuppressWarnings("deprecation")
     @Override public void onDestroy() {
-        cerrarCuenta(); guardada = posicion(); guardar(); ui.removeCallbacksAndMessages(null); Widget.pintar(this, pista(), false, arte); soltarSiguiente(); finAlarma(); Sonido.de(this).suenaPropia(null); Sonido.de(this).sesionPropia(0);
+        cerrarCuenta(); guardada = posicion(); guardar(); soltar(); dejarRed(); ui.removeCallbacksAndMessages(null); Widget.pintar(this, pista(), false, arte); soltarSiguiente(); finAlarma(); Sonido.de(this).suenaPropia(null); Sonido.de(this).sesionPropia(0);
         if (mp != null) { mp.release(); mp = null; }
         audio.abandonAudioFocus(foco); unregisterReceiver(ruido); sesion.release();
         ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(AVISO);

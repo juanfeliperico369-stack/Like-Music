@@ -133,7 +133,7 @@ export function ponerAlDia() {
 function programar(ms) { clearTimeout(relojCuenta); relojCuenta = setTimeout(ponerAlDia, ms); }
 async function empezar(tipo, extra = {}) {
   if (S.ajustes.ejemplo) await quitarEjemplo(); const vacia = !S.escuchas.length;
-  C = { tipo, equipo: crypto.randomUUID().slice(0, 8), nombre: ES_ANDROID ? 'Celular Android' : /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone o iPad' : /Android/.test(navigator.userAgent) ? 'Navegador del celular' : 'Computador', cuando: 0, equipos: {}, ...extra };
+  C = { tipo, equipo: crypto.randomUUID().slice(0, 8), nombre: ES_ANDROID ? (window.LM_TABLETA ? 'Tablet' : 'Celular Android') : /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone o iPad' : /Android/.test(navigator.userAgent) ? 'Navegador del celular' : 'Computador', cuando: 0, equipos: {}, ...extra };
   await db.borrar('varios', 'nube'); await db.guardar('varios', C, 'cuenta'); S.ajustes.visto = 1; await guardarAjustes(); const n = await ponerAlDia();
   if (n === null) return P.avisar(N.texto || 'No se pudo conectar.'); if (n && vacia) { S.ajustes.periodo = 'todo'; await sinAviso(guardarAjustes); }
   if (tipo === 'drive') google(`${API}/about?fields=user(emailAddress)`).then((r) => r.json()).then(async (x) => { if (!C) return; C.correo = x.user?.emailAddress || ''; await db.guardar('varios', C, 'cuenta'); P.pintar(true); }).catch(() => {});

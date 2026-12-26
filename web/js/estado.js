@@ -6,7 +6,7 @@ import { claveDia } from './base.js';
 import { sonidoAlDia } from './perfiles.js';
 import { tramoAnterior } from './historia.js';
 
-export const AJUSTES_BASE = { tema: 'propia', estetica: 'vineta', fotos: true, visto: 0, estilo: 3, periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, notas: {}, duelos: {}, sonido: null, radio: null, reconocer: true, karaoke: { voz: -24, mic: false }, amigos: [], videos: {}, despertar: [], parejo: false, repetir: 'no', azar: false, acto: null, actos: {}, trivia: null, deseos: {}, resumenes: {}, casa: '', contarIda: true, sentir: false, ejemplo: false };
+export const AJUSTES_BASE = { tema: 'propia', estetica: 'vineta', fotos: true, visto: 0, estilo: 3, periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, notas: {}, duelos: {}, sonido: null, radio: null, reconocer: true, karaoke: { voz: -24, mic: false }, amigos: [], videos: {}, despertar: [], parejo: false, repetir: 'no', azar: false, acto: null, actos: {}, trivia: null, deseos: {}, resumenes: {}, casa: '', contarIda: true, sentir: false, acceso: null, ejemplo: false, corteVisto: 0, desfases: {}, desfaseSalida: {} };
 export const S = { escuchas: [], pistas: [], catalogo: {}, ajustes: { ...AJUSTES_BASE }, externa: null, externas: [], salida: null, apps: [], fm: '', permisos: {}, busqueda: '', filtroBib: 'canciones' };
 
 /** La primera 1.4.0 guardaba cada voto suelto; ahora es un marcador por versión. */
