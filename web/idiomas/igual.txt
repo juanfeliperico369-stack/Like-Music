@@ -285,3 +285,6 @@ lied
 lagu
 cançó
 lista simple
+Enter
+url 
+{0} s
