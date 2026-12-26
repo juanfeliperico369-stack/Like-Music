@@ -6,7 +6,7 @@ import { LETRAS_CARTEL } from './trazos.js';
 import { LLORA, LLORA_CARA, RIE, RIE_CARA } from './marca.js';
 
 export const ESTETICAS = {
-  cosmos: { n: 'Cosmos', d: 'La cara de la app: neón en el espacio, las dos máscaras y un anillo de planeta.', noche: true },
+  cosmos: { n: 'Cosmos', d: 'La cara de la app: el Alma de la fiesta en el espacio, con sus dos cabezas y su anillo de planeta.', noche: true },
   vineta: { n: 'Viñeta', d: 'Novela gráfica: tinta gruesa, trama de puntos y dos colores que cambian con cada canción.', noche: false },
   neon: { n: 'Neón', d: 'Avisos de tubo sobre la cordillera, con uno siempre fundido.', noche: true },
   cartel: { n: 'Cartel', d: 'Afiche de concierto: papel rosado, dos tintas y una letra enorme.', noche: false },

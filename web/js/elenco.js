@@ -9,7 +9,7 @@ import { letraGrande } from './arte.js';
 
 const { sin: sen, cos: cos_, PI: PI_, min: min_, max: max_, floor: piso, abs: abs_ } = Math;
 Object.assign(ESCENAS, {
-  cosmos: { n: 'Cosmos', d: 'La figura de neón vive la canción: baila, llora, ríe y vuela dentro del anillo. Las ondas de atrás son el sonido.', de: 'Lo poco conocido: en el teatro griego la máscara dejaba que un solo actor hiciera varios papeles en la misma obra.' },
+  cosmos: { n: 'Cosmos', d: 'El Alma de la fiesta vive la canción: baila, llora, ríe y vuela dentro del anillo. Las ondas de atrás son el sonido.', de: 'Lo poco conocido: en el teatro griego la máscara dejaba que un solo actor hiciera varios papeles en la misma obra.' },
   teatro: { n: 'Teatro', d: 'Un escenario de cartón y luces donde alguien actúa la canción: comedia cuando sube, tragedia cuando cae.', de: 'Lo poco conocido: la luna de los teatros antiguos era un aro con una tela y una vela detrás, colgado de una cuerda.' },
   pista: { n: 'Pista', d: 'Un grupo baila lo que suena: salsa, perreo, disco, robot. El piso se prende con cada nota.', de: 'Lo poco conocido: la gente baila mejor con canciones que esconden algún golpe. El cuerpo llena el que falta.' },
   gala: { n: 'Gala', d: 'Un club de los años cincuenta: telón, luna, micrófono de pie y la banda detrás.', de: 'Lo poco conocido: el micrófono permitió cantar suave. Antes, para llenar un salón, había que cantar a todo pulmón.' },

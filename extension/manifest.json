@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "Like Music: lo que suena en otras pestañas",
+  "short_name": "Like Music",
+  "version": "1.0.0",
+  "description": "Cuenta y maneja desde Like Music lo que oyes en Spotify, YouTube Music, YouTube, Deezer, Apple Music, Tidal, SoundCloud y Amazon Music.",
+  "icons": { "192": "icono.png" },
+  "permissions": ["storage"],
+  "background": { "service_worker": "fondo.js", "scripts": ["cuenta.js", "fondo.js"] },
+  "content_scripts": [
+    { "matches": ["https://open.spotify.com/*", "https://music.youtube.com/*", "https://www.youtube.com/*", "https://m.youtube.com/*", "https://www.deezer.com/*", "https://music.apple.com/*", "https://listen.tidal.com/*", "https://tidal.com/*", "https://soundcloud.com/*", "https://music.amazon.com/*"], "js": ["oye.js"], "run_at": "document_start", "world": "MAIN" },
+    { "matches": ["https://open.spotify.com/*", "https://music.youtube.com/*", "https://www.youtube.com/*", "https://m.youtube.com/*", "https://www.deezer.com/*", "https://music.apple.com/*", "https://listen.tidal.com/*", "https://tidal.com/*", "https://soundcloud.com/*", "https://music.amazon.com/*"], "js": ["paso.js"], "run_at": "document_start" },
+    { "matches": ["https://juanfeliperico369-stack.github.io/Like-Music/*"], "js": ["casa.js"], "run_at": "document_start" }
+  ],
+  "browser_specific_settings": { "gecko": { "id": "extension@like-music.app", "strict_min_version": "128.0" } }
+}

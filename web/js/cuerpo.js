@@ -185,9 +185,15 @@ function cinta_(c, K, cual, col, z = 1) { const l = K.v?.manos; if (!l || l.leng
 export const HAY_ROPA = Object.keys(ROPA);
 let banco_ = null; const chicos_ = [];
 /** El resplandor del neón: la misma figura achicada y vuelta a estirar. Una sombra borrosa de verdad, cuadro a cuadro, tranca el celular. */
-function aura(c, de, x, y, l, luz) {
-  c.save(); c.globalCompositeOperation = 'lighter'; const a0 = c.globalAlpha; let fuente = de;
-  [192, 64, 28].forEach((z, i) => { const k = chicos_[i] ||= document.createElement('canvas'); if (k.width !== z) k.width = k.height = z; const g = k.getContext('2d'); g.globalCompositeOperation = 'copy'; g.imageSmoothingQuality = 'medium'; g.drawImage(fuente, 0, 0, z, z); fuente = k; if (!i) return; c.globalAlpha = a0 * Math.min(1, (0.35 + luz * 0.5) * (i === 1 ? 0.8 : 0.75)); c.drawImage(k, x, y, l, l); }); c.restore();
+function aura(c, de, x, y, l, luz, caja) {
+  c.save(); c.globalCompositeOperation = 'lighter'; const a0 = c.globalAlpha; let fuente = de; const [u, v, a, b] = caja;
+  [128, 48, 24].forEach((z, i) => { const k = chicos_[i] ||= document.createElement('canvas'); if (k.width !== z) k.width = k.height = z; const g = k.getContext('2d'); g.imageSmoothingQuality = 'low'; g.clearRect(0, 0, z, z); const f = fuente.width; g.drawImage(fuente, u * f, v * f, a * f, b * f, u * z, v * z, a * z, b * z); fuente = k; if (!i) return; c.globalAlpha = a0 * Math.min(1, (0.35 + luz * 0.5) * (i === 1 ? 0.8 : 0.75)); c.drawImage(k, u * z, v * z, a * z, b * z, x + u * l, y + v * l, a * l, b * l); }); c.restore();
+}
+/** Lo que la figura ocupa de verdad en su hoja, de 0 a 1: pintar solo ese pedazo cuesta la mitad. */
+function cajaDe(h, espejo, ropa, anillo) {
+  let x0 = 9; let y0 = 9; let x1 = -9; let y1 = -9; for (const n in h) { const p = h[n]; if (!Array.isArray(p) || typeof p[0] !== 'number') continue; if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; }
+  const m = ropa.length ? 0.32 : 0.17; x0 -= m; x1 += m; y0 -= m + 0.03; y1 += 0.12; if (anillo) { const q = 0.33 * (anillo.abre || 1); x0 = min(x0, h.pecho[0] - q); x1 = max(x1, h.pecho[0] + q); } if (espejo) [x0, x1] = [-x1, -x0];
+  const u = max(0, x0 / 1.7 + 0.5); const v = max(0, y0 / 1.7 + 0.86); return [u, v, min(1, x1 / 1.7 + 0.5) - u, min(1, y1 / 1.7 + 0.86) - v];
 }
 /** Estira y encoge desde el piso, sin cambiar cuánto ocupa. */
 function estirarse_(h, p, k) { if (!k) return h; const y = 1 + k; const x = 1 / Math.sqrt(y); for (const n in h) if (Array.isArray(h[n])) h[n] = [p.x + (h[n][0] - p.x) * x, h[n][1] * y]; return h; }
@@ -197,9 +203,9 @@ function estrella_(c, h, k) { const [x, y] = entre(h.pecho, h.ca, 0.45); const r
 export function pintarCuerpo(c, pose, { x, y, alto, linea = '#FF2B45', claro = '#F6EBD6', fondo = '#0A1330', estilo = 'neon', ropa = [], luz = 0.6, ancho = 1, espejo = false, cara = true, vida = null, pecho = 0, quieta = null, anillo = null }) {
   if (vida) pose = vida.mover(pose); const v = vida && !vida.liso ? vida : null; const h = estirarse_(huesos(pose), pose, (v || quieta)?.estira || 0); const w = 0.0135 * ancho; const K = { linea, claro, fondo, w, px: alto, v }; if (v) { v.manos.unshift([h.Mi, h.Md, v.ahora]); while (v.manos.length > 2 && (v.manos.length > 40 || v.ahora - v.manos.at(-1)[2] > 420)) v.manos.pop(); } const caras = { m: pose.m, o: pose.o, v: v || quieta || quieta_ };
   if (estilo !== 'neon') { c.save(); c.translate(x, y); c.scale(espejo ? -alto : alto, alto); c.strokeStyle = c.fillStyle = linea; if (estilo === 'lleno') cuerpoEn(c, contornos(h), 0.004); else cuerpoGoma(c, h); if (estilo === 'plano') mascaras(c, h, { ...caras, linea, plano: true, w }); else if (cara) mascaras(c, h, { ...caras, ...(estilo === 'goma' ? { linea, claro: linea, fondo: claro, w: w * 0.9 } : { linea: claro, claro: fondo, fondo: linea, w: w * 0.7 }) }); else { mascaras(c, h, { ...caras, linea, plano: true, w: w * 0.4 }); } for (const r of ropa) { c.save(); ROPA[r]?.(c, h, K); c.restore(); } c.restore(); return h; }
-  const S = min(860, Math.ceil(alto * 1.7)); banco_ ||= document.createElement('canvas'); if (banco_.width !== S) banco_.width = banco_.height = S; const g = banco_.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, S, S); const e = S / 1.7; g.setTransform(espejo ? -e : e, 0, 0, e, S / 2, S * 0.86);
+  const S = min(760, Math.ceil(alto * 1.7 / 16) * 16); banco_ ||= document.createElement('canvas'); if (banco_.width !== S) banco_.width = banco_.height = S; const g = banco_.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, S, S); const e = S / 1.7; g.setTransform(espejo ? -e : e, 0, 0, e, S / 2, S * 0.86);
   if (anillo) pintarAnillo(g, h, { ...anillo, x: 0, y: 0, alto: 1, espejo: false, parte: 'atras' }); g.strokeStyle = g.fillStyle = linea; const piezas = contornos(h); cuerpoEn(g, piezas, w * 0.85); g.globalCompositeOperation = 'destination-out'; cuerpoEn(g, piezas, 0); g.globalCompositeOperation = 'source-over'; mascaras(g, h, { ...caras, linea, claro, fondo, w }); if (pecho > 0) estrella_(g, h, pecho); for (const r of ropa) { g.save(); if (r === 'cintas' || r === 'panuelo') g.globalCompositeOperation = 'destination-over'; ROPA[r]?.(g, h, K); g.restore(); }
-  const l = alto * 1.7; const X = x - l / 2; const Y = y - l * 0.86; if (v && ropa.includes('eco')) ecos_(c, v, X, Y, l); if (luz > 0) aura(c, banco_, X, Y, l, luz); c.drawImage(banco_, X, Y, l, l); return h;
+  const l = alto * 1.7; const X = x - l / 2; const Y = y - l * 0.86; if (v && ropa.includes('eco')) ecos_(c, v, X, Y, l); const q = cajaDe(h, espejo, ropa, anillo); if (luz > 0) aura(c, banco_, X, Y, l, luz, q); c.drawImage(banco_, q[0] * S, q[1] * S, q[2] * S, q[3] * S, X + q[0] * l, Y + q[1] * l, q[2] * l, q[3] * l); return h;
 }
 /** El eco: la figura de hace un momento se queda en el aire, cada vez más grande y más tenue. */
 function ecos_(c, v, x, y, l) {

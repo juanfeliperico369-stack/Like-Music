@@ -288,7 +288,7 @@ lista simple
 Enter
 url 
 {0} s
-{0} haswbstatement:P1651
+{0} haswbstatement:{1}
 autoplay; encrypted-media; picture-in-picture; fullscreen
 {0}/embed/{1}?{2}
 d{0}
@@ -371,3 +371,14 @@ s{0}
 Jam
 Jam, {0}
 Voyager
+0=blues|1=classic rock|2=country|3=dance|4=disco|5=funk|6=grunge|7=hip-hop|8=jazz|9=metal|10=new age|13=pop|14=r&b|15=rap|16=reggae|17=rock|18=techno|19=industrial|20=alternative|21=ska|26=ambient|27=trip hop|31=trance|32=classical|35=house|38=gospel|42=soul|43=punk|52=electronic|79=hard rock|80=folk|86=latin|113=tango|114=samba|115=folklore|116=ballad
+dance pop
+power pop
+synth pop latino
+dance electronica
+trap latino
+{0}tinta{1}
+t{0}
+website
+summary_large_image
+{0}base.json

@@ -1,5 +1,5 @@
 // La trivia: rondas, reto del día y preguntas sobre lo que suena. Las preguntas salen de cultura.js; aquí se juega y se guarda.
-import { $, ES_ANDROID, esc, espera, num, plural, sinMover } from './base.js';
+import { $, ES_ANDROID, esc, espera, num, plural, sinMover, WEB } from './base.js';
 import { S, guardarAjustes, todasLasObras, obraDePista, obraDe } from './estado.js';
 import { db } from './almacen.js';
 import { porEscuchas } from './metricas.js';
@@ -12,7 +12,7 @@ import { hoyClave } from './galeria.js';
 import { abrirBase, armarRonda, pasosBase, azarDe, datosDe, fichaDe, gusta, preguntaCultura, preguntaSaber, preguntaTuya, preguntasDe } from './cultura.js';
 
 // ---- La base: viene dentro de la app y, si hay internet, se renueva sola cada semana ----
-const CASA = 'https://juanfeliperico369-stack.github.io/Like-Music/base.json'; const SEMANA = 7 * 864e5;
+const CASA = `${WEB}base.json`; const SEMANA = 7 * 864e5;
 let base; let nueva = null; let armando = null;
 /** La arma al abrir la app sin que se note: trabaja ocho milésimas y suelta la pantalla. */
 export async function alistarBase() {
