@@ -284,3 +284,4 @@ Bahasa Indonesia
 lied
 lagu
 cançó
+lista simple

@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync, cpSync, rmSync } f
 const raiz = new URL('../', import.meta.url); const lee = (r) => readFileSync(new URL(r, raiz), 'utf8');
 const { version } = JSON.parse(lee('package.json'));
 // El orden importa: cada archivo solo usa al cargar lo que ya está arriba.
-const ORDEN = ['base', 'identidad', 'perfiles', 'capas', 'metricas', 'historia', 'actos', 'saber', 'cultura', 'rastro', 'almacen', 'estado', 'nube', 'catalogo', 'etiquetas', 'importar', 'trazos', 'esteticas', 'arte', 'sonido', 'reproductor', 'pulso', 'versus', 'inmersion', 'escenas', 'escenas2', 'lente', 'escenas3', 'ejemplo', 'puentes', 'reconocer', 'privacidad', 'acogida', 'larga', 'vistas', 'relatos', 'galeria', 'letra', 'sala', 'karaoke', 'mundo', 'radio', 'mando', 'mapa', 'amigos', 'trivia', 'deseos', 'oido', 'espejo', 'cuenta', 'salida', 'app'];
+const ORDEN = ['base', 'identidad', 'perfiles', 'capas', 'metricas', 'historia', 'actos', 'saber', 'cultura', 'rastro', 'almacen', 'estado', 'nube', 'catalogo', 'etiquetas', 'importar', 'trazos', 'esteticas', 'arte', 'sonido', 'reproductor', 'pulso', 'versus', 'inmersion', 'escenas', 'escenas2', 'lente', 'escenas3', 'viaje', 'ejemplo', 'puentes', 'reconocer', 'privacidad', 'acogida', 'larga', 'vistas', 'relatos', 'galeria', 'letra', 'sala', 'karaoke', 'mundo', 'radio', 'mando', 'mapa', 'amigos', 'trivia', 'deseos', 'oido', 'espejo', 'cuenta', 'salida', 'app'];
 const vistos = new Map(); let js = ''; let plantilla = ''; const paquete = empacar(); const cerrar = (s) => s.replaceAll('</script', '<\\/script');
 for (const n of ORDEN) {
   let t = lee(`web/js/${n}.js`);
@@ -25,7 +25,7 @@ const sombras = Object.fromEntries(readdirSync(new URL('web/sombras/', raiz)).fi
 const html = lee('web/index.html')
   .replace('<!--CABEZA-->', () => `<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono/icono-192.png"><link rel="apple-touch-icon" href="icono/icono-192.png">\n<style>${lee('web/letras.css')}${lee('web/estilos.css')}</style>`)
   .replace('<!--NAV-->', () => nav)
-  .replace('<!--CODIGO-->', () => `<script type="application/json" id="base" data-fecha="${JSON.parse(base).fecha}">${base.replaceAll('</', '<\\/')}</script>\n<script type="text/plain" id="codigo">const __VERSION__='${version}';\nconst SOMBRAS=${cerrar(JSON.stringify(sombras))};\n${cerrar(plantilla)}\n</script>\n${Object.entries(idiomas).map(([i, x]) => `<script type="application/json" data-idioma="${i}">${JSON.stringify(x).replaceAll('</', '<\\/')}</script>\n`).join('')}<script>${CARGADOR}</script>`);
+  .replace('<!--CODIGO-->', () => `<script type="application/json" id="base" data-fecha="${JSON.parse(base).fecha}">${base.replaceAll('</', '<\\/')}</script>\n<script type="application/json" id="emisoras">${lee('web/emisoras.json').trim()}</script>\n<script type="text/plain" id="codigo">const __VERSION__='${version}';\nconst SOMBRAS=${cerrar(JSON.stringify(sombras))};\n${cerrar(plantilla)}\n</script>\n${Object.entries(idiomas).map(([i, x]) => `<script type="application/json" data-idioma="${i}">${JSON.stringify(x).replaceAll('</', '<\\/')}</script>\n`).join('')}<script>${CARGADOR}</script>`);
 rmSync(new URL('dist/', raiz), { recursive: true, force: true }); mkdirSync(new URL('dist/', raiz));
 writeFileSync(new URL('dist/index.html', raiz), html);
 // Página pública de privacidad en cada idioma: el mismo texto de la app, sin código ni nada de afuera.

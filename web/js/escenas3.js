@@ -4,6 +4,8 @@ import { golpeador } from './pulso.js';
 import { crearLente } from './lente.js';
 
 const ADENTRO = {
+  viaje: { n: 'Viaje', d: 'Cada parte de la canción te lleva a otro lugar: lo tranquilo al agua, lo fuerte al concierto. La misma canción hace siempre el mismo viaje.', de: 'Lo poco conocido: una canción se reconoce mejor por sus cambios que por su comienzo. Aquí cada cambio es una parada.' },
+  carretera: { n: 'Carretera', d: 'Vas de copiloto en una carretera de noche. La energía de la música es la velocidad y los golpes encienden los postes. Toca para hacer cambio de luces.', de: 'Lo poco conocido: las luces naranja de las carreteras son de sodio, y con ellas casi no se distinguen los colores.' },
   concierto: { n: 'Concierto', d: 'Estás entre el público. Los focos y la gente siguen la música. Mueve el celular para mirar alrededor y toca para encender celulares.', de: 'Lo poco conocido: el humo de los conciertos es para la luz. Sin él, un rayo no se ve de lado.' },
   lluvia: { n: 'Lluvia', d: 'Una ventana de noche frente a la ciudad. Las luces laten con los golpes. Limpia el vidrio con el dedo.', de: 'Lo poco conocido: cada gota es un lente y muestra la ciudad al revés. Aquí también.' },
   fogata: { n: 'Fogata', d: 'El bajo levanta la llama y los golpes sueltan chispas. Toca un lado para soplar.', de: 'Lo poco conocido: el amarillo del fuego es hollín encendido; al enfriarse se vuelve rojo.' },
@@ -23,13 +25,15 @@ function hacerAdentro(n, o, propio = {}) {
       const dt = Math.min(70, t.ahora - (antes || t.ahora)) / 1000; antes = t.ahora; const pega = golpe(t); if (pega) b = 1; else b *= Math.exp(-dt * 4.2);
       g += (t.g - g) * Math.min(1, dt * (t.g > g ? 16 : 5)); a += (t.a - a) * Math.min(1, dt * 9); if (!t.quieto) T += dt * (t.suena ? 1 : 0.35); if (t.quieto) { g = 0.55; a = 0.4; b = 0.35; } I[0] += ((t.ix || 0) - I[0]) * Math.min(1, dt * 7); I[1] += ((t.iy || 0) - I[1]) * Math.min(1, dt * 7);
       const P = new Float32Array(16); toques.forEach((x, i) => P.set([x.x, x.y, (t.ahora - x.t) / 1000, 1], i * 4)); const extra = propio.cada?.({ w, h, dt, pega, t, g }) || {}; const largo_ = t.dur || (t.pulso ? t.pulso.n * 50 : 0);
-      const v = { T: T % 3600, G: g, A: a, B: b, Q: largo_ ? Math.min(1, t.ms / largo_) : 0.5, N, V: extra.V || 0, I, P, C0: C[0], C1: C[1], C2: C[2], C3: C[3], C4: C[4] };
+      const v = { T: T % 3600, G: g, A: a, B: b, Q: largo_ ? Math.min(1, t.ms / largo_) : 0.5, N, V: extra.V || 0, D: extra.D || 0, I, P, C0: C[0], C1: C[1], C2: C[2], C3: C[3], C4: C[4] };
       if (!lente.pintar(c, w, h, t.ahora, v, extra.dibujos, t.quieto && c.canvas.width >= 1000)) { c.fillStyle = o.m[0]; c.fillRect(0, 0, w, h); if (!propio.aviso) { propio.aviso = true; o.sinLente?.(); } }
     },
   };
 }
 const hacerFogata = (o) => hacerAdentro('fogata', o);
 const hacerMar = (o) => hacerAdentro('mar', o);
+/** Se avanza más rápido cuando la música tiene más energía, sin saltos. */
+function hacerCarretera(o) { let D = semilla(o.k + 'via')() * 4000; let v = 14; return hacerAdentro('carretera', o, { cada: ({ dt, t, g }) => { v += ((t.suena ? 15 + g * 24 : 7) - v) * Math.min(1, dt * 0.6); if (!t.quieto) D += v * dt; return { D: D % 60000 }; } }); }
 /** Destello blanco del concierto y relámpago de la lluvia: máximo uno cada varios segundos, para no molestar a quien es sensible a la luz. */
 const destello = (cada, umbral) => { let v = 0; let ultimo = 0; return ({ dt, pega, t, g }) => { v *= Math.exp(-dt * 5); if (pega && g > umbral && t.ahora - ultimo > cada) { ultimo = t.ahora; v = 1; } return v; }; };
 function hacerConcierto(o) { const luz = destello(5000, 0.72); return hacerAdentro('concierto', o, { cada: (x) => ({ V: luz(x) }) }); }
@@ -55,4 +59,4 @@ function hacerLluvia(o) {
     cada(x) { seca += x.dt; if (hubo && seca > 0.35) { seca = 0; m.fillStyle = 'rgba(0,0,0,.022)'; m.fillRect(0, 0, 96, 192); X2.v++; } return { V: luz(x), dibujos: { X1, X2 } }; },
   });
 }
-Object.assign(HACER, { concierto: hacerConcierto, lluvia: hacerLluvia, fogata: hacerFogata, mar: hacerMar });
+Object.assign(HACER, { concierto: hacerConcierto, lluvia: hacerLluvia, fogata: hacerFogata, mar: hacerMar, carretera: hacerCarretera });

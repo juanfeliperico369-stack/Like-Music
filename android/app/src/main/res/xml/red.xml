@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Miles de emisoras de radio transmiten sin cifrar (http). Solo el sonido de la radio va por ahí: la página es https y no puede pedir nada por http. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+    <domain-config cleartextTrafficPermitted="false">
+        <domain includeSubdomains="true">googleapis.com</domain><domain includeSubdomains="true">google.com</domain><domain includeSubdomains="true">musicbrainz.org</domain>
+        <domain includeSubdomains="true">wikipedia.org</domain><domain includeSubdomains="true">lrclib.net</domain><domain includeSubdomains="true">radio-browser.info</domain><domain includeSubdomains="true">github.io</domain>
+    </domain-config>
+</network-security-config>

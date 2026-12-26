@@ -5,8 +5,10 @@ import { alinear } from '../web/js/versus.js';
 import { componer } from '../web/js/ejemplo.js';
 import { ACTOS, actoDe, claveDe } from '../web/js/actos.js';
 import { medir, nivelEn } from '../web/js/pulso.js';
-import { placa, MODOS, ESCENAS, HACER } from '../web/js/escenas.js';
+import { placa, MODOS, ESCENAS, HACER, semilla } from '../web/js/escenas.js';
 import { CON_LENTE } from '../web/js/escenas3.js';
+import { partesDe, rutaDe } from '../web/js/viaje.js';
+import { abrirEmisoras, nombreEmisora, unicas } from '../web/js/radio.js';
 import { nitidez } from '../web/js/lente.js';
 import { crearMirada } from '../web/js/inmersion.js';
 import { inicial, tramoVisible } from '../web/js/larga.js';
@@ -261,10 +263,19 @@ await prueba('listas largas: solo las filas que se ven, sin huecos ni filas de m
 await prueba('escenas por dentro: la mirada parte de como tengas el celular y la nitidez cede antes que la fluidez', () => {
   const m = crearMirada(); m.mover(50, 10); assert.ok(Math.abs(m.v.x) < 1e-9 && Math.abs(m.v.y) < 1e-9); m.mover(50, 23); assert.ok(m.v.x > 0.4 && m.v.x < 0.55); m.mover(50, 90); assert.ok(Math.abs(m.v.x) <= 1); m.mover(null, null);
   let q = 1; for (let i = 0; i < 30; i++) q = nitidez(q, 40); assert.equal(q, 0.28); for (let i = 0; i < 60; i++) q = nitidez(q, 16.7); assert.equal(q, 1); assert.equal(nitidez(0.6, 22), 0.6);
-  for (const id of CON_LENTE) assert.ok(HACER[id] && ESCENAS[id].d && readFileSync(new URL(`../web/sombras/${id}.glsl`, import.meta.url), 'utf8').includes('gl_FragColor'), id);
+  for (const id of CON_LENTE.filter((x) => x !== 'viaje')) assert.ok(HACER[id] && ESCENAS[id].d && readFileSync(new URL(`../web/sombras/${id}.glsl`, import.meta.url), 'utf8').includes('gl_FragColor'), id);
 });
 await prueba('identidad: la película entre paréntesis no se vuelve título', () => {
   const a = analizar({ ti: `The Time Of Your Life (From "A Bug's Life"/Score)`, ar: '', f: 'local' }); assert.equal(a.titulo, 'The Time Of Your Life'); assert.equal(a.artista, ''); assert.equal(analizar({ ti: 'Queen "Bohemian Rhapsody" (Live)', ar: '', f: 'local' }).artista, 'Queen');
+});
+await prueba('viaje: cambia donde la canción cambia, repite siempre la misma ruta y nunca se queda en el mismo lugar', () => {
+  const n = 200 * 20; const fuerte = (i) => (i > 60 * 20 && i < 130 * 20); const p = { n, g: Uint8Array.from({ length: n }, (_, i) => (fuerte(i) ? 220 : 50)), a: Uint8Array.from({ length: n }, (_, i) => (fuerte(i) ? 200 : 60)), golpes: Array.from({ length: 140 }, (_, i) => 1200 + i * 10) };
+  const l = partesDe(p); assert.ok([60, 130].every((s) => l.some((x) => Math.abs(x.de / 1000 - s) <= 1)), JSON.stringify(l)); const az = () => semilla('una canción'); const r = rutaDe(l, az()); assert.deepEqual(r, rutaDe(l, az())); assert.equal(r[0].id, 'carretera'); assert.ok(r.every((x, i) => HACER[x.id] && x.id !== r[i - 1]?.id));
+  assert.deepEqual(partesDe({ n: 100, g: new Uint8Array(100), a: new Uint8Array(100), golpes: [] }), [{ de: 0, f: 0.5 }]); assert.ok(partesDe({ n: 6000, g: new Uint8Array(6000), a: new Uint8Array(6000), golpes: [] }).length >= 4);
+});
+await prueba('radio: el mapa de emisoras se abre bien y no quedan repetidas', () => {
+  const d = abrirEmisoras(JSON.parse(readFileSync(new URL('../web/emisoras.json', import.meta.url), 'utf8'))); assert.ok(d.lugares.length > 2000 && d.lugares.every((x) => Math.abs(x.lat) <= 90 && Math.abs(x.lon) <= 180 && x.n > 0)); assert.ok(d.lugares.some((x) => Math.abs(x.lat - 4.6) < 0.4 && Math.abs(x.lon + 74.1) < 0.4), 'Bogotá');
+  assert.equal(nombreEmisora('Blu Radio (HJCK, 89.9 MHz FM, Bogotá)'), 'Blu Radio'); assert.equal(nombreEmisora('Olímpica (Medellín) 104.9'), 'Olímpica (Medellín) 104.9'); const e = (ti, url, c = 'CO') => ({ ti, url, c }); assert.equal(unicas([e('A', 'https://x/1'), e('a', 'https://x/2'), e('B', 'http://x/1'), e('A', 'https://x/3', 'MX')]).length, 2);
 });
 await prueba('idiomas: nada sin traducir, nada dañado y el código se vuelve a armar igual', () => {
   const { faltan, malos, sobran } = revisar(); for (const i of IDIOMAS) assert.deepEqual(faltan[i], [], `${i}: textos sin traducir`); assert.deepEqual(malos, []); assert.deepEqual(sobran, [], 'traducciones que ya nadie usa');
