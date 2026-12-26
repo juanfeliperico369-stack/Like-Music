@@ -220,7 +220,7 @@ export async function agregarPistas(entradas, leer, progreso) {
     progreso?.(++n, entradas.length);
     const id = `w:${f.name}:${f.size}`; if (ya.has(id)) continue; ya.add(id);
     const e = await leer(f);
-    nuevas.push({ id, ti: e.ti || f.name.replace(/\.[^.]+$/, ''), ar: e.ar || '', al: e.al || '', a: +String(e.a || '').slice(0, 4) || 0, fn: f.name, arte: e.arte || null, dur: 0, ...(manejador ? { manejador } : { archivo: f }) });
+    nuevas.push({ id, ti: e.ti || f.name.replace(/\.[^.]+$/, ''), ar: e.ar || '', al: e.al || '', a: +String(e.a || '').slice(0, 4) || 0, fn: f.name, ...(e.ge ? { ge: String(e.ge).slice(0, 80) } : {}), arte: e.arte || null, dur: 0, ...(manejador ? { manejador } : { archivo: f }) });
     if (nuevas.length >= 25) { const lote = nuevas.splice(0); await db.guardarVarias('pistas', lote); S.pistas = S.pistas.concat(lote); }
   }
   if (nuevas.length) { await db.guardarVarias('pistas', nuevas); S.pistas = S.pistas.concat(nuevas); }

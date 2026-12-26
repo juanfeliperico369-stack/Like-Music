@@ -1,4 +1,5 @@
 // Buscar en todo: canciones, artistas, listas, emisoras y también lo que la app sabe hacer. Sin nada escrito, es el mapa de la app.
+import { listasGenero } from './generos.js';
 import { $, esc, num, plural, veces } from './base.js';
 import { S, todasLasObras } from './estado.js';
 import { llave } from './identidad.js';
@@ -107,7 +108,7 @@ function secciones(q) {
   pon('canciones', 'Canciones', c, (x) => (x.g ? filaGrupo(x.g, 'todo', '') : filaObra(x.o)), 6, 'lista');
   pon('artistas', 'Artistas', mejores(artistas, (x) => x.t, q, (x) => oidas(x.v) + 0.8), (a) => filaT(`<a href="${a.mia ? ruta('artista-bib', a.k) : ruta('artista', a.x.k.split('|')[0])}">`, portada(a.n, a.mia ? artePista(a.mia.pistas[0]) : arteObra(a.x.k)), a.n, [plural(a.c, 'canción', 'canciones'), a.v ? veces(a.v) : ''].filter(Boolean).join(' · ')), 4, 'lista');
   pon('albumes', 'Álbumes', mejores(albumes, (x) => x.t, q), (a) => filaT(`<a href="${ruta('album-bib', a.k)}">`, portada(a.n, artePista(a.p)), a.n, `${a.ar ? `${a.ar} · ` : ''}${plural(a.c.size, 'canción', 'canciones')}`), 4, 'lista');
-  pon('listas', 'Listas', mejores([...S.ajustes.listas.map((x) => [ruta('lista', x.id), x.n, plural(x.ks.length, 'canción', 'canciones')]), ...Object.entries(MEZCLAS).map(([k, m]) => [ruta('mezcla', k), m.n, m.d])], (x) => llave(x[1]), q), ([h, n, d]) => filaT(`<a href="${h}">`, portada(n), n, d), 4, 'lista');
+  pon('listas', 'Listas', mejores([...listasGenero().listas.map((x) => [ruta('genero', x.id), x.n, plural(x.l.length, 'canción', 'canciones')]), ...S.ajustes.listas.map((x) => [ruta('lista', x.id), x.n, plural(x.ks.length, 'canción', 'canciones')]), ...Object.entries(MEZCLAS).map(([k, m]) => [ruta('mezcla', k), m.n, m.d])], (x) => llave(x[1]), q), ([h, n, d]) => filaT(`<a href="${h}">`, portada(n), n, d), 4, 'lista');
   pon('hace', 'En la app', [...mejores(FUNCIONES, (f) => llave(`${f[1]} ${f[4]}`), q, (f) => (llave(f[1]).startsWith(q) ? 2 : 0)), ...escenasQue(q)].sort((a, b) => b[1] - a[1]), deFuncion, 5);
   if (S.ajustes.enLinea) pon('sitios', 'Radio por país y género', mejores(sitiosRadio(), (x) => llave(x[1]), q), ([h, n, d]) => filaT(`<a href="${h}">`, `<i class="hace">${icono('radio')}</i>`, n, d), 4);
   return r.sort((a, b) => b[0] - a[0]);

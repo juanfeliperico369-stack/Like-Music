@@ -102,6 +102,8 @@ export function listaVisible() {
   if (q && S.busqueda.trim()) l = l.filter((g) => llave(`${g.titulo} ${g.artista} ${g.pistas.map((p) => p.al).join(' ')}`).includes(q));
   return l;
 }
+/** Lo que otras partes de la app ponen en la biblioteca. */
+export const APORTA = { listas: () => '' };
 export function vBiblioteca() {
   return `<header class="cab"><h1>Biblioteca</h1>${ES_ANDROID ? boton('recibir', 'Traer por wifi', { ic: 'bajar', clase: 'leve' }) + boton('permiso-audio', 'Actualizar', { clase: 'leve' }) : `${boton('elegir-audio', 'Agregar', { ic: 'mas' })}${boton('elegir-carpeta', 'Carpeta', { clase: 'leve' })}`}</header>
   ${exploraDe('Crear', [['dj', 'Modo DJ', 'Mezcla tus canciones'], ['estudio', 'Estudio', 'Haz una canción tuya']])}<label class="buscar">${icono('lupa')}<input id="busca" type="search" placeholder="Canción, artista o álbum" value="${esc(S.busqueda)}" autocomplete="off" enterkeyhint="search"><span class="oculto">Buscar</span></label>
@@ -111,7 +113,7 @@ export function vResultados() {
   const { lista, mapa } = gruposBib(); const q = S.busqueda.trim() ? llave(S.busqueda) : '';
   const enLinea = q && S.ajustes.enLinea ? `<section class="catalogo"><h2>En el catálogo mundial</h2><div id="tienda">${boton('buscar-tienda', `Buscar «${esc(S.busqueda.trim())}»`, { ic: 'lupa' })}</div></section>` : '';
   if (S.filtroBib === 'listas') {
-    return `<h2>Se arman solas</h2><ul class="mezclas">${Object.entries(MEZCLAS).map(([id, m]) => { const ks = mezcla(id, todasLasObras(), lista.map((g) => g.k)); return ks.length ? `<li><a href="${ruta('mezcla', id)}"><span class="abanico">${ks.slice(0, 4).map((k) => portada(k, arteObra(k))).join('')}</span><strong>${m.n}</strong><small>${m.d}</small></a></li>` : ''; }).join('') || '<li class="nota">Aparecen cuando tengas algunas escuchas.</li>'}</ul>${filaIr('deseos', 'Por oír', porOir())}<h2>Tuyas</h2>${boton('nueva-lista', 'Nueva lista', { ic: 'mas' })}<ul class="lista">${S.ajustes.listas.map((l) => `<li class="fila"><a href="${ruta('lista', l.id)}">${portada(l.id)}<span class="txt"><strong>${esc(l.n)}</strong><small>${plural(l.ks.length, 'canción', 'canciones')}</small></span></a></li>`).join('') || '<li class="nota">Todavía no hay listas.</li>'}</ul>`;
+    return `${APORTA.listas()}<h2>Se arman solas</h2><ul class="mezclas">${Object.entries(MEZCLAS).map(([id, m]) => { const ks = mezcla(id, todasLasObras(), lista.map((g) => g.k)); return ks.length ? `<li><a href="${ruta('mezcla', id)}"><span class="abanico">${ks.slice(0, 4).map((k) => portada(k, arteObra(k))).join('')}</span><strong>${m.n}</strong><small>${m.d}</small></a></li>` : ''; }).join('') || '<li class="nota">Aparecen cuando tengas algunas escuchas.</li>'}</ul>${filaIr('deseos', 'Por oír', porOir())}<h2>Tuyas</h2>${boton('nueva-lista', 'Nueva lista', { ic: 'mas' })}<ul class="lista">${S.ajustes.listas.map((l) => `<li class="fila"><a href="${ruta('lista', l.id)}">${portada(l.id)}<span class="txt"><strong>${esc(l.n)}</strong><small>${plural(l.ks.length, 'canción', 'canciones')}</small></span></a></li>`).join('') || '<li class="nota">Todavía no hay listas.</li>'}</ul>`;
   }
   if (S.filtroBib === 'artistas' || S.filtroBib === 'albumes') {
     const m = new Map(); const esArt = S.filtroBib === 'artistas';

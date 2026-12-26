@@ -1,4 +1,5 @@
 // Dormir y despertar con música o con radio. En Android la alarma vive en el sistema y suena con la app cerrada; en la web, solo mientras la página esté abierta.
+import { gruposGenero, listasGenero } from './generos.js';
 import { ES_ANDROID, IDIOMA, esc } from './base.js';
 import { S, guardarAjustes, pistasDe, todasLasObras } from './estado.js';
 import { MEZCLAS, mezcla } from './historia.js';
@@ -18,12 +19,12 @@ function faltaPara(t) { const m = Math.max(1, Math.round((t - Date.now()) / 6000
 /** Con qué se puede despertar: emisoras guardadas, listas, mezclas o toda la biblioteca. */
 export function opcionesDe() {
   const r = S.ajustes.radio; const em = [...r.favs, ...r.recientes.filter((x) => !r.favs.some((y) => y.id === x.id))].slice(0, 30); const hay = S.pistas.some((p) => !p.manejador);
-  return [['Emisoras', em.map((e) => [`radio:${e.id}`, e.ti])], ['Tu música', hay ? [['todo:', 'Mi biblioteca al azar'], ...Object.entries(MEZCLAS).filter(([k]) => mezcla(k, todasLasObras(), [...gruposBib().mapa.keys()]).some((x) => pistasDe(x).length)).map(([k, x]) => [`mezcla:${k}`, x.n])] : []], ['Tus listas', S.ajustes.listas.filter((l) => l.ks.some((k) => pistasDe(k).length)).map((l) => [`lista:${l.id}`, l.n])]].filter(([, l]) => l.length);
+  return [['Emisoras', em.map((e) => [`radio:${e.id}`, e.ti])], ['Tu música', hay ? [['todo:', 'Mi biblioteca al azar'], ...Object.entries(MEZCLAS).filter(([k]) => mezcla(k, todasLasObras(), [...gruposBib().mapa.keys()]).some((x) => pistasDe(x).length)).map(([k, x]) => [`mezcla:${k}`, x.n])] : []], ['Géneros', hay ? listasGenero().listas.slice(0, 24).map((x) => [`genero:${x.id}`, x.n]) : []], ['Tus listas', S.ajustes.listas.filter((l) => l.ks.some((k) => pistasDe(k).length)).map((l) => [`lista:${l.id}`, l.n])]].filter(([, l]) => l.length);
 }
 export function colaDesp(que) {
   const i = que.indexOf(':'); const tipo = que.slice(0, i); const id = que.slice(i + 1); const r = S.ajustes.radio; const una = (ks) => ks.map((k) => pistasDe(k)[0]).filter(Boolean);
   if (tipo === 'radio') { const l = [...r.favs, ...r.recientes]; const e = l.find((x) => x.id === id); return e ? [e, ...r.favs.filter((x) => x.id !== id).slice(0, 4)] : []; } // si la primera no abre, sigue otra de las tuyas
-  if (tipo === 'lista') return una(S.ajustes.listas.find((l) => l.id === id)?.ks || []); if (tipo === 'mezcla') return una(mezcla(id, todasLasObras(), [...gruposBib().mapa.keys()])); return barajar(S.pistas).slice(0, 60);
+  if (tipo === 'genero') return barajar(gruposGenero(id).map((g) => g.pistas[0])).slice(0, 80); if (tipo === 'lista') return una(S.ajustes.listas.find((l) => l.id === id)?.ks || []); if (tipo === 'mezcla') return una(mezcla(id, todasLasObras(), [...gruposBib().mapa.keys()])); return barajar(S.pistas).slice(0, 60);
 }
 const nombreQue = (que) => opcionesDe().flatMap((x) => x[1]).find(([v]) => v === que)?.[1] || 'El tono del celular';
 /** Android guarda cada alarma con su música lista, para no depender de la app. */

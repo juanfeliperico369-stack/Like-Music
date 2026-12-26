@@ -14,7 +14,7 @@ import { SERVICIOS, conectarNativo, drenarNativo, OYENTES, enFoco, posFoco, busc
 import { tarjeta, portada, icono, tonoDe } from './arte.js';
 import { ESTETICAS, esteticaDe } from './esteticas.js';
 import { vEstetica, vPrivacidad, vPresenta, JUNTAR, LLAVE_IDIOMA } from './acogida.js';
-import { vCortada, vInicio, vBiblioteca, vResultados, vMetricas, vPuentes, vCancion, vArtista, vGrupo, grupoBib, vTodas, vSonando, suelta, vMini, gruposBib, listaVisible, ruta } from './vistas.js';
+import { APORTA, vCortada, vInicio, vBiblioteca, vResultados, vMetricas, vPuentes, vCancion, vArtista, vGrupo, grupoBib, vTodas, vSonando, suelta, vMini, gruposBib, listaVisible, ruta } from './vistas.js';
 import { accionesJam, alJam, avisoJam, buscarJam, cambioJam, esVisita, formasJam, iniciarJam, pasoJam, vJam } from './juntos.js';
 import { accionesCorrido, cambioCorrido, iniciarCorrido, moverCorrido, pasoCorrido, vCorrido } from './corrido.js';
 import { vCorte, vCalendario, vDia, vMezcla, datosCorte, nombrePeriodo } from './relatos.js';
@@ -26,7 +26,8 @@ import { vKaraoke, entrarKaraoke, salirKaraoke, accionesKaraoke, moverCabina } f
 import { alistarBase, laBase } from './trivia.js';
 import { accionesAntena, escribirAntena, iniciarAntena, oirAntena, seguirAntenaWeb } from './antena.js';
 import { vRadio, vEmisora, vEmisoras, montarGlobo, accionesRadio, agregarEmisora, buscarRadio, filtrarEmisoras, hallarRadio } from './radio.js';
-import { vMapa, centrarMapa } from './mapa.js';
+import { vMapa, accionesMapa, centrarMapa } from './mapa.js';
+import { accionesGenero, gruposGenero, listasGenero, tarjetasGenero, vGenero, vGeneros } from './generos.js';
 import { vAmigos, formasAmigos, accionesAmigos } from './amigos.js';
 import { vLetra, conectarLetra, seguirLetra, cargarLetras, ponerLetra, sumarLetras, textoLetra, pistaLetra, ACCIONES_LETRA, corrimiento, tocarLinea } from './letra.js';
 import { mezcla, MEZCLAS, ROCAS } from './historia.js';
@@ -112,7 +113,7 @@ function leerRuta() {
   let clave = ''; try { clave = decodeURIComponent(k.join('/')); } catch { /* enlace dañado: se va al inicio */ }
   return { tipo, k: clave, info: extra === 'info' };
 }
-const PRINCIPALES = { juegos: vJuegos, calma: vCalma, colores: vColores, carro: vCarro, jam: vJam, auto: vCorrido, dj: vDj, estudio: vEstudio, 'mr-music': vGuia, accesible: vAcceso, sentir: vSentir, facil: vFacil, deseos: vDeseos, resumenes: vResumenes, espejo: vEspejo, 'que-suena': vOido, tele: vLlevar, fiesta: vFiesta, inicio: () => ES_TV ? vTele() : avisoJam() + avisoCarro() + vCortada() + vInicio(tarjetaActo(), tarjetaReto(), tarjetaGuia() + avisoCuenta(), entradaBuscar()), buscar: vBuscar, galeria: vGaleria, actos: vActos, museo: vMuseo, biblioteca: vBiblioteca, metricas: vMetricas, todas: vTodas, puentes: () => vPuentes(resumenCuenta()), sonando: () => vSonando(vEmisora, vFila), sonido: () => vSonido(vDinamico()), despertar: vDespertar, karaoke: vKaraoke, radio: vRadio, emisoras: vEmisoras, mando: () => avisoJam() + vMando(), mapa: vMapa, amigos: vAmigos, letra: vLetra, corte: vCorte, calendario: vCalendario, estetica: vEstetica, privacidad: vPrivacidad, bienvenida: vPresenta, trivia: vTrivia, cuenta: vCuenta };
+const PRINCIPALES = { juegos: vJuegos, calma: vCalma, colores: vColores, carro: vCarro, jam: vJam, auto: vCorrido, dj: vDj, estudio: vEstudio, 'mr-music': vGuia, accesible: vAcceso, sentir: vSentir, facil: vFacil, deseos: vDeseos, resumenes: vResumenes, espejo: vEspejo, 'que-suena': vOido, tele: vLlevar, fiesta: vFiesta, inicio: () => ES_TV ? vTele() : avisoJam() + avisoCarro() + vCortada() + vInicio(tarjetaActo(), tarjetaReto(), tarjetaGuia() + avisoCuenta(), entradaBuscar()), buscar: vBuscar, galeria: vGaleria, actos: vActos, museo: vMuseo, biblioteca: vBiblioteca, metricas: vMetricas, todas: vTodas, puentes: () => vPuentes(resumenCuenta()), sonando: () => vSonando(vEmisora, vFila), sonido: () => vSonido(vDinamico()), despertar: vDespertar, karaoke: vKaraoke, radio: vRadio, emisoras: vEmisoras, mando: () => avisoJam() + vMando(), mapa: vMapa, generos: vGeneros, genero: vGenero, amigos: vAmigos, letra: vLetra, corte: vCorte, calendario: vCalendario, estetica: vEstetica, privacidad: vPrivacidad, bienvenida: vPresenta, trivia: vTrivia, cuenta: vCuenta };
 /** El acto del día se escoge una vez y no cambia aunque sigas escuchando. */
 function escogerActo() {
   const dia = hoyClave(); if (S.ajustes.acto?.dia === dia && todasLasObras().has(S.ajustes.acto.k)) return;
@@ -247,14 +248,16 @@ async function informar(k, forzar = false) {
 /** Reconoce de a poco las canciones más escuchadas para afinar versiones, años y épocas. */
 async function reconocerFondo() {
   for (;;) {
-    await espera(4000);
+    await espera(S.prisa ? 1300 : 4000);
     if (document.hidden || !S.ajustes.enLinea || !navigator.onLine || S.buscandoInfo || S.ajustes.ejemplo) continue;
-    const o = porEscuchas(todasLasObras()).slice(0, 300).find((x) => !S.catalogo[x.k] && x.k[0] !== '?' && !fallidas.has(x.k)) || (S.ajustes.fotos && gruposBib().lista.find((x) => x.artista && !S.catalogo[x.k] && x.k[0] !== '?' && !fallidas.has(x.k)));
-    if (!o) { await espera(20000); continue; }
-    try { await identificar(o.k, o.titulo, o.artista); invalidar(); if (['inicio', 'metricas', 'biblioteca', 'mapa'].includes(leerRuta().tipo)) repintar(); } catch { fallidas.add(o.k); await espera(30000); }
+    const o = porEscuchas(todasLasObras()).slice(0, 300).find((x) => !S.catalogo[x.k] && x.k[0] !== '?' && !fallidas.has(x.k)) || porReconocer();
+    if (!o) { S.prisa = false; await espera(20000); continue; }
+    try { await identificar(o.k, o.titulo, o.artista); invalidar(); if (['inicio', 'metricas', 'biblioteca', 'generos'].includes(leerRuta().tipo)) repintar(); } catch { fallidas.add(o.k); await espera(30000); }
   }
 }
 const fallidas = new Set();
+/** Primero las que no tienen género; después, si hay permiso para fotos, todas las demás de la biblioteca. */
+function porReconocer() { const sirve = (x) => x.artista && !S.catalogo[x.k] && x.k[0] !== '?' && !fallidas.has(x.k); return listasGenero().quedan.find(sirve) || (S.ajustes.fotos && gruposBib().lista.find(sirve)); }
 
 // ---- Archivos ----
 const elegir = (id) => { const i = $(id); i.value = ''; i.click(); };
@@ -295,7 +298,7 @@ async function abrirCopia(c) {
   if (c.formato > 1) c = copiaDePaquete(c); // la que mantiene sola la cuenta
   const validas = (Array.isArray(c.escuchas) ? c.escuchas : []).filter((e) => typeof e.id === 'string' && Number.isFinite(e.t) && typeof e.ti === 'string').map((e) => ({ id: e.id, t: e.t, d: +e.d || 0, dur: +e.dur || 0, ti: e.ti, ar: String(e.ar || ''), al: String(e.al || ''), f: String(e.f || 'local'), via: String(e.via || 'importe'), ...(e.s ? { s: 1 } : {}) }));
   const a = c.ajustes || {}; const m = S.ajustes; await sumarLetras(c.letras);
-  m.gustan = { ...m.gustan, ...a.gustan }; m.uniones = { ...a.uniones, ...m.uniones }; m.actos = { ...a.actos, ...m.actos };
+  m.gustan = { ...m.gustan, ...a.gustan }; m.uniones = { ...a.uniones, ...m.uniones }; m.generos = { ...a.generos, ...m.generos }; m.actos = { ...a.actos, ...m.actos };
   for (const [k, l] of Object.entries(a.notas || {})) if (Array.isArray(l)) { const mias = m.notas[k] ||= []; for (const x of l) if (Number.isFinite(x?.t) && typeof x.x === 'string' && !mias.some((y) => y.t === x.t)) mias.push({ t: x.t, x: x.x.slice(0, 240) }); }
   for (const [k, d] of Object.entries(votosAlDia(a.duelos))) for (const [v, x] of Object.entries(d || {})) if (Number.isFinite(x?.n)) { const mio = m.duelos[k] ||= {}; if (!(mio[v]?.n >= x.n)) mio[v] = { t: String(x.t), n: x.n }; }
   for (const [k, x] of Object.entries(a.deseos || {})) if (deseoValido(x)) m.deseos[k] ||= x; for (const [k, x] of Object.entries(a.resumenes || {})) if (resumenValido(x)) m.resumenes[k] ||= x;
@@ -317,7 +320,7 @@ const tocarGrupos = (gs, k, azar) => { const l = []; let i = 0; for (const g of 
 const gruposDe = (tipo, k) => {
   const { lista, mapa } = gruposBib();
   if (tipo === 'mezcla') return mezcla(k, todasLasObras(), lista.map((g) => g.k)).map((x) => mapa.get(x)).filter(Boolean);
-  if (tipo === 'todo') return cancionesHalladas();
+  if (tipo === 'todo') return cancionesHalladas(); if (tipo === 'genero') return gruposGenero(k);
   if (tipo === 'lista') return (S.ajustes.listas.find((x) => x.id === k)?.ks || []).map((x) => mapa.get(x)).filter(Boolean);
   return grupoBib(tipo, k);
 };
@@ -347,7 +350,7 @@ const ACCIONES = {
   'radio-genero': async (d) => { location.hash = '#/radio'; await espera(50); await buscarRadio(d.g, pintar); },
   menu: (d) => {
     const p = pistasDe(d.k); const { ti } = nombres(d.k); const unida = Object.entries(S.ajustes.uniones).some(([, v]) => v === d.k);
-    abrirHoja(ti, `<ul class="opciones">${p.length ? opcion('despues', 'Poner después de esta', { k: d.k }) : ''}${opcion('a-lista', 'Agregar a una lista', d)}${opcion('deseo-de', S.ajustes.deseos[d.k] ? 'Ya está en Por oír' : 'Guardar en Por oír', { ti, ar: nombres(d.k).ar })}${opcion('ver-info', 'Ver información', d)}${opcion('unir', 'Es la misma que otra canción…', d)}${unida ? opcion('separar', 'Deshacer uniones', d) : ''}${opcion('corregir', 'Corregir título o artista', d)}${p.length && !ES_ANDROID ? opcion('quitar-archivo', 'Quitar de mi biblioteca', d) : ''}</ul>`);
+    abrirHoja(ti, `<ul class="opciones">${p.length ? opcion('despues', 'Poner después de esta', { k: d.k }) : ''}${opcion('a-lista', 'Agregar a una lista', d)}${p.length ? opcion('genero-de', 'Cambiar el género', { k: d.k }) : ''}${opcion('deseo-de', S.ajustes.deseos[d.k] ? 'Ya está en Por oír' : 'Guardar en Por oír', { ti, ar: nombres(d.k).ar })}${opcion('ver-info', 'Ver información', d)}${opcion('unir', 'Es la misma que otra canción…', d)}${unida ? opcion('separar', 'Deshacer uniones', d) : ''}${opcion('corregir', 'Corregir título o artista', d)}${p.length && !ES_ANDROID ? opcion('quitar-archivo', 'Quitar de mi biblioteca', d) : ''}</ul>`);
   },
   despues: (d) => { ponerDespues(pistasDe(d.k)[0]); cerrarHoja(); avisar('Suena después de esta.'); },
   'ver-info': (d) => { cerrarHoja(); location.hash = `${ruta('cancion', d.k)}?info`; },
@@ -434,7 +437,8 @@ async function hacerVoz(a, q, antes) {
 iniciarFila({ avisar, abrirHoja, vaciarCola, jam: alJam, verVideo: (k) => andarA(ruta('video', k)) }); iniciarVideo({ nombres, avisar, irCine: () => andarA('#/cine'), mover: andarA }); iniciarRetos(avisar); iniciarGuia({ andarA }); iniciarCalma({ aviso: avisar, pintar, sesion: (animo) => { ACCIONES.animo({ k: animo }); return ACCIONES.sesion(); } }); iniciarBola({ andarA, hacer: hacerVoz, abrirHoja, cerrarHoja, avisar, alternar: alternarFoco, leccion: () => ACCIONES['mr-abrir'](), toma: () => { if (leerRuta().tipo === 'cine') return ACCIONES['cine-toma'](); const f = enFoco(); if (!f) return; otraToma(f.k); escenaActiva().k = ''; pintarEscena(leerRuta().k); }, buscar: (q) => { andarA('#/buscar'); $('#busca-todo').value = q; buscarEnTodo(q); } });
 iniciarDj({ temas: temasMios, abrirHoja, cerrarHoja, avisar, pintar, guardar: hojaAudio }); iniciarEstudio({ pintar, avisar, abrirHoja, cerrarHoja, entregar, leer: leerEtiquetas });
 iniciarVoz({ foco: enFoco, alternar: alternarFoco, abrirHoja, cerrarHoja, avisar, hacer: hacerVoz }); deseos.formas.orden = ordenEscrita;
-Object.assign(ACCIONES, accionesVoz, {
+APORTA.listas = tarjetasGenero;
+Object.assign(ACCIONES, accionesMapa, accionesGenero({ abrirHoja, cerrarHoja, avisar, pintar: repintar, tocarGrupos }), accionesVoz, {
   'facil-poner': (d) => { const x = ponerAlgo(d.que); if (x.t) avisar(x.t); }, 'facil-volumen': (d) => { cambiarVolumen(+d.n * 2); avisar(`Volumen: ${Math.round((S.salida.vol / S.salida.max) * 100)} %`); }, 'acceso-android': () => window.LMAndroid.pedir('accesibilidad'),
   atajos: () => abrirHoja('Atajos del teclado', `${tablaAtajos()}<p class="nota">Se apagan en <a href="#/accesible">Accesibilidad</a>.</p>`),
 }, accionesFila, accionesCalma(), accionesColores({ pintar }), accionesBola, { 'luces-no': () => { cerrarHoja(); pintar(); }, 'luces-si': async () => { (S.ajustes.acceso ||= {}).intensas = true; S.ajustes.acceso.liso = false; await guardarAjustes(); cerrarHoja(); pintar(); avisar('Luces intermitentes prendidas.'); } }, accionesJam, accionesCorrido, accionesAntena, { 'corte-visto': async () => { S.ajustes.corteVisto = Date.now(); await guardarAjustes(); pintar(); } }, accionesRetos, accionesDj, accionesEstudio, accionesATiempo({ abrirHoja }), accionesCarro({ andarA }), accionesTele, accionesCine({ pintar, otraEscena: () => { const f = enFoco(); if (f) escenaActiva().k = ''; pintarCine(); }, abrirHoja, vFila, avisar }), accionesGuia({ pintar, avisar }), videos_.acciones, alarmas_.acciones, { 'medir-ajenas': () => window.LMAndroid.pedir('microfono') }, deseos.acciones, accionesSala({ pintar, avisar, abrirHoja, cerrarHoja }), accionesKaraoke({ pintar, avisar }), accionesRadio({ pintar, avisar }), accionesBuscar(), accionesCinta({ abrirHoja, avisar, entregar, escena: escenaActiva, pistaDe: (id) => { const p = S.pistas.find((x) => x.id === id); return p && !p.url ? p : null; }, textoDeCinta: (k) => { const { ti, ar } = nombres(k); return { titulo: ti, artista: ar }; } }), accionesMando({ pasar: { alternar: alternarFoco, avanzar: avanzarFoco } }), accionesAmigos({ pintar }), accionesOido({ pintar, avisar, abrirHoja, tocar, buscar }), accionesEspejo({ pintar }), ACCIONES_LETRA, accionesTrivia({ pintar, abrirHoja, cerrarHoja, entregar, tarjeta, avisar }), {

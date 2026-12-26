@@ -271,11 +271,11 @@ public final class MainActivity extends Activity {
     private void mirar(boolean si) { if (si && !Vista.propia() && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) { requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, PIDE_VISTA); return; } Vista.poner(si); }
     private void leerBiblioteca() {
         new Thread(() -> {
-            JSONArray l = new JSONArray(); String[] c = {MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM, MediaStore.Audio.Media.DURATION, MediaStore.Audio.Media.YEAR, MediaStore.Audio.Media.DISPLAY_NAME};
+            JSONArray l = new JSONArray(); String[] c = {MediaStore.Audio.Media._ID, MediaStore.Audio.Media.TITLE, MediaStore.Audio.Media.ARTIST, MediaStore.Audio.Media.ALBUM, MediaStore.Audio.Media.DURATION, MediaStore.Audio.Media.YEAR, MediaStore.Audio.Media.DISPLAY_NAME, Build.VERSION.SDK_INT >= 30 ? MediaStore.Audio.Media.GENRE : MediaStore.Audio.Media.DISPLAY_NAME};
             // Música, y también audios largos que Android no marcó como música; nunca tonos ni alarmas.
             String w = "is_music!=0 OR (duration>=90000 AND is_ringtone=0 AND is_alarm=0 AND is_notification=0)";
             try (Cursor k = getContentResolver().query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, c, w, null, MediaStore.Audio.Media.TITLE)) {
-                while (k != null && k.moveToNext()) l.put(new JSONObject().put("id", k.getLong(0)).put("ti", Registro.texto(k.getString(1))).put("ar", conocido(k.getString(2))).put("al", conocido(k.getString(3))).put("dur", k.getLong(4)).put("a", k.getInt(5)).put("fn", Registro.texto(k.getString(6))));
+                while (k != null && k.moveToNext()) l.put(new JSONObject().put("id", k.getLong(0)).put("ti", Registro.texto(k.getString(1))).put("ar", conocido(k.getString(2))).put("al", conocido(k.getString(3))).put("dur", k.getLong(4)).put("a", k.getInt(5)).put("fn", Registro.texto(k.getString(6))).put("ge", Build.VERSION.SDK_INT >= 30 ? Registro.texto(k.getString(7)) : ""));
                 emitir("biblioteca", new JSONObject().put("pistas", l));
             } catch (JSONException e) { throw new IllegalStateException(e); }
         }).start();

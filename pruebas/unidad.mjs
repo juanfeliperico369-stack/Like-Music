@@ -24,6 +24,7 @@ import { abrirBase } from '../web/js/cultura.js';
 import { CRUCES, partesDe } from '../web/js/viaje.js';
 import { VIBRAS, caminoVibra, oreja, perfilDe, vibraDe } from '../web/js/director.js';
 import { CON_ELENCO } from '../web/js/elenco.js';
+import '../web/js/tinta.js';
 import { BAILES, GESTOS, OFICIOS, huesos, poseDe } from '../web/js/cuerpo.js';
 import { abrirEmisoras, nombreEmisora, unicas } from '../web/js/radio.js';
 import { nitidez } from '../web/js/lente.js';
