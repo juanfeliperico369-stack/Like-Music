@@ -9,15 +9,16 @@ import { Contador, R, pausar } from './reproductor.js';
 import { NAVEGADOR, SERVICIOS, fuenteDe, mandoExterno, ponerExternas, puedeAqui } from './puentes.js';
 import { boton, ruta, soloIcono } from './vistas.js';
 import { icono } from './arte.js';
-import { buscarEnWikidata, hallarVideo, idYouTube } from './video.js';
-import { sacarSiguiente } from './fila.js';
+import { loDeArtista, vetarVideo } from './disquera.js';
+import { buscarEnWikidata, hallarVideo, idYouTube, recordarVideos } from './video.js';
+import { encolar, sacarSiguiente } from './fila.js';
 
 const texto_ = (d) => { try { return typeof d === 'string' ? JSON.parse(d) : d || {}; } catch { return {}; } };
 /** Cómo se habla con cada uno. url: la del reproductor oficial; lee: convierte su mensaje en { va, pos, dur, fin, ti, ar }; orden: lo que entiende. avisa: false si no cuenta nada de lo que hace. */
 const CAJAS = {
   youtube: { casa: 'https://www.youtube-nocookie.com', alto: 214, url: (id) => `/embed/${id}?${new URLSearchParams({ enablejsapi: 1, playsinline: 1, rel: 0, autoplay: 1, hl: IDIOMA, origin: location.origin, widget_referrer: location.origin })}`,
     hola: (dile) => { dile(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' })); for (const f of ['onStateChange', 'onError']) dile(JSON.stringify({ event: 'command', func: 'addEventListener', args: [f], id: 1, channel: 'widget' })); },
-    lee: (d) => { if (d.event === 'onError') return { falla: true }; const i = d.info && typeof d.info === 'object' ? d.info : {}; const n = d.event === 'onStateChange' ? +d.info : i.playerState; return { ...(n === undefined || n === 3 ? {} : { va: n === 1, fin: n === 0 }), ...(Number.isFinite(i.currentTime) ? { pos: i.currentTime * 1000 } : {}), ...(i.duration ? { dur: i.duration * 1000 } : {}) }; },
+    lee: (d) => { if (d.event === 'onError') return { falla: +d.info || 1 }; const i = d.info && typeof d.info === 'object' ? d.info : {}; if (i.videoData?.errorCode === 'auth') return { falla: 1 }; const n = d.event === 'onStateChange' ? +d.info : i.playerState; return { ...(n === undefined || n === 3 ? {} : { va: n === 1, fin: n === 0 }), ...(Number.isFinite(i.currentTime) ? { pos: i.currentTime * 1000 } : {}), ...(i.duration ? { dur: i.duration * 1000 } : {}) }; },
     orden: (o, x) => JSON.stringify({ event: 'command', func: { seguir: 'playVideo', pausar: 'pauseVideo', buscar: 'seekTo' }[o], args: o === 'buscar' ? [x / 1000, true] : [], id: 1, channel: 'widget' }) },
   spotify: { casa: 'https://open.spotify.com', alto: 152, url: (id) => `/embed/track/${id}?utm_source=iframe-api`,
     lee: (d, dile) => { if (d.type === 'ready') { dile({ command: 'load_complete_ack' }); dile({ command: 'play' }); return {}; } if (d.type !== 'playback_update' || !d.payload) return {}; const p = d.payload; return { ...(p.isBuffering ? {} : { va: !p.isPaused }), pos: p.position, dur: p.duration, fin: p.isPaused && p.duration > 0 && p.position >= p.duration - 900 }; },
@@ -53,22 +54,35 @@ const dile = (m) => m && VT?.marco?.contentWindow?.postMessage(m, CAJAS[VT.s].ca
 function avisarA() { if (!VT?.id || !VT.empezo) return ponerExternas('aqui', []); ponerExternas('aqui', [{ app: SERVICIOS[VT.s].pkg, nombre: SERVICIOS[VT.s].n, ti: VT.ti, ar: VT.ar, al: '', pos: VT.pos, dur: VT.dur, sonando: VT.va, vel: 1, mueve: !CAJAS[VT.s].ciego, pide: true }], ordenA); }
 function ordenA(o, x) { if (!VT) return; const c = CAJAS[VT.s]; if (o === 'mostrar') { VT.chica = false; return pintarA(); } if (o === 'siguiente') return seguirA(); if (o === 'poner') return abrirAqui(VT.s, { k: obraDe({ ti: x.ti, ar: x.ar, f: 'ext' }), ti: x.ti, ar: x.ar }); if (o === 'anterior') o = 'buscar', x = { ms: 0 }; if (o === 'alternar') o = VT.va ? 'pausar' : 'seguir'; if (o === 'pausar' && c.ciego) { if (VT.va || c.avisa === false) { VT.marco.src = 'about:blank'; estadoA({ va: false }); cerrarAqui(); } return; } if (c.orden) dile(c.orden(o, x?.ms)); if (o === 'buscar') { VT.pos = x.ms; avisarA(); } }
 function estadoA({ va, pos, dur, fin, falla }) {
-  if (falla) { VT.estado = 'no'; VT.marco?.remove(); VT.marco = null; return pintarA(); } const era = VT.va; const ya = performance.now(); if (pos === undefined && era) pos = VT.pos + ya - VT.vio; if (pos !== undefined) VT.pos = pos; VT.vio = ya; if (dur) VT.dur = dur;
-  if (va !== undefined && va !== era) { VT.va = va; if (va) { if (R.sonando) pausar(); const e = S.externas.find((x) => x.sonando && x.de !== 'aqui'); if (e) mandoExterno('pausar', e.app); VT.cuenta ||= new Contador({ ti: VT.ti, ar: VT.ar, f: VT.s }); VT.empezo = true; } VT.cuenta?.suena(va); }
+  if (falla) { if (falla === 1) VT.niega = true; fallaA(falla); return; } // 1: YouTube no quiso con nadie ahora mismo; el video puede estar bien
+  const era = VT.va; const ya = performance.now(); if (pos === undefined && era) pos = VT.pos + ya - VT.vio; if (pos !== undefined) VT.pos = pos; VT.vio = ya; if (dur) VT.dur = dur;
+  if (va !== undefined && va !== era) { VT.va = va; if (va) { if (R.sonando) pausar(); const e = S.externas.find((x) => x.sonando && x.de !== 'aqui'); if (e) mandoExterno('pausar', e.app); VT.cuenta ||= new Contador({ ti: VT.ti, ar: VT.ar, f: VT.s }); VT.empezo = true; perdidas = 0; } VT.cuenta?.suena(va); }
   // Sin la sesión abierta, Spotify solo entrega un fragmento: se dice, y no pasa por una canción entera.
-  const previa = VT.s === 'spotify' && VT.dur > 0 && VT.dur < 31000; if (previa !== VT.previa) { VT.previa = previa; pintarA(); if (previa && !VT.fija) enteraEnOtra(); } if (va !== undefined && va !== era || pos !== undefined && ya - VT.dicho > 900) { VT.dicho = ya; avisarA(); } if (fin && VT.empezo && !VT.acabo) { VT.acabo = true; if (!VT.previa) seguirA(); }
+  const previa = VT.s === 'spotify' && VT.dur > 0 && VT.dur < 31000; if (previa !== VT.previa) { VT.previa = previa; pintarA(); if (previa && !VT.fija) enteraEnOtra(); } if (va !== undefined && va !== era || pos !== undefined && ya - VT.dicho > 900) { VT.dicho = ya; avisarA(); } if (fin && VT.empezo && !VT.acabo) { VT.acabo = true; if (!VT.previa || VT.deLista) seguirA(); }
 }
 if (typeof window !== 'undefined' && !ES_ANDROID) addEventListener('message', (e) => { if (!VT?.marco || e.source !== VT.marco.contentWindow || e.origin !== CAJAS[VT.s].casa) return; VT.habla = true; estadoA(CAJAS[VT.s].lee(texto_(e.data), dile)); });
+const sinYT = new Set(); // canciones que YouTube no quiso poner en esta visita: no se vuelve a intentar
 /** Si Spotify solo da el fragmento y la canción está completa en YouTube, se pasa sola. */
-async function enteraEnOtra() { const mio = VT; const id = await hallarEn('youtube', mio.k, mio.ti, mio.ar).catch(() => ''); if (VT === mio && id) abrirAqui('youtube', mio); }
+async function enteraEnOtra() { const mio = VT; if (sinYT.has(mio.k)) return; const id = await hallarEn('youtube', mio.k, mio.ti, mio.ar).catch(() => ''); if (VT === mio && id) abrirAqui('youtube', mio); }
 const cerrarCuenta = () => { if (!VT?.cuenta) return; VT.cuenta.cerrar(VT.previa ? 0 : VT.dur); VT.cuenta = null; };
 export function cerrarAqui() { if (!VT) return; cerrarCuenta(); VT = null; $('#aqui')?.remove(); document.documentElement.classList.remove('con-aqui'); ponerExternas('aqui', []); }
 /** La próxima de la fila. */
-async function seguirA() { const x = sacarSiguiente(); if (!x) return AQ.avisar('Se acabó la lista.'); await abrirAqui(VT?.s || 'youtube', x); }
+async function seguirA() {
+  for (let i = 0; i < 6; i++) { const x = sacarSiguiente(); if (!x) return AQ.avisar('Se acabó la lista.'); await abrirAqui(VT?.s || 'youtube', x); if (!VT || VT.k !== x.k) return; VT.deLista = true; if (VT.estado !== 'no') return; AQ.avisar(`${x.ti} no apareció. Sigue la próxima.`); }
+}
+let perdidas = 0; // canciones seguidas que no sonaron: a la sexta la lista se detiene
+/** La página la tiene pero no la deja sonar aquí: se prueba otro video y después las demás páginas, sin molestar. */
+async function fallaA(n) { const mio = VT; if (mio.cae) return; mio.cae = true; await new Promise((ok) => setTimeout(ok, 350)); if (VT !== mio) return; const niega = mio.niega; mio.cae = mio.niega = false; mio.marco?.remove(); mio.marco = null; if (mio.empezo || mio.fija && mio.s !== 'youtube') { mio.estado = 'no'; return pintarA(); } if (n >= 100 && !niega) await vetarVideo(mio.id); mio.vueltas = (mio.vueltas || 0) + 1; mio.estado = 'busca'; mio.habla = false; pintarA(true); let id = !niega && mio.vueltas < 3 && CAJAS[mio.s] === CAJAS.youtube ? await hallarEn('youtube', mio.k, mio.ti, mio.ar).catch(() => '') : ''; if (VT !== mio) return; if (id === mio.id) id = ''; if (!id) { mio.malas.push(mio.s); if (CAJAS[mio.s] === CAJAS.youtube) sinYT.add(mio.k); id = await enOtra(mio); if (VT !== mio) return; } if (!id && mio.deLista && ++perdidas < 6) { AQ.avisar(`${mio.ti} no apareció. Sigue la próxima.`); return seguirA(); } ponerA(id); }
+/** Las demás páginas, todas a la vez; gana la primera en el orden de siempre. */
+async function enOtra(mio) { const otras = ['youtube', 'spotify', 'deezer', 'apple'].filter((x) => !mio.malas.includes(x) && !(x === 'youtube' && mio.malas.includes('ytmusic'))); const l = await Promise.all(otras.map((x) => hallarEn(x, mio.k, mio.ti, mio.ar).catch(() => ''))); const i = l.findIndex(Boolean); if (i < 0) return ''; if (VT === mio) mio.s = otras[i]; return l[i]; }
+function ponerA(id) { VT.id = id; VT.estado = id ? 'listo' : 'no'; pintarA(); if (id) marcoA(); }
+/** Un artista entero: lo más visto de su canal, una tras otra y cada una contada aparte. */
+export async function ponerMezcla(l) { perdidas = 0; encolar(l.slice(1)); await abrirAqui('youtube', l[0]); if (VT?.k === l[0].k) VT.deLista = true; }
+export async function ponerArtista(ar) { AQ.avisar(`Buscando lo de ${ar}…`); const l = (await loDeArtista(ar).catch(() => [])).slice(0, 40); if (!l.length) return AQ.avisar(`No encontramos el canal de ${ar}.`); await recordarVideos(l); await ponerMezcla(l); }
 /** Un toque y suena: si la canción no está en la página de siempre, se prueba sola con las demás. fija: la persona escogió esa página a mano. */
 export async function abrirAqui(s, { k, ti, ar }, fija = false) {
-  cerrarCuenta(); const mio = VT = { s, k, ti, ar: ar || '', id: '', estado: 'busca', pos: 0, dur: 0, va: false, vio: 0, dicho: 0, previa: false, empezo: false, cuenta: null, marco: null, fija, chica: VT?.chica || false }; pintarA(true); let id = await hallarEn(s, k, ti, ar).catch(() => ''); if (VT !== mio) return;
-  if (!id && !fija) { const otras = ['youtube', 'spotify', 'deezer', 'apple'].filter((x) => x !== s && !(x === 'youtube' && s === 'ytmusic')); const l = await Promise.all(otras.map((x) => hallarEn(x, k, ti, ar).catch(() => ''))); if (VT !== mio) return; const i = l.findIndex(Boolean); if (i >= 0) { id = l[i]; VT.s = otras[i]; } } VT.id = id; VT.estado = id ? 'listo' : 'no'; pintarA(); if (id) marcoA();
+  cerrarCuenta(); const mio = VT = { s, k, ti, ar: ar || '', id: '', estado: 'busca', pos: 0, dur: 0, va: false, vio: 0, dicho: 0, previa: false, empezo: false, cuenta: null, marco: null, malas: [], fija, chica: VT?.chica || false }; pintarA(true); let id = await hallarEn(s, k, ti, ar).catch(() => ''); if (VT !== mio) return;
+  if (!id && !fija) { mio.malas.push(s); id = await enOtra(mio); if (VT !== mio) return; } ponerA(id);
 }
 function marcoA() {
   const c = CAJAS[VT.s]; const m = document.createElement('iframe'); m.title = `${VT.ti}, en ${SERVICIOS[VT.s].n}`; m.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; m.referrerPolicy = 'strict-origin-when-cross-origin'; m.height = c.alto; m.src = c.casa + c.url(VT.id); VT.marco = m; const mio = VT; $('#aqui .aq-caja').replaceChildren(m);

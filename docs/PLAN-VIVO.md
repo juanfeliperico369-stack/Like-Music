@@ -251,3 +251,10 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 - ¿Edad mínima de 13 años? Se puso 13 en el texto de privacidad (`privacidad.js`).
 - La estética de entrada es Cosmos, por el wallpaper del autor. Viñeta sigue disponible.
 - ¿Un correo público de contacto? Google Play lo pide. Mientras tanto la privacidad enlaza la página del proyecto.
+
+## Pedidos del autor (26-dic-2026, noche)
+| Pedido | Estado | Dónde quedó |
+|---|---|---|
+| Que la web no necesite extensiones | ✅ 3.4.0 (falta oírlo en una conexión de casa) | `disquera.js`, `canales.json`, `toca.js`. Copiar las páginas ajenas no se puede: el navegador lo prohíbe y sus reglas también |
+| Más temas y formas para las carátulas | ✅ 3.4.0 | `temas.js`: catorce temas y diez formas. Tocar la carátula los abre |
+| Un locutor virtual con el DJ, en todo: archivos, otras apps y radio | ⏳ 3.5.0 | — |

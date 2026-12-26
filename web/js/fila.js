@@ -27,6 +27,8 @@ export function gastarFila(k) { if (SIGUE.l[0]?.k === k) { SIGUE.l.shift(); guar
 function guardarFila(manda = true) { db.guardar('varios', { l: SIGUE.l, sola: SIGUE.sola }, 'fila').catch(() => {}); if (manda) mandarFila(); refrescarFila(); }
 /** El Jam pone aquí lo que sigue. */
 export function ponerFila(l) { if (l.length === SIGUE.l.length && l.every((x, i) => x.u === SIGUE.l[i].u)) return; SIGUE.l = l.map(({ u, k, ti, ar }) => ({ u, k, ti, ar })); guardarFila(); }
+/** Varias canciones de una vez, delante de lo que ya había. */
+export function encolar(l) { const k = new Set(l.map((x) => x.k)); SIGUE.l = [...l.map((x) => suelta_(x.k, x.ti, x.ar)), ...SIGUE.l.filter((x) => !k.has(x.k))].slice(0, 200); guardarFila(); }
 export const anotarOida = (k) => { SIGUE.oidas = [k, ...SIGUE.oidas.filter((x) => x !== k)].slice(0, 40); SIGUE.ideas = null; };
 const uid = () => Math.random().toString(36).slice(2, 9); const suelta_ = (k, ti, ar) => ({ u: uid(), k, ti, ar: ar || '' });
 
