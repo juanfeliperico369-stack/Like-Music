@@ -541,6 +541,7 @@ async function arrancar() {
   const directo = location.hash || location.search; volverAlLugar(); if (!esVisita) mostrarEntrada();
   const regreso = recibirRegreso();
   try { await cargarEstado(); } catch { S.ajustes = { ...AJUSTES_BASE }; avisar('Este navegador no deja guardar datos. Sal del modo privado para conservar tus escuchas.'); }
+  if (S.estrena) { guardarAjustes().catch(() => {}); setTimeout(() => avisar('Like Music estrena cara. La de antes sigue en Estética, con el nombre Viñeta.'), 1800); }
   accesoCargado(); aplicarAcceso(); vista.inert = false; vestir(); db.borrar('varios', 'spotify').catch(() => {}); // la llave que guardaban las versiones 1.0 a 1.5
   conectarLetra(() => { const r = leerRuta().tipo; if (r === 'letra' || r === 'karaoke') { pintar(); seguirLetra(); } }); conectarComparar(); await ponerNombres().catch(() => {}); if (ES_ANDROID) refrescarSonido();
   if (/^#\//.test(location.hash) && location.hash !== cimaDe(CAMINO)) CAMINO = caminoDe(location.hash); if (rige('facil') && !directo) CAMINO = caminoDe('#/facil'); if (esVisita) { CAMINO = caminoDe('#/jam'); document.body.classList.add('de-visita'); } anotarCamino(false); addEventListener('popstate', alHistorial); rutaActual = location.hash; if (leerRuta().info) pestana = 'info'; pintar(); titular(); irAltura(alturas.get(lugarDe(rutaActual)) || 0);

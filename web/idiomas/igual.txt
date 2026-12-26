@@ -334,3 +334,40 @@ lm{0}
 {0}ms
 {0}s/{1}
 {0}{1}#/jam/{2}
+ disabled
+ArrowDown
+ArrowLeft
+ArrowRight
+ArrowUp
+KeyA
+KeyD
+KeyW
+C{0} {1} {2} {3} {4} {5}
+M{0} 104V{1}h4v-4h3v4h4V104z
+Scientific Reports
+co{0}
+fill="{0}"
+l5 {0}
+opacity="{0}"
+s{0}
+{0}AA
+{0}cab
+{0}cosmos
+{0}cruce{1}
+{0}inst
+{0}m
+{0}muro
+{0}ola
+{0}orq
+{0}paso{1}
+{0}pista{1}
+{0}rueda
+{0}ruta{1}{2}
+{0}salto
+{0}teatro{1}
+{0}v
+{0}<b>Jam</b>
+<b>Like Music</b>
+Jam
+Jam, {0}
+Voyager

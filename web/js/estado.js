@@ -20,7 +20,7 @@ export async function cargarEstado() {
   S.pistas = pistas;
   S.catalogo = Object.fromEntries(catalogo.map((c) => [c.k, c]));
   // La cara de la app cambió en la 3.0. Quien seguía con la de fábrica pasa a la nueva, una sola vez; quien había escogido otra se queda con la suya.
-  if (ajustes && ajustes.cara !== 3) { ajustes.cara = 3; if (!ajustes.estetica || ajustes.estetica === 'vineta') ajustes.estetica = 'cosmos'; }
+  if (ajustes && ajustes.cara !== 3) { ajustes.cara = 3; if (!ajustes.estetica || ajustes.estetica === 'vineta') { ajustes.estetica = 'cosmos'; S.estrena = true; } }
   S.ajustes = limpiarAjustes({ ...AJUSTES_BASE, ...(ajustes || {}) });
   S.ajustes.duelos = votosAlDia(S.ajustes.duelos); S.ajustes.sonido = sonidoAlDia(S.ajustes); S.ajustes.karaoke = { voz: -24, ...(S.ajustes.karaoke || {}) }; S.ajustes.amigos ||= []; S.ajustes.radio = radioAlDia(S.ajustes.radio);
   if (window.LM_ENLACE) S.ajustes.enLinea = false;
