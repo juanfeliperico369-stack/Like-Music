@@ -4,6 +4,7 @@ import { letraGrande, letraTexto } from './arte.js';
 import { PASO, decodificar, nivelEn } from './pulso.js';
 import { ESCENAS, HACER } from './escenas.js';
 import { CON_LENTE } from './escenas3.js';
+import { CON_ELENCO } from './elenco.js';
 import { partesDe } from './viaje.js';
 
 const FPS = 30; const HZ_CINTA = 48000; const LARGA_CINTA = 10 * 60000;
@@ -146,7 +147,7 @@ export const accionesCinta = ({ abrirHoja, avisar, entregar, escena, pistaDe, te
       abrirHoja('Creando el video', '<div class="cinta"><div class="cuadro-cinta"></div><progress id="cinta-va" max="1" value="0"></progress><p class="nota" id="cinta-dice" role="status">Preparando el sonido…</p><p class="acciones"><button type="button" data-a="cerrar-hoja">Cancelar</button></p></div>'); $('.cuadro-cinta').append(lienzo);
       const hoja = $('#hoja'); const fuera = () => { x.fuera = true; }; hoja.addEventListener('close', fuera, { once: true }); x.escena.pausa = true; let dicho = -1;
       try {
-        const blob = await filmar({ id: x.id, o: x.o, pulso: x.pulso, pista: x.pista, de: x.de, dur: x.dur, sonido: x.sonido, textos: { ...textoDeCinta(x.k), plana: !CON_LENTE.includes(x.id), cuantas: x.cuantas && x.o.veces > 1 ? `La he oído ${veces(x.o.veces)}` : '' }, lienzo, parar: () => x.fuera, avance: (v) => { const n = $('#cinta-va'); if (n) n.value = v; const p = Math.floor(v * 100); if (p !== dicho && p % 5 === 0) { dicho = p; const m = $('#cinta-dice'); if (m) m.textContent = `Dibujando: ${p} %. Deja esta pantalla abierta.`; } } });
+        const blob = await filmar({ id: x.id, o: x.o, pulso: x.pulso, pista: x.pista, de: x.de, dur: x.dur, sonido: x.sonido, textos: { ...textoDeCinta(x.k), plana: !CON_LENTE.includes(x.id) && !CON_ELENCO.includes(x.id), cuantas: x.cuantas && x.o.veces > 1 ? `La he oído ${veces(x.o.veces)}` : '' }, lienzo, parar: () => x.fuera, avance: (v) => { const n = $('#cinta-va'); if (n) n.value = v; const p = Math.floor(v * 100); if (p !== dicho && p % 5 === 0) { dicho = p; const m = $('#cinta-dice'); if (m) m.textContent = `Dibujando: ${p} %. Deja esta pantalla abierta.`; } } });
         hoja.removeEventListener('close', fuera); if (!blob || x.fuera) return; x.blob = blob; x.nombre = `like-music-${x.id}.mp4`; const u = URL.createObjectURL(blob);
         abrirHoja('Tu video está listo', `<div class="cinta"><video src="${u}" controls loop playsinline></video><p class="acciones"><button type="button" class="principal" data-a="cinta-enviar">Compartir</button><button type="button" data-a="cinta-guardar">Guardar</button></p><p class="nota">${(blob.size / 1048576).toFixed(1)} MB. Algunas redes silencian las canciones con derechos; si pasa, elige la misma canción en su biblioteca.</p></div>`); hoja.addEventListener('close', () => { hoja.querySelector('video')?.remove(); URL.revokeObjectURL(u); x.blob = null; }, { once: true });
       } catch (m) { hoja.removeEventListener('close', fuera); if (!x.fuera) abrirHoja('No salió el video', `<p>${esc(m.dicho ? m.message : 'Algo falló al crear el video. Intenta otra vez.')}</p><p class="acciones"><button type="button" data-a="video-escena">Volver a intentar</button></p>`); console.warn(m); } finally { x.va = false; x.escena.pausa = false; }

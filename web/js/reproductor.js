@@ -7,6 +7,8 @@ import { GENERO, aplicarSonido, ecualizar, emparejar, escucharPista, mezclaMovid
 
 export const R = { cola: [], i: -1, sonando: false, pos: 0, dur: 0, error: '', dormir: 0, radio: null, cargando: false };
 export const actual = () => R.cola[R.i] || null;
+/** La mezcla sola (fusion.js) pone aquí si está encendida y cómo se pasa de una canción a otra. */
+export const FUNDE = { si: false, plan: () => null };
 const oyentes = new Set();
 export const alCambiar = (f) => oyentes.add(f);
 const emitir = (que = 'estado') => { for (const f of oyentes) f(que); };
@@ -37,7 +39,7 @@ const marcar = (si) => { R.sonando = si; contador?.suena(si); if ('mediaSession'
 function crearAudio() {
   const a = new Audio(); a.preload = 'auto'; const mio = (f) => () => { if (a === audio) f(); };
   a.onplaying = mio(() => { fallos = 0; marcar(true); }); a.onpause = mio(() => { if (!a.ended) marcar(false); }); a.onwaiting = mio(() => contador?.suena(false));
-  a.ontimeupdate = mio(() => { R.pos = a.currentTime * 1000; emitir('tiempo'); if (a.duration - a.currentTime < 25) prepararRelevo(); });
+  a.ontimeupdate = mio(() => { R.pos = a.currentTime * 1000; emitir('tiempo'); if (a.duration - a.currentTime < (FUNDE.si ? 60 : 25)) prepararRelevo(); if (FUNDE.si) vigilarFusion(); });
   a.ondurationchange = mio(() => { R.dur = Number.isFinite(a.duration) ? a.duration * 1000 : 0; emitir('tiempo'); });
   a.onended = mio(() => { if (R.dormir === -1) { R.dormir = 0; marcar(false); return; } avanzar(1, true); });
   a.onerror = mio(() => { if (!a.src || !actual()) return; R.error = 'Este archivo no se puede reproducir en el navegador.'; emitir('error'); if (++fallos < 4) avanzar(1, true); else { fallos = 0; R.sonando = false; emitir(); } });
@@ -53,6 +55,25 @@ async function prepararRelevo() {
   preparando = true;
   try { const f = await archivoDe(p); const r = { p, a: crearAudio(), url: URL.createObjectURL(f) }; r.a.src = r.url; soltarRelevo(); relevo = r; ecualizar(r.a); emparejar(r.a, p, archivoDe); } catch { /* si no se puede, la canción se carga cuando le toque */ } finally { preparando = false; }
 }
+
+// ---- Dos canciones a la vez ----
+let saliente = null; let citaF = 0; let vuelveF = 0; let volumenFijo = null;
+function soltarSaliente() { clearTimeout(citaF); citaF = 0; clearInterval(vuelveF); if (!saliente) return; const s = saliente; saliente = null; clearInterval(s.r); s.a.pause(); s.a.removeAttribute('src'); if (s.url) URL.revokeObjectURL(s.url); if (audio && s.vb) audio.volume = s.vb; }
+/** Mira cuánto falta para la mezcla y la cita en el momento exacto. */
+function vigilarFusion() {
+  if (citaF || saliente || !relevo || relevo.p !== proxima() || R.dormir === -1 || S.ajustes.repetir === 'una' || relevo.a.readyState < 3 || audio.paused) return; if (volumenFijo === null) { const v = relevo.a.volume; relevo.a.volume = 0.5; volumenFijo = Math.abs(relevo.a.volume - 0.5) > 0.01; relevo.a.volume = v; } if (volumenFijo) return; // el iPhone no deja mover el volumen desde la página
+  const pl = FUNDE.plan(actual(), relevo.p, R.dur); if (!pl?.dura) return; const falta = (pl.sale - audio.currentTime * 1000) / (audio.playbackRate || 1); if (falta > 400) return; if (Math.abs(relevo.a.currentTime * 1000 - pl.entra) > 30) relevo.a.currentTime = pl.entra / 1000; citaF = setTimeout(() => { citaF = 0; fundirWeb(pl); }, Math.max(0, falta));
+}
+async function fundirWeb(pl) {
+  const r = relevo; const viejo = audio; const queda = (viejo.duration - viejo.currentTime) * 1000 - 120; const dura = Math.min(pl.dura, queda); if (!r || r.p !== proxima() || viejo.paused || dura < 700) return; const base = viejo.playbackRate || 1; const [va, vb] = [viejo.volume, r.a.volume]; r.a.volume = 0; try { r.a.playbackRate = base * pl.ritmo; await r.a.play(); } catch { r.a.volume = vb; return; } if (relevo !== r || audio !== viejo) { r.a.pause(); return; }
+  contador?.cerrar(R.dur); pedido++; relevo = null; audio = r.a; const vieja = url; url = r.url; R.i = R.cola.indexOf(r.p, R.i + 1) < 0 ? 0 : R.i + 1; contador = new Contador({ ti: r.p.ti, ar: r.p.ar, al: r.p.al, f: 'local' }); contador.suena(true); Object.assign(R, { pos: pl.entra, dur: (r.a.duration || 0) * 1000, error: '', sonando: true });
+  const t0 = performance.now(); saliente = { a: viejo, url: vieja, vb, r: setInterval(() => { const q = Math.min(1, (performance.now() - t0) / dura); const x = (q * Math.PI) / 2; viejo.volume = va * Math.cos(x); audio.volume = vb * Math.sin(x); if (q === 1) { soltarSaliente(); if (pl.ritmo !== 1) volverAlPaso(r.a, base * pl.ritmo, base); } }, 25) }; escucharPista(audio, r.p, archivoDe); sesion(r.p); emitir('pista');
+}
+/** Después de mezclar, la que entró vuelve a su velocidad de a poquito. */
+function volverAlPaso(a, v, meta) { clearInterval(vuelveF); vuelveF = setInterval(() => { if (a !== audio) return clearInterval(vuelveF); v += Math.sign(meta - v) * Math.min(0.003, Math.abs(meta - v)); a.playbackRate = v; if (v === meta) clearInterval(vuelveF); }, 250); }
+let antesDeVoz = null;
+/** Baja la música mientras alguien habla encima. En Android lo hace el sistema. */
+export function agachar(si) { if (ES_ANDROID || !audio) return; if (si && antesDeVoz === null && !saliente) { antesDeVoz = audio.volume; audio.volume *= 0.3; } else if (!si && antesDeVoz !== null) { audio.volume = antesDeVoz; antesDeVoz = null; } }
 export const refrescarSonido = () => { aplicarSonido(audio?.src ? audio : null, relevo?.a); if (!ES_ANDROID) { if (actual() && audio.src) { emparejar(audio, actual(), archivoDe); escucharPista(audio, actual(), archivoDe); } if (relevo) emparejar(relevo.a, relevo.p, archivoDe); } };
 
 export async function archivoDe(p) {
@@ -73,7 +94,7 @@ export async function audioDe(p) {
 let pedido = 0;
 async function cargarWeb() {
   const p = actual(); if (!p) return;
-  const mio = ++pedido; contador?.cerrar(R.dur); // sin esperar: guardar la cuenta no debe abrir un silencio
+  const mio = ++pedido; soltarSaliente(); contador?.cerrar(R.dur); // sin esperar: guardar la cuenta no debe abrir un silencio
   R.radio = null; if (p.url) return tocarEmisora(p, mio); soltarEmisora();
   contador = new Contador({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' }); R.pos = 0; R.dur = p.dur || 0; R.error = '';
   if (!p.url && (S.ajustes.sonido.si || mezclaMovida())) aplicarSonido(audio);
@@ -130,7 +151,7 @@ export function alternar() {
   if (ES_ANDROID) return mandar('alternar');
   if (!actual().url && (S.ajustes.sonido.si || mezclaMovida())) aplicarSonido(audio.src ? audio : null);
   if (actual().url) { if (R.sonando) { audio.pause(); return; } return cargarWeb(); }
-  if (audio.paused) { window.dispatchEvent(new Event('lm-toca-local')); audio.src ? audio.play().catch(() => {}) : cargarWeb(); } else audio.pause();
+  if (audio.paused) { window.dispatchEvent(new Event('lm-toca-local')); audio.src ? audio.play().catch(() => {}) : cargarWeb(); } else { soltarSaliente(); audio.pause(); }
 }
 export const pausar = () => { if (R.sonando) alternar(); };
 export function avanzar(n, solo = false) {
@@ -142,7 +163,7 @@ export function avanzar(n, solo = false) {
   if (j >= R.cola.length) { if (solo && S.ajustes.repetir !== 'todo') { contador?.cerrar(R.dur); contador = null; R.sonando = false; pedido++; audio.removeAttribute('src'); R.pos = 0; emitir(); emitir('fin'); return; } j = 0; }
   R.i = j < 0 ? R.cola.length - 1 : j; cargarWeb();
 }
-export function buscar(ms) { if (actual()?.url) return; R.pos = ms; if (ES_ANDROID) mandar('buscar', { ms: Math.round(ms) }); else if (audio.src) audio.currentTime = ms / 1000; emitir('tiempo'); }
+export function buscar(ms) { if (actual()?.url) return; R.pos = ms; if (ES_ANDROID) mandar('buscar', { ms: Math.round(ms) }); else if (audio.src) { soltarSaliente(); audio.currentTime = ms / 1000; } emitir('tiempo'); }
 export function irA(i) { if (!R.cola[i]) return; if (ES_ANDROID) mandar('ir', { i }); else { R.i = i; cargarWeb(); } }
 export function ponerDespues(p) { if (!R.cola.length) return tocar([p]); R.cola.splice(R.i + 1, 0, p); if (ES_ANDROID) mandar('insertar', { p: paraNativo(p), i: R.i + 1 }); emitir('cola'); }
 export function ponerAlFinal(p) { if (!R.cola.length) return tocar([p]); R.cola.push(p); cambiarCola(); }
@@ -150,6 +171,8 @@ export function ponerAlFinal(p) { if (!R.cola.length) return tocar([p]); R.cola.
 function cambiarCola() { if (ES_ANDROID) mandar('reordenar', { cola: R.cola.map(paraNativo), i: R.i }); emitir('cola'); }
 export function quitarDeCola(i) { if (i <= R.i || !R.cola[i]) return; R.cola.splice(i, 1); cambiarCola(); }
 export function subirEnCola(i) { if (i <= R.i + 1 || !R.cola[i]) return; [R.cola[i - 1], R.cola[i]] = [R.cola[i], R.cola[i - 1]]; cambiarCola(); }
+/** Pone lo que sigue de una vez, sin tocar lo que suena. */
+export function fijarCola(l) { const a = R.cola.slice(R.i + 1); if (a.length === l.length && a.every((x, i) => x === l[i])) return false; R.cola = [...R.cola.slice(0, R.i + 1), ...l]; cambiarCola(); return true; }
 export function vaciarCola() { R.cola.length = R.i + 1; cambiarCola(); }
 export function cambiarRepetir() { const m = ['no', 'todo', 'una']; S.ajustes.repetir = m[(m.indexOf(S.ajustes.repetir) + 1) % 3]; guardarAjustes(); if (ES_ANDROID) mandar('repetir', { modo: S.ajustes.repetir }); emitir(); }
 export function cambiarAzar() {
@@ -173,13 +196,18 @@ export const avisarRadio = () => emitir('pista');
 let ritmoReal = 1; const alReloj = () => (actual()?.url ? R.pos : Math.min(R.dur || Infinity, R.pos + (R.sonando && !R.cargando ? (performance.now() - marca) * ritmoReal : 0)));
 export const posAhora = () => (ES_ANDROID ? alReloj() : (audio?.currentTime || 0) * 1000);
 /** El servicio dice por dónde va de verdad. Una diferencia chiquita se corrige de a poco para que la letra no salte. */
-export function posNativa(e) { if (e.i !== R.i || !R.sonando) return; ritmoReal = e.ritmo || 1; const d = e.pos - alReloj(); R.pos = alReloj() + (Math.abs(d) < 120 ? d * 0.4 : d); marca = performance.now(); }
+/** Lo que tardó el aviso en llegar del servicio a la página: sin sumarlo, todo se ve tarde. */
+const viajo = (e) => (e.t && !e.radio ? Math.max(0, Math.min(400, Date.now() - e.t)) * (e.ritmo || 1) : 0);
+/** Un reloj que no salta: entre aviso y aviso corre a la velocidad de la canción y se corrige de a poco. Solo brinca si la persona adelantó o devolvió. */
+export function crearReloj() { let p = null; let t = 0; return (real, ahora, suena = true, ritmo = 1) => { if (p === null || !suena) p = real; else { const va = p + Math.min(250, ahora - t) * ritmo; const d = real - va; p = Math.abs(d) > 220 ? real : Math.max(p, va + d * 0.08); } t = ahora; return p; }; }
+export const ritmoAhora = () => (ES_ANDROID ? ritmoReal : audio?.playbackRate || 1);
+export function posNativa(e) { if (e.i !== R.i || !R.sonando) return; ritmoReal = e.ritmo || 1; const d = e.pos + viajo(e) - alReloj(); R.pos = alReloj() + (Math.abs(d) < 120 ? d * 0.4 : d); marca = performance.now(); }
 /** El servicio nativo avisa su estado; la cola puede venir de una sesión anterior de la pantalla. */
 export function desdeNativo(e) {
   const acabo_ = R.sonando && !e.sonando && R.i === R.cola.length - 1 && R.dur > 0 && R.pos > R.dur - 2500 && !actual()?.url;
   const antes = actual()?.id; const huella = () => [R.radio?.ti, R.cargando].join(); const era = huella(); const mal = R.error;
   if (e.cola) { const m = new Map(S.pistas.map((p) => [String(p.nid), p])); R.cola = e.cola.map((c) => (c.url ? { ...c } : m.get(String(c.id)) || { ...c, id: `a${c.id}`, nid: c.id })); }
-  Object.assign(R, { i: e.i, sonando: e.sonando, pos: e.pos, dur: e.dur, dormir: e.dormir || 0, error: e.error || '', radio: e.radio ? { ...e.radio, t0: performance.now() - (e.radio.va || 0) } : null, cargando: !!(e.cargando && e.radio) }); ritmoReal = e.ritmo || 1;
+  Object.assign(R, { i: e.i, sonando: e.sonando, pos: e.pos + (e.sonando ? viajo(e) : 0), dur: e.dur, dormir: e.dormir || 0, error: e.error || '', radio: e.radio ? { ...e.radio, t0: performance.now() - (e.radio.va || 0) } : null, cargando: !!(e.cargando && e.radio) }); ritmoReal = e.ritmo || 1;
   marca = performance.now();
   emitir(R.error && R.error !== mal ? 'error' : antes !== actual()?.id || era !== huella() || mal !== R.error || e.cola ? 'pista' : 'estado'); if (acabo_) emitir('fin');
 }

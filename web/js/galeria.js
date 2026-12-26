@@ -6,6 +6,7 @@ import { desdePeriodo, estratosDe } from './metricas.js';
 import { ACTOS, claveDe } from './actos.js';
 import { ESCENAS } from './escenas.js';
 import { CON_LENTE } from './escenas3.js';
+import { CON_ELENCO } from './elenco.js';
 import { hayLente } from './lente.js';
 import { R, actual } from './reproductor.js';
 import { boton, soloIcono, periodo, ruta, gruposBib } from './vistas.js';
@@ -81,7 +82,7 @@ export function vActos() {
 }
 
 /** Primero las que se viven por dentro; si el celular no puede con ellas, no salen. */
-const ordenEscenas = () => { const l = Object.entries(ESCENAS); const d = (x) => CON_LENTE.includes(x[0]); return [...(hayLente() ? l.filter(d) : []), ...l.filter((x) => !d(x))]; };
+const ordenEscenas = () => { const l = Object.entries(ESCENAS); const d = (x) => CON_LENTE.includes(x[0]) && x[0] !== 'viaje'; const g = (x) => CON_ELENCO.includes(x[0]); return [...l.filter((x) => x[0] === 'viaje'), ...l.filter(g), ...(hayLente() ? l.filter(d) : []), ...l.filter((x) => x[0] !== 'viaje' && !g(x) && !d(x))]; };
 /** Escenario a pantalla completa. */
 export function vEscena(id) {
   const p = enFoco(); const e = ESCENAS[id]; if (!p || !e) return '<section class="vacio"><h1>No hay nada sonando</h1><p>Pon una canción aquí o en otra app y vuelve a la escena.</p><a class="btn" href="#/biblioteca">Ir a la biblioteca</a></section>';

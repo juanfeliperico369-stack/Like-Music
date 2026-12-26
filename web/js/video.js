@@ -109,6 +109,8 @@ export function cerrarVideo() { if (!V) return; const v = V; V = null; v.marco?.
 // YouTube no permite que su video suene con la pantalla apagada o detrás de otra app.
 if (typeof document !== 'undefined') document.addEventListener('visibilitychange', () => { if (document.hidden && V?.va) aYT('pauseVideo'); });
 export const videoAbierto = () => !!V;
+/** Qué video hay y en qué va, para el Jam. */
+export const loDelVideo = () => (V ? { k: V.k, ti: V.ti, ar: V.ar, pos: V.pos || 0, dur: V.dur || 0, suena: !!V.va } : null);
 
 /** Un enlace compartido se queda con la canción que lo estaba pidiendo. Devuelve su llave, o vacío si nadie lo pidió. */
 export async function videoPedido(texto) {

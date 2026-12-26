@@ -7,8 +7,8 @@ import { decodificar } from './pulso.js';
 import { AJENA, MEZCLA, aplicarMezcla, vozAjena } from './sonido.js';
 import { vVozAjena } from './sala.js';
 import { boton, soloIcono } from './vistas.js';
-import { desfaseLetra, letraVigente, lineaEn, msLetra, vCuadre, vozDeFoco } from './letra.js';
-import { cantado } from './boca.js';
+import { horarioLetra, letraVigente, lineaEn, msLetra, vCuadre } from './letra.js';
+import { llenado } from './boca.js';
 
 const SALTO_K = 40; // milisegundos entre notas
 /** Tono de un trozo de sonido (YIN): devuelve la nota MIDI, o 0 si no hay una clara. */
@@ -47,12 +47,12 @@ function pintarCante() {
   const ls = l.lineas; const ms = msLetra() + 40; const i = lineaEn(ls, ms); const va = ls[i]; const sig = ls.slice(i + 1).find((x) => x.x); const falta = sig ? sig.t - ms : 0; const fin = ls[i + 1]?.t ?? (va ? va.t + 5000 : 0);
   const calla = !va?.x || (falta > 6000 && ms - va.t > Math.min(9000, 1500 + va.x.length * 120)); const forma = `${i}|${calla}|${l.id}`;
   if (s.forma !== forma) {
-    s.forma = forma; const partes = (x) => (va.px || x.split(' ')).map((w) => `<span>${esc(w)}</span>`).join(' ');
-    n.innerHTML = `<p class="paso">${esc(ls[i - 1]?.x || '')}</p>${calla ? `<p class="entra"><i></i><i></i><i></i><i></i><b></b></p>` : `<p class="va">${partes(va.x)}</p>`}<p class="viene">${esc(sig?.x || '')}</p><p class="viene lejos">${esc(ls.slice(ls.indexOf(sig) + 1).find((x) => x.x)?.x || '')}</p>`; s.w = [...n.querySelectorAll('.va span')]; const t = s.w.map((w) => w.textContent.length + 1.5); const tot = t.reduce((a, b) => a + b, 0) || 1; let c = 0; s.cortes = t.map((x) => { const y = [c / tot, (c + x) / tot]; c += x; return y; });
+    s.forma = forma; const partes = (x) => (va.px || x.split(/\s+/).filter(Boolean)).map((w) => `<span>${esc(w)}</span>`).join(' ');
+    n.innerHTML = `<p class="paso">${esc(ls[i - 1]?.x || '')}</p>${calla ? `<p class="entra"><i></i><i></i><i></i><i></i><b></b></p>` : `<p class="va">${partes(va.x)}</p>`}<p class="viene">${esc(sig?.x || '')}</p><p class="viene lejos">${esc(ls.slice(ls.indexOf(sig) + 1).find((x) => x.x)?.x || '')}</p>`; s.w = [...n.querySelectorAll('.va span')];
   }
   if (calla) { const q = Math.ceil(falta / 1000); n.querySelectorAll('.entra i').forEach((x, j) => x.classList.toggle('ya', falta > 0 && falta < (4 - j) * 700)); n.querySelector('.entra b').textContent = falta > 4000 ? reloj(falta) : falta > 0 && q > 0 ? 'Entras' : ''; } else if (va.w) { s.w.forEach((w, j) => { const a = va.w[j]; const b = Math.min(va.w[j + 1] ?? Math.min(fin, a + 900), a + 1800); w.style.setProperty('--q', `${Math.max(0, Math.min(1, (ms - a) / Math.max(80, b - a))) * 100}%`); }); } else {
-    // Sin tiempos por palabra, se reparte la línea según el largo de cada una y se deja un respiro al final.
-    const canta = Math.min(fin - va.t, 700 + va.x.length * 105); const voz = vozDeFoco(); const real = desfaseLetra(); const q = voz ? cantado(voz, va.t - real, Math.min(fin, va.t + canta * 1.8) - real, ms - real) : Math.min(1, (ms - va.t) / canta); s.w.forEach((w, j) => { const [a, b] = s.cortes[j]; w.style.setProperty('--q', `${Math.max(0, Math.min(1, (q - a) / (b - a))) * 100}%`); });
+    // Sin tiempos por palabra, cada una se llena cuando la voz de verdad la canta.
+    const h = horarioLetra()?.[i]; if (h) s.w.forEach((w, j) => w.style.setProperty('--q', `${llenado(h, j, ms) * 100}%`));
   }
   if (s.mic) afinar_(s, ms);
 }

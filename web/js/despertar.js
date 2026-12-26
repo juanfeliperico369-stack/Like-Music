@@ -16,11 +16,11 @@ export const diasEnPalabras = (d) => (d === '1111111' ? 'Todos los días' : d ==
 function faltaPara(t) { const m = Math.max(1, Math.round((t - Date.now()) / 60000)); const h = Math.floor(m / 60); const r = m % 60; return h ? (r ? `${h} h y ${r} min` : `${h} h`) : `${r} min`; }
 
 /** Con qué se puede despertar: emisoras guardadas, listas, mezclas o toda la biblioteca. */
-function opcionesDe() {
+export function opcionesDe() {
   const r = S.ajustes.radio; const em = [...r.favs, ...r.recientes.filter((x) => !r.favs.some((y) => y.id === x.id))].slice(0, 30); const hay = S.pistas.some((p) => !p.manejador);
   return [['Emisoras', em.map((e) => [`radio:${e.id}`, e.ti])], ['Tu música', hay ? [['todo:', 'Mi biblioteca al azar'], ...Object.entries(MEZCLAS).filter(([k]) => mezcla(k, todasLasObras(), [...gruposBib().mapa.keys()]).some((x) => pistasDe(x).length)).map(([k, x]) => [`mezcla:${k}`, x.n])] : []], ['Tus listas', S.ajustes.listas.filter((l) => l.ks.some((k) => pistasDe(k).length)).map((l) => [`lista:${l.id}`, l.n])]].filter(([, l]) => l.length);
 }
-function colaDesp(que) {
+export function colaDesp(que) {
   const i = que.indexOf(':'); const tipo = que.slice(0, i); const id = que.slice(i + 1); const r = S.ajustes.radio; const una = (ks) => ks.map((k) => pistasDe(k)[0]).filter(Boolean);
   if (tipo === 'radio') { const l = [...r.favs, ...r.recientes]; const e = l.find((x) => x.id === id); return e ? [e, ...r.favs.filter((x) => x.id !== id).slice(0, 4)] : []; } // si la primera no abre, sigue otra de las tuyas
   if (tipo === 'lista') return una(S.ajustes.listas.find((l) => l.id === id)?.ks || []); if (tipo === 'mezcla') return una(mezcla(id, todasLasObras(), [...gruposBib().mapa.keys()])); return barajar(S.pistas).slice(0, 60);

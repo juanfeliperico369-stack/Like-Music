@@ -25,6 +25,8 @@ export function mandarReserva() {
 /** Si empezó a sonar algo de la fila, ya no está por venir. */
 export function gastarFila(k) { if (SIGUE.l[0]?.k === k) { SIGUE.l.shift(); guardarFila(); } }
 function guardarFila(manda = true) { db.guardar('varios', { l: SIGUE.l, sola: SIGUE.sola }, 'fila').catch(() => {}); if (manda) mandarFila(); refrescarFila(); }
+/** El Jam pone aquí lo que sigue. */
+export function ponerFila(l) { if (l.length === SIGUE.l.length && l.every((x, i) => x.u === SIGUE.l[i].u)) return; SIGUE.l = l.map(({ u, k, ti, ar }) => ({ u, k, ti, ar })); guardarFila(); }
 export const anotarOida = (k) => { SIGUE.oidas = [k, ...SIGUE.oidas.filter((x) => x !== k)].slice(0, 40); SIGUE.ideas = null; };
 const uid = () => Math.random().toString(36).slice(2, 9); const suelta_ = (k, ti, ar) => ({ u: uid(), k, ti, ar: ar || '' });
 
@@ -67,13 +69,13 @@ export function vFila(donde = enFoco()?.tipo || 'local') {
 export function refrescarFila() { const n = $('#siguen'); if (!n) return; const f = document.activeElement; const s = n.contains(f) ? `[data-a="${f.dataset.a}"]${f.dataset.i ? `[data-i="${f.dataset.i}"]` : ''}` : ''; const abiertas = $$('details[open]', n).length; const t = document.createElement('template'); t.innerHTML = vFila(n.dataset.donde); n.replaceWith(t.content); if (abiertas) $('#siguen details')?.setAttribute('open', ''); if (s) ($(`#siguen ${s}`) || $('#siguen [data-a=fila-agregar]'))?.focus({ preventScroll: true }); }
 
 // ---- Agregar sin salir ----
-function buscarParaFila(q) {
+export function buscarParaFila(q) {
   const k = llave(q); if (!k) return [...todasLasObras().values()].sort((a, b) => b.n - a.n).slice(0, 14).map((o) => ({ k: o.k, ti: o.titulo, ar: o.artista, n: o.n })); const ya = new Set(); const l = []; const mete = (x, extra) => { const v = cuadre(llave(`${x.ti} ${x.ar}`), k); if (v && !ya.has(x.k)) { ya.add(x.k); l.push([v + extra, x]); } };
   for (const o of todasLasObras().values()) mete({ k: o.k, ti: o.titulo, ar: o.artista, n: o.n }, 2 + Math.min(1, o.n / 50)); for (const p of S.pistas) mete({ k: obraDePista(p), ti: p.ti, ar: p.ar }, 2); for (const x of deLaBase()) mete(x, x.fama / 150); return l.sort((a, b) => b[0] - a[0]).slice(0, 24).map((x) => x[1]);
 }
 function listaAgregar(q = '') { hallados = buscarParaFila(q); const t = q.trim(); return `${hallados.map((x, i) => `<li class="fila"><span class="quieta">${portada(x.k, arteObra(x.k))}<span class="txt"><strong>${esc(x.ti)}</strong><small>${[esc(x.ar), pistasDe(x.k).length ? 'Tu archivo' : '', x.n ? num(x.n) : ''].filter(Boolean).join(' · ')}</small></span></span>${soloIcono('fila-primera', 'subir', `Poner ${x.ti} de primera`, { i })}${soloIcono('fila-mas', 'mas', `Agregar ${x.ti} al final`, { i })}</li>`).join('')}${t.length > 2 ? `<li class="fila"><button type="button" class="toca" data-a="fila-tal" data-q="${esc(t)}">${icono('lupa')}<span class="txt"><strong>${esc(t)}</strong><small>No está en la lista: agregarla con ese nombre</small></span></button></li>` : ''}`; }
 /** Mete una canción en la fila que está mandando. */
-export function meterEnFila(x, primera = false) { const donde = $('#siguen')?.dataset.donde || enFoco()?.tipo; const [p] = pistasDe(x.k); if (p && donde === 'local') { if (primera) ponerDespues(p); else ponerAlFinal(p); refrescarFila(); } else { const y = suelta_(x.k, x.ti, x.ar); if (primera) SIGUE.l.unshift(y); else SIGUE.l.push(y); guardarFila(); } PF.avisar(primera ? `Sigue: ${x.ti}` : `Agregada: ${x.ti}`); }
+export function meterEnFila(x, primera = false) { if (PF.jam?.(x)) return; const donde = $('#siguen')?.dataset.donde || enFoco()?.tipo; const [p] = pistasDe(x.k); if (p && donde === 'local') { if (primera) ponerDespues(p); else ponerAlFinal(p); refrescarFila(); } else { const y = suelta_(x.k, x.ti, x.ar); if (primera) SIGUE.l.unshift(y); else SIGUE.l.push(y); guardarFila(); } PF.avisar(primera ? `Sigue: ${x.ti}` : `Agregada: ${x.ti}`); }
 export const buscarFila = (t) => { if (t.dataset.fila !== 'busca') return false; $('#fila-hallados').innerHTML = listaAgregar(t.value); return true; };
 export const cambioFila = (t) => { if (t.dataset.fila === 'busca') return true; if (t.dataset.fila !== 'sola') return false; SIGUE.sola = t.checked; guardarFila(false); return true; };
 const mover_ = (d, f) => { f(+d.i); guardarFila(); };

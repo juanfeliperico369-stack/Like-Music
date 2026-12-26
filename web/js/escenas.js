@@ -122,18 +122,22 @@ export const HACER = { arena: hacerArena, partitura: hacerPartitura, pico: hacer
 
 let activa = null;
 export const escenaActiva = () => activa;
+/** Una foto de lo que se ve ahora, para pasar de una canción a otra sin corte. */
+export function fotoEscena() { const l = activa?.lienzo; if (!l?.isConnected || !l.width) return null; const r = document.createElement('canvas'); const z = Math.min(1, 1100 / Math.max(l.width, l.height)); r.width = Math.max(1, Math.round(l.width * z)); r.height = Math.max(1, Math.round(l.height * z)); r.getContext('2d').drawImage(l, 0, 0, r.width, r.height); return r; }
 export function cerrarEscena() { if (!activa) return; cancelAnimationFrame(activa.raf); activa.medida.disconnect(); activa.e.soltar?.(); activa.dejar?.(); activa = null; }
 /** Monta una escena en un lienzo. leer() devuelve { ms, suena }. */
-export function abrirEscena(lienzo, id, { k, titulo, veces, gesto = [], leer, buscar, alGrabar = () => {}, dejar, alTocar, alLlegar, sinLente }) {
+export function abrirEscena(lienzo, id, { k, titulo, veces, gesto = [], leer, buscar, alGrabar = () => {}, dejar, alTocar, alLlegar, sinLente, desde = null, ...mas }) {
   let agarrada = false;
-  cerrarEscena(); const o = { k, titulo, veces, gesto, alGrabar, sinLente, alLlegar, m: mineralDe(k) }; const liso = rige('liso'); const suave = { g: 0, a: 0, t: 0 }; const e = HACER[id](o); const c = lienzo.getContext('2d'); let w = 1; let h = 1; const quieto = sinMover();
-  const ajustar = () => { const r = lienzo.getBoundingClientRect(); const z = Math.min(2, devicePixelRatio || 1); w = r.width || 1; h = r.height || 1; lienzo.width = Math.round(w * z); lienzo.height = Math.round(h * z); c.setTransform(z, 0, 0, z, 0, 0); };
+  cerrarEscena(); const o = { ...mas, k, titulo, veces, gesto, alGrabar, sinLente, alLlegar, m: mineralDe(k) }; const liso = rige('liso'); const suave = { g: 0, a: 0, t: 0 }; const e = HACER[id](o); const c = lienzo.getContext('2d'); let w = 1; let h = 1; const quieto = sinMover();
+  const ajustar = () => { const r = lienzo.getBoundingClientRect(); const z = Math.min(matchMedia('(pointer:coarse)').matches ? 1.75 : 2, devicePixelRatio || 1); w = r.width || 1; h = r.height || 1; lienzo.width = Math.round(w * z); lienzo.height = Math.round(h * z); c.setTransform(z, 0, 0, z, 0, 0); };
   const medida = new ResizeObserver(ajustar); medida.observe(lienzo); ajustar();
+  // Al cambiar de canción, la escena vieja se queda un momento encima y se deshace hacia adelante: nunca hay un corte a negro.
+  const T_PASO = 1500; let paso0 = 0; const dejarla = (q) => { const s = q * q * (3 - 2 * q); c.save(); c.globalAlpha = 1 - s; c.translate(w / 2, h / 2); c.scale(1 + s * 0.6, 1 + s * 0.6); c.drawImage(desde, -w / 2, -h / 2, w, h); c.restore(); }; if (desde) dejarla(0);
   const yo = { id, k, e, o, lienzo, medida, dejar, pulso: null, raf: 0, dibujar: (g, an, al) => e.pintar(g, an, al, { ...estado(performance.now()), quieto: true }) };
-  const estado = (ahora) => { const { ms, suena, dur = 0 } = leer(); const v = suena && !yo.pulso ? vivoAhora() : null; const q = v || (suena ? nivelEn(yo.pulso, ms) : { g: 0, a: 0 }); const r = { ms, dur, suena, ahora, pulso: yo.pulso, quieto, ix: MIRADA.x, iy: MIRADA.y, ...q }; if (!liso) return r;
+  const estado = (ahora) => { const { ms, suena, dur = 0 } = leer(); const v = suena && (!yo.pulso || yo.pulso.oida) ? vivoAhora() : null; const q = v || (suena ? nivelEn(yo.pulso, ms) : { g: 0, a: 0 }); const r = { ms, dur, suena, ahora, pulso: yo.pulso, quieto, ix: MIRADA.x, iy: MIRADA.y, ...q }; if (!liso) return r;
     // Sin golpes de luz: los niveles se mueven tan despacio que no alcanzan a parpadear.
     const paso_ = Math.min(1, Math.max(0, ahora - suave.t) / 1400); suave.t = ahora; suave.g += (q.g - suave.g) * paso_; suave.a += (q.a - suave.a) * paso_; return { ...r, liso, g: suave.g, a: suave.a, b: q.b && q.b.map(() => suave.g) }; };
-  let previo = 0; const paso = (ahora) => { yo.raf = requestAnimationFrame(paso); if (document.hidden || yo.pausa || (quieto && ahora - previo < 500)) return; previo = ahora; const t = estado(ahora); e.pintar(c, w, h, t); }; yo.raf = requestAnimationFrame(paso);
+  let previo = 0; const paso = (ahora) => { yo.raf = requestAnimationFrame(paso); if (document.hidden || yo.pausa || (quieto && ahora - previo < 500)) return; previo = ahora; const t = estado(ahora); e.pintar(c, w, h, t); if (desde) { paso0 ||= ahora; const q = (ahora - paso0) / T_PASO; if (q >= 1 || quieto) desde = null; else dejarla(q); } yo.alPaso?.(t); }; yo.raf = requestAnimationFrame(paso);
   let agarre = null; let toque = null; const donde = (ev) => { const r = lienzo.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
   lienzo.onpointerdown = (ev) => { lienzo.setPointerCapture(ev.pointerId); const [x, y] = donde(ev); toque = { x, y, t: ev.timeStamp }; if (e.arrastra) { agarrada = true; e.arrastra(x, y, w, h, true, estado(performance.now())); } else if (e.mueve) agarre = { x, ms: leer().ms }; else e.toque?.(x, y, w, h, estado(performance.now())); };
   lienzo.onpointermove = (ev) => { if (!lienzo.hasPointerCapture(ev.pointerId)) return; const [x, y] = donde(ev); if (toque && Math.hypot(x - toque.x, y - toque.y) > 12) toque = null; if (agarrada) { const ms = e.arrastra(x, y, w, h, false, estado(performance.now())); if (ms !== null) buscar(ms); } else if (agarre) buscar(Math.max(0, agarre.ms - ((x - agarre.x) / w) * (w > h ? 14000 : 8000))); else if (id !== 'pico') e.toque?.(x, y, w, h, estado(performance.now())); };

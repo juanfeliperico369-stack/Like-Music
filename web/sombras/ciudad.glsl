@@ -1,0 +1,26 @@
+/* Una avenida mojada de noche. Los postes pasan en el golpe: la ciudad va a la velocidad de la canción. */
+float torre(float id, float k) { vec3 n = az3(vec2(id, k)); return .5 + n.x * n.x * 3.6 + step(.86, n.y) * 2.2; }
+vec3 pared(float an, vec3 d, float ho, float k, vec3 k3, vec3 k4, out float hay) {
+  hay = 0.; float t = an / max(abs(d.x), 1e-3), z = t * d.z, y = t * d.y + ho; if (z > 46. || y < 0.) return vec3(0.); float lado = d.x < 0. ? 0. : 50., via = z * .5 + H * 2.; float id = floor(via * .5), fx = fract(via * .5); float al = torre(id + lado, k) * (1. + .1 * k); if (y > al || fx < .035) return vec3(0.); hay = 1.;
+  vec3 n = az3(vec2(id + lado, k + 9.)); vec2 v = vec2(fx * (5. + floor(n.x * 4.)), y * 6.5); vec2 c = floor(v), f = fract(v); float viv = az2(c + id * 7. + lado); float ven = step(.18, f.x) * step(f.x, .82) * step(.25, f.y) * step(f.y, .8); float ni = mix(G, A, n.y);
+  /* Algunas torres son un medidor: se llenan hasta donde llega la música. */
+  float me = step(.55, n.z), pr = mix(step(.62 - G * .12, viv), step(y / al, ni * .95 + B * .12) * .9 + .1 * step(.8, viv), me); vec3 luz = mix(mix(vec3(1., .74, .42), vec3(.75, .86, 1.), step(.7, az1(viv * 91.))) * .55, mix(k3, k4, y / al) * 1.35, me); vec3 r = vec3(.006, .007, .012) + luz * ven * pr * (.45 + .55 * me * (G + B * .6)); r += mix(k3, k4, n.x) * smoothstep(.03, .0, abs(y - al + .03)) * (.25 + B * .9) * step(.4, n.y); return r * exp(-z * .05);
+}
+void main() {
+  vec2 uv = gl_FragCoord.xy / R; vec2 p = (gl_FragCoord.xy - R * vec2(.5, .44)) / min(R.x, R.y * .8) * 1.35; float gi = .05 * sin(T * .17 + N * 6.) + I.x * .09; p = mat2(cos(gi), -sin(gi), sin(gi), cos(gi)) * p; p += I * vec2(.18, .1); float ho = .62; vec3 d = vec3(p.x + .1 * sin(T * .11), p.y - .008 * B, 1.); vec3 k3 = C3 * C3, k4 = C4 * C4; float fr = fract(F);
+  /* Cielo con reflectores que barren al compás. */
+  float ni = nubes(vec2(d.x * 1.6 + T * .01, d.y * 2.6)); vec3 c = mix(C1 * C1 * .5 + k3 * .05, C0 * C0 * .12, smoothstep(0., 1.1, d.y)); c += mix(k3, k4, .4) * exp(-abs(d.y) * 4.5) * (.1 + .3 * G + .5 * E) * (.5 + ni);
+  for (int i = 0; i < 3; i++) { float k = float(i) - 1.; float a = k * .5 + .5 * sin(F * .7854 + k * 2.1); vec2 q = d.xy - vec2(k * .32, 0.); vec2 v = vec2(sin(a), cos(a)); float l = dot(q, v), s = abs(q.x * v.y - q.y * v.x); if (l > 0.) c += mix(k4, k3, abs(k)) * exp(-pow(s / (.012 + l * .035), 2.)) * exp(-l * .9) * (.08 + .3 * G + .45 * E) * (.6 + .7 * ni); }
+  float luna = length(d.xy - vec2(.36 - .7 * (Q - .5), .95 - .5 * Q)); c += vec3(.95, .9, .8) * (smoothstep(.075, .068, luna) * .75 + exp(-luna * 7.) * .06);
+  /* La calle es un espejo: se mira la misma ciudad al revés, temblando. */
+  float piso = step(d.y, 0.); vec3 e = d; float tz = ho / max(-d.y, .002); if (piso > .5) { e.y = -d.y; e.x += (ruido(vec2(d.x * tz * 6., tz * 3. + H * 12.)) - .5) * .06 * (1. + 2. * B); }
+  float h1, h2, h3; vec3 w1 = pared(1.7, e, ho * (1. - 2. * piso * 0.), 1., k3, k4, h1), w2 = pared(3.3, e, ho, 2., k3, k4, h2), w3 = pared(6., e, ho, 3., k3, k4, h3); vec3 cd = c; cd = mix(cd, w3 * .8, h3); cd = mix(cd, w2 * .9, h2); cd = mix(cd, w1, h1); vec3 r = cd;
+  if (piso > .5) { vec2 g = vec2(d.x * tz, tz); float mo = smoothstep(.3, .75, nubes(vec2(g.x * .8, g.y * .35 + H * .7 * 1.4))); r = vec3(.006, .007, .01) + cd * mix(.16, .55, mo) * smoothstep(30., 2., tz); float ra = step(fract(g.y * .5 + H * 2.), .42); r += vec3(.9, .85, .7) * smoothstep(.035, .02, abs(abs(g.x) - .42)) * ra * exp(-tz * .16) * .6; r += vec3(.7, .7, .75) * smoothstep(.03, .015, abs(abs(g.x) - 1.25)) * exp(-tz * .16) * .35; }
+  c = r;
+  /* Postes: el de adelante llega a ti justo en el golpe. */
+  for (int i = 0; i < 8; i++) { float z = (float(i) + 1. - fr) * 2. + .12; float k = mod(floor(F) + float(i) + 1., 4.); vec3 t = k < .5 ? mix(vec3(1., .9, .75), k4, .3) : mix(k3, vec3(1., .72, .4), .35); float in_ = exp(-z * .13) * (.55 + G * .5 + (i == 0 ? B * .8 : 0.)); for (int j = 0; j < 2; j++) { float la = float(j) * 2. - 1.; vec2 o = vec2(la * 1.42, 1.15 - ho) / z, b = vec2(la * 1.42, -ho) / z; vec2 q = d.xy; c = mix(c, vec3(.012), smoothstep(.022 / z, .012 / z, abs(q.x - b.x)) * step(b.y, q.y) * step(q.y, o.y)); vec2 l = q - o - vec2(-la * .2 / z, 0.); c += t * in_ * (smoothstep(.12 / z, .05 / z, length(l * vec2(.6, 2.2))) * 1.6 + exp(-length(l) * z * 2.6) * .4); vec2 rf = vec2(q.x - o.x + la * .2 / z, q.y - (2. * b.y - o.y)); c += t * in_ * piso * exp(-abs(rf.x) * z * 5.) * exp(-abs(rf.y) * z * 1.1) * .4; } }
+  /* Cuando revienta, la ciudad entera suelta fuegos. */
+  if (E > .02) for (int i = 0; i < 3; i++) { float k = float(i), tt = F * .25 + k * .333, u = fract(tt); vec3 n = az3(vec2(floor(tt) + k * 5., N * 40.)); vec2 o = vec2((n.x - .5) * 1.1, .55 + n.y * .5), q = d.xy - o; q.y += u * u * .16; float a = atan(q.y, q.x), le = length(q), s = pow(abs(cos(a * 9. + n.z * 9.)), 24.); float ab = (1. - pow(1. - u, 3.)) * .34; c += mix(k3, k4, n.z) * 1.6 * (s * smoothstep(.09, .0, abs(le - ab)) + .1 * exp(-le * 6.)) * (1. - u) * E * (1. - h1) * (1. - h2 * .8) * (1. - piso); }
+  for (int i = 0; i < 4; i++) if (P[i].w > 0.) { vec2 y = (uv - P[i].xy) * vec2(R.x / R.y, 1.); c += vec3(1., .95, .85) * exp(-length(y) * 16.) * exp(-P[i].z * 2.4) * .9; }
+  gl_FragColor = vec4(revelar(c, uv), 1.);
+}

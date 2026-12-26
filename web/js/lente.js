@@ -6,12 +6,16 @@ export function hayLente() {
   if (sinLente) return false; if (LENTE && !LENTE.gl.isContextLost()) return true;
   const lienzo = document.createElement('canvas'); const gl = lienzo.getContext('webgl', { alpha: false, antialias: false, depth: false, stencil: false, failIfMajorPerformanceCaveat: false }); if (!gl) { sinLente = true; return false; }
   const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-  LENTE = { lienzo, gl, programas: new Map() }; return true;
+  LENTE = { lienzo, gl, programas: new Map(), listas: new Map() }; return true;
+}
+/** Manda a compilar una sombra sin esperar la respuesta: la tarjeta trabaja aparte y al llegar al lugar ya está lista. */
+export function alistarLente(n) {
+  if (!SOMBRAS[n] || !hayLente()) return; const { gl, programas, listas } = LENTE; if (programas.has(n) || listas.has(n)) return; const pieza = (tipo, t) => { const s = gl.createShader(tipo); gl.shaderSource(s, t); gl.compileShader(s); return s; };
+  const v = pieza(gl.VERTEX_SHADER, SOMBRAS.vertice); const f = pieza(gl.FRAGMENT_SHADER, `${SOMBRAS.comun}\n${SOMBRAS[n]}`); const p = gl.createProgram(); gl.attachShader(p, v); gl.attachShader(p, f); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); listas.set(n, { p, v, f });
 }
 function programaDe(n) {
-  const { gl, programas } = LENTE; if (programas.has(n)) return programas.get(n);
-  const pieza = (tipo, t) => { const s = gl.createShader(tipo); gl.shaderSource(s, t); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS) && !gl.isContextLost()) throw new Error(`${n}: ${gl.getShaderInfoLog(s)}`); return s; };
-  const p = gl.createProgram(); gl.attachShader(p, pieza(gl.VERTEX_SHADER, SOMBRAS.vertice)); gl.attachShader(p, pieza(gl.FRAGMENT_SHADER, `${SOMBRAS.comun}\n${SOMBRAS[n]}`)); gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(`${n}: ${gl.getProgramInfoLog(p)}`);
+  const { gl, programas, listas } = LENTE; if (programas.has(n)) return programas.get(n); alistarLente(n); const { p, v, f } = listas.get(n); listas.delete(n);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error(`${n}: ${[v, f].map((x) => gl.getShaderInfoLog(x)).join(' ')} ${gl.getProgramInfoLog(p)}`);
   const u = {}; const total = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS) || 0; for (let i = 0; i < total; i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace('[0]', '')] = [gl.getUniformLocation(p, a.name), a.type]; } const r = { p, u }; programas.set(n, r); return r;
 }
 /** Cuánta nitidez aguanta el celular: baja si los cuadros se atrasan y vuelve a subir despacio. Pura. */
