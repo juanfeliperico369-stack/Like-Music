@@ -9,6 +9,7 @@ import { SERVICIOS, abrirEn, enFoco, mandoExterno, posFoco } from './puentes.js'
 import { boton, soloIcono, ruta } from './vistas.js';
 import { icono, tonoDe } from './arte.js';
 import { laBase } from './trivia.js';
+import { hallarEnCanal, vetado, vetarVideo } from './disquera.js';
 import { SIGUE, anotarOida, ponerItem, sacarSiguiente, vFila } from './fila.js';
 
 const YT_CASA = 'https://www.youtube-nocookie.com'; const ESPERA_YT = 9000; const PIDE_VIDEO = 'lm-video-pedido'; const DURA_PEDIDO = 30 * 60000;
@@ -22,6 +23,8 @@ export async function anotarVideos(filas) {
 }
 const WD = 'https://www.wikidata.org/w/api.php?format=json&origin=*&'; const pedirWd = async (q) => { const r = await fetch(WD + new URLSearchParams(q), { signal: AbortSignal.timeout(9000) }); if (!r.ok) throw new Error('red'); return r.json(); };
 const cualesDe = (e, p) => (e?.claims?.[p] || []).filter((c) => c.rank !== 'deprecated').map((c) => c.mainsnak.datavalue?.value).filter(Boolean);
+/** Los videos que ya se saben: de la lista de un artista a la memoria de siempre. */
+export async function recordarVideos(l) { const m = await losVistos(); for (const { k, id } of l) m[k] ||= id; await db.guardar('varios', m, 'videos').catch(() => {}); }
 /** Pregunta en Wikidata por una canción con video y comprueba que la cante quien debe. */
 export async function buscarEnWikidata(ti, ar, dato = 'P1651') {
   const quien = llaveArtista(ar); if (!quien) return ''; const t = limpiar(ti).replace(/[":]/g, ' ');
@@ -35,8 +38,8 @@ export async function buscarEnWikidata(ti, ar, dato = 'P1651') {
 }
 /** Dónde está el video, de lo más seguro a lo más lejano: el que escogiste, el que ya viste, la base propia y Wikidata. */
 export async function hallarVideo(k, ti, ar) {
-  const mio = S.ajustes.videos[k]; if (mio) return [mio, 'tuyo']; const m = await losVistos(); if (m[k]) return [m[k], 'visto']; const b = fichaDe(laBase(), k)?.video; if (b) return [b, 'base'];
-  if (!S.ajustes.enLinea || S.ajustes.ejemplo) return ['', '']; const w = await buscarEnWikidata(ti, ar); if (w) { m[k] = w; db.guardar('varios', m, 'videos').catch(() => {}); } return [w, 'wikidata'];
+  const mio = S.ajustes.videos[k]; if (mio) return [mio, 'tuyo']; const m = await losVistos(); if (m[k] && !(await vetado(m[k]))) return [m[k], 'visto']; const b = fichaDe(laBase(), k)?.video; if (b && !(await vetado(b))) return [b, 'base'];
+  if (!S.ajustes.enLinea || S.ajustes.ejemplo) return ['', '']; const w = await hallarEnCanal(k, ar).catch(() => '') || await buscarEnWikidata(ti, ar).then(async (x) => (await vetado(x) ? '' : x)); if (w) { m[k] = w; db.guardar('varios', m, 'videos').catch(() => {}); } return [w, 'wikidata'];
 }
 
 // ---- El reproductor: se maneja con mensajes, sin cargar código de nadie en la página ----
@@ -75,7 +78,7 @@ const titulosV = () => `<h2>${esc(V.ti)}</h2><p>${esc(V.ar || '')}</p>`;
 function vestirSala() { const n = $('.sala-v'); if (n) n.style.cssText = tonoDe(V.k); }
 function mandosV() { return `<div class="mandos">${soloIcono('video-ant', 'ant', 'Video anterior')}${soloIcono('video-pausa', V.va ? 'pausa' : 'play', V.va ? 'Pausar' : 'Reproducir', {}, 'central')}${soloIcono('video-sig', 'sig', 'Video siguiente')}</div>`; }
 const FALLAS_YT = { 101: 'Quien subió este video no deja verlo fuera de YouTube.', 150: 'Quien subió este video no deja verlo fuera de YouTube.', 100: 'Ese video ya no está en YouTube.', 2: 'Ese enlace no abre un video.' };
-function fallaVideo(n) { if (!V) return; if (n && V.vistas.length && !V.empezo) { seguirVideo(1); return; } V.marco?.remove(); V.marco = null; V.estado = 'falla'; V.dice = FALLAS_YT[n] || 'YouTube no abrió el video aquí.'; pintarPie(); }
+function fallaVideo(n) { if (!V) return; if ([100, 101, 150].includes(n) && !V.empezo) { const mio = V; const era = V.id; vetarVideo(era).then(() => (V === mio && (mio.otra = (mio.otra || 0) + 1) < 3 ? hallarVideo(mio.k, mio.ti, mio.ar) : [''])).then(([id]) => { if (V !== mio || !id || id === era) return; V.id = id; V.estado = 'listo'; ponerMarco(); pintarPie(); }).catch(() => {}); } if (n && V.vistas.length && !V.empezo) { seguirVideo(1); return; } V.marco?.remove(); V.marco = null; V.estado = 'falla'; V.dice = FALLAS_YT[n] || 'YouTube no abrió el video aquí.'; pintarPie(); }
 function ponerMarco() {
   const caja = $('#caja-video'); if (!caja || !V.id) return; V.marco?.remove(); V.habla = false; V.va = false;
   // Suelto o en la vista previa, YouTube no acepta el marco: se dice de una y se ofrece abrirlo allá.

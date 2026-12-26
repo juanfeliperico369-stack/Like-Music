@@ -382,3 +382,19 @@ t{0}
 website
 summary_large_image
 {0}base.json
+{0} haswbstatement:P2397
+{0}canales.json
+artist:"{0}"
+Rubén Blades|Willie Colón|Marc Anthony|Jerry Rivera|Juan Luis Guerra|Romeo Santos|Aventura|Prince Royce|Celia Cruz|Joe Arroyo
+Soda Stereo|Gustavo Cerati|Enanitos Verdes|Los Prisioneros|Héroes del Silencio|Maná|Los Fabulosos Cadillacs|Aterciopelados|Hombres G|Mecano|Charly García|Los Auténticos Decadentes|Caifanes|Café Tacuba|Andrés Calamaro|Miguel Mateos|Bersuit Vergarabat|La Oreja de Van Gogh|Juanes
+Shakira, Juanes, Carlos Vives, Karol G
+Rubén Blades, Marc Anthony, Juan Luis Guerra, Aventura
+Soda Stereo, Maná, Aterciopelados, Héroes del Silencio
+inset(0 8% 0 8% round 50% 50% 6% 6%/42% 42% 6% 6%)
+;--recorte:{0}
+ aria-hidden="true"
+{0}barra
+q1 {0} 4 0
+{0}z
+alma de la fiesta
+Infinite Tree

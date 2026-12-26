@@ -56,3 +56,4 @@ if (canciones.length < 1500) throw new Error(`Solo llegaron ${canciones.length} 
 const antes = existsSync(RUTA) ? JSON.parse(readFileSync(RUTA, 'utf8')) : null; const fecha = new Date().toISOString().slice(0, 10);
 const s = JSON.stringify({ formato: 1, fecha, paises: P.l, generos: GE.l, idiomas: ID.l, autores: AU.l, artistas: arts, canciones }); writeFileSync(RUTA, s);
 console.log(`web/base.json: ${canciones.length} canciones, ${arts.length} artistas, ${AU.l.length} autores, ${(s.length / 1024).toFixed(0)} KB${antes ? ` (antes ${antes.canciones.length})` : ''}`);
+await import('./canales.mjs').catch((e) => console.log(`Canales: ${e.message}`)); // si falla, queda la lista anterior

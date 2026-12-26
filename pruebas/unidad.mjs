@@ -20,6 +20,9 @@ import { cuadre, parecidas } from '../web/js/buscador.js';
 import { claveArtista, compensar, correccion, estiloDe, medirRetrato, metaDe } from '../web/js/retrato.js';
 import { idYouTube } from '../web/js/video.js';
 import { deNave, enlaceDe } from '../web/js/aqui.js';
+import { SILUETAS, TEMAS, tapa, trazoBarra } from '../web/js/temas.js';
+import { TOCA, mezclaDe } from '../web/js/toca.js';
+import { cancionesDeCanal, elegirVideo } from '../web/js/disquera.js';
 import { diasEnPalabras, proximaAlarma } from '../web/js/despertar.js';
 import { abrirBase } from '../web/js/cultura.js';
 import { CRUCES, partesDe } from '../web/js/viaje.js';
@@ -477,6 +480,19 @@ await prueba('extensión: suma solo lo que sonó y separa las canciones', async 
   for (let i = 0; i < 100; i++) ver('La Gota Fría', true, i * 1000); for (let i = 0; i < 50; i++) ver('La Gota Fría', false, 99000); ver('Pa Mayté', true, 0); assert.equal(salen.length, 1); assert.ok(Math.abs(salen[0].d - 99000) <= 1000, String(salen[0].d));
   for (let i = 1; i < 180; i++) ver('Pa Mayté', true, i * 1000); ver('Pa Mayté', true, 200); assert.equal(salen.length, 2, 'repetirla es otra escucha'); ya += 600000; const f = paso(x, null, '', ya); assert.equal(f.lista, null, 'un segundo no es una escucha');
   const e = deNave(salen[0]); assert.equal(e.f, 'spotify'); assert.equal(e.s, undefined); assert.equal(deNave({ ...salen[0], d: 9000 }).s, 1); assert.equal(deNave({ ...salen[0], sitio: 'malo.com' }), null); const y = deNave({ ...salen[0], sitio: 'www.youtube.com', ti: 'Shakira - Antología (Official Video)', ar: 'shakiraVEVO' }); assert.equal(y.ti, 'Antología'); assert.equal(y.ar, 'Shakira');
+});
+await prueba('disquera: escoge la versión de siempre y arma la lista de un artista', () => {
+  const l = [['a0000000001', 'Rubén Blades - Pedro Navaja (Live, Amsterdam 1982)'], ['a0000000002', 'Ruben Blades - Pedro Navaja'], ['a0000000003', 'Entrevista: Pedro Navaja'], ['a0000000004', 'Rubén Blades - Decisiones (Official Video)'], ['a0000000005', 'Ruben Blades - Decisiones (Lyric Video)'], ['a0000000006', 'RUBEN BLADES en COSTA RICA con EDITUS ENSAMBLE y BOCA LIVRE en el teatro']]; const k = 'willie colon|pedro navaja';
+  assert.equal(elegirVideo(l, k, 'Rubén Blades')[0], 'a0000000002'); assert.ok(elegirVideo(l, k, 'Rubén Blades', new Set(['a0000000002']))[1] < 3, 'en vivo, solo si no hay otra'); assert.equal(elegirVideo(l, 'ruben blades|decisiones', 'Rubén Blades')[0], 'a0000000004'); assert.equal(elegirVideo(l, 'ruben blades|plastico', 'Rubén Blades'), null);
+  const c = cancionesDeCanal(l, 'Rubén Blades'); assert.deepEqual(c.map((x) => [x.k, x.id]), [['ruben blades|pedro navaja', 'a0000000002'], ['ruben blades|decisiones', 'a0000000004']]); assert.equal(cancionesDeCanal([['a', 'Shakira x Wil.i.am | 2026 American Business Forum'], ['b', 'Shakira - Antología (Official Video)']], 'Shakira', true).length, 1);
+  const { l: canales } = JSON.parse(readFileSync(new URL('../web/canales.json', import.meta.url), 'utf8')); assert.ok(canales.length > 5000); assert.ok(canales.every(([n, ...x]) => n && x.length && x.every((y) => /^[\w-]{22}$/.test(y))));
+});
+await prueba('toca y suena: cada mezcla alcanza, arranca con video y no repite artista seguido', () => {
+  const b = abrirBase(JSON.parse(readFileSync(new URL('../web/base.json', import.meta.url), 'utf8'))); for (const [id, [n, , sirve]] of Object.entries(TOCA)) { const l = mezclaDe(b.canciones, sirve, `${id}1`); assert.ok(l.length >= 25, `${n}: ${l.length}`); assert.equal(new Set(l.map((x) => x.k)).size, l.length, n); assert.ok(b.porObra.get(l[0].k)?.video, n); assert.ok(l.slice(1, 12).every((x, i) => x.ar !== l[i].ar), n); assert.notDeepEqual(mezclaDe(b.canciones, sirve, `${id}2`)[0], undefined); }
+});
+await prueba('temas: los catorce dibujan su carátula, cada barra es de su canción y las formas son recortes válidos', () => {
+  for (const [id, [, , barra]] of Object.entries(TEMAS)) { const h = tapa(id, 'x~y', '', '<u>'); assert.ok(h.includes('class="portada') && !h.includes('<u>'), id); if (barra !== 'linea') { assert.equal(trazoBarra(barra, 'a'), trazoBarra(barra, 'a')); assert.ok(!/NaN|undefined/.test(trazoBarra(barra, 'a')), barra); if (!['cuentas', 'dial'].includes(barra)) assert.notEqual(trazoBarra(barra, 'a'), trazoBarra(barra, 'b'), barra); } }
+  assert.equal(Object.keys(TEMAS).length, 14); for (const [id, [, c]] of Object.entries(SILUETAS)) assert.ok(id === 'propia' || (/^(polygon|circle|inset)\(/.test(c) && !/NaN/.test(c)), id);
 });
 await prueba('idiomas: nada sin traducir, nada dañado y el código se vuelve a armar igual', () => {
   const { faltan, malos, sobran } = revisar(); for (const i of IDIOMAS) assert.deepEqual(faltan[i], [], `${i}: textos sin traducir`); assert.deepEqual(malos, []); assert.deepEqual(sobran, [], 'traducciones que ya nadie usa');
