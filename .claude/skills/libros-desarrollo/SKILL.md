@@ -1,8 +1,8 @@
 ---
 name: libros-desarrollo
-description: Trabajar en Libros (repositorio Libros), la app de lectura de Infinite Tree para Android y web. Cubre el mapa del código, las leyes de la lectura, cómo se abre un archivo, cómo se preparan lugares y personajes, los grabados, el lector, el narrador, el servicio de Android, las pruebas y el relevo. Úsala antes de cambiar cualquier archivo de ese repositorio.
+description: Trabajar en Like Book (repositorio Libros), la app de lectura de Infinite Tree para Android y web. Cubre el mapa del código, las leyes de la lectura, cómo se abre un archivo, cómo se preparan lugares y personajes, los grabados, el lector, el narrador, el servicio de Android, las pruebas y el relevo. Úsala antes de cambiar cualquier archivo de ese repositorio.
 ---
-# Libros: cómo se trabaja
+# Like Book: cómo se trabaja
 Vanilla JS en módulos que `tools/construir.mjs` une en un solo HTML. Sin librerías ni servidor.
 
 ## Reglas del código
@@ -15,7 +15,7 @@ Vanilla JS en módulos que `tools/construir.mjs` une en un solo HTML. Sin librer
 ## El mapa
 | Archivo | Qué hace |
 |---|---|
-| `zip`, `marcado`, `pdf`, `abrir` | Del archivo a capítulos: `{ t, n, b: [{ k, x, m }] }`. `k`: p, h, q, v, li, sep, img |
+| `zip`, `marcado`, `pdf`, `abrir` | Del archivo a capítulos: `{ t, n, b: [{ k, x, m }] }`. `k`: p, h, q, v, li, t (tabla: celdas con tabulador), sep, img. `r`: llamadas a notas, `[lugar, destino, letrero]`, fuera del texto |
 | `preparar` | `frases`, `sentir`, `mapaDe` (lugar por tramos), `voces`, `quienHabla`, `personajes`, `guion` (lo que dice el narrador) |
 | `laminas` | Grabados y carátulas, con semilla. Un lugar nuevo: palabras en `LUGARES`, escena en `ESCENAS`, tintas en `GUSTO`, sonido en `HACE`, color en `[data-lugar]` |
 | `estado`, `almacen` | IndexedDB: libros, textos, imagenes, notas, dias, varios |
@@ -23,6 +23,12 @@ Vanilla JS en módulos que `tools/construir.mjs` une en un solo HTML. Sin librer
 | `voz`, `ambiente` | La cola del narrador y el sonido del lugar |
 | `vistas`, `app` | Pantallas (solo HTML) y acciones (`data-a` → `A`) |
 | `Narrador.java` | Servicio en primer plano con la voz de Android. `MainActivity.java`: puente con clave, archivos, teclas |
+
+## Lo que la persona corrige
+Va en la ficha del libro y manda sobre lo deducido: `l.mano[c] = [lugar, noche]` y `l.gente[clave] = { n, u, x, v, t }` (nombre, unida con, no es personaje, voz, tono). Lo aplican `corregirLugar`, `arreglarGente` y `darVoz`. Si cambias `LUGARES`, sube `MIRADA` en `estado.js`: los libros viejos se vuelven a mirar al abrirlos.
+
+## El nombre de la app
+Solo en `package.json`, en `nombre`. En el código se escribe `__NOMBRE__`.
 
 ## La posición
 `c` capítulo, `b` bloque, `o` letra dentro del bloque, `p` avance del capítulo. No depende del tamaño de la letra: nunca guardes el número de la hoja.
