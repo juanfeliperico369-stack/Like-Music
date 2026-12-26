@@ -5,7 +5,11 @@ import { alinear } from '../web/js/versus.js';
 import { componer } from '../web/js/ejemplo.js';
 import { ACTOS, actoDe, claveDe } from '../web/js/actos.js';
 import { medir, nivelEn } from '../web/js/pulso.js';
-import { placa, MODOS } from '../web/js/escenas.js';
+import { placa, MODOS, ESCENAS, HACER } from '../web/js/escenas.js';
+import { CON_LENTE } from '../web/js/escenas3.js';
+import { nitidez } from '../web/js/lente.js';
+import { crearMirada } from '../web/js/inmersion.js';
+import { inicial, tramoVisible } from '../web/js/larga.js';
 import { construirObras, resumir, cuenta } from '../web/js/metricas.js';
 import { leerSpotify, leerYouTube, leerYouTubeHtml, leerLastfm, fechaTakeout, abrirZip } from '../web/js/importar.js';
 import { leerMusicBrainz, leerBusqueda, separarDatos } from '../web/js/catalogo.js';
@@ -16,6 +20,13 @@ import { S, limpiarAjustes } from '../web/js/estado.js';
 import { leerEtiquetas } from '../web/js/etiquetas.js';
 import { deflateRawSync } from 'node:zlib';
 import { readdirSync, readFileSync } from 'node:fs';
+import { Capas } from '../web/js/capas.js';
+import { claseDe, colchon, curvaDeOido, curvaEn, perfilNuevo, sonidoAlDia, RECOMENDADOS } from '../web/js/perfiles.js';
+import { dudosa, elegirLetra, elegirNombre } from '../web/js/reconocer.js';
+import { distancia, tonoEn } from '../web/js/karaoke.js';
+import { codificarGusto, cotejar, leerGusto } from '../web/js/amigos.js';
+import { GENEROS, generoDe } from '../web/js/mapa.js';
+import { nombreExterno } from '../web/js/puentes.js';
 import { IDIOMAS, igual, revisar } from '../tools/idiomas.mjs';
 let n = 0; const prueba = async (t, f) => { try { await f(); n++; } catch (e) { console.error(`FALLA: ${t}\n${e.message}`); process.exitCode = 1; } };
 const A = (ti, ar = '', al = '', f = 'spotify') => analizar({ ti, ar, al, f });
@@ -208,6 +219,52 @@ await prueba('espejo: etapas, lealtad, edades y luna', async () => {
   assert.equal(signoSol(new Date(2025, 11, 25)), 'Capricornio'); assert.equal(signoSol(new Date(2025, 6, 23)), 'Leo'); assert.equal(signoSol(new Date(2025, 0, 1)), 'Capricornio');
   const o = new Map([['a|1', { k: 'a|1', n: 4 }], ['b|1', { k: 'b|1', n: 6 }]]); assert.deepEqual(edadesDe(o, { 'a|1': { original: { a: 2007 } }, 'b|1': { original: { a: 1986 } } }, 1990).tramos, [[-5, 6], [15, 4]]);
   assert.equal(ratosDe([{ t: 0, d: 1e5 }, { t: 2e5, d: 1e5 }, { t: 9e6, d: 1 }]).length, 2); assert.equal(puntajeE([5, 1, 1, 5, 1, 1, 5, 1, 1])[0][0], 'sentir'); assert.equal(ritmoDe(l).partes[3], 360);
+});
+await prueba('capas: sin mover nada suena igual, y sin voz se va lo del centro y se queda lo de los lados', () => {
+  const hz = 44100; const n = hz * 2; const tono = (f) => Float32Array.from({ length: n }, (_, i) => 0.25 * Math.sin((2 * Math.PI * f * i) / hz)); const voz = tono(880); const lado = tono(3000);
+  const pasa = (g) => { const c = new Capas(hz); c.poner(g); const L = voz.map((x, i) => x + lado[i]); const R = voz.map((x, i) => x - lado[i]); const a = new Float32Array(n); const b = new Float32Array(n); c.pasar(L, R, a, b); return { L, a, r: c.retraso }; };
+  const mide = (x, f) => { let s = 0; let c = 0; for (let i = hz; i < hz + 22050; i++) { s += x[i] * Math.sin((2 * Math.PI * f * i) / hz); c += x[i] * Math.cos((2 * Math.PI * f * i) / hz); } return Math.hypot(s, c) / 11025; };
+  const { L, a, r } = pasa([1, 1, 1, 1]); let e = 0; for (let i = hz; i < n; i++) e = Math.max(e, Math.abs(a[i] - L[i - r])); assert.ok(e < 1e-3, `error ${e}`);
+  const s = pasa([0, 1, 1, 1]).a; assert.ok(mide(s, 880) < 0.05, `queda voz ${mide(s, 880)}`); assert.ok(mide(s, 3000) > 0.2, `se fue el lado ${mide(s, 3000)}`);
+});
+await prueba('perfiles: aparato por su nombre, ajuste viejo al día y sin reventar', () => {
+  assert.equal(claseDe('bluetooth', 'JBL Flip 6'), 'parlante'); assert.equal(claseDe('bluetooth', 'Mazda'), 'carro'); assert.equal(claseDe('bluetooth', 'WH-1000XM5'), 'audifonos'); assert.equal(claseDe('auditivo', 'x'), 'auditivo'); assert.equal(claseDe('parlante'), 'celular');
+  const p = perfilNuevo(); assert.equal(curvaEn(p, 1000), 0); assert.equal(colchon(p), 0); for (const [q] of Object.values(RECOMENDADOS)) { const c = colchon(q); assert.ok(c >= 0 && c < 15); for (let hz = 31; hz < 16001; hz *= 1.26) assert.ok(curvaEn(q, hz) - c < 1e-9); }
+  assert.ok(RECOMENDADOS.auditivo[0].g.every((x) => x === 0) && RECOMENDADOS.auditivo[0].fuerza === 0, 'a un audífono médico no se le sube nada'); assert.ok(curvaDeOido([0, 0, 0, 0, 30]).every((x) => x >= -6 && x <= 8)); assert.ok(sonidoAlDia({}));
+});
+await prueba('reconocer: pone nombre solo con seguridad y elige la letra de esa grabación', () => {
+  const r = [{ trackName: 'Bohemian Rhapsody', artistName: 'Queen', duration: 354, albumName: 'A Night at the Opera' }, { trackName: 'Rhapsody', artistName: 'Otra', duration: 100 }];
+  const n = elegirNombre(r, 'bohemian rhapsody queen 128kbps', 354000); assert.equal(n.ti, 'Bohemian Rhapsody'); assert.equal(n.ar, 'Queen'); assert.equal(elegirNombre(r, 'nota de voz 12', 9000), null);
+  assert.equal(elegirNombre([{ trackName: 'Flower', artistName: 'Uno', duration: 200 }, { trackName: 'Flower', artistName: 'Dos', duration: 201 }], 'flower', 200000), null, 'dos homónimas: mejor no adivinar');
+  assert.ok(dudosa({ ti: 'cancion_128kbps', ar: '' })); assert.ok(!dudosa({ ti: 'Yesterday', ar: 'The Beatles' }));
+  const l = [{ trackName: 'Yesterday', artistName: 'The Beatles', duration: 125, syncedLyrics: '[00:01.00] a', plainLyrics: 'a' }, { trackName: 'Yesterday', artistName: 'The Beatles', duration: 300, syncedLyrics: '[00:09.00] b', plainLyrics: 'b' }, { trackName: 'Yesterday', artistName: 'Otra Banda', duration: 125, plainLyrics: 'c' }];
+  assert.equal(elegirLetra(l, { ti: 'Yesterday', ar: 'The Beatles', dur: 125000 }).x, '[00:01.00] a'); assert.equal(elegirLetra(l, { ti: 'Yesterday', ar: 'The Beatles', dur: 200000 }).x, 'a', 'con otra duración van sin tiempos'); assert.equal(elegirLetra(l, { ti: 'Help', ar: 'The Beatles' }), null);
+});
+await prueba('karaoke: oye la nota y no castiga cantar en otra octava', () => {
+  const hz = 11025; const onda = (f) => Float32Array.from({ length: 2048 }, (_, i) => 0.3 * Math.sin((2 * Math.PI * f * i) / hz) + 0.15 * Math.sin((4 * Math.PI * f * i) / hz));
+  for (const [f, m] of [[110, 45], [220, 57], [440, 69], [659.26, 76]]) assert.ok(Math.abs(tonoEn(onda(f), 0, hz) - m) < 0.2, `${f} Hz da ${tonoEn(onda(f), 0, hz)}`); assert.equal(tonoEn(new Float32Array(2048), 0, hz), 0);
+  assert.ok(distancia(69, 57) < 1e-9); assert.equal(Math.round(distancia(60, 61)), 1);
+});
+await prueba('amigos: el código va y vuelve igual, y uno dañado no entra', async () => {
+  const a = { n: 'Ana', a: [['Celeste', 9], ['Juanes', 4]], c: [['La vida', 'Celeste', 5]] }; const t = await codificarGusto(a); assert.deepEqual(await leerGusto(`mira esto: ${t} chao`), a); assert.equal(await leerGusto(t.slice(0, 30)), null); assert.equal(await leerGusto('hola'), null);
+  assert.equal(cotejar(a, a).parecido, 100); assert.equal(cotejar(a, { n: 'B', a: [['Otro', 3]], c: [] }).parecido, 0);
+});
+await prueba('mapa y apps: raíces que existen, géneros del catálogo y títulos del navegador', () => {
+  for (const [id, g] of Object.entries(GENEROS)) for (const x of g[4]) { assert.ok(GENEROS[x], `${id} viene de ${x}, que no está`); assert.ok(GENEROS[x][1] <= g[1], `${id} nació antes que ${x}`); }
+  assert.equal(generoDe({ generos: ['cosa rara', 'bebop'] }), 'jazz'); assert.equal(generoDe({}), '');
+  assert.deepEqual(nombreExterno({ app: 'com.android.chrome', ti: '(3) Juanes - La Camisa Negra - YouTube', ar: 'youtube.com' }), { ti: 'La Camisa Negra', ar: 'Juanes' }); assert.equal(nombreExterno({ app: 'com.android.chrome', ti: 'Correo', ar: 'mail.example.com' }), null); assert.deepEqual(nombreExterno({ app: 'com.spotify.music', ti: 'X', ar: 'Y' }), { ti: 'X', ar: 'Y' });
+});
+await prueba('listas largas: solo las filas que se ven, sin huecos ni filas de más', () => {
+  for (const cols of [1, 2, 5]) for (const y of [0, 5000, 1e7]) { const { de, a, total } = tramoVisible(3762, 70, cols, y, 800); assert.ok(de % cols === 0 && de < a && a <= 3762 && a - de <= 40 * cols, `${cols} ${y} ${de} ${a}`); assert.equal(total, Math.ceil(3762 / cols)); if (y === 5000) assert.ok((de / cols) * 70 <= 5000 && (a / cols) * 70 >= 5800); }
+  assert.deepEqual(['Ñame', '«Ámame»', '99 Luftballons', 'Ящик', ''].map(inicial), ['N', 'A', '#', '…', '#']);
+});
+await prueba('escenas por dentro: la mirada parte de como tengas el celular y la nitidez cede antes que la fluidez', () => {
+  const m = crearMirada(); m.mover(50, 10); assert.ok(Math.abs(m.v.x) < 1e-9 && Math.abs(m.v.y) < 1e-9); m.mover(50, 23); assert.ok(m.v.x > 0.4 && m.v.x < 0.55); m.mover(50, 90); assert.ok(Math.abs(m.v.x) <= 1); m.mover(null, null);
+  let q = 1; for (let i = 0; i < 30; i++) q = nitidez(q, 40); assert.equal(q, 0.28); for (let i = 0; i < 60; i++) q = nitidez(q, 16.7); assert.equal(q, 1); assert.equal(nitidez(0.6, 22), 0.6);
+  for (const id of CON_LENTE) assert.ok(HACER[id] && ESCENAS[id].d && readFileSync(new URL(`../web/sombras/${id}.glsl`, import.meta.url), 'utf8').includes('gl_FragColor'), id);
+});
+await prueba('identidad: la película entre paréntesis no se vuelve título', () => {
+  const a = analizar({ ti: `The Time Of Your Life (From "A Bug's Life"/Score)`, ar: '', f: 'local' }); assert.equal(a.titulo, 'The Time Of Your Life'); assert.equal(a.artista, ''); assert.equal(analizar({ ti: 'Queen "Bohemian Rhapsody" (Live)', ar: '', f: 'local' }).artista, 'Queen');
 });
 await prueba('idiomas: nada sin traducir, nada dañado y el código se vuelve a armar igual', () => {
   const { faltan, malos, sobran } = revisar(); for (const i of IDIOMAS) assert.deepEqual(faltan[i], [], `${i}: textos sin traducir`); assert.deepEqual(malos, []); assert.deepEqual(sobran, [], 'traducciones que ya nadie usa');

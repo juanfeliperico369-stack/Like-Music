@@ -3,6 +3,7 @@ package com.likemusic.app;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.graphics.Bitmap;
 import android.media.MediaMetadata;
 import android.media.session.MediaController;
 import android.media.session.MediaSession;
@@ -13,11 +14,13 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.service.notification.NotificationListenerService;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -82,20 +85,30 @@ public final class EscuchaExterna extends NotificationListenerService {
         try {
             JSONObject o = new JSONObject();
             if (s != null) o.put("app", s.c.getPackageName()).put("nombre", s.app).put("ti", s.ti).put("ar", s.ar).put("al", s.al).put("sonando", s.suena()).put("dur", s.dur);
-            MainActivity.emitir("externa", o);
+            JSONArray l = new JSONArray(); for (Seguidor x : seguidores.values()) if (x.ti != null) l.put(new JSONObject().put("app", x.c.getPackageName()).put("nombre", x.app).put("ti", x.ti).put("ar", x.ar).put("al", x.al).put("sonando", x.suena()).put("pos", x.posicion()).put("dur", x.dur).put("mueve", x.mueve()));
+            MainActivity.emitir("externa", o.put("todas", l));
         } catch (JSONException e) { throw new IllegalStateException(e); }
     }
 
     static void avisarPantalla() { if (viva != null) viva.ui.post(viva::contar); }
 
-    static void mandar(String orden) {
-        Seguidor s = viva == null ? null : viva.principal();
+    /** La carátula que la otra app está mostrando. */
+    static Bitmap arte(String app) {
+        EscuchaExterna v = viva; if (v == null) return null;
+        for (Seguidor s : new ArrayList<>(v.seguidores.values())) if (s.c.getPackageName().equals(app)) { MediaMetadata m = s.c.getMetadata(); if (m == null) continue; for (String k : new String[]{MediaMetadata.METADATA_KEY_ALBUM_ART, MediaMetadata.METADATA_KEY_ART, MediaMetadata.METADATA_KEY_DISPLAY_ICON}) { Bitmap b = m.getBitmap(k); if (b != null) return b; } }
+        return null;
+    }
+
+    static void mandar(JSONObject o) {
+        String orden = o.optString("o"), app = o.optString("app"); Seguidor s = viva == null ? null : viva.principal();
+        if (viva != null && !app.isEmpty()) for (Seguidor x : viva.seguidores.values()) if (x.ti != null && x.c.getPackageName().equals(app)) { s = x; if (x.suena()) break; }
         if (s == null) return;
         MediaController.TransportControls t = s.c.getTransportControls();
         switch (orden) {
             case "ext-alternar": if (s.suena()) t.pause(); else t.play(); break;
             case "ext-siguiente": t.skipToNext(); break;
             case "ext-anterior": t.skipToPrevious(); break;
+            case "ext-buscar": t.seekTo(o.optLong("ms")); break;
             default:
         }
     }
@@ -103,7 +116,7 @@ public final class EscuchaExterna extends NotificationListenerService {
     private final class Seguidor extends MediaController.Callback {
         final MediaController c; final String app;
         String ti, ar = "", al = ""; long dur;
-        private long inicio, acumulado, desde;
+        private long inicio, acumulado, desde, ultima;
 
         Seguidor(MediaController c) {
             this.c = c; app = etiqueta(c.getPackageName());
@@ -112,6 +125,8 @@ public final class EscuchaExterna extends NotificationListenerService {
         }
 
         boolean suena() { return desde > 0; }
+        long posicion() { PlaybackState p = c.getPlaybackState(); if (p == null || p.getPosition() < 0) return 0; long t = p.getPosition(); return suena() && p.getLastPositionUpdateTime() > 0 ? t + (long) ((SystemClock.elapsedRealtime() - p.getLastPositionUpdateTime()) * p.getPlaybackSpeed()) : t; }
+        boolean mueve() { PlaybackState p = c.getPlaybackState(); return p != null && (p.getActions() & PlaybackState.ACTION_SEEK_TO) != 0; }
 
         private String etiqueta(String p) {
             try { PackageManager m = getPackageManager(); return m.getApplicationLabel(m.getApplicationInfo(p, 0)).toString(); } catch (PackageManager.NameNotFoundException e) { return p; }
@@ -142,7 +157,7 @@ public final class EscuchaExterna extends NotificationListenerService {
             boolean antes = suena();
             if (s && desde == 0) { desde = SystemClock.elapsedRealtime(); if (acumulado == 0) inicio = System.currentTimeMillis(); }
             else if (!s && desde > 0) { acumulado = transcurrido(); desde = 0; }
-            if (antes != suena()) contar();
+            if (antes != suena()) contar(); else if (p != null && Math.abs(p.getPosition() - ultima) > 3000) contar(); if (p != null) ultima = p.getPosition();
         }
 
         @Override public void onSessionDestroyed() { terminar(); seguidores.remove(c.getSessionToken()); contar(); }

@@ -88,7 +88,15 @@ export const nombreCanal = (c) => {
   return s.replace(/\s*\b(official|oficial)( (channel|canal|music))?$/i, '').replace(/\s*\bcanal oficial$/i, '').trim();
 };
 const ES_TEMA = /\s-\s(topic|tema)$/i;
-const limpiarArchivo = (t) => t.replace(/\.(mp3|m4a|flac|ogg|opus|wav|aac|wma)$/i, '').replace(/_/g, ' ').replace(/^\d{1,3}\s*[-.)]\s*/, '');
+/** Lo que dejan pegado las páginas de descarga: su dirección, la calidad, «(1)». */
+export const limpiarArchivo = (t) => { const s = t.replace(/\.(mp3|m4a|flac|ogg|opus|wav|aac|wma|webm|mp4)$/i, '').replace(/_/g, ' ')
+  .replace(/[([{]?\b(?:https?:\/\/)?(?:www\.)?[\w-]{3,}\.(?:com|net|org|cc|is|io|tv|co|me|mobi|biz|info|app|to|xyz)\b[)\]}]?\s*[-|:]?\s*/gi, ' ').replace(/\b(?:y2mate|snaptube|vidmate|ytmp3|mp3juices?|tubidy|savefrom|spotdownloader|onlymp3|x2download)\b\s*[-|:]?\s*/gi, ' ')
+  .replace(/[([{]?\s*(?:mp3|m4a|aac)?\s*\d{2,3}\s?k(?:bps|b\/s)?\s*[)\]}]?\s*$/i, '').replace(/\s*[([]\d[)\]]\s*$/, '').replace(/\s+-\s+(?:copy|copia)$/i, '').replace(/^\s*\d{1,3}\s*[-.)]\s*/, '').replace(/\s+/g, ' ').replace(/^[\s\-|]+|[\s\-|]+$/g, ''); return s || t; };
+/** «"Título" By: Artista», «'Título' Artista» y «Título By: Artista»: así las nombran muchos videos bajados. */
+function entreComillas(t) {
+  const m = t.match(/^"([^"]{2,})"\s*(?:-|\||:)?\s*(?:by|de|por)?\s*:?\s+(\S.*)$/i) || t.match(/^'(.{2,}?)'\s+(?:-\s+|by:?\s+|de\s+)?(\p{Lu}.*)$/u) || t.match(/^(.{2,}?)\s+By\s?:\s*(\S.*)$/i);
+  if (m && !clasificar(m[2].split(/[([|]/)[0].trim() || m[2])) return [m[1].trim(), m[2].trim()]; const s = t.match(/^(["'])(.+)\1$/); return s ? [s[2], ''] : null;
+}
 
 const memoria = new Map();
 
@@ -108,11 +116,13 @@ function analizarNueva(e) {
   const esTema = ES_TEMA.test(artista);
   artista = nombreCanal(artista);
   if (DESCONOCIDO.test(artista)) artista = '';
-  if (!artista) titulo = limpiarArchivo(titulo);
+  if (!artista) { titulo = limpiarArchivo(titulo); const c = entreComillas(titulo); if (c) { titulo = c[0]; const q = c[1].match(/^(.+?)\s*([([].*)$/); artista = q ? q[1] : c[1]; if (q) titulo += ` ${q[2]}`; } }
 
   // «Artista - Título»: solo cuando la fuente no separa bien (videos y archivos sin etiquetas).
   if ((deVideo && !esTema) || !artista) {
-    const m = titulo.match(/^(.+?)\s+[-|:]\s+(.+)$/) || titulo.match(/^([^"]+?)\s*"([^"]+)"(.*)$/);
+    let m = titulo.match(/^(.+?)\s+[-|:]\s+(.+)$/) || titulo.match(/^([^"]+?)\s*"([^"]+)"(.*)$/);
+    // «Título (From "Película"/Score)»: lo de adentro de un paréntesis no parte el nombre en artista y título.
+    if (m && (m[1].match(/[([]/g) || []).length > (m[1].match(/[)\]]/g) || []).length) m = null;
     if (m) {
       const izq = m[1]; const der = (m[2] + (m[3] || '')).trim();
       const kCanal = llaveArtista(artista);

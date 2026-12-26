@@ -3,9 +3,9 @@ import { ES_ANDROID } from './base.js';
 import { S, agregarEscuchas, guardarAjustes } from './estado.js';
 import { db } from './almacen.js';
 import { cuenta } from './metricas.js';
-import { aplicarSonido, ecualizar, emparejar } from './sonido.js';
+import { aplicarSonido, ecualizar, emparejar, mezclaMovida } from './sonido.js';
 
-export const R = { cola: [], i: -1, sonando: false, pos: 0, dur: 0, error: '', dormir: 0 };
+export const R = { cola: [], i: -1, sonando: false, pos: 0, dur: 0, error: '', dormir: 0, radio: null };
 export const actual = () => R.cola[R.i] || null;
 const oyentes = new Set();
 export const alCambiar = (f) => oyentes.add(f);
@@ -49,7 +49,7 @@ if (!ES_ANDROID && typeof Audio !== 'undefined') { audio = crearAudio(); addEven
 export function proxima() { if (S.ajustes.repetir === 'una') return actual(); return R.cola[R.i + 1] || (S.ajustes.repetir === 'todo' ? R.cola[0] : null) || null; }
 function soltarRelevo() { if (!relevo) return; const r = relevo; relevo = null; r.a.removeAttribute('src'); URL.revokeObjectURL(r.url); }
 async function prepararRelevo() {
-  const p = proxima(); if (preparando || relevo?.p === p) return; soltarRelevo(); if (!p || p.manejador) { if (!p || await p.manejador.queryPermission({ mode: 'read' }) !== 'granted') return; }
+  const p = proxima(); if (p?.url || actual()?.url) return; if (preparando || relevo?.p === p) return; soltarRelevo(); if (!p || p.manejador) { if (!p || await p.manejador.queryPermission({ mode: 'read' }) !== 'granted') return; }
   preparando = true;
   try { const f = await archivoDe(p); const r = { p, a: crearAudio(), url: URL.createObjectURL(f) }; r.a.src = r.url; soltarRelevo(); relevo = r; ecualizar(r.a); emparejar(r.a, p, archivoDe); } catch { /* si no se puede, la canción se carga cuando le toque */ } finally { preparando = false; }
 }
@@ -74,8 +74,9 @@ let pedido = 0;
 async function cargarWeb() {
   const p = actual(); if (!p) return;
   const mio = ++pedido; contador?.cerrar(R.dur); // sin esperar: guardar la cuenta no debe abrir un silencio
+  R.radio = null; if (p.url) return tocarEmisora(p, mio); soltarEmisora();
   contador = new Contador({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' }); R.pos = 0; R.dur = p.dur || 0; R.error = '';
-  if (S.ajustes.eq.si) aplicarSonido(audio);
+  if (!p.url && (S.ajustes.sonido.si || mezclaMovida())) aplicarSonido(audio);
   try {
     if (relevo?.p === p) {
       const r = relevo; const [viejo, vieja] = [audio, url]; relevo = null; audio = r.a; url = r.url; viejo.pause();
@@ -92,6 +93,15 @@ async function cargarWeb() {
     sesion(p); emitir('pista'); await audio.play();
   } catch (e) { if (e.name === 'AbortError' || mio !== pedido) return; R.error = e.message; R.sonando = false; emitir('error'); }
 }
+/** La radio suena en un reproductor propio: así no pasa por el ecualizador, que el navegador no permite con sonido de otros sitios. */
+let emisora = null; let suenaDesde = 0; const cerrarTiempo = (p) => { if (suenaDesde) window.dispatchEvent(new CustomEvent('lm-radio', { detail: { id: p.id, n: p.ti, ms: Date.now() - suenaDesde } })); suenaDesde = 0; };
+function soltarEmisora() { if (!emisora) return; const e = emisora; emisora = null; cerrarTiempo(e.p); e.a.pause(); e.a.removeAttribute('src'); e.a.load(); if (audio === e.a) audio = crearAudio(); }
+async function tocarEmisora(p, mio) {
+  soltarEmisora(); contador = null; audio.pause(); audio.removeAttribute('src'); if (url) { URL.revokeObjectURL(url); url = ''; } soltarRelevo(); Object.assign(R, { pos: 0, dur: 0, error: '', sonando: false });
+  const a = new Audio(); a.ajeno = true; emisora = { a, p }; audio = a; const si = (f) => () => { if (emisora?.a === a) f(); };
+  a.onplaying = si(() => { suenaDesde ||= Date.now(); marcar(true); }); a.onpause = si(() => { cerrarTiempo(p); marcar(false); }); a.onerror = si(() => { R.error = 'Esta emisora no respondió. Prueba otra.'; cerrarTiempo(p); R.sonando = false; emitir('error'); });
+  a.src = p.url; sesion(p); emitir('pista'); try { await a.play(); } catch (e) { if (mio === pedido && e.name !== 'AbortError' && !R.error) { R.error = 'Esta emisora no respondió. Prueba otra.'; emitir('error'); } }
+}
 function sesion(p) {
   if (!('mediaSession' in navigator)) return;
   navigator.mediaSession.metadata = new MediaMetadata({ title: p.ti, artist: p.ar, album: p.al, artwork: p.arte ? [{ src: URL.createObjectURL(p.arte) }] : [] });
@@ -100,11 +110,11 @@ function sesion(p) {
 }
 
 const mandar = (o, x = {}) => window.LMAndroid.orden(JSON.stringify({ o, ...x }));
-const paraNativo = (p) => ({ id: p.nid, ti: p.ti, ar: p.ar, al: p.al, dur: p.dur });
+const paraNativo = (p) => (p.url ? { id: p.id, url: p.url, ti: p.ti, ar: p.ar, al: '', arte: p.icono || '' } : { id: p.nid, ti: p.ti, ar: p.ar, al: p.al, dur: p.dur });
 
 export function tocar(lista, i = 0, azar = S.ajustes.azar) {
   if (!lista.length) return;
-  const primero = lista[i];
+  const primero = lista[i]; if (primero.url) azar = false;
   R.cola = azar ? barajar(lista, primero) : lista.slice(); R.i = azar ? 0 : i;
   window.dispatchEvent(new Event('lm-toca-local'));
   if (ES_ANDROID) { mandar('cola', { cola: R.cola.map(paraNativo), i: R.i, repetir: S.ajustes.repetir }); emitir('pista'); } else cargarWeb();
@@ -112,7 +122,8 @@ export function tocar(lista, i = 0, azar = S.ajustes.azar) {
 export function alternar() {
   if (!actual()) return;
   if (ES_ANDROID) return mandar('alternar');
-  if (S.ajustes.eq.si) aplicarSonido(audio.src ? audio : null);
+  if (!actual().url && (S.ajustes.sonido.si || mezclaMovida())) aplicarSonido(audio.src ? audio : null);
+  if (actual().url) { if (R.sonando) { audio.pause(); return; } return cargarWeb(); }
   if (audio.paused) { window.dispatchEvent(new Event('lm-toca-local')); audio.src ? audio.play().catch(() => {}) : cargarWeb(); } else audio.pause();
 }
 export const pausar = () => { if (R.sonando) alternar(); };
@@ -125,7 +136,7 @@ export function avanzar(n, solo = false) {
   if (j >= R.cola.length) { if (solo && S.ajustes.repetir !== 'todo') { contador?.cerrar(R.dur); contador = null; R.sonando = false; pedido++; audio.removeAttribute('src'); R.pos = 0; emitir(); return; } j = 0; }
   R.i = j < 0 ? R.cola.length - 1 : j; cargarWeb();
 }
-export function buscar(ms) { R.pos = ms; if (ES_ANDROID) mandar('buscar', { ms: Math.round(ms) }); else if (audio.src) audio.currentTime = ms / 1000; emitir('tiempo'); }
+export function buscar(ms) { if (actual()?.url) return; R.pos = ms; if (ES_ANDROID) mandar('buscar', { ms: Math.round(ms) }); else if (audio.src) audio.currentTime = ms / 1000; emitir('tiempo'); }
 export function irA(i) { if (!R.cola[i]) return; if (ES_ANDROID) mandar('ir', { i }); else { R.i = i; cargarWeb(); } }
 export function ponerDespues(p) { if (!R.cola.length) return tocar([p]); R.cola.splice(R.i + 1, 0, p); if (ES_ANDROID) mandar('insertar', { p: paraNativo(p), i: R.i + 1 }); emitir('cola'); }
 /** Cambia lo que sigue sin tocar lo que suena. */
@@ -150,11 +161,11 @@ let marca = 0;
 export const posAhora = () => (ES_ANDROID ? R.pos + (R.sonando ? Math.min(500, performance.now() - marca) : 0) : (audio?.currentTime || 0) * 1000);
 /** El servicio nativo avisa su estado; la cola puede venir de una sesión anterior de la pantalla. */
 export function desdeNativo(e) {
-  const antes = actual()?.nid;
-  if (e.cola) { const m = new Map(S.pistas.map((p) => [String(p.nid), p])); R.cola = e.cola.map((c) => m.get(String(c.id)) || { ...c, id: `a${c.id}`, nid: c.id }); }
-  Object.assign(R, { i: e.i, sonando: e.sonando, pos: e.pos, dur: e.dur, dormir: e.dormir || 0, error: e.error || '' });
+  const antes = actual()?.id; const era = R.radio?.ti;
+  if (e.cola) { const m = new Map(S.pistas.map((p) => [String(p.nid), p])); R.cola = e.cola.map((c) => (c.url ? { ...c } : m.get(String(c.id)) || { ...c, id: `a${c.id}`, nid: c.id })); }
+  Object.assign(R, { i: e.i, sonando: e.sonando, pos: e.pos, dur: e.dur, dormir: e.dormir || 0, error: e.error || '', radio: e.radio || null });
   marca = performance.now();
-  emitir(R.error ? 'error' : antes !== actual()?.nid || e.cola ? 'pista' : 'estado');
+  emitir(R.error ? 'error' : antes !== actual()?.id || era !== R.radio?.ti || e.cola ? 'pista' : 'estado');
 }
 if (ES_ANDROID) setInterval(() => { if (R.sonando && !document.hidden) { R.pos = Math.min(R.dur || Infinity, R.pos + 500); marca = performance.now(); emitir('tiempo'); } }, 500);
 
@@ -165,7 +176,7 @@ export async function agregarPistas(entradas, leer, progreso) {
     progreso?.(++n, entradas.length);
     const id = `w:${f.name}:${f.size}`; if (ya.has(id)) continue; ya.add(id);
     const e = await leer(f);
-    nuevas.push({ id, ti: e.ti || f.name.replace(/\.[^.]+$/, ''), ar: e.ar || '', al: e.al || '', a: +String(e.a || '').slice(0, 4) || 0, arte: e.arte || null, dur: 0, ...(manejador ? { manejador } : { archivo: f }) });
+    nuevas.push({ id, ti: e.ti || f.name.replace(/\.[^.]+$/, ''), ar: e.ar || '', al: e.al || '', a: +String(e.a || '').slice(0, 4) || 0, fn: f.name, arte: e.arte || null, dur: 0, ...(manejador ? { manejador } : { archivo: f }) });
     if (nuevas.length >= 25) { const lote = nuevas.splice(0); await db.guardarVarias('pistas', lote); S.pistas = S.pistas.concat(lote); }
   }
   if (nuevas.length) { await db.guardarVarias('pistas', nuevas); S.pistas = S.pistas.concat(nuevas); }

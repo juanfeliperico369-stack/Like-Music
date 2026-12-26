@@ -1,10 +1,10 @@
-// Cómo suena: ecualizador de cinco bandas y volumen parejo entre canciones. En Android lo aplica el servicio nativo; aquí va la web.
+// Cómo suena todo: perfil por aparato, refuerzo de volumen, capas y volumen parejo. En Android lo aplica el sistema nativo, también a las otras apps; aquí va la web.
 import { ES_ANDROID } from './base.js';
 import { S, guardarAjustes } from './estado.js';
 import { db } from './almacen.js';
+import { BANDAS, CURVAS, claseDe, colchon, curvaEn, perfilNuevo } from './perfiles.js';
+import { Capas, PARTES } from './capas.js';
 
-export const BANDAS = [[60, 'Bajos'], [230, 'Cuerpo'], [910, 'Medios'], [3600, 'Presencia'], [14000, 'Brillo']];
-export const CURVAS = { plana: ['Plana', [0, 0, 0, 0, 0]], bajos: ['Más bajos', [6, 4, 0, 0, 0]], voz: ['Voz al frente', [-3, 0, 3, 4, 0]], aire: ['Más aire', [0, 0, 0, 3, 6]], noche: ['De noche', [-5, -1, 2, 1, -3]], chico: ['Parlante pequeño', [-6, 4, 2, 2, 1]] };
 const TOPE_MEDIR = 15 * 60000; const REFERENCIA = -18; // dBFS
 
 /** Volumen que ya trae anotado el archivo (ReplayGain), en decibeles. Null si no lo trae. */
@@ -36,29 +36,72 @@ async function volumenDe(p, leer) {
 }
 /** Deja un <audio> al volumen que le toca. Mientras se mide suena normal y después baja con suavidad. */
 export async function emparejar(a, p, leer) {
-  a.dataset.p = p.id; if (!S.ajustes.parejo) { a.volume = 1; return; }
+  a.dataset.p = p.id; if (!S.ajustes.parejo || p.url) { a.volume = 1; return; }
   const v = await volumenDe(p, leer); if (v === null || a.dataset.p !== p.id) return;
   const meta = S.ajustes.parejo ? 10 ** (v / 20) : 1; if (a.paused) { a.volume = meta; return; }
   const ini = a.volume; let i = 0; const r = setInterval(() => { i++; if (a.dataset.p === p.id) a.volume = ini + (meta - ini) * (i / 10); if (i === 10) clearInterval(r); }, 30);
 }
 
-let ctx = null; let filtros = []; let previo = null;
-/** Pasa un <audio> por el ecualizador. Solo si se ha encendido: sin él, el navegador suena por su camino normal. */
-export function ecualizar(a) { if (!ctx || a.conectado) return; ctx.createMediaElementSource(a).connect(previo); a.conectado = true; }
-export function aplicarSonido(...audios) {
-  const { eq } = S.ajustes;
-  if (ES_ANDROID) { window.LMAndroid.orden(JSON.stringify({ o: 'sonido', eq: eq.si, g: eq.g, parejo: S.ajustes.parejo })); return; }
-  if (eq.si && !ctx) {
-    ctx = new (window.AudioContext || window.webkitAudioContext)(); previo = ctx.createGain(); let ultimo = previo;
-    filtros = BANDAS.map(([hz], i) => { const f = ctx.createBiquadFilter(); f.type = i === 0 ? 'lowshelf' : i === 4 ? 'highshelf' : 'peaking'; f.frequency.value = i === 0 ? 110 : i === 4 ? 8000 : hz; f.Q.value = 0.8; ultimo.connect(f); ultimo = f; return f; });
-    ultimo.connect(ctx.destination);
-  }
-  if (!ctx) return;
-  for (const a of audios) if (a) ecualizar(a);
-  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-  // Lo que se sube en una banda se descuenta del total, para que no se sature.
-  previo.gain.setTargetAtTime(eq.si ? 10 ** (-Math.max(0, ...eq.g) / 20) : 1, ctx.currentTime, 0.03);
-  filtros.forEach((f, i) => f.gain.setTargetAtTime(eq.si ? eq.g[i] : 0, ctx.currentTime, 0.03));
+// ---- Perfiles ----
+/** El aparato por donde sale el sonido ahora. En la web no se sabe cuál es. */
+export const salidaAhora = () => { const s = S.salida || { id: '', tipo: '', n: '' }; const v = S.ajustes.sonido.vistos[s.id]; return { ...s, clase: v?.clase || (s.id ? claseDe(s.tipo, s.n) : 'audifonos') }; };
+export const perfilActivo = () => S.ajustes.sonido.perfiles[S.salida?.id] || S.ajustes.sonido.general;
+/** Cambia el perfil del aparato que está sonando y deja los demás como estaban. */
+export function moverPerfil(x) { const s = S.ajustes.sonido; const p = { ...perfilNuevo(), ...perfilActivo(), ...x }; if (S.salida?.id) s.perfiles[S.salida.id] = p; else s.general = p; s.si = true; }
+export const curvaActual = () => Object.keys(CURVAS).find((k) => CURVAS[k][1].every((v, i) => v === perfilActivo().g[i])) || '';
+export const guardarSonido = () => guardarAjustes();
+
+// ---- Capas: viven mientras suena la música; al cerrar la app todo vuelve a su sitio ----
+export const MEZCLA = { voz: 0, bateria: 0, bajo: 0, resto: 0, tono: 0, ritmo: 100 }; const CALLA = -24;
+export const mezclaMovida = () => PARTES.some((k) => MEZCLA[k] !== 0);
+const lineal = (d) => (d <= CALLA ? 0 : 10 ** (d / 20));
+export const gananciasMezcla = () => PARTES.map((k) => lineal(MEZCLA[k]));
+
+let ctx = null; let red = null; let capa = null;
+/** Pasa un <audio> por la cadena. Solo si hace falta: sin ella, el navegador suena por su camino normal. */
+export function ecualizar(a) { if (!ctx || a.conectado || a.ajeno) return; ctx.createMediaElementSource(a).connect(red.entra); a.conectado = true; }
+function armarRed() {
+  const g = () => ctx.createGain(); const entra = g(); const previo = g(); entra.connect(previo); let u = previo;
+  const bandas = BANDAS.map((hz) => { const f = ctx.createBiquadFilter(); f.type = 'peaking'; f.frequency.value = hz; f.Q.value = 1.1; u.connect(f); return u = f; });
+  // Ancho: el centro queda igual y lo que es distinto entre los dos lados se abre.
+  const parte = ctx.createChannelSplitter(2); const une = ctx.createChannelMerger(2); u.channelCount = 2; u.channelCountMode = 'explicit'; u.connect(parte); const cruz = [[g(), g()], [g(), g()]]; for (const i of [0, 1]) for (const j of [0, 1]) { parte.connect(cruz[i][j], i); cruz[i][j].connect(une, 0, j); }
+  const nivel = ctx.createDynamicsCompressor(); const fuerza = g(); const tope = ctx.createDynamicsCompressor(); une.connect(nivel); nivel.connect(fuerza); fuerza.connect(tope); tope.connect(ctx.destination);
+  tope.threshold.value = -2; tope.knee.value = 0; tope.ratio.value = 20; tope.attack.value = 0.002; tope.release.value = 0.09;
+  return { entra, previo, bandas, cruz, nivel, fuerza };
 }
-export const curvaActual = () => Object.keys(CURVAS).find((k) => CURVAS[k][1].every((v, i) => v === S.ajustes.eq.g[i])) || '';
-export async function cambiarEq(x) { S.ajustes.eq = { ...S.ajustes.eq, ...x }; await guardarAjustes(); }
+/** El separador corre en su propio hilo; si el navegador no lo deja, en el de la página. */
+async function ponerCapa() {
+  if (capa || !ctx) return; capa = { g() {} };
+  const conectar = (n, g) => { red.entra.disconnect(); red.entra.connect(n); n.connect(red.previo); capa = { n, g }; g(gananciasMezcla()); };
+  try {
+    const codigo = `${Capas.toString()};registerProcessor('capas',class extends AudioWorkletProcessor{constructor(){super();this.c=new Capas(sampleRate);this.port.onmessage=(e)=>this.c.poner(e.data);}process([a],[b]){if(a[0])this.c.pasar(a[0],a[1]||a[0],b[0],b[1],b[0].length);return true;}});`;
+    const u = URL.createObjectURL(new Blob([codigo], { type: 'text/javascript' })); await ctx.audioWorklet.addModule(u); URL.revokeObjectURL(u); const n = new AudioWorkletNode(ctx, 'capas', { outputChannelCount: [2] }); conectar(n, (g) => n.port.postMessage(g));
+  } catch { const n = ctx.createScriptProcessor(4096, 2, 2); const c = new Capas(ctx.sampleRate); n.onaudioprocess = ({ inputBuffer: a, outputBuffer: b }) => c.pasar(a.getChannelData(0), a.getChannelData(1), b.getChannelData(0), b.getChannelData(1)); conectar(n, (g) => c.poner(g)); }
+}
+const mandarNativo = () => { const s = S.ajustes.sonido; window.LMAndroid.orden(JSON.stringify({ o: 'sonido', si: s.si, todas: s.todas, metodo: s.metodo, parejo: S.ajustes.parejo, general: s.general, perfiles: s.perfiles })); };
+let crudo = false; /** Mientras se mantiene oprimido «Comparar» suena sin cambios. */
+export function oirCrudo(si) { crudo = si; if (ES_ANDROID) window.LMAndroid.orden(JSON.stringify({ o: 'crudo', si })); else aplicarSonido(); }
+export function aplicarMezcla() { if (ES_ANDROID) window.LMAndroid.orden(JSON.stringify({ o: 'capas', g: gananciasMezcla(), si: mezclaMovida(), tono: MEZCLA.tono, ritmo: MEZCLA.ritmo })); else { if (mezclaMovida()) ponerCapa(); capa?.g(gananciasMezcla()); } }
+export function aplicarSonido(...audios) {
+  if (ES_ANDROID) { mandarNativo(); return; }
+  const { si } = S.ajustes.sonido; const p = si && !crudo ? perfilActivo() : perfilNuevo();
+  if ((si || mezclaMovida()) && !ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' }); red = armarRed(); }
+  if (!ctx) return;
+  for (const a of audios) if (a) { ecualizar(a); a.preservesPitch = true; a.playbackRate = a.defaultPlaybackRate = a.ajeno ? 1 : MEZCLA.ritmo / 100; }
+  if (ctx.state === 'suspended') ctx.resume().catch(() => {}); if (mezclaMovida() || capa) aplicarMezcla();
+  const pon = (x, v) => x.setTargetAtTime(v, ctx.currentTime, 0.03); const lin = (d) => 10 ** (d / 20);
+  // Lo que se sube en una banda se descuenta de la entrada; el refuerzo va después y el tope impide que reviente.
+  pon(red.previo.gain, lin(-colchon(p) * 0.7)); red.bandas.forEach((f, i) => pon(f.gain, curvaEn(p, BANDAS[i])));
+  const an = 1 + p.espacio * 0.07; const [m, l] = [(1 + an) / 2, (1 - an) / 2]; const [bi, bd] = [Math.min(1, 1 - p.balance / 10), Math.min(1, 1 + p.balance / 10)]; pon(red.cruz[0][0].gain, m * bi); pon(red.cruz[1][0].gain, l * bi); pon(red.cruz[0][1].gain, l * bd); pon(red.cruz[1][1].gain, m * bd);
+  pon(red.nivel.threshold, -10 - p.nivelar * 2.4); pon(red.nivel.ratio, 1 + p.nivelar * 0.35); red.nivel.knee.value = 10; red.nivel.attack.value = 0.01; red.nivel.release.value = 0.2; pon(red.fuerza.gain, lin(p.fuerza));
+}
+/** Para medir desde afuera lo que sale (escenas en la web y pruebas). */
+export const cadena = () => (ctx ? { ctx, sale: red.fuerza } : null);
+
+// ---- Prueba de oído: un tono de referencia y otro que se iguala, banda por banda ----
+let oye = null;
+export function tonoOido(hz, nivel) {
+  callarTono(); const Ctx = window.AudioContext || window.webkitAudioContext; const c = new Ctx(); oye = c; const t0 = c.currentTime + 0.05;
+  for (let i = 0; i < 40; i++) { const o = c.createOscillator(); const g = c.createGain(); const mio = i % 2; const t = t0 + i * 0.55; o.frequency.value = mio ? hz : 1000; const v = 0.05 * 10 ** ((mio ? nivel : 0) / 20); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.04); g.gain.setValueAtTime(v, t + 0.38); g.gain.linearRampToValueAtTime(0, t + 0.45); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.5); }
+}
+export function callarTono() { const c = oye; oye = null; c?.close().catch(() => {}); }

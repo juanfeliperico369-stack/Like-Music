@@ -20,7 +20,7 @@ export function vEstetica() {
 }
 
 // ---- Idioma ----
-export const IDIOMAS = [['es', 'Español'], ['en', 'English'], ['pt', 'Português']];
+export const IDIOMAS = [['es', 'Español'], ['en', 'English'], ['pt', 'Português'], ['fr', 'Français'], ['it', 'Italiano'], ['de', 'Deutsch'], ['nl', 'Nederlands'], ['ca', 'Català'], ['id', 'Bahasa Indonesia']];
 export const LLAVE_IDIOMA = 'lm-idioma';
 const elegido = () => { try { return localStorage.getItem(LLAVE_IDIOMA) || ''; } catch { return ''; } };
 /** En Puentes, Ajustes. Lo aplica el cargador al abrir (tools/construir.mjs). */
