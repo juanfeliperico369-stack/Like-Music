@@ -49,5 +49,5 @@ export function gruposCarro() {
 }
 let relojCarro = 0; let huellaCarro = '';
 /** Le pasa la lista al tablero, sin afán y solo si cambió. */
-export function mandarCarro() { if (!ES_ANDROID || S.ajustes.ejemplo) return; clearTimeout(relojCarro); relojCarro = setTimeout(() => { const g = gruposCarro(); const h = `${S.pistas.length}|${Object.keys(S.ajustes.gustan).length}|${S.ajustes.listas.map((l) => l.n + l.ks.length)}|${S.ajustes.radio.favs.length}|${R.cola.length}|${R.i}`; if (h === huellaCarro) return; huellaCarro = h; window.LMAndroid.orden(JSON.stringify({ o: 'carro', grupos: g })); }, 4000); }
+export function mandarCarro() { if (!ES_ANDROID || S.ajustes.ejemplo) return; clearTimeout(relojCarro); relojCarro = setTimeout(() => (globalThis.requestIdleCallback || setTimeout)(() => { const h = `${S.pistas.length}|${Object.keys(S.ajustes.gustan).length}|${S.ajustes.listas.map((l) => l.n + l.ks.length)}|${S.ajustes.radio.favs.length}|${R.cola.length}|${R.i}`; if (h === huellaCarro) return; huellaCarro = h; const g = gruposCarro(); window.LMAndroid.orden(JSON.stringify({ o: 'carro', grupos: g })); }), 4000); }
 export function iniciarCarro(x) { Object.assign(CR, x); mandarCarro(); }

@@ -33,7 +33,7 @@ const melodias = new Map();
 let sesion_ = null;
 export const karaokeActivo = () => !!sesion_;
 export function vKaraoke() {
-  const f = enFoco(); const cab = (t) => `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>${t}</h1><a class="btn" href="#/letra">Letra</a></header>`;
+  const f = enFoco(); const cab = (t) => `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>${t}</h1>${soloIcono('alcance', 'lupa', 'Buscar en tu música')}<a class="btn" href="#/letra">Letra</a></header>`;
   if (!f || (f.tipo === 'radio' && !f.cancion)) return `${cab('Karaoke')}<section class="vacio"><h2>Pon una canción</h2><p>Sirve con tus archivos y con lo que suena en Spotify, YouTube y las demás apps.</p><a class="btn" href="#/biblioteca">Ir a la biblioteca</a></section>`;
   const a = analizar({ ti: f.p.ti, ar: f.p.ar, al: f.p.al, f: f.p.ajena ? 'spotify' : 'local' }); const l = letraVigente(); const local = f.tipo === 'local'; const { voz } = S.ajustes.karaoke;
   return `<div class="cante">${cab(esc(a.titulo))}<div id="cante" aria-live="off">${l.espera ? '<p class="nota" role="status">Buscando la letra…</p>' : l.lineas ? '' : `<section class="vacio"><h2>${l.x ? 'Esta letra no trae los tiempos' : 'No encontramos la letra'}</h2><p>${l.x ? 'En «Letra» le pones los tiempos mientras suena, con un toque por línea.' : 'En «Letra» puedes pegar una que tengas.'}</p><a class="btn principal" href="#/letra">Abrir la letra</a></section>`}</div>

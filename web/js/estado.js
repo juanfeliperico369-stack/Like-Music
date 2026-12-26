@@ -1,12 +1,12 @@
 // Estado único de la aplicación. Las vistas lo leen; app.js lo cambia y repinta.
 import { db } from './almacen.js';
-import { analizar } from './identidad.js';
+import { analizar, cosecharAnalisis, sembrarAnalisis } from './identidad.js';
 import { construirObras, desdePeriodo, resumir, seguirUnion } from './metricas.js';
 import { claveDia } from './base.js';
 import { sonidoAlDia } from './perfiles.js';
 import { tramoAnterior } from './historia.js';
 
-export const AJUSTES_BASE = { tema: 'propia', estetica: 'cosmos', marco: 'lamina', forma: 'propia', cara: 3, fotos: true, visto: 0, estilo: 3, periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, notas: {}, duelos: {}, sonido: null, radio: null, reconocer: true, karaoke: { voz: -24, mic: false }, amigos: [], videos: {}, despertar: [], parejo: false, repetir: 'no', azar: false, acto: null, actos: {}, trivia: null, deseos: {}, resumenes: {}, casa: '', contarIda: true, sentir: false, acceso: null, ejemplo: false, corteVisto: 0, desfases: {}, desfaseSalida: {}, teleCine: true };
+export const AJUSTES_BASE = { tema: 'propia', estetica: 'cosmos', marco: 'lamina', forma: 'propia', cara: 3, fotos: true, visto: 0, estilo: 3, periodo: '30', enLinea: true, uniones: {}, gustan: {}, listas: [], apps: {}, soloMusicaYT: true, notas: {}, duelos: {}, sonido: null, radio: null, reconocer: true, karaoke: { voz: -24, mic: false }, amigos: [], videos: {}, despertar: [], parejo: false, repetir: 'no', azar: false, acto: null, actos: {}, trivia: null, deseos: {}, resumenes: {}, casa: '', contarIda: true, sentir: false, acceso: null, ejemplo: false, corteVisto: 0, desfases: {}, desfaseSalida: {}, teleCine: true, nitida: false };
 export const S = { escuchas: [], pistas: [], catalogo: {}, ajustes: { ...AJUSTES_BASE }, externa: null, externas: [], salida: null, apps: [], fm: '', permisos: {}, busqueda: '', filtroBib: 'canciones' };
 
 /** La primera 1.4.0 guardaba cada voto suelto; ahora es un marcador por versión. */
@@ -14,8 +14,12 @@ export const votosAlDia = (d) => Object.fromEntries(Object.entries(d || {}).map(
 /** Hasta la 1.5 había conexión con Spotify y ListenBrainz: sus datos se quitan, también al abrir una copia vieja. */
 export const radioAlDia = (r) => ({ favs: [], recientes: [], tiempo: {}, ...(r || {}) });
 export function limpiarAjustes(a) { delete a.spotifyId; delete a.lb; return a; }
+const VERSION_A = typeof __VERSION__ === 'string' ? __VERSION__ : '';
+/** Guarda lo analizado en un rato libre. Con otra versión de la app se analiza de nuevo, por si las reglas cambiaron. */
+export async function guardarAnalisis(minimo = 40) { const l = cosecharAnalisis(minimo); if (l) await db.guardar('varios', { v: VERSION_A, l }, 'analisis').catch(() => {}); }
 export async function cargarEstado() {
-  const [escuchas, pistas, catalogo, ajustes] = await Promise.all([db.todas('escuchas'), db.todas('pistas'), db.todas('catalogo'), db.leer('varios', 'ajustes')]);
+  const [escuchas, pistas, catalogo, ajustes, leido] = await Promise.all([db.todas('escuchas'), db.todas('pistas'), db.todas('catalogo'), db.leer('varios', 'ajustes'), db.leer('varios', 'analisis').catch(() => null)]);
+  if (leido?.v === VERSION_A) sembrarAnalisis(leido.l);
   S.escuchas = escuchas.sort((a, b) => a.t - b.t);
   S.pistas = pistas;
   S.catalogo = Object.fromEntries(catalogo.map((c) => [c.k, c]));

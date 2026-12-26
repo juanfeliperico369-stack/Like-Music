@@ -3569,5 +3569,17 @@
 "El locutor te acompaña.": "The announcer is with you.",
 "El locutor se fue.": "The announcer has left.",
 "pon el locutor, el locutor, locutor": "turn on the announcer, the announcer, announcer",
-"mi programa, pon mi programa, empieza mi programa": "my show, play my show, start my show"
+"mi programa, pon mi programa, empieza mi programa": "my show, play my show, start my show",
+"Agregar archivos": "Add files",
+"Aquí salen las canciones de tu celular.": "The songs on your phone show up here.",
+"Aquí salen las canciones que agregues.": "The songs you add show up here.",
+"Buscar en tu música": "Search your music",
+"Buscar mi música": "Find my music",
+"Buscar «{0}» en todo": "Search everything for “{0}”",
+"Escenas a máxima nitidez": "Scenes at full sharpness",
+"No está en tus archivos.": "It's not in your files.",
+"Poner {0} de siguiente": "Play {0} next",
+"Salen {0} de {1}": "Showing {0} of {1}",
+"Se ven más finas y gastan más batería. Sin esto, la app busca el punto justo para tu equipo.": "They look finer and use more battery. Without this, the app finds the right balance for your device.",
+"Ver toda tu música": "See all your music"
 }

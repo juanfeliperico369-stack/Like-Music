@@ -3569,5 +3569,17 @@
 "El locutor te acompaña.": "L'animateur est avec toi.",
 "El locutor se fue.": "L'animateur est parti.",
 "pon el locutor, el locutor, locutor": "mets l'animateur, l'animateur, animateur",
-"mi programa, pon mi programa, empieza mi programa": "mon émission, mets mon émission, lance mon émission"
+"mi programa, pon mi programa, empieza mi programa": "mon émission, mets mon émission, lance mon émission",
+"Agregar archivos": "Ajouter des fichiers",
+"Aquí salen las canciones de tu celular.": "Les chansons de ton téléphone s'affichent ici.",
+"Aquí salen las canciones que agregues.": "Les chansons que tu ajoutes s'affichent ici.",
+"Buscar en tu música": "Chercher dans ta musique",
+"Buscar mi música": "Trouver ma musique",
+"Buscar «{0}» en todo": "Chercher « {0} » partout",
+"Escenas a máxima nitidez": "Scènes en netteté maximale",
+"No está en tus archivos.": "Elle n'est pas dans tes fichiers.",
+"Poner {0} de siguiente": "Mettre {0} juste après",
+"Salen {0} de {1}": "{0} affichées sur {1}",
+"Se ven más finas y gastan más batería. Sin esto, la app busca el punto justo para tu equipo.": "Elles sont plus fines et consomment plus de batterie. Sinon, l'app trouve le bon équilibre pour ton appareil.",
+"Ver toda tu música": "Voir toute ta musique"
 }

@@ -102,7 +102,12 @@ function entreComillas(t) {
   if (m && !clasificar(m[2].split(/[([|]/)[0].trim() || m[2])) return [m[1].trim(), m[2].trim()]; const s = t.match(/^(["'])(.+)\1$/); return s ? [s[2], ''] : null;
 }
 
-const memoria = new Map();
+const memoria = new Map(); let nuevos_ = 0;
+/** Lo ya analizado se guarda entre aperturas: con miles de canciones, volver a leer cada título era lo más lento de abrir la app. */
+export function sembrarAnalisis(l) { for (const [k, r] of l || []) if (!memoria.has(k)) memoria.set(k, r); }
+/** Lo analizado si hay algo nuevo por guardar, o null. */
+export function cosecharAnalisis(minimo = 1) { if (nuevos_ < minimo) return null; nuevos_ = 0; return [...memoria].slice(-20000); }
+export function olvidarAnalisis() { memoria.clear(); nuevos_ = 0; }
 
 /** Analiza lo que dice la fuente y devuelve la obra, la versión y sus nombres limpios.
  *  @param {{ti:string, ar?:string, al?:string, f?:string, arch?:boolean}} e */
@@ -190,7 +195,7 @@ function analizarNueva(e) {
     version: [tipo, propio, anio || '', quien, ['video', 'letra'].includes(tipo) ? '' : llaveAlbum(album)].join('~'),
   };
   if (memoria.size > 60000) memoria.clear();
-  memoria.set(kMemo, r);
+  memoria.set(kMemo, r); nuevos_++;
   return r;
 }
 
