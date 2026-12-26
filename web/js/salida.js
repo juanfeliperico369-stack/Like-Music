@@ -17,7 +17,7 @@ export function iniciarSalida({ avisar, abrirHoja, pintar }) {
     // Android entrega lo que oyó un momento después de abrir la app.
     if (ES_ANDROID) return setTimeout(() => { if (!ida) return; const l = S.escuchas.filter((e) => e.t >= ida.t - 5000 && e.f === ida.s && !e.s); if (!l.length) return; const suya = l.some((e) => obraDe(e) === ida.k); avisar(suya && l.length === 1 ? `Contada: ${ida.ti}, en ${SERVICIOS[ida.s].n}.` : `${plural(l.length, 'canción contada', 'canciones contadas')} en ${SERVICIOS[ida.s].n}.`); olvidarIda(); }, 1500);
     if (NAVE.version) return olvidarIda(); if (Date.now() - ida.t < MIN || document.querySelector('#hoja').open) return;
-    abrirHoja(`¿Sonó ${ida.ti}?`, `<p>Si la escuchaste en ${esc(SERVICIOS[ida.s].n)}, se suma a tu cuenta. Con la <a href="#/navegador">extensión</a> no hay que contestar: se cuenta sola.</p><p class="acciones">${boton('ida-si', 'Sí, sumarla', { clase: 'principal' })}${boton('ida-no', 'No')}</p><p>${boton('ida-nunca', 'No preguntar más', { clase: 'leve' })}</p>`);
+    abrirHoja(`¿Sonó ${ida.ti}?`, `<p>Si la escuchaste en ${esc(SERVICIOS[ida.s].n)}, se suma a tu cuenta.</p><p class="acciones">${boton('ida-si', 'Sí, sumarla', { clase: 'principal' })}${boton('ida-no', 'No')}</p><p>${boton('ida-nunca', 'No preguntar más', { clase: 'leve' })}</p>`);
     salio = Date.now() - ida.t; ida.preguntada = true; db.borrar('varios', 'ida').catch(() => {});
   };
   document.addEventListener('visibilitychange', volver); addEventListener('focus', volver);

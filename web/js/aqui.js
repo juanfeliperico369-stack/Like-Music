@@ -56,16 +56,19 @@ function estadoA({ va, pos, dur, fin, falla }) {
   if (falla) { VT.estado = 'no'; VT.marco?.remove(); VT.marco = null; return pintarA(); } const era = VT.va; const ya = performance.now(); if (pos === undefined && era) pos = VT.pos + ya - VT.vio; if (pos !== undefined) VT.pos = pos; VT.vio = ya; if (dur) VT.dur = dur;
   if (va !== undefined && va !== era) { VT.va = va; if (va) { if (R.sonando) pausar(); const e = S.externas.find((x) => x.sonando && x.de !== 'aqui'); if (e) mandoExterno('pausar', e.app); VT.cuenta ||= new Contador({ ti: VT.ti, ar: VT.ar, f: VT.s }); VT.empezo = true; } VT.cuenta?.suena(va); }
   // Sin la sesión abierta, Spotify solo entrega un fragmento: se dice, y no pasa por una canción entera.
-  const previa = VT.s === 'spotify' && VT.dur > 0 && VT.dur < 31000; if (previa !== VT.previa) { VT.previa = previa; pintarA(); } if (va !== undefined && va !== era || pos !== undefined && ya - VT.dicho > 900) { VT.dicho = ya; avisarA(); } if (fin && VT.empezo && !VT.acabo) { VT.acabo = true; if (!VT.previa) seguirA(); }
+  const previa = VT.s === 'spotify' && VT.dur > 0 && VT.dur < 31000; if (previa !== VT.previa) { VT.previa = previa; pintarA(); if (previa && !VT.fija) enteraEnOtra(); } if (va !== undefined && va !== era || pos !== undefined && ya - VT.dicho > 900) { VT.dicho = ya; avisarA(); } if (fin && VT.empezo && !VT.acabo) { VT.acabo = true; if (!VT.previa) seguirA(); }
 }
 if (typeof window !== 'undefined' && !ES_ANDROID) addEventListener('message', (e) => { if (!VT?.marco || e.source !== VT.marco.contentWindow || e.origin !== CAJAS[VT.s].casa) return; VT.habla = true; estadoA(CAJAS[VT.s].lee(texto_(e.data), dile)); });
+/** Si Spotify solo da el fragmento y la canción está completa en YouTube, se pasa sola. */
+async function enteraEnOtra() { const mio = VT; const id = await hallarEn('youtube', mio.k, mio.ti, mio.ar).catch(() => ''); if (VT === mio && id) abrirAqui('youtube', mio); }
 const cerrarCuenta = () => { if (!VT?.cuenta) return; VT.cuenta.cerrar(VT.previa ? 0 : VT.dur); VT.cuenta = null; };
 export function cerrarAqui() { if (!VT) return; cerrarCuenta(); VT = null; $('#aqui')?.remove(); document.documentElement.classList.remove('con-aqui'); ponerExternas('aqui', []); }
-/** La próxima de la fila, en el mismo servicio. Si ahí no está, se busca en YouTube. */
-async function seguirA() { const x = sacarSiguiente(); if (!x) return AQ.avisar('Se acabó la lista.'); await abrirAqui(VT?.s || 'youtube', x, true); }
-export async function abrirAqui(s, { k, ti, ar }, sigue = false) {
-  cerrarCuenta(); const mio = VT = { s, k, ti, ar: ar || '', id: '', estado: 'busca', pos: 0, dur: 0, va: false, vio: 0, dicho: 0, previa: false, empezo: false, cuenta: null, marco: null, chica: VT?.chica || false }; pintarA(true); let id = await hallarEn(s, k, ti, ar).catch(() => ''); if (VT !== mio) return;
-  if (!id && sigue && s !== 'youtube') { id = await hallarEn('youtube', k, ti, ar).catch(() => ''); if (VT !== mio) return; if (id) VT.s = 'youtube'; } VT.id = id; VT.estado = id ? 'listo' : 'no'; pintarA(); if (id) marcoA();
+/** La próxima de la fila. */
+async function seguirA() { const x = sacarSiguiente(); if (!x) return AQ.avisar('Se acabó la lista.'); await abrirAqui(VT?.s || 'youtube', x); }
+/** Un toque y suena: si la canción no está en la página de siempre, se prueba sola con las demás. fija: la persona escogió esa página a mano. */
+export async function abrirAqui(s, { k, ti, ar }, fija = false) {
+  cerrarCuenta(); const mio = VT = { s, k, ti, ar: ar || '', id: '', estado: 'busca', pos: 0, dur: 0, va: false, vio: 0, dicho: 0, previa: false, empezo: false, cuenta: null, marco: null, fija, chica: VT?.chica || false }; pintarA(true); let id = await hallarEn(s, k, ti, ar).catch(() => ''); if (VT !== mio) return;
+  if (!id && !fija) { const otras = ['youtube', 'spotify', 'deezer', 'apple'].filter((x) => x !== s && !(x === 'youtube' && s === 'ytmusic')); const l = await Promise.all(otras.map((x) => hallarEn(x, k, ti, ar).catch(() => ''))); if (VT !== mio) return; const i = l.findIndex(Boolean); if (i >= 0) { id = l[i]; VT.s = otras[i]; } } VT.id = id; VT.estado = id ? 'listo' : 'no'; pintarA(); if (id) marcoA();
 }
 function marcoA() {
   const c = CAJAS[VT.s]; const m = document.createElement('iframe'); m.title = `${VT.ti}, en ${SERVICIOS[VT.s].n}`; m.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; m.referrerPolicy = 'strict-origin-when-cross-origin'; m.height = c.alto; m.src = c.casa + c.url(VT.id); VT.marco = m; const mio = VT; $('#aqui .aq-caja').replaceChildren(m);
@@ -75,18 +78,18 @@ function pintarA(nueva) {
   let n = $('#aqui'); if (!n) { n = document.createElement('aside'); n.id = 'aqui'; n.setAttribute('aria-label', 'Reproductor de otra página'); document.body.append(n); nueva = true; } document.documentElement.classList.add('con-aqui'); const { s } = VT; const nombre = SERVICIOS[s].n;
   if (nueva) n.innerHTML = '<header></header><div class="aq-caja"></div><div class="aq-pie"></div>'; n.classList.toggle('chica', VT.chica); n.dataset.s = s;
   n.firstChild.innerHTML = `<span class="txt"><strong>${esc(VT.ti)}</strong><small>${esc(VT.ar)}</small></span>${soloIcono('aqui-chica', VT.chica ? 'mas' : 'menos', VT.chica ? 'Agrandar' : 'Achicar')}${soloIcono('aqui-cerrar', 'cerrar', 'Cerrar')}`;
-  const pestanas = `<div class="aq-donde" role="group" aria-label="Dónde suena">${ORDEN_A.map((x) => `<button type="button" class="leve" data-a="aqui-en" data-s="${x}" aria-pressed="${x === s || (x === 'youtube' && s === 'ytmusic')}">${SERVICIOS[x].n}</button>`).join('')}</div>`; const afuera = boton('aqui-fuera', `Abrir en ${nombre}`, { ic: 'afuera', clase: 'leve' });
-  const cuerpo = VT.estado === 'busca' ? `<p class="nota" role="status">Buscando en ${esc(nombre)}…</p>` : VT.estado === 'no' ? `<p>No encontramos esta canción en ${esc(nombre)}. Pega su enlace y queda guardado.</p><form data-f="aqui" class="enlinea"><label class="oculto" for="enlace-aqui">Enlace de la canción</label><input id="enlace-aqui" name="url" inputmode="url" placeholder="Enlace de la canción" required autocomplete="off"><button>Poner</button></form>`
+  const pestanas = `<details class="aq-mas"><summary>Cambiar de página</summary><div class="aq-donde" role="group" aria-label="Dónde suena">${ORDEN_A.map((x) => `<button type="button" class="leve" data-a="aqui-en" data-s="${x}" aria-pressed="${x === s || (x === 'youtube' && s === 'ytmusic')}">${SERVICIOS[x].n}</button>`).join('')}</div>${boton('aqui-fuera', `Abrir en ${nombre}`, { ic: 'afuera', clase: 'leve' })}</details>`;
+  const cuerpo = VT.estado === 'busca' ? '<p class="nota" role="status">Buscando…</p>' : VT.estado === 'no' ? `<p>No la encontramos. Pega su enlace y queda guardada.</p><form data-f="aqui" class="enlinea"><label class="oculto" for="enlace-aqui">Enlace de la canción</label><input id="enlace-aqui" name="url" inputmode="url" placeholder="Enlace de la canción" required autocomplete="off"><button>Poner</button></form>`
     : VT.previa ? `<p class="nota">Sin tu sesión abierta, Spotify solo entrega 30 segundos, y eso no se cuenta. Ábrela en este navegador o escoge otra página.</p>` : CAJAS[s].avisa === false ? `<p class="nota">${esc(nombre)} no avisa cuándo suena. Si la oíste, súmala.</p>${boton('aqui-sumar', 'Sumarla')}` : '';
-  n.lastChild.innerHTML = `${cuerpo}${pestanas}<p class="acciones">${VT.estado === 'listo' && CAJAS[s].avisa !== false ? `<a class="btn leve" href="${ruta('escena')}">${icono('escena')}Escenas</a><a class="btn leve" href="${ruta('letra')}">${icono('letra')}Letra</a>` : ''}${afuera}</p>`;
+  n.lastChild.innerHTML = `${cuerpo}${VT.estado === 'listo' && CAJAS[s].avisa !== false ? `<p class="acciones"><a class="btn leve" href="${ruta('escena')}">${icono('escena')}Escenas</a><a class="btn leve" href="${ruta('letra')}">${icono('letra')}Letra</a></p>` : ''}${VT.estado === 'busca' ? '' : pestanas}`;
 }
 export const accionesAqui = {
-  'aqui-cerrar': cerrarAqui, 'aqui-chica': () => { VT.chica = !VT.chica; pintarA(); }, 'aqui-en': ({ s }) => { S.ajustes.casa = s; guardarAjustes().catch(() => {}); abrirAqui(s, VT); },
+  'aqui-cerrar': cerrarAqui, 'aqui-chica': () => { VT.chica = !VT.chica; pintarA(); }, 'aqui-en': ({ s }) => { S.ajustes.casa = s; guardarAjustes().catch(() => {}); abrirAqui(s, VT, true); },
   'aqui-fuera': () => { const { s, k, ti, ar } = VT; cerrarAqui(); AQ.abrirFuera(s, { k, ti, ar, texto: `${ti} ${ar}`.trim() }); },
   'aqui-sumar': async () => { const { k, ti, ar, s } = VT; const t = Date.now(); const dur = Math.max(0, ...S.escuchas.filter((e) => obraDe(e) === k).map((e) => e.dur || 0)); await agregarEscuchas([{ id: `m:${t}`, t, d: dur || 180000, dur, ti, ar, al: '', f: s, via: 'abrir' }]); AQ.avisar('Sumada.'); AQ.pintar(); },
 };
 /** El enlace pegado manda sobre lo que la app encuentre, y se recuerda para esa canción. */
-export async function formaAqui({ url }) { const x = enlaceDe(url); if (!x || !VT) return AQ.avisar('Ese enlace no es de una canción de YouTube, Spotify, Apple Music, Deezer o SoundCloud.'); (S.ajustes.enlaces ||= {})[VT.k] = { ...S.ajustes.enlaces[VT.k], [x[0]]: x[1] }; await guardarAjustes(); await abrirAqui(x[0], VT); }
+export async function formaAqui({ url }) { const x = enlaceDe(url); if (!x || !VT) return AQ.avisar('Ese enlace no es de una canción de YouTube, Spotify, Apple Music, Deezer o SoundCloud.'); (S.ajustes.enlaces ||= {})[VT.k] = { ...S.ajustes.enlaces[VT.k], [x[0]]: x[1] }; await guardarAjustes(); await abrirAqui(x[0], VT, true); }
 
 // ---- La extensión del navegador ----
 export const NAVE = { version: '' }; const aNave = (m) => postMessage({ lm: 'pagina', ...m }, location.origin);

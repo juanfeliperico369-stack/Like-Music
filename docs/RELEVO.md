@@ -1,4 +1,4 @@
-# Relevo · Like Music (26-dic-2026, versión 3.3.0)
+# Relevo · Like Music (26-dic-2026, versión 3.3.1)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -9,10 +9,12 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 ## Reglas del autor
 - Tres propósitos: cada versión profesional y completa; diseño original (inspirarse, no copiar; ningún material ajeno entra); atractiva, intuitiva y profunda.
 - Verificar por sintaxis y conexión de archivos. Pruebas largas solo cuando él las pida o en la auditoría final. No se audita a las otras IA.
+- **Minimalismo de las acciones (26-dic):** la gente busca lo más rápido y no quiere añadir nada. Un toque, buenos valores de fábrica y lo opcional en Ajustes.
 - Poco chat, casi nada de capturas. Avisarle si algo pide más esfuerzo u otro modelo.
 - Registro corto con estados. Español de Colombia, para todo público.
 
 ## Estado
+- **3.3.1 (26-dic):** un toque y suena: si la canción no está en una página, prueba sola con las demás, y si Spotify solo da el fragmento, se pasa a YouTube cuando existe. La extensión queda en Ajustes, como opción. Misma rama, **sin PR**.
 - **3.3.0 (26-dic):** en la rama `claude/epic-darwin-sdneeh`, **sin PR**. `main` y la web pública siguen en la 3.0.0. Unirla pide permiso nuevo.
   - **Nuevo:** en la web, YouTube, Spotify, SoundCloud, Deezer y Apple suenan adentro y cuentan (`aqui.js`); extensión para las páginas completas (`extension/`); listas por género; mapa que se explora; escena Tinta; el Alma de la fiesta; logo nuevo; invitar con código.
   - **Comprobado:** 78 pruebas; nueve idiomas sin faltantes; Spotify y SoundCloud reales dentro de la app; la extensión real en Chromium con una página de música simulada: contó, pausó, siguió, saltó y guardó al cerrar la pestaña.
