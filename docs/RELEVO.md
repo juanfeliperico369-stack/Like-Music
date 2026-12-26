@@ -1,4 +1,4 @@
-# Relevo · Like Music (25-dic-2026, versión 2.1.0)
+# Relevo · Like Music (25-dic-2026, versión 2.2.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -13,6 +13,10 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 - Registro corto con estados. Español de Colombia, para todo público.
 
 ## Estado
+- **2.2.0 (26-dic):** el autor dijo que la radio no funcionaba y que faltaban emisoras, y pidió el viaje. PR #5 (2.0 y 2.1) unido a `main` con su permiso.
+  - **Causa de la radio:** en la web sonaba; en Android fallaba el reproductor del sistema (MediaPlayer) y además el aviso de error se borraba solo. No se vio el error exacto del celular. Se cambió por un sintonizador propio.
+  - **Comprobado:** 75 emisoras reales conectadas, cortadas en tramas y decodificadas sin queja (`pruebas/radio.sh`), 47 pruebas, directorio completo en navegador, viaje y carretera en navegador, lint y APK firmada.
+  - **Sin probar en un celular:** la salida de sonido del sintonizador (`Sintonia.java`), las emisoras HLS (las abre el sistema) y la fluidez del viaje.
 - **2.1.0 (26-dic):** el autor probó la 2.0 en su celular con más de 3.600 canciones: le encantó, y sobre todo las escenas. Pidió la lista completa sin «Mostrar más», que la app recuerde dónde iba y escenas más reales e inmersivas.
   - **Comprobado:** 45 pruebas; lista de 3.762 canciones con un Android simulado (tocar, ir al reproductor, volver, cambiar de pestaña, cerrar y abrir conservan el lugar); las cuatro escenas nuevas en vertical y acostado; lint y APK firmada.
   - **Sin probar en un celular:** la fluidez real de las escenas con lente (bajan solas la nitidez si se atrasan), mirar moviendo el celular, la vibración y la pantalla sin barras.
@@ -46,7 +50,7 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 ## Qué falta de verdad
 | Falta | De quién depende | Estado |
 |---|---|---|
-| Probar la 2.1 en el celular (la 2.0 ya se probó y le encantó; no dio detalle del sonido, el Mando ni el karaoke) | Autor | 🔄 |
+| Probar la 2.2 en el celular, primero la radio (la 2.0 ya se probó y le encantó; no dio detalle del sonido, el Mando ni el karaoke) | Autor | 🔄 |
 | Web pública: Settings → Pages → Source: GitHub Actions | Autor, un clic | ⏳ |
 | Entrar con Google: identificador web (`docs/PUBLICAR.md`) | Autor | ⏳ |
 | Anuncios y pago único de 3 dólares | Cuentas de AdMob y Google Play del autor; después, desarrollo | ⏳ 2.0 |

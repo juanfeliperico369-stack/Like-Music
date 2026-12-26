@@ -123,9 +123,9 @@ let activa = null;
 export const escenaActiva = () => activa;
 export function cerrarEscena() { if (!activa) return; cancelAnimationFrame(activa.raf); activa.medida.disconnect(); activa.e.soltar?.(); activa.dejar?.(); activa = null; }
 /** Monta una escena en un lienzo. leer() devuelve { ms, suena }. */
-export function abrirEscena(lienzo, id, { k, titulo, veces, gesto = [], leer, buscar, alGrabar = () => {}, dejar, alTocar, alGolpe, sinLente }) {
+export function abrirEscena(lienzo, id, { k, titulo, veces, gesto = [], leer, buscar, alGrabar = () => {}, dejar, alTocar, alGolpe, alLlegar, sinLente }) {
   let agarrada = false;
-  cerrarEscena(); const o = { k, titulo, veces, gesto, alGrabar, sinLente, m: mineralDe(k) }; const golpe = golpeador(); const e = HACER[id](o); const c = lienzo.getContext('2d'); let w = 1; let h = 1; const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  cerrarEscena(); const o = { k, titulo, veces, gesto, alGrabar, sinLente, alLlegar, m: mineralDe(k) }; const golpe = golpeador(); const e = HACER[id](o); const c = lienzo.getContext('2d'); let w = 1; let h = 1; const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const ajustar = () => { const r = lienzo.getBoundingClientRect(); const z = Math.min(2, devicePixelRatio || 1); w = r.width || 1; h = r.height || 1; lienzo.width = Math.round(w * z); lienzo.height = Math.round(h * z); c.setTransform(z, 0, 0, z, 0, 0); };
   const medida = new ResizeObserver(ajustar); medida.observe(lienzo); ajustar();
   const yo = { id, k, e, o, lienzo, medida, dejar, pulso: null, raf: 0, dibujar: (g, an, al) => e.pintar(g, an, al, { ...estado(performance.now()), quieto: true }) };

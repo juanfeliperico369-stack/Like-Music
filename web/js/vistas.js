@@ -49,7 +49,7 @@ function bienvenida() {
   ] : [
     ['Pon tu música', S.pistas.length ? `Listo: ${plural(S.pistas.length, 'canción', 'canciones')} en tu biblioteca.` : 'Elige canciones o una carpeta. No se suben a ninguna parte: se quedan en este navegador.', S.pistas.length ? '' : boton('elegir-audio', 'Elegir archivos', { clase: 'principal' })],
     ['Trae tu historial', 'Años de Spotify, YouTube o Last.fm desde el archivo que ellos te entregan.', '<a class="btn" href="#/puentes">Ver cómo</a>'],
-    ['Oye la radio del mundo', 'Miles de emisoras en un globo que gira.', '<a class="btn" href="#/radio">Abrir la radio</a>'],
+    ['Oye la radio del mundo', 'Más de 60.000 emisoras de 200 países, en un globo que gira.', '<a class="btn" href="#/radio">Abrir la radio</a>'],
     ['¿Ya usas Like Music en otro equipo?', 'Conecta tu cuenta y todo llega aquí.', '<a class="btn" href="#/cuenta">Recuperar mi historia</a>'],
   ];
   return `<section class="bienvenida"><h1>Empieza por tu música</h1><p class="entrada">Haz el primer paso y lo demás puede esperar.</p><ol class="pasos">${pasos.map(([t, d, b]) => `<li><div><h2>${t}</h2><p>${d}</p></div>${b}</li>`).join('')}</ol><p class="acciones">${boton('poner-ejemplo', 'Probar con un ejemplo', { clase: 'leve' })}</p></section>`;
@@ -219,7 +219,7 @@ export function vSonando(radio) {
 }
 export function vMini() {
   const p = actual(); if (!p) return '';
-  if (p.url) { const c = R.radio?.ti ? R.radio : null; const k = c ? obraDe({ ti: c.ti, ar: c.ar, al: '', f: 'radio' }) : p.ti; return `<a href="#/sonando">${portada(k, c ? arteObra(k) : '')}<span class="txt"><strong>${esc(c ? c.ti : p.ti)}</strong><small>${R.error ? esc(R.error) : esc(c ? `${c.ar} · ${p.ti}` : p.ar)}</small></span></a>${soloIcono('alternar', R.sonando ? 'pausa' : 'play', R.sonando ? 'Pausar' : 'Reproducir')}${soloIcono('siguiente', 'sig', 'Siguiente')}`; }
+  if (p.url) { const c = R.radio?.ti ? R.radio : null; const k = c ? obraDe({ ti: c.ti, ar: c.ar, al: '', f: 'radio' }) : p.ti; return `<a href="#/sonando">${portada(k, c ? arteObra(k) : '')}<span class="txt"><strong>${esc(c ? c.ti : p.ti)}</strong><small>${R.error ? esc(R.error) : R.cargando ? 'Sintonizando…' : esc(c ? `${c.ar} · ${p.ti}` : p.ar)}</small></span></a>${soloIcono('alternar', R.sonando ? 'pausa' : 'play', R.sonando ? 'Pausar' : 'Reproducir')}${soloIcono('siguiente', 'sig', 'Siguiente')}`; }
   const a = analizar({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' }); const k = obraDePista(p);
   return `<i class="hilo" id="hilo" style="width:${R.dur ? (R.pos / R.dur) * 100 : 0}%"></i><a href="#/sonando">${portada(k, arteObra(k))}<span class="txt"><strong>${esc(a.titulo)}</strong><small>${R.error ? esc(R.error) : esc(a.artista)}</small></span></a>${soloIcono('alternar', R.sonando ? 'pausa' : 'play', R.sonando ? 'Pausar' : 'Reproducir')}${soloIcono('siguiente', 'sig', 'Siguiente')}`;
 }

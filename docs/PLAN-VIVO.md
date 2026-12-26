@@ -67,6 +67,14 @@ Los 10 idiomas y el documento de historia del mismo mensaje son de HILVANA (`Tri
 | Karaoke en cada canción | ✅ entradas con cuenta atrás, tono y afinación; quitar la voz solo con archivos propios | `karaoke.js`, `letra.js` |
 | Red social completa | ⏳ pide servidor, moderación y presupuesto · ✅ comparar gustos con un código | `amigos.js` |
 
+## Pedidos del 26-dic-2026 → 2.2.0
+| Pedido | Estado | Dónde quedó |
+|---|---|---|
+| Unir a `main` | ✅ PR #5 | 2.0 y 2.1 |
+| Arreglar la radio | 🔄 rehecha; falta que el autor la oiga en su celular | `Corriente`, `Tramas` y `Sintonia.java`: conexión, títulos, reserva de segundos y reconexión |
+| Faltan muchas emisoras | ✅ de unas 1.500 a cerca de 69.000, por zona, país, género o búsqueda, y se puede agregar cualquiera por su dirección | `radio.js`, `web/emisoras.json`, `tools/emisoras.mjs` |
+| El viaje | ✅ cambia de lugar con cada parte de la canción; escena nueva: Carretera | `viaje.js`, `web/sombras/carretera.glsl` |
+
 ## Pedidos tras probar la 2.0 (26-dic-2026) → 2.1.0
 | Pedido | Estado | Dónde quedó |
 |---|---|---|
@@ -75,7 +83,7 @@ Los 10 idiomas y el documento de historia del mismo mensaje son de HILVANA (`Tri
 | Escenas más reales e inmersivas, de diferentes formas | 🔄 primera entrega: Concierto, Lluvia, Fogata y Mar; pantalla completa, mirar moviendo el celular y sentir los golpes | `escenas3.js`, `lente.js`, `inmersion.js`, `web/sombras/` |
 | Seguir puliendo funciones | 🔄 «Título (From "Película")» ya no se parte mal | `identidad.js` |
 
-**Siguiente en escenas (propuesta, falta que el autor escoja):** rehacer Vinilo, Casete y Ladera con el lente; un viaje que cambie de escena con las partes de la canción; la escena en el televisor con el celular como instrumento; la letra dentro de la escena.
+**Siguiente en escenas (propuesta, falta que el autor escoja):** rehacer Vinilo, Casete y Ladera con el lente; más lugares para el viaje; la escena en el televisor con el celular como instrumento; la letra dentro de la escena.
 
 ## Visión
 Like Music no compite por reproducir más canciones: es **la memoria musical de una persona**, sin importar dónde escuche. Cuatro pilares:
@@ -99,7 +107,8 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 11. **Idiomas (1.10.0).** ✅ (falta probar en celular real) Toda la app, la notificación, el widget y la privacidad en español, inglés y portugués.
 12. **Todo suena aquí (2.0.0).** ✅ (falta probar en celular real) Mando, sonido por aparato, radio, karaoke, nombres y letras solos, mapa, escenas nuevas y nueve idiomas.
 13. **Adentro de la música (2.1.0).** 🔄 Listas completas, lugar recordado y escenas inmersivas.
-14. **Lanzamiento.** ⏳ Auditoría completa, anuncios, pago único, Google Play y web pública. Después, computador y iPhone.
+14. **Radio completa y el viaje (2.2.0).** 🔄
+15. **Lanzamiento.** ⏳ Auditoría completa, anuncios, pago único, Google Play y web pública. Después, computador y iPhone.
 
 ## Banco de ideas (sin compromiso; el autor escoge)
 | Idea | Por qué | Esfuerzo |

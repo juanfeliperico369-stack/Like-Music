@@ -291,3 +291,7 @@ html[data-v=biblioteca] .pestanas{position:sticky;top:env(safe-area-inset-top,0p
 /* 2.1: adentro de una escena */
 .tablas[data-escena] canvas{height:100%;animation:abre-escena .7s ease-out}@keyframes abre-escena{from{opacity:0}}.tablas[data-escena] :is(header,footer){transition:opacity .35s,visibility .35s}.tablas[data-escena] header{top:calc(.5rem + max(env(safe-area-inset-top,0px),var(--muesca,0px)))}.tablas[data-escena] footer{background:linear-gradient(#0000,var(--p0) 62%);height:auto;padding:1.6rem 1rem calc(.8rem + var(--abajo))}.tablas.sola :is(header,footer){opacity:0;visibility:hidden}.tablas.sola .pie{bottom:calc(18px + var(--abajo));opacity:.75}.tablas header [aria-pressed=true]{background:var(--accion)!important;--papel:var(--accion)!important;color:var(--sobre)!important}
 @media(prefers-reduced-motion:reduce){.tablas[data-escena] canvas{animation:none}}
+/* 2.2: directorio completo de radio */
+.filtro-radio{width:100%;height:46px;margin:.6rem 0;border:1px solid var(--linea);border-radius:6px;background:var(--sup);padding:0 .8rem}.propia{margin:.8rem 0 1.4rem}.propia summary{padding:.7rem 0;cursor:pointer}:is(.radio,html[data-v=emisoras]) .corrida{display:flex;gap:.5rem;margin-block:.6rem}:is(.radio,html[data-v=emisoras]) .corrida .btn{flex:none;white-space:nowrap}
+.caratula+.sobre{margin-top:1.4rem}
+.pie.llega{animation:llega 5s ease both}@keyframes llega{0%{opacity:0;transform:translateY(8px)}15%,75%{opacity:1;transform:none}100%{opacity:0}}

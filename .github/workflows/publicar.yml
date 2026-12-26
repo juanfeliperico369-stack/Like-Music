@@ -22,6 +22,10 @@ jobs:
         if: github.ref == 'refs/heads/main'
         continue-on-error: true # si Wikidata no contesta, sale la que está en el repositorio
         run: node tools/base.mjs
+      - name: Renovar el mapa de emisoras
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true # si Radio Browser no contesta, sale el que está en el repositorio
+        run: node tools/emisoras.mjs
       - run: npm run construir && npm run prueba
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'

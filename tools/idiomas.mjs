@@ -19,7 +19,7 @@ export function trocear(s, i = 0, hastaLlave = false) {
     if (x === '/' && s[i + 1] === '/') { const f = s.indexOf('\n', i); const j = f < 0 ? s.length : f; crudo += s.slice(i, j); i = j; continue; }
     if (x === '/' && s[i + 1] === '*') { const j = s.indexOf('*/', i) + 2; crudo += s.slice(i, j); i = j; continue; }
     if (x === '/' && ANTES_DE_REGEX.test(previo().slice(-40))) { let j = i + 1; let clase = false; for (; s[j] !== '/' || clase; j++) { if (s[j] === '\n') throw new Error(`expresión regular sin cerrar: ${s.slice(i, i + 60)}`); if (s[j] === '\\') j++; else if (s[j] === '[') clase = true; else if (s[j] === ']') clase = false; } crudo += s.slice(i, j + 1); i = j + 1; continue; }
-    if (x === "'" || x === '"') { let j = i + 1; for (; s[j] !== x; j++) if (s[j] === '\\') j++; suelta(); out.push({ c: s.slice(i + 1, j), q: x }); i = j + 1; continue; }
+    if (x === "'" || x === '"') { let j = i + 1; for (; s[j] !== x; j++) { if (j >= s.length || s[j] === '\n') throw new Error(`comilla sin cerrar: ${s.slice(i, i + 60)}`); if (s[j] === '\\') j++; } suelta(); out.push({ c: s.slice(i + 1, j), q: x }); i = j + 1; continue; }
     if (x === '`') {
       suelta(); const partes = ['']; const huecos = []; let j = i + 1;
       for (; s[j] !== '`';) { if (s[j] === '\\') { partes[partes.length - 1] += s.slice(j, j + 2); j += 2; } else if (s[j] === '$' && s[j + 1] === '{') { const [h, f] = trocear(s, j + 2, true); huecos.push(h); partes.push(''); j = f; } else partes[partes.length - 1] += s[j++]; }

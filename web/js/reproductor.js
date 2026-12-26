@@ -5,7 +5,7 @@ import { db } from './almacen.js';
 import { cuenta } from './metricas.js';
 import { aplicarSonido, ecualizar, emparejar, mezclaMovida } from './sonido.js';
 
-export const R = { cola: [], i: -1, sonando: false, pos: 0, dur: 0, error: '', dormir: 0, radio: null };
+export const R = { cola: [], i: -1, sonando: false, pos: 0, dur: 0, error: '', dormir: 0, radio: null, cargando: false };
 export const actual = () => R.cola[R.i] || null;
 const oyentes = new Set();
 export const alCambiar = (f) => oyentes.add(f);
@@ -95,12 +95,12 @@ async function cargarWeb() {
 }
 /** La radio suena en un reproductor propio: así no pasa por el ecualizador, que el navegador no permite con sonido de otros sitios. */
 let emisora = null; let suenaDesde = 0; const cerrarTiempo = (p) => { if (suenaDesde) window.dispatchEvent(new CustomEvent('lm-radio', { detail: { id: p.id, n: p.ti, ms: Date.now() - suenaDesde } })); suenaDesde = 0; };
-function soltarEmisora() { if (!emisora) return; const e = emisora; emisora = null; cerrarTiempo(e.p); e.a.pause(); e.a.removeAttribute('src'); e.a.load(); if (audio === e.a) audio = crearAudio(); }
+function soltarEmisora() { if (!emisora) return; const e = emisora; emisora = null; cerrarTiempo(e.p); R.cargando = false; e.a.pause(); e.a.removeAttribute('src'); e.a.load(); if (audio === e.a) audio = crearAudio(); }
 async function tocarEmisora(p, mio) {
-  soltarEmisora(); contador = null; audio.pause(); audio.removeAttribute('src'); if (url) { URL.revokeObjectURL(url); url = ''; } soltarRelevo(); Object.assign(R, { pos: 0, dur: 0, error: '', sonando: false });
+  soltarEmisora(); contador = null; audio.pause(); audio.removeAttribute('src'); if (url) { URL.revokeObjectURL(url); url = ''; } soltarRelevo(); Object.assign(R, { pos: 0, dur: 0, error: '', sonando: false, cargando: true });
   const a = new Audio(); a.ajeno = true; emisora = { a, p }; audio = a; const si = (f) => () => { if (emisora?.a === a) f(); };
-  a.onplaying = si(() => { suenaDesde ||= Date.now(); marcar(true); }); a.onpause = si(() => { cerrarTiempo(p); marcar(false); }); a.onerror = si(() => { R.error = 'Esta emisora no respondió. Prueba otra.'; cerrarTiempo(p); R.sonando = false; emitir('error'); });
-  a.src = p.url; sesion(p); emitir('pista'); try { await a.play(); } catch (e) { if (mio === pedido && e.name !== 'AbortError' && !R.error) { R.error = 'Esta emisora no respondió. Prueba otra.'; emitir('error'); } }
+  const quieta = () => { R.cargando = false; }; a.onplaying = si(() => { suenaDesde ||= Date.now(); quieta(); marcar(true); emitir('pista'); }); a.onwaiting = si(() => { R.cargando = true; emitir('pista'); }); a.onpause = si(() => { cerrarTiempo(p); marcar(false); }); a.onerror = si(() => { quieta(); R.error = 'Esta emisora no respondió. Prueba otra.'; cerrarTiempo(p); R.sonando = false; emitir('error'); });
+  a.src = p.url; sesion(p); emitir('pista'); try { await a.play(); } catch (e) { if (mio === pedido && e.name !== 'AbortError' && !R.error) { quieta(); R.error = 'Esta emisora no respondió. Prueba otra.'; emitir('error'); } }
 }
 function sesion(p) {
   if (!('mediaSession' in navigator)) return;
@@ -110,7 +110,7 @@ function sesion(p) {
 }
 
 const mandar = (o, x = {}) => window.LMAndroid.orden(JSON.stringify({ o, ...x }));
-const paraNativo = (p) => (p.url ? { id: p.id, url: p.url, ti: p.ti, ar: p.ar, al: '', arte: p.icono || '' } : { id: p.nid, ti: p.ti, ar: p.ar, al: p.al, dur: p.dur });
+const paraNativo = (p) => (p.url ? { id: p.id, url: p.url, url2: p.url2 || '', c: p.c, lat: p.lat, lon: p.lon, tags: p.tags, ti: p.ti, ar: p.ar, al: '', arte: p.icono || '' } : { id: p.nid, ti: p.ti, ar: p.ar, al: p.al, dur: p.dur });
 
 export function tocar(lista, i = 0, azar = S.ajustes.azar) {
   if (!lista.length) return;
@@ -161,11 +161,11 @@ let marca = 0;
 export const posAhora = () => (ES_ANDROID ? R.pos + (R.sonando ? Math.min(500, performance.now() - marca) : 0) : (audio?.currentTime || 0) * 1000);
 /** El servicio nativo avisa su estado; la cola puede venir de una sesión anterior de la pantalla. */
 export function desdeNativo(e) {
-  const antes = actual()?.id; const era = R.radio?.ti;
+  const antes = actual()?.id; const huella = () => [R.radio?.ti, R.cargando].join(); const era = huella(); const mal = R.error;
   if (e.cola) { const m = new Map(S.pistas.map((p) => [String(p.nid), p])); R.cola = e.cola.map((c) => (c.url ? { ...c } : m.get(String(c.id)) || { ...c, id: `a${c.id}`, nid: c.id })); }
-  Object.assign(R, { i: e.i, sonando: e.sonando, pos: e.pos, dur: e.dur, dormir: e.dormir || 0, error: e.error || '', radio: e.radio || null });
+  Object.assign(R, { i: e.i, sonando: e.sonando, pos: e.pos, dur: e.dur, dormir: e.dormir || 0, error: e.error || '', radio: e.radio || null, cargando: !!(e.cargando && e.radio) });
   marca = performance.now();
-  emitir(R.error ? 'error' : antes !== actual()?.id || era !== R.radio?.ti || e.cola ? 'pista' : 'estado');
+  emitir(R.error && R.error !== mal ? 'error' : antes !== actual()?.id || era !== huella() || mal !== R.error || e.cola ? 'pista' : 'estado');
 }
 if (ES_ANDROID) setInterval(() => { if (R.sonando && !document.hidden) { R.pos = Math.min(R.dur || Infinity, R.pos + 500); marca = performance.now(); emitir('tiempo'); } }, 500);
 
