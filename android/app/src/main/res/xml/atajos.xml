@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Con el dedo sostenido sobre el ícono. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="hablar" android:enabled="true" android:icon="@drawable/aviso" android:shortcutShortLabel="@string/a_hablar">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.likemusic.app" android:targetClass="com.likemusic.app.MainActivity"><extra android:name="ir" android:value="hablar" /></intent>
+    </shortcut>
+    <shortcut android:shortcutId="facil" android:enabled="true" android:icon="@drawable/aviso" android:shortcutShortLabel="@string/a_facil">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.likemusic.app" android:targetClass="com.likemusic.app.MainActivity"><extra android:name="ir" android:value="facil" /></intent>
+    </shortcut>
+    <shortcut android:shortcutId="que-suena" android:enabled="true" android:icon="@drawable/aviso" android:shortcutShortLabel="@string/a_suena">
+        <intent android:action="android.intent.action.VIEW" android:targetPackage="com.likemusic.app" android:targetClass="com.likemusic.app.MainActivity"><extra android:name="ir" android:value="que-suena" /></intent>
+    </shortcut>
+</shortcuts>

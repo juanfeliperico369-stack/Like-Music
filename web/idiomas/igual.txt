@@ -295,3 +295,5 @@ d{0}
 {0}{1}z
 {0} LUFS
 {0} {1} video
+:root{font-size:{0}%}
+{0} · Like Music

@@ -1,5 +1,5 @@
 // Estar adentro de una escena: los botones se esconden, el celular es la ventana, la pantalla no se apaga y los golpes se sienten en la mano.
-import { $, ES_ANDROID } from './base.js';
+import { $, ES_ANDROID, sinMover } from './base.js';
 
 /** Convierte la posición del celular en una mirada de −1 a 1. El centro es como lo tengas: si te acomodas, se corre contigo. Pura. */
 export function crearMirada() {
@@ -18,7 +18,7 @@ export function mostrarMandos() { $('.tablas[data-escena]')?.classList.remove('s
 export const alternarMandos = () => { const t = $('.tablas[data-escena]'); if (!t) return; if (t.classList.contains('sola')) mostrarMandos(); else { clearTimeout(relojSolo); t.classList.add('sola'); } };
 const despierta = () => { if (ES_ANDROID || document.hidden || !inmerso) return; navigator.wakeLock?.request('screen').then((x) => { if (inmerso) bloqueo = x; else x.release(); }).catch(() => {}); };
 export function entrarInmersion() {
-  mostrarMandos(); if (inmerso) return; inmerso = true; ojo = crearMirada(); if (!matchMedia('(prefers-reduced-motion:reduce)').matches) addEventListener('deviceorientation', alGirar);
+  mostrarMandos(); if (inmerso) return; inmerso = true; ojo = crearMirada(); if (!sinMover()) addEventListener('deviceorientation', alGirar);
   if (ES_ANDROID) window.LMAndroid.orden('{"o":"inmersa","si":true}'); else { despierta(); document.addEventListener('visibilitychange', despierta); }
 }
 export function salirInmersion() {

@@ -1,5 +1,5 @@
 // Radio del mundo: un globo propio con las emisoras que transmiten por internet. El directorio es Radio Browser, abierto y hecho por voluntarios.
-import { $, ES_ANDROID, IDIOMA, esc, duracionLarga, num } from './base.js';
+import { $, ES_ANDROID, IDIOMA, esc, duracionLarga, num, sinMover } from './base.js';
 import { S, guardarAjustes, obraDe } from './estado.js';
 import { llave } from './identidad.js';
 import { COSTAS } from './mundo.js';
@@ -89,7 +89,7 @@ export function vEmisoras(k) {
 const sol = () => { const d = new Date(); const dia = (Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5; return [-23.44 * Math.cos(((dia + 10) / 365) * 2 * Math.PI), 180 - (d.getUTCHours() + d.getUTCMinutes() / 60) * 15]; };
 let costas3 = null; const enTres = (lat, lon) => { const [a, b] = [lat * RAD, lon * RAD]; return [Math.cos(a) * Math.sin(b), Math.sin(a), Math.cos(a) * Math.cos(b)]; };
 export function montarGlobo() {
-  const c = $('#globo'); if (!c || G.nodo === c) return; G.nodo = c; const m = mineralDe('radio'); const x = c.getContext('2d'); costas3 ||= COSTAS.map((r) => r.map(([lon, lat]) => enTres(lat, lon))); const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches; let w = 0; let h = 0; let ultimoPanel = ''; let sucio = true;
+  const c = $('#globo'); if (!c || G.nodo === c) return; G.nodo = c; const m = mineralDe('radio'); const x = c.getContext('2d'); costas3 ||= COSTAS.map((r) => r.map(([lon, lat]) => enTres(lat, lon))); const quieto = sinMover(); let w = 0; let h = 0; let ultimoPanel = ''; let sucio = true;
   const medida = new ResizeObserver(() => { const r = c.getBoundingClientRect(); const z = Math.min(2, devicePixelRatio || 1); w = r.width; h = r.height; c.width = w * z; c.height = h * z; x.setTransform(z, 0, 0, z, 0, 0); sucio = true; }); medida.observe(c);
   const paso = () => {
     if (!c.isConnected) { medida.disconnect(); if (G.nodo === c) G.nodo = null; return; } requestAnimationFrame(paso); if (document.hidden || !w) return;

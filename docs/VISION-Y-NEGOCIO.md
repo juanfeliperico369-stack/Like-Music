@@ -1,6 +1,6 @@
 # Like Music: visión, plan y negocio
 
-*26 de diciembre de 2026 · versión 2.5.0. Las cifras de dinero son simulaciones para decidir, no promesas. Dólar a $3.445,69 (TRM del 21 de diciembre).*
+*26 de diciembre de 2026 · versión 2.6.0. Las cifras de dinero son simulaciones para decidir, no promesas. Dólar a $3.445,69 (TRM del 21 de diciembre).*
 
 ## Lo esencial
 
@@ -178,7 +178,7 @@ Solo con anuncios, un millón de personas al mes dejaría entre 30.000 y 90.000 
 
 ## Lo que decides tú
 
-- [ ] Probar la 2.5.0 en tu celular: tocar archivos y ver si cuenta lo que suena en otra app.
+- [ ] Probar la 2.6.0 en tu celular: tocar archivos y ver si cuenta lo que suena en otra app.
 - [x] Pago opcional de 3 dólares por quitar los anuncios: **aceptado el 25-dic**. Se construye en la 2.0.
 - [x] Retirar la conexión directa con Spotify: **aceptado el 25-dic**, hecho en la 1.6.0.
 - [ ] ¿Edad mínima de 13 años? Recomiendo que sí: con niños hay reglas más estrictas para los anuncios.

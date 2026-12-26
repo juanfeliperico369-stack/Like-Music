@@ -1,5 +1,5 @@
 // La trivia: rondas, reto del día y preguntas sobre lo que suena. Las preguntas salen de cultura.js; aquí se juega y se guarda.
-import { $, ES_ANDROID, esc, espera, num, plural } from './base.js';
+import { $, ES_ANDROID, esc, espera, num, plural, sinMover } from './base.js';
 import { S, guardarAjustes, todasLasObras, obraDePista, obraDe } from './estado.js';
 import { db } from './almacen.js';
 import { porEscuchas } from './metricas.js';
@@ -132,7 +132,7 @@ const oirla = (p) => { const s = p.wd && laBase()?.canciones.find((x) => x.q ===
 export const accionesTrivia = ({ pintar, abrirHoja, cerrarHoja, entregar, tarjeta, avisar }) => {
   const alInicio = async (id) => { pintar(); scrollTo(0, 0); await espera(0); $(id)?.focus({ preventScroll: true }); };
   return {
-    't-responder': (d) => { responder(+d.i); pintar(); const s = $('.revela .principal'); s?.focus({ preventScroll: true }); $('.revela')?.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); },
+    't-responder': (d) => { responder(+d.i); pintar(); const s = $('.revela .principal'); s?.focus({ preventScroll: true }); $('.revela')?.scrollIntoView({ block: 'nearest', behavior: sinMover() ? 'auto' : 'smooth' }); },
     't-seguir': () => { J.i++; return alInicio('#pregunta'); }, 't-oir': oir, 't-otra': () => { empezarRonda(J.modo); return alInicio('#pregunta'); },
     't-mala': () => { const p = J.lista[J.i]; abrirHoja('¿Algo está mal?', `<p>${p.wd ? 'La base viene de Wikidata, que cualquiera puede corregir. Lo que arregles allá llega aquí con la siguiente actualización.' : 'Esta la escribimos nosotros. Cuéntanos qué está mal y la corregimos.'}</p><p class="acciones"><a class="btn" target="_blank" rel="noopener" href="${p.wd ? `https://www.wikidata.org/wiki/Q${p.wd}` : 'https://github.com/juanfeliperico369-stack/Like-Music/issues'}">${p.wd ? 'Ver el dato en Wikidata' : 'Contar el error'}</a><button type="button" data-a="t-quitar">No me la preguntes más</button></p>`); },
     't-quitar': async () => { const p = J.lista[J.i]; const c = cuenta1(); c.malas = [...new Set([...c.malas, p.id])]; c.repaso = c.repaso.filter((x) => x.id !== p.id); await guardarAjustes(); cerrarHoja(); avisar('Listo: no vuelve a salir.'); },

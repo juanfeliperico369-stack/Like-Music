@@ -1,5 +1,5 @@
 // Letras: la que trae el archivo, un .lrc, la que la persona pega o, si no hay ninguna, la de LRCLIB. Sirve para lo que suene en cualquier app.
-import { $, $$, esc, reloj } from './base.js';
+import { $, $$, esc, reloj, sinMover } from './base.js';
 import { S, ENGANCHE } from './estado.js';
 import { db } from './almacen.js';
 import { analizar } from './identidad.js';
@@ -75,7 +75,7 @@ export function vLetra() {
 export function seguirLetra() {
   if (!vigente) return; const i = lineaEn(vigente, posFoco() + 150); if (i === ultima) return; ultima = i;
   const l = $$('.letra li'); l.forEach((n, j) => { n.classList.toggle('va', j === i); n.classList.toggle('ya', j < i); });
-  if (l[i] && !document.hidden) l[i].scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  if (l[i] && !document.hidden) l[i].scrollIntoView({ block: 'center', behavior: sinMover() ? 'auto' : 'smooth' });
 }
 export const textoLetra = () => { const p = pistaLetra(); const b = p ? buscarLetra(p, () => {}) : {}; return (b.x || '').replace(/^\[by:LRCLIB\]\n/, ''); };
 

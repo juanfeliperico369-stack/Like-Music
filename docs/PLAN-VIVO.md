@@ -67,6 +67,24 @@ Los 10 idiomas y el documento de historia del mismo mensaje son de HILVANA (`Tri
 | Karaoke en cada canción | ✅ entradas con cuenta atrás, tono y afinación; quitar la voz solo con archivos propios | `karaoke.js`, `letra.js` |
 | Red social completa | ⏳ pide servidor, moderación y presupuesto · ✅ comparar gustos con un código | `amigos.js` |
 
+## Pedidos del 26-dic-2026 → 2.7.0
+| Pedido | Estado | Dónde quedó |
+|---|---|---|
+| Modo DJ para mezclar y jugar con la música | ⏳ | Fase 19 |
+| Hacer pequeñas producciones y descargarlas | ⏳ | Fase 19 |
+| Un personaje opcional, «Mr Music», que enseña toda la app | ⏳ | Fase 19 |
+
+## Pedidos del 26-dic-2026 → 2.6.0
+«Probado» aquí es en el navegador y con un Android simulado; falta el celular real y, sobre todo, personas que usen estas ayudas.
+| Pedido | Estado | Dónde quedó |
+|---|---|---|
+| Unir la 2.5 a `main` | ✅ | PR #9 |
+| Adaptar la app a personas con discapacidad | ✅ en código · 🔄 falta que la prueben ellas | `acceso.js`, `accesible.js` |
+| Quien no oye: ver y sentir la música | ✅ lo que viene, la canción contada con palabras y vibración con el grave y el agudo | `#/sentir`, `tacto.js`, `Tacto.java` |
+| Quien no ve: lector de pantalla y voz | ✅ | `app.js` (foco, títulos, anuncios), `voz.js`, `Voz.java` |
+| Quien no puede con botones pequeños o muchos pasos | ✅ modo fácil, botones grandes, órdenes habladas y atajos | `#/facil`, `res/xml/atajos.xml` |
+| App de lectura: documento de diseño | ✅ · ⏳ el autor comparte el repositorio | `docs/APP-DE-LECTURA.md` |
+
 ## Pedidos del 26-dic-2026 → 2.5.0
 «Probado» aquí es en el navegador y con un Android simulado; falta el celular real.
 | Pedido | Estado | Dónde quedó |
@@ -78,8 +96,8 @@ Los 10 idiomas y el documento de historia del mismo mensaje son de HILVANA (`Tri
 | Despertar y dormir con radio o música | ✅ | `despertar.js`, `Despertador.java` |
 | Widget con lo que suena | ✅ de cualquier app, con controles | `Widget.java`, `widget_alto.xml` |
 | Más lugares para el Viaje | ✅ Bosque, Órbita y Vuelo | `web/sombras/`, `viaje.js` |
-| Accesibilidad completa en Like Music | ⏳ tema central de la 2.6 | Fase 18 |
-| ¿Una app para leer? ¿Juntas o separadas? | ✅ opinión dada: separadas y hermanas · ⏳ decide el autor | «La app de lectura», abajo |
+| Accesibilidad completa en Like Music | ✅ 2.6.0 | Fase 18 |
+| ¿Una app para leer? ¿Juntas o separadas? | ✅ separadas y hermanas; el autor dijo «Hazlo» | `docs/APP-DE-LECTURA.md` |
 
 ## Pedidos del 26-dic-2026 → 2.4.0
 | Pedido | Estado | Dónde quedó |
@@ -140,16 +158,17 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 15. **El camino (2.3.0).** ✅
 16. **Buscar y filmar (2.4.0).** ✅ Buscador de todo y video de las escenas.
 17. **La intención de cada canción (2.5.0).** ✅ (falta probar en celular real) Ecualizador que escucha, video, dormir y despertar, widget de lo que suena y tres lugares nuevos.
-18. **Para todas las personas (2.6.0).** ⏳ Lector de pantalla en cada pantalla; sentir la música por vibración para quien no oye; control por voz; letra grande y contraste alto; menos movimiento; botones más grandes; audio en mono y balance por oído. Se revisa con personas que lo usen, no solo con pruebas.
-19. **Lanzamiento.** ⏳ Auditoría completa, anuncios, pago único, Google Play y web pública. Después, computador y iPhone.
+18. **Para todas las personas (2.6.0).** ✅ en código (🔄 falta que la revisen personas que usen estas ayudas) Lector de pantalla, ver y sentir, voz, modo fácil, texto al doble, contraste, menos movimiento, escenas sin destellos y mono.
+19. **Jugar con la música (2.7.0).** 🔄 Modo DJ, estudio para hacer pistas y descargarlas, y Mr Music, el guía opcional.
+20. **Lanzamiento.** ⏳ Auditoría completa, anuncios, pago único, Google Play y web pública. Después, computador y iPhone.
 
-## La app de lectura (idea del autor, 26-dic; falta su decisión)
+## La app de lectura (aprobada el 26-dic; el diseño completo está en `docs/APP-DE-LECTURA.md`)
 **Opinión dada: dos apps separadas y hermanas.** Leer y oír se abren en momentos distintos, y juntas harían pesada a la que hoy es clara. Comparten el motor (escenas, estéticas, idiomas, métricas, buscador, privacidad); en Android, firmadas con la misma llave, pueden pasarse datos dentro del celular.
 - **Lo fuerte:** el libro es del lector y nunca sale del equipo; voz natural con dirección de lectura (pausas, énfasis, personajes); escenas y sonido según el capítulo; vibraciones en pocos momentos clave; adaptación total para personas con discapacidad.
 - **Los límites:** los libros de Kindle van con candado y no se abren; los audiolibros de Audible y Spotify se pueden contar y controlar, como la música; de la lectura en Kindle no llega ningún aviso.
 - **Lo que las une:** canciones que nacieron de un libro, música de la época sin letra para leer, y un Corte del año con las dos.
 - **Poco conocido:** las letras «para dislexia» ayudan poco según los estudios; más espacio entre letras y renglones ayuda más.
-- **Siguiente paso, si el autor dice que sí:** documento de diseño y repositorio propio.
+- **Siguiente paso:** el autor comparte el repositorio y ahí empieza.
 
 ## Banco de ideas (sin compromiso; el autor escoge)
 - **Propuestas del 26-dic:** ~~despertar y dormir, más lugares para el Viaje y widget con lo que suena~~ (hechas en la 2.5); Android Auto.

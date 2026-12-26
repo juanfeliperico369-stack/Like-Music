@@ -37,6 +37,11 @@ import { GENEROS, generoDe } from '../web/js/mapa.js';
 import { nombreExterno } from '../web/js/puentes.js';
 import { atrasEn, caminoDe, caminoSano, cimaDe, irEn } from '../web/js/camino.js';
 import { IDIOMAS, igual, revisar } from '../tools/idiomas.mjs';
+import { entender, sinSobras, DICHOS } from '../web/js/voz.js';
+import { llave } from '../web/js/identidad.js';
+import { accesoAlDia, ACCESO_BASE } from '../web/js/acceso.js';
+import { toqueDe } from '../web/js/tacto.js';
+import { relatoDe, tempoDe } from '../web/js/accesible.js';
 let n = 0; const prueba = async (t, f) => { try { await f(); n++; } catch (e) { console.error(`FALLA: ${t}\n${e.message}`); process.exitCode = 1; } };
 const A = (ti, ar = '', al = '', f = 'spotify') => analizar({ ti, ar, al, f });
 
@@ -317,6 +322,24 @@ await prueba('video: el MP4 queda bien armado y empieza en el mejor pedazo', () 
 await prueba('buscador: exige todas las palabras, ordena por parecido y perdona una letra', () => {
   assert.ok(cuadre('rio de neon la ruta', 'rio') > cuadre('un rio', 'rio')); assert.equal(cuadre('calendario', 'rio'), 0); assert.ok(cuadre('ecualizador graves', 'graves ecua')); assert.equal(cuadre('rio de neon', 'rio salsa'), 0); assert.equal(cuadre('rio de neon', 'neom'), 0); assert.ok(cuadre('rio de neon', 'neom', true));
   assert.ok(parecidas('shakira', 'shakria') && parecidas('vallenato', 'vayenato') && !parecidas('rock', 'pop') && !parecidas('faso', 'mora') && !parecidas('sol', 'sal'));
+});
+await prueba('voz: entiende órdenes, nombres y frases con cortesía', () => {
+  const a = (t) => { const x = entender(t); return x && (x.q ? `${x.a}:${x.q}` : x.a); }; assert.equal(a('Pausa'), 'pausa'); assert.equal(a('¿Qué suena?'), 'que'); assert.equal(a('por favor pausa'), 'pausa'); assert.equal(a('Pon la radio'), 'radio'); assert.equal(a('pon la radio de Medellín'), 'emisora:medellin');
+  assert.equal(a('pon la emisora Blu Radio'), 'emisora:blu radio'); assert.equal(a('Pon La Rebelión de Joe Arroyo'), 'pon:la rebelion de joe arroyo'); assert.equal(a('otra canción'), 'siguiente'); assert.equal(a('sube el volumen'), 'sube'); assert.equal(a('Quiero oír a Juanes'), 'pon:a juanes'); assert.equal(a('pon mis favoritas'), 'favoritas'); assert.equal(a('la camisa negra'), 'pon:la camisa negra'); assert.equal(a('  '), null);
+  assert.equal(sinSobras('shape of you de ed sheeran'), 'shape of you ed sheeran'); assert.equal(sinSobras('la'), 'la');
+});
+await prueba('voz: en cada idioma, la frase que se enseña hace lo que dice y ninguna choca con otra', () => {
+  const es = Object.values(DICHOS); for (const i of ['es', ...IDIOMAS]) { const d = i === 'es' ? {} : JSON.parse(readFileSync(new URL(`../web/idiomas/${i}.json`, import.meta.url), 'utf8')); const vistas = new Map(); for (const t of es) for (const f of (i === 'es' ? t : d[t] || '').split(',').map(llave).filter(Boolean)) { assert.ok(!vistas.has(f) || vistas.get(f) === t, `${i}: «${f}» sirve para dos órdenes`); vistas.set(f, t); } assert.ok(vistas.size >= es.length * 2, i); }
+});
+await prueba('accesibilidad: los ajustes dañados se arreglan y la vibración distingue grave de agudo', () => {
+  assert.deepEqual(accesoAlDia(null), ACCESO_BASE); const x = accesoAlDia({ letra: 999, aire: 'sí', contraste: true, fuerza: 'x', facil: true, extra: 1 }); assert.equal(x.letra, 200); assert.equal(x.aire, false); assert.equal(x.contraste, true); assert.equal(x.fuerza, 'media'); assert.equal(x.facil, true); assert.ok(!('extra' in x));
+  const m = {}; const g = toqueDe(m, { g: 1, a: 0.1, ahora: 1000 }, true); assert.ok(g.ms > 60 && g.f === 1); assert.equal(toqueDe(m, { g: 1, a: 0.1, ahora: 1040 }, true), null); const s_ = toqueDe(m, { g: 0, a: 0.9, ahora: 1300 }, false); assert.ok(s_.ms < 15 && s_.f < g.f); assert.equal(toqueDe({}, { g: 0.2, a: 0.2, ahora: 0 }, false), null);
+});
+await prueba('la canción contada: tempo exacto, partes en orden y sin repetir', () => {
+  for (const bpm of [72, 96, 120, 128, 174]) { const golpes = Array.from({ length: Math.floor(180 * bpm / 60) }, (_, i) => Math.round((i * 60000) / bpm / 50)); const t = tempoDe(golpes); assert.ok(Math.abs(t - bpm) <= 1 || Math.abs(t * 2 - bpm) <= 2, `${bpm}: ${t}`); }
+  assert.equal(tempoDe([1, 2, 3]), 0); let z = 7; const azar = []; for (let i = 0, x = 0; i < 300; i++) { z = (z * 1103515245 + 12345) % 2147483648; x += 4 + (z % 23); azar.push(x); } assert.equal(tempoDe(azar), 0);
+  const n = 200 * 20; const fuerte = (i) => i > 60 * 20 && i < 130 * 20; const p = { n, g: Uint8Array.from({ length: n }, (_, i) => (fuerte(i) ? 220 : 50)), a: Uint8Array.from({ length: n }, (_, i) => (fuerte(i) ? 200 : 60)), golpes: Array.from({ length: 140 }, (_, i) => 1200 + i * 10) };
+  const l = relatoDe(p); assert.equal(l[0].de, 0); assert.equal(l.at(-1).a, n * 50); assert.ok(l.some((x) => x.nivel === 4 && x.sube === 1) && l[0].nivel === 0); for (let i = 1; i < l.length; i++) { assert.equal(l[i].de, l[i - 1].a); assert.ok(l[i].nivel !== l[i - 1].nivel || l[i].dice.join() !== l[i - 1].dice.join()); }
 });
 await prueba('idiomas: nada sin traducir, nada dañado y el código se vuelve a armar igual', () => {
   const { faltan, malos, sobran } = revisar(); for (const i of IDIOMAS) assert.deepEqual(faltan[i], [], `${i}: textos sin traducir`); assert.deepEqual(malos, []); assert.deepEqual(sobran, [], 'traducciones que ya nadie usa');

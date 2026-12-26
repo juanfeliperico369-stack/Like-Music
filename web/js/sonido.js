@@ -1,6 +1,7 @@
 // Cómo suena todo: perfil por aparato, refuerzo de volumen, capas y volumen parejo. En Android lo aplica el sistema nativo, también a las otras apps; aquí va la web.
 import { ES_ANDROID } from './base.js';
 import { S, guardarAjustes } from './estado.js';
+import { rige } from './acceso.js';
 import { db } from './almacen.js';
 import { BANDAS, CURVAS, claseDe, colchon, curvaEn, perfilNuevo } from './perfiles.js';
 import { Capas, PARTES } from './capas.js';
@@ -99,14 +100,14 @@ export function aplicarMezcla() { if (ES_ANDROID) window.LMAndroid.orden(JSON.st
 export function aplicarSonido(...audios) {
   if (ES_ANDROID) { mandarNativo(); return; }
   const { si } = S.ajustes.sonido; const p = !si || crudo ? perfilNuevo() : SUENA.cambio ? sumarPerfil(perfilActivo(), SUENA.cambio) : perfilActivo();
-  if ((si || mezclaMovida()) && !ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' }); red = armarRed(); }
+  const mono = rige('mono'); if ((si || mezclaMovida() || mono) && !ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'playback' }); red = armarRed(); }
   if (!ctx) return;
   for (const a of audios) if (a) { ecualizar(a); a.preservesPitch = true; a.playbackRate = a.defaultPlaybackRate = a.ajeno ? 1 : MEZCLA.ritmo / 100; }
   if (ctx.state === 'suspended') ctx.resume().catch(() => {}); if (mezclaMovida() || capa) aplicarMezcla();
   const pon = (x, v) => x.setTargetAtTime(v, ctx.currentTime, audios.length ? 0.03 : 0.25); const lin = (d) => 10 ** (d / 20);
   // Lo que se sube en una banda se descuenta de la entrada; el refuerzo va después y el tope impide que reviente.
   pon(red.previo.gain, lin(-colchon(p) * 0.7)); red.bandas.forEach((f, i) => pon(f.gain, curvaEn(p, BANDAS[i])));
-  const an = 1 + p.espacio * 0.07; const [m, l] = [(1 + an) / 2, (1 - an) / 2]; const [bi, bd] = [Math.min(1, 1 - p.balance / 10), Math.min(1, 1 + p.balance / 10)]; pon(red.cruz[0][0].gain, m * bi); pon(red.cruz[1][0].gain, l * bi); pon(red.cruz[0][1].gain, l * bd); pon(red.cruz[1][1].gain, m * bd);
+  const an = 1 + p.espacio * 0.07; const [m, l] = mono ? [0.5, 0.5] : [(1 + an) / 2, (1 - an) / 2]; const [bi, bd] = [Math.min(1, 1 - p.balance / 10), Math.min(1, 1 + p.balance / 10)]; pon(red.cruz[0][0].gain, m * bi); pon(red.cruz[1][0].gain, l * bi); pon(red.cruz[0][1].gain, l * bd); pon(red.cruz[1][1].gain, m * bd);
   pon(red.nivel.threshold, -10 - p.nivelar * 2.4); pon(red.nivel.ratio, 1 + p.nivelar * 0.35); red.nivel.knee.value = 10; red.nivel.attack.value = 0.01; red.nivel.release.value = 0.2; pon(red.fuerza.gain, lin(p.fuerza));
 }
 /** Para medir desde afuera lo que sale (escenas en la web y pruebas). */
