@@ -1,11 +1,12 @@
 // Escenas para estar adentro: un concierto, una ventana con lluvia, una fogata, el mar de noche, un bosque, el cielo y la órbita.
 import { $ } from './base.js';
 import { HACER, ESCENAS, semilla } from './escenas.js';
-import { golpeador, compasero } from './pulso.js';
+import { compasero, detallista, golpeador } from './pulso.js';
+import { intensas } from './acceso.js';
 import { crearLente } from './lente.js';
 
 const ADENTRO = {
-  viaje: { n: 'Viaje', d: 'Cada parte de la canción te lleva a otro lugar: lo tranquilo al agua, lo fuerte al concierto. La misma canción hace siempre el mismo viaje.', de: 'Lo poco conocido: una canción se reconoce mejor por sus cambios que por su comienzo. Aquí cada cambio es una parada.' },
+  viaje: { n: 'Viaje', d: 'La app aprende la canción y le arma su camino: lugares, bailes, actores y cambios en el golpe. Pide «Otra toma» y lo cuenta de otra manera.', de: 'Lo poco conocido: una canción se reconoce mejor por sus cambios que por su comienzo. Aquí cada cambio es una parada.' },
   carretera: { n: 'Carretera', d: 'Vas de copiloto en una carretera de noche. La energía de la música es la velocidad y los golpes encienden los postes. Toca para hacer cambio de luces.', de: 'Lo poco conocido: las luces naranja de las carreteras son de sodio, y con ellas casi no se distinguen los colores.' },
   concierto: { n: 'Concierto', d: 'Estás entre el público. Los focos y la gente siguen la música. Mueve el celular para mirar alrededor y toca para encender celulares.', de: 'Lo poco conocido: el humo de los conciertos es para la luz. Sin él, un rayo no se ve de lado.' },
   tunel: { n: 'Túnel', d: 'Aros de luz que cruzas justo en cada golpe; el primero de cada compás es el más grueso. Cuando la canción toma aire se ve la salida, y al reventar sales a la luz.', de: 'Lo poco conocido: el cerebro anticipa el golpe. Por eso se siente mejor llegar al aro a tiempo que verlo prender después.' },
@@ -16,6 +17,13 @@ const ADENTRO = {
   mar: { n: 'Mar', d: 'El bajo mueve las olas y los golpes encienden el agua. Toca el mar para que brille. El bote llega a la otra orilla cuando termina la canción.', de: 'Parte del plancton que brilla cuando algo lo mueve. En Colombia se ve cerca de Barú, en noches oscuras.' },
   bosque: { n: 'Bosque', d: 'Luciérnagas entre la niebla. Cada una prende a su ritmo hasta que un golpe las pone de acuerdo. Toca para despertarlas.', de: 'Lo poco conocido: hay luciérnagas que de verdad se sincronizan y prenden miles a la vez.' },
   vuelo: { n: 'Vuelo', d: 'Sobre un mar de nubes al amanecer. La energía es la velocidad y el sol sube con la canción. Toca una nube para abrir un claro.', de: 'Lo poco conocido: una nube blanca y liviana pesa cientos de toneladas. Flota porque el agua va repartida en gotas diminutas.' },
+  voyager: { n: 'Voyager', d: 'Acompañas a la sonda que lleva música grabada en oro. Pasa por Júpiter, Saturno y Neptuno, y al final de la canción sale al espacio entre las estrellas.', de: 'Lo poco conocido: el 18 de noviembre de 2026 la Voyager 1 quedó a un día luz de aquí. En su disco van Bach, Chuck Berry y un canto navajo.' },
+  nebulosa: { n: 'Nebulosa', d: 'Nubes de gas que respiran con el bajo. Cada platillo prende estrellas y cada estallido, una supernova.', de: 'Lo poco conocido: el gas de una nebulosa es más tenue que el mejor vacío de un laboratorio. Se ve porque mide años luz.' },
+  umbral: { n: 'Umbral', d: 'Un corredor de luz que se abre a los lados, hacia donde no hay mapa. La velocidad es la energía de la canción.', de: 'Lo poco conocido: en 1968 este efecto se hacía cuadro a cuadro, moviendo la cámara frente a una ranura de luz. Un solo cuadro tomaba minutos.' },
+  aceite: { n: 'Aceite', d: 'Colores líquidos que se funden y se separan, como en los conciertos psicodélicos. La nota que suena escoge el color.', de: 'Lo poco conocido: en los sesenta esto se hacía en vivo, con aceite, agua y tintes entre dos vidrios de reloj sobre un proyector.' },
+  nada: { n: 'La nada', d: 'Casi todo es oscuridad. Una sola luz respira y cada golpe la hace ondular. Para las canciones que piden silencio.', de: 'Lo poco conocido: en una sala sin ningún eco la gente termina oyendo su propio corazón.' },
+  seda: { n: 'Seda', d: 'Una tela tibia que se pliega con el bajo y brilla con la voz. Para lo lento y lo cercano.', de: 'Lo poco conocido: la seda brilla porque su hilo es triangular y parte la luz como un prisma.' },
+  pasillo: { n: 'Pasillo', d: 'Un corredor con la luz mala. Cuando la canción toma aire, alguien se acerca.', de: 'Lo poco conocido: en el cine de miedo el susto lo hace el silencio de antes, no el ruido.' },
   orbita: { n: 'Órbita', d: 'La Tierra de noche desde una estación. El bajo levanta la aurora y los golpes encienden tormentas. Amanece cuando termina la canción.', de: 'Lo poco conocido: desde la estación espacial se ven unos dieciséis amaneceres cada día.' },
 };
 Object.assign(ESCENAS, ADENTRO);
@@ -23,8 +31,8 @@ export const CON_LENTE = Object.keys(ADENTRO);
 const aLuz = (s) => [1, 3, 5].map((i) => (parseInt(s.slice(i, i + 2), 16) / 255) ** 1.6);
 
 /** Lo que comparten todas: el tiempo que corre con la música, los golpes que se apagan y los últimos toques. */
-function hacerAdentro(n, o, propio = {}) {
-  const az = semilla(o.k + n); const lente = crearLente(n); const golpe = golpeador(); const compas = compasero(); const N = az(); let F = 0; let H = Math.floor(az() * 900); let L = 0.35; let Fa = null; const C = o.m.map(aLuz); const toques = []; let antes = 0; let T = N * 60; let g = 0; let a = 0; let b = 0; const I = [0, 0];
+export function hacerAdentro(n, o, propio = {}) {
+  const az = semilla(o.k + n); const lente = crearLente(n); const golpe = golpeador(); const compas = compasero(); const fino = detallista(); const N = az(); let F = 0; let H = Math.floor(az() * 900); let L = 0.35; let Fa = null; const C = o.m.map(aLuz); const toques = []; let antes = 0; let T = N * 60; let g = 0; let a = 0; let b = 0; const I = [0, 0];
   return {
     get golpe() { return b; }, suelta() { propio.suelta?.(); }, soltar() { lente.soltar(); },
     toque(x, y, w, h, t) { propio.toque?.(x, y, w, h); const u = toques.at(-1); if (u && performance.now() - u.t < 220) return; toques.push({ x: x / w, y: 1 - y / h, t: performance.now() }); if (toques.length > 4) toques.shift(); },
@@ -33,8 +41,8 @@ function hacerAdentro(n, o, propio = {}) {
       // El golpe medido manda; donde la mezcla lo tapa, el compás lo sostiene con la fuerza que haya.
       if (pega) b = 1; else b *= Math.exp(-dt * 4.6); if (!t.liso && t.suena && t.pulso?.rej && Math.floor(F) !== cayo) b = Math.max(b, 0.25 + t.g * 0.6);
       g += (t.g - g) * Math.min(1, dt * (t.g > g ? 26 : 6)); a += (t.a - a) * Math.min(1, dt * 16); L += (t.g * 0.7 + t.a * 0.3 - L) * Math.min(1, dt * 0.35); const mo = momentoEn(t.pulso?.momentos, t.ms); if (!t.quieto) T += dt * (t.suena ? 1 : 0.35); if (t.quieto) { g = 0.55; a = 0.4; b = 0.35; } I[0] += ((t.ix || 0) - I[0]) * Math.min(1, dt * 7); I[1] += ((t.iy || 0) - I[1]) * Math.min(1, dt * 7);
-      const P = new Float32Array(16); toques.forEach((x, i) => P.set([x.x, x.y, (t.ahora - x.t) / 1000, 1], i * 4)); const extra = propio.cada?.({ w, h, dt, pega, t, g }) || {}; const largo_ = t.dur || (t.pulso ? t.pulso.n * 50 : 0);
-      const v = { T: T % 3600, G: g, A: a, B: b, Q: largo_ ? Math.min(1, t.ms / largo_) : 0.5, N, V: extra.V || 0, D: extra.D ?? mo.parte, F, H: ((H % 4096) + 4096) % 4096, K: t.liso ? mo.K * 0.4 : mo.K, E: t.liso ? mo.E * 0.35 : mo.E, L: t.suena ? L : 0.5, M: extra.M || 0, W: w / h, I, P, C0: C[0], C1: C[1], C2: C[2], C3: C[3], C4: C[4] };
+      const P = new Float32Array(16); toques.forEach((x, i) => P.set([x.x, x.y, (t.ahora - x.t) / 1000, 1], i * 4)); const z = fino(t, dt); const extra = propio.cada?.({ w, h, dt, pega, t, g, b, F, T, z, mo }) || {}; const largo_ = t.dur || (t.pulso ? t.pulso.n * 50 : 0);
+      const v = { T: T % 3600, G: g, A: a, B: b, Q: largo_ ? Math.min(1, t.ms / largo_) : 0.5 - 0.5 * Math.cos(T / 76), Z: [z.m, z.caja, z.plato, z.hue], J: z.hay, S: intensas() && !t.liso ? 1 : 0, N, V: extra.V || 0, D: extra.D ?? mo.parte, F, H: ((H % 4096) + 4096) % 4096, K: t.liso ? mo.K * 0.4 : mo.K, E: t.liso ? mo.E * 0.35 : mo.E, L: t.suena ? L : 0.5, M: extra.M || 0, W: w / h, I, P, C0: C[0], C1: C[1], C2: C[2], C3: C[3], C4: C[4] };
       if (!lente.pintar(c, w, h, t.ahora, v, extra.dibujos, t.nitido || (t.quieto && c.canvas.width >= 1000))) { c.fillStyle = o.m[0]; c.fillRect(0, 0, w, h); if (!propio.aviso) { propio.aviso = true; o.sinLente?.(); } }
     },
   };
@@ -85,4 +93,8 @@ function hacerLluvia(o) {
     cada(x) { seca += x.dt; if (hubo && seca > 0.35) { seca = 0; m.fillStyle = 'rgba(0,0,0,.022)'; m.fillRect(0, 0, 96, 192); X2.v++; } return { V: luz(x), dibujos: { X1, X2 } }; },
   });
 }
+for (const id of ['voyager', 'nebulosa', 'umbral', 'nada', 'seda']) HACER[id] = (o) => hacerAdentro(id, o);
+/** El color líquido puede encenderse con el golpe; solo con «Luces intensas» y nunca más de dos veces por segundo. */
+HACER.aceite = (o) => { const luz = destello(500, 0.4); return hacerAdentro('aceite', o, { cada: (x) => ({ V: luz(x) }) }); };
+HACER.pasillo = (o) => { let v = 0; return hacerAdentro('pasillo', o, { cada: ({ dt, mo }) => { v += (mo.K - v) * Math.min(1, dt * 1.4); return { V: v }; } }); };
 Object.assign(HACER, { tunel: hacerTunel, ciudad: hacerCiudad, vitral: hacerVitral, concierto: hacerConcierto, lluvia: hacerLluvia, fogata: hacerFogata, mar: hacerMar, carretera: hacerCarretera, bosque: hacerBosque, orbita: hacerOrbita, vuelo: (o) => hacerCarretera(o, 'vuelo') });

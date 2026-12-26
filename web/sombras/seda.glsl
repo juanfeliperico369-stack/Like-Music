@@ -1,0 +1,8 @@
+/* Seda: los pliegues caminan con el bajo y el brillo sigue a la voz. */
+float tela(vec2 p) { float t = T * .13 + H * .02; p += .22 * vec2(sin(p.y * 1.7 + t * 2.), cos(p.x * 1.3 - t * 1.6)); float h = .55 * sin(p.x * 2.3 + p.y * 1.1 + 1.7 * sin(p.y * .9 + t) + t * 2.2); h += .3 * sin(p.x * 3.9 - p.y * 2.2 + 2. * sin(p.x * .8 - t) + N * 9.) * (.7 + .8 * G); h += .07 * sin(p.x * 9. + p.y * 6. + 3. * sin(p.y * 1.6 + t * 1.3)); return h; }
+void main() {
+  vec2 uv = gl_FragCoord.xy / R, p = (gl_FragCoord.xy * 2. - R) / min(R.x, R.y); p += I * .1; for (int i = 0; i < 4; i++) if (P[i].w > 0.) { vec2 y = (uv - P[i].xy) * R / min(R.x, R.y) * 2.; p += normalize(y + .001) * sin(length(y) * 9. - P[i].z * 8.) * exp(-length(y) * 2.2 - P[i].z * 1.5) * .12; }
+  vec2 e = vec2(.012, 0.); float h = tela(p); vec3 n = normalize(vec3(h - tela(p + e.xy), h - tela(p + e.yx), .03)); vec3 l1 = normalize(vec3(-.5 + I.x * .5, .75, .55)), l2 = normalize(vec3(.8, -.3 + .3 * sin(T * .2), .5)); float d1 = max(0., dot(n, l1)), d2 = max(0., dot(n, l2)); vec3 ba = mix(C1 * C1, C2 * C2, .55 + .3 * h); ba = mix(ba, vec3(.32, .02, .05), .35); vec3 v3 = C3 * C3, v4 = C4 * C4;
+  vec3 c = ba * (.07 + .75 * d1 + .25 * d2); c += mix(vec3(1., .82, .7), v4, .35) * pow(d1, 26.) * (.35 + 1.1 * Z.x + .4 * B); c += mix(ba * 2., v3, .28) * pow(d2, 12.) * (.2 + .45 * G); c *= .35 + .65 * smoothstep(-1., .5, h); c += arco(Z.w) * J * pow(d2, 8.) * .07; c += mix(v4, vec3(1.), .5) * E * pow(d1, 10.) * .8;
+  float hi = az2(floor(gl_FragCoord.xy * .5)); c *= .97 + .06 * hi; vec2 vv = uv - vec2(.5, .55); c *= 1. - .9 * dot(vv, vv) * (1.1 + K); gl_FragColor = vec4(revelar(c * 1.1, uv), 1.);
+}

@@ -20,7 +20,10 @@ import { claveArtista, compensar, correccion, estiloDe, medirRetrato, metaDe } f
 import { idYouTube } from '../web/js/video.js';
 import { diasEnPalabras, proximaAlarma } from '../web/js/despertar.js';
 import { abrirBase } from '../web/js/cultura.js';
-import { partesDe, rutaDe } from '../web/js/viaje.js';
+import { CRUCES, partesDe } from '../web/js/viaje.js';
+import { VIBRAS, caminoVibra, oreja, perfilDe, vibraDe } from '../web/js/director.js';
+import { CON_ELENCO } from '../web/js/elenco.js';
+import { BAILES, GESTOS, OFICIOS, huesos, poseDe } from '../web/js/cuerpo.js';
 import { abrirEmisoras, nombreEmisora, unicas } from '../web/js/radio.js';
 import { nitidez } from '../web/js/lente.js';
 import { crearMirada } from '../web/js/inmersion.js';
@@ -313,7 +316,7 @@ await prueba('identidad: la película entre paréntesis no se vuelve título', (
 });
 await prueba('viaje: cambia donde la canción cambia, repite siempre la misma ruta y nunca se queda en el mismo lugar', () => {
   const n = 200 * 20; const fuerte = (i) => (i > 60 * 20 && i < 130 * 20); const p = { n, g: Uint8Array.from({ length: n }, (_, i) => (fuerte(i) ? 220 : 50)), a: Uint8Array.from({ length: n }, (_, i) => (fuerte(i) ? 200 : 60)), golpes: Array.from({ length: 140 }, (_, i) => 1200 + i * 10) };
-  const l = partesDe(p); assert.ok([60, 130].every((s) => l.some((x) => Math.abs(x.de / 1000 - s) <= 1)), JSON.stringify(l)); const az = () => semilla('una canción'); const r = rutaDe(l, az()); assert.deepEqual(r, rutaDe(l, az())); assert.equal(r[0].id, 'carretera'); assert.ok(r.every((x, i) => HACER[x.id] && x.id !== r[i - 1]?.id));
+  const l = partesDe(p); assert.ok([60, 130].every((s) => l.some((x) => Math.abs(x.de / 1000 - s) <= 1)), JSON.stringify(l)); const az = () => semilla('una canción'); const r = caminoVibra(l, az(), 'fiesta'); assert.deepEqual(r, caminoVibra(l, az(), 'fiesta')); assert.equal(r[0].id, 'carretera'); assert.ok(r.every((x, i) => HACER[x.id] && x.id !== r[i - 1]?.id));
   assert.deepEqual(partesDe({ n: 100, g: new Uint8Array(100), a: new Uint8Array(100), golpes: [] }), [{ de: 0, f: 0.5 }]); assert.ok(partesDe({ n: 6000, g: new Uint8Array(6000), a: new Uint8Array(6000), golpes: [] }).length >= 4);
 });
 await prueba('radio: el mapa de emisoras se abre bien y no quedan repetidas', () => {

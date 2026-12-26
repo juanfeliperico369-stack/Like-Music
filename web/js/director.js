@@ -1,0 +1,56 @@
+// El director: aprende cada canción y decide cómo se vive. Primero le toma el perfil (energía, tempo, tono, cuánto contrasta), de ahí saca una vibra, y la vibra escoge lugares, bailes, gestos, vestuario y la manera de pasar de un lugar a otro.
+import { huella } from './base.js';
+import { S, guardarAjustes } from './estado.js';
+
+/** Doce maneras de sentir una canción. l: lugares para lo suave, lo medio y lo fuerte; letra: cómo se ven los textos en el cine; pausa: cuánto se demora un cambio. */
+export const VIBRAS = {
+  calma: { n: 'Calma', d: 'Todo despacio: agua, bosque y una luz que respira.', l: [['nada', 'mar', 'bosque', 'lluvia'], ['orbita', 'seda', 'mar', 'vuelo'], ['vuelo', 'nebulosa', 'orbita']], b: ['ballet', 'vals', 'suelto'], g: ['flota', 'abraza', 'alcanza', 'recuerda'], ropa: [], c: ['fundido', 'acercar', 'iris'], letra: 'sueno', pausa: 1.5 },
+  emotiva: { n: 'Emotiva', d: 'Alguien actúa la canción: llora, ruega y se levanta.', l: [['lluvia', 'teatro', 'nada'], ['teatro', 'cosmos', 'mar'], ['teatro', 'orquesta', 'vitral', 'cosmos']], b: ['ballet', 'vals'], g: ['canta', 'llora', 'ruega', 'espera', 'abraza', 'viento', 'recuerda', 'cae'], ropa: [], c: ['telon', 'fundido', 'iris'], letra: 'clasica', pausa: 1.35 },
+  fiesta: { n: 'Fiesta', d: 'Pista de baile, combo completo y cambios en el golpe.', l: [['ciudad', 'pista', 'cosmos'], ['pista', 'ciudad', 'concierto'], ['pista', 'concierto', 'aceite', 'tunel']], b: ['suelto', 'salsa', 'disco', 'twist', 'perreo'], g: ['rie', 'canta', 'saluda'], ropa: ['gafas'], c: ['tiras', 'corte', 'giro', 'barrido'], letra: 'noche', pausa: 0.8 },
+  furia: { n: 'Furia', d: 'Concierto, sacudida y cortes secos.', l: [['pasillo', 'ciudad', 'cosmos'], ['concierto', 'tunel', 'esquina'], ['concierto', 'fogata', 'tunel', 'umbral']], b: ['rock', 'techno', 'calle'], g: ['rabia', 'canta', 'cuerda'], ropa: ['cresta'], c: ['corte', 'corte', 'tiras', 'acercar'], letra: 'cartel', pausa: 0.6 },
+  trance: { n: 'Trance', d: 'Repetición, túneles y un corredor de luz sin final.', l: [['nebulosa', 'nada', 'orbita'], ['tunel', 'umbral', 'cosmos'], ['umbral', 'tunel', 'vitral', 'pista']], b: ['techno', 'robot', 'lunar'], g: ['flota', 'vuela', 'alcanza'], ropa: ['audifonos'], c: ['acercar', 'iris', 'giro'], letra: 'vertigo', pausa: 1 },
+  psicodelia: { n: 'Psicodelia', d: 'Aceite, espejos y colores que cambian con cada nota.', l: [['seda', 'nebulosa', 'aceite'], ['aceite', 'vitral', 'cosmos'], ['aceite', 'umbral', 'vitral']], b: ['suelto', 'twist', 'lunar'], g: ['flota', 'vuela', 'rie'], ropa: ['rayo'], c: ['giro', 'iris', 'acercar'], letra: 'delirio', pausa: 1.2 },
+  calle: { n: 'Calle', d: 'Una esquina, un muro pintado y quien se la baila en el piso.', l: [['esquina', 'ciudad', 'lluvia'], ['esquina', 'ciudad', 'pista'], ['esquina', 'concierto', 'tunel']], b: ['calle', 'piso', 'robot', 'perreo'], g: ['rabia', 'busca', 'saluda'], ropa: ['corona', 'gafas'], c: ['tiras', 'corte', 'barrido'], letra: 'cartel', pausa: 0.75 },
+  gala: { n: 'Gala', d: 'Salón de club, sombrero, micrófono de pie y orquesta detrás.', l: [['gala', 'lluvia', 'seda'], ['gala', 'solista', 'orquesta'], ['orquesta', 'gala', 'pista']], b: ['chasquido', 'vals', 'twist'], g: ['canta', 'saluda', 'abraza', 'espera'], ropa: ['sombrero'], c: ['telon', 'iris', 'fundido'], letra: 'clasica', pausa: 1.25 },
+  ola: { n: 'Nueva ola', d: 'Figuras planas, sintetizador y peinados imposibles.', l: [['ola', 'ciudad', 'carretera'], ['ola', 'carretera', 'pista'], ['ola', 'pista', 'tunel']], b: ['robot', 'twist', 'suelto', 'lunar'], g: ['cuerda', 'viento', 'canta'], ropa: ['cresta', 'gafas'], c: ['tiras', 'barrido', 'corte'], letra: 'noche', pausa: 0.85 },
+  misterio: { n: 'Misterio', d: 'La luz falla, el pasillo se alarga y algo se acerca.', l: [['pasillo', 'nada', 'bosque'], ['pasillo', 'lluvia', 'teatro'], ['pasillo', 'fogata', 'umbral']], b: ['robot', 'lunar'], g: ['busca', 'cae', 'cuerda', 'viento'], ropa: ['vela'], c: ['fundido', 'corte', 'iris'], letra: 'cartel', pausa: 1.1 },
+  espacio: { n: 'Espacio', d: 'De la órbita a la nada, con la música en un disco de oro.', l: [['nada', 'orbita', 'voyager'], ['voyager', 'nebulosa', 'cosmos'], ['nebulosa', 'umbral', 'voyager']], b: ['lunar', 'ballet', 'robot'], g: ['flota', 'vuela', 'alcanza'], ropa: [], c: ['acercar', 'fundido', 'iris'], letra: 'sueno', pausa: 1.4 },
+  raiz: { n: 'Raíz', d: 'Fogata, carretera y baile de pueblo.', l: [['bosque', 'carretera', 'mar'], ['fogata', 'solista', 'carretera'], ['pista', 'fogata', 'solista', 'orquesta']], b: ['cumbia', 'salsa', 'suelto'], g: ['canta', 'rie', 'recuerda', 'saluda'], ropa: ['vueltiao', 'falda'], c: ['barrido', 'telon', 'acercar'], letra: 'cronica', pausa: 1 },
+};
+const DE_GENERO = [[/metal|punk|hardcore|industrial|grunge/i, 'furia'], [/new wave|synth.?pop|post.?punk|ochent/i, 'ola'], [/psicod|progres|experimental/i, 'psicodelia'], [/ambient|new age|drone/i, 'espacio'], [/hip.?hop|rap|trap|urban|grime|drill/i, 'calle'], [/reguet|dance|disco|funk|merengue|bachata|salsa|afrobeat|k-?pop/i, 'fiesta'], [/house|electr|techno|trance|dubstep|edm|drum/i, 'trance'], [/jazz|swing|standard|crooner|big band|vals|tango|bolero|soul/i, 'gala'], [/cumbia|vallenat|folk|tradicional|country|reggae|son\b|ranchera|flamenc|carranga/i, 'raiz'], [/cl[aá]sic|orquest|[oó]pera|barroc|banda sonora|soundtrack/i, 'emotiva'], [/balad|indie|sing/i, 'emotiva'], [/dark|g[oó]tic|witch/i, 'misterio'], [/lo.?fi|chill|bossa|ac[uú]stic/i, 'calma'], [/rock/i, 'furia']];
+const media_ = (l, de = 0, a = l.length) => { let s = 0; for (let i = de; i < a; i++) s += l[i]; return a > de ? s / (a - de) : 0; };
+/** El perfil de una canción medida. Todo de 0 a 1, menos bpm. Puro. */
+export function perfilDe(p, partes = []) {
+  if (!p?.n) return null; const seg = p.n / 20; const bpm = p.rej?.bpm || p.bpm || 0; const pega = Math.min(1, p.golpes.length / seg / 2.2); const lleno = media_(p.g) / 255; const agudo = media_(p.a) / 255; const fuerza = p.vol === undefined ? lleno : Math.max(0, Math.min(1, 1 + (20 * Math.log10(p.vol + 1e-6) + 9) / 22)); const paso = bpm ? Math.max(0, Math.min(1, (bpm - 62) / 88)) : pega;
+  const energia = Math.max(0, Math.min(1, fuerza * 0.34 + pega * 0.24 + paso * 0.22 + (lleno * 0.5 + agudo * 0.5) * 0.34 - 0.04)); const f = partes.map((x) => x.f); return { bpm, energia, fuerza, agudo, menor: !!p.tono?.menor, tono: p.tono || null, firme: !!p.rej?.firme, contraste: f.length ? Math.max(...f) - Math.min(...f) : 0 };
+}
+/** La vibra que le queda: el género manda, el sonido corrige. Pura. */
+export function vibraDe(x, genero, k) {
+  const g = DE_GENERO.find(([r]) => r.test(genero || ''))?.[1]; if (!x) return g || ['fiesta', 'espacio', 'psicodelia', 'emotiva', 'trance', 'ola'][huella(`${k}v`) % 6];
+  const quieta = x.energia < 0.33; const alta = x.energia > 0.66; if (g) { if (quieta && ['furia', 'fiesta', 'trance', 'ola', 'calle'].includes(g)) return x.menor ? 'emotiva' : 'calma'; if (alta && g === 'calma') return 'espacio'; if (alta && g === 'emotiva' && x.firme) return 'fiesta'; return g; }
+  if (quieta) return x.menor ? 'emotiva' : huella(k) % 3 ? 'calma' : 'espacio'; if (x.firme && x.bpm > 117 && x.bpm < 150 && x.energia > 0.5) return x.menor ? 'trance' : 'fiesta'; if (alta) return x.menor || x.agudo > 0.4 ? 'furia' : 'fiesta'; if (x.contraste > 0.35) return x.menor ? 'misterio' : 'emotiva'; return (x.menor ? ['psicodelia', 'emotiva', 'espacio', 'ola'] : ['raiz', 'fiesta', 'psicodelia', 'ola'])[huella(k) % 4];
+}
+/** Lo que la persona escogió para esta canción manda; si no, lo que más escoge para ese género; si no, el oído. */
+export function vibraAhora(k, x, genero) { const t = S.ajustes.tomas?.[k]; if (VIBRAS[t?.v]) return t.v; const g = Object.entries(S.ajustes.sabores?.[genero] || {}).sort((a, b) => b[1] - a[1])[0]; if (genero && g?.[1] > 1 && VIBRAS[g[0]]) return g[0]; return vibraDe(x, genero, k); }
+export const tomaDe = (k) => S.ajustes.tomas?.[k]?.s || 0;
+/** Otra toma: la misma canción con otro camino. */
+export function otraToma(k) { const t = (S.ajustes.tomas ||= {})[k] ||= { s: 0 }; t.s++; return guardarAjustes(); }
+export function ponerVibra(k, v, genero) { const t = (S.ajustes.tomas ||= {})[k] ||= { s: 0 }; if (VIBRAS[v]) { t.v = v; if (genero) { const g = (S.ajustes.sabores ||= {})[genero] ||= {}; g[v] = (g[v] || 0) + 1; } } else delete t.v; return guardarAjustes(); }
+/** El camino por la canción: a cada parte, un lugar según qué tan fuerte es entre las demás. Nunca dos iguales seguidos, y los que ya salieron esperan turno. Puro. */
+export function caminoVibra(partes, az, v) {
+  const orden = partes.map((x) => x.f).sort((a, b) => a - b); const rango = (f) => (orden.length < 2 ? 0.5 : orden.indexOf(f) / (orden.length - 1)); const usados = {}; let antes = '';
+  return partes.map((x) => { const r = rango(x.f); const l = VIBRAS[v].l[r > 0.66 ? 2 : r > 0.33 ? 1 : 0]; const c = l.filter((y) => y !== antes).map((y, i) => [y, (usados[y] || 0) + i * 0.12 + az() * 0.9]).sort((a, b) => a[1] - b[1]); antes = c[0][0]; usados[antes] = (usados[antes] || 0) + 1; return { ...x, id: antes, r }; });
+}
+
+// ---- Aprender lo que suena en otra app ----
+/** Mientras suena algo que no es un archivo tuyo, se anota su dibujo. La próxima vez, la app ya sabe dónde sube y dónde revienta. */
+export function aprendiz() {
+  let k = ''; let l = null; let hasta = -1; let golpes = []; const PASO_ = 50;
+  return { anotar(cual, ms, dur, t, pega) { if (cual !== k) { k = cual; l = null; } if (!(dur > 40000 && dur < 9e5)) return; const n = Math.floor(dur / PASO_); if (!l || Math.abs(l.n - n) > 60) { l = { n, g: new Uint8Array(n), a: new Uint8Array(n), m: new Uint8Array(n), v: new Uint8Array(n) }; golpes = []; hasta = -1; } const i = Math.min(n - 1, Math.floor(ms / PASO_)); if (i < 0) return; for (let j = i > hasta && i - hasta < 8 ? hasta + 1 : i; j <= i; j++) { l.g[j] = t.g * 255; l.a[j] = t.a * 255; l.m[j] = (t.m || 0) * 255; l.v[j] = 1; } if (pega && (!golpes.length || Math.abs(golpes.at(-1) - i) > 3)) golpes.push(i); hasta = i; },
+    /** Lo aprendido, si se oyó casi toda. */
+    listo() { if (!l) return null; let n = 0; for (const v of l.v) n += v; if (n < l.n * 0.8) return null; let g = 0; let a = 0; for (let i = 0; i < l.n; i++) { if (l.v[i]) { g = l.g[i]; a = l.a[i]; } else { l.g[i] = g; l.a[i] = a; } } const o = [...new Set(golpes)].sort((x, y) => x - y); const d = o.slice(1).map((x, i) => (x - o[i]) * PASO_).filter((x) => x > 280 && x < 1100).sort((x, y) => x - y); return { k, n: l.n, g: l.g, a: l.a, m: l.m, golpes: o, bpm: d.length > 12 ? Math.round(60000 / d[d.length >> 1]) : 0, oida: 1 }; } };
+}
+/** ¿Hablan o suena música? La voz sola va a saltos, casi no tiene bajo y descansa entre frases. Devuelve de 0 (música) a 1 (voz). */
+export function oreja() {
+  let voz = 0; let ma = 0; let vaiven = 0; let bajo = 0; let callado = 0; return (t, dt) => { if (!t.suena || t.m === undefined || (!t.m && !t.g)) return voz *= Math.exp(-dt * 0.2); const s = Math.min(1, dt * 0.5); const d = Math.abs(t.m - ma); ma += (t.m - ma) * Math.min(1, dt * 9); vaiven += (d - vaiven) * s; bajo += (t.g - bajo) * s; callado += ((t.m + t.g < 0.16 ? 1 : 0) - callado) * s; const v = Math.max(0, Math.min(1, vaiven * 5 + callado * 2.2 - bajo * 2.6)); voz += (v - voz) * Math.min(1, dt * 0.45); return voz; };
+}

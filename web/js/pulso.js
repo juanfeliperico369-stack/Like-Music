@@ -1,7 +1,7 @@
 // El pulso de una canción: cuánto grave y cuánto agudo hay en cada instante. Se mide del archivo real, en el dispositivo.
 import { ES_ANDROID } from './base.js';
 import { archivoDe } from './reproductor.js';
-import { pulsoEn, rejillaDe } from './golpe.js';
+import { pulsoEn, rejillaDe, tonoMusical } from './golpe.js';
 
 export const PASO = 50; // milisegundos por muestra
 const HZ = 11025; const LARGA = 15 * 60000;
@@ -9,18 +9,18 @@ const HZ = 11025; const LARGA = 15 * 60000;
 /** @param {Float32Array} x sonido en un canal. @returns {{n:number,g:Uint8Array,a:Uint8Array,golpes:number[]}} */
 export function medir(x, hz) {
   const largo = (hz * PASO) / 1000; const n = Math.floor(x.length / largo); // el paso no es entero: redondearlo corría los golpes casi una décima de segundo al final de la canción
-  const g = new Float32Array(n); const a = new Float32Array(n);
+  const g = new Float32Array(n); const a = new Float32Array(n); const me = new Float32Array(n);
   const kg = 1 - Math.exp((-2 * Math.PI * 140) / hz); const ka = 1 - Math.exp((-2 * Math.PI * 1800) / hz); let b1 = 0; let b2 = 0; let m = 0;
   for (let i = 0, p = 0; i < n; i++) {
-    let sg = 0; let sa = 0; const de = p; const z = Math.floor((i + 1) * largo);
-    for (; p < z; p++) { const v = x[p]; b1 += kg * (v - b1); b2 += kg * (b1 - b2); m += ka * (v - m); const h = v - m; sg += b2 * b2; sa += h * h; }
-    g[i] = Math.sqrt(sg / (p - de)); a[i] = Math.sqrt(sa / (p - de));
+    let sg = 0; let sa = 0; let sm = 0; const de = p; const z = Math.floor((i + 1) * largo);
+    for (; p < z; p++) { const v = x[p]; b1 += kg * (v - b1); b2 += kg * (b1 - b2); m += ka * (v - m); const h = v - m; const w = m - b2; sg += b2 * b2; sa += h * h; sm += w * w; }
+    g[i] = Math.sqrt(sg / (p - de)); a[i] = Math.sqrt(sa / (p - de)); me[i] = Math.sqrt(sm / (p - de));
   }
   // El tope es el percentil 98: un solo golpe muy fuerte no aplasta el resto.
   const nivelar = (l) => { const tope = Float32Array.from(l).sort()[Math.floor(l.length * 0.98)] || 0; return Uint8Array.from(l, (v) => (tope > 1e-5 ? Math.min(255, (v / tope) * 255) : 0)); };
-  const G = nivelar(g); const golpes = []; let ultimo = -9;
+  let vol = 0; for (let i = 0; i < x.length; i += 7) vol += x[i] * x[i]; vol = Math.sqrt(vol / Math.max(1, x.length / 7)); const G = nivelar(g); const golpes = []; let ultimo = -9;
   for (let i = 1; i < n; i++) { let base = 0; let c = 0; for (let j = Math.max(0, i - 8); j < i; j++) { base += G[j]; c++; } if (G[i] > 90 && G[i] - base / c > 45 && i - ultimo >= 4) { golpes.push(i); ultimo = i; } }
-  return { n, g: G, a: nivelar(a), golpes, finos: afinarGolpes(x, hz, golpes) };
+  return { n, g: G, a: nivelar(a), m: nivelar(me), golpes, vol, finos: afinarGolpes(x, hz, golpes) };
 }
 /** El milisegundo de cada golpe. La medida gruesa solo dice en qué veinteavo de segundo cayó; aquí se busca, de dos en dos milisegundos, dónde arranca de verdad. */
 export function afinarGolpes(x, hz, golpes) {
@@ -32,11 +32,11 @@ export function afinarGolpes(x, hz, golpes) {
 }
 
 const medidos = new Map();
-/** Pulso de una pista, o null si no se puede medir. Guarda los tres últimos en memoria. */
+/** Pulso de una pista, o null si no se puede medir. Guarda en memoria las cuatro últimas que se usaron. */
 export function pulsoDe(p) {
   if (!p) return Promise.resolve(null);
-  if (!medidos.has(p.id)) { medidos.set(p.id, medirPista(p).catch(() => null)); if (medidos.size > 3) medidos.delete(medidos.keys().next().value); }
-  return medidos.get(p.id);
+  if (!medidos.has(p.id)) { medidos.set(p.id, medirPista(p).catch(() => null)); if (medidos.size > 4) medidos.delete(medidos.keys().next().value); }
+  const r = medidos.get(p.id); medidos.delete(p.id); medidos.set(p.id, r); return r;
 }
 /** Abre el archivo de una pista y lo deja en memoria a la frecuencia pedida. */
 export async function decodificar(p, hz) {
@@ -48,20 +48,34 @@ export async function decodificar(p, hz) {
 async function medirPista(p) {
   const b = await decodificar(p, HZ); if (b.duration * 1000 > LARGA) return null;
   const x = b.getChannelData(0); if (b.numberOfChannels > 1) { const y = b.getChannelData(1); for (let i = 0; i < x.length; i++) x[i] = (x[i] + y[i]) / 2; }
-  const m = medir(x, b.sampleRate); const r = rejillaDe(x, b.sampleRate); m.rej = r.bpm ? { bpm: r.bpm, golpes: r.golpes, uno: r.uno, firme: r.firme } : null; return m;
+  const m = medir(x, b.sampleRate); const r = rejillaDe(x, b.sampleRate); m.rej = r.bpm ? { bpm: r.bpm, golpes: r.golpes, uno: r.uno, firme: r.firme } : null; m.notas = await notasMedidas(x, b.sampleRate); m.tono = tonoMusical(x, b.sampleRate); return m;
+}
+/** Qué nota manda cada décima de segundo: 0 a 11 desde do, o 255 si ninguna sobresale. Es la melodía o el acorde que más se oye. */
+export async function notasMedidas(x, hz) {
+  const baja = Math.max(1, Math.round(hz / 5512)); const h = hz / baja; const N = 1024; const salto = hz / 10; const n = Math.max(0, Math.floor((x.length - N * baja) / salto)); const r = new Uint8Array(n).fill(255); const y = new Float32Array(N); const v = Float32Array.from({ length: N }, (_, i) => 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / N)); const w = []; for (let m = 55; m < 86; m++) w.push([m % 12, 2 * Math.cos((2 * Math.PI * 440 * 2 ** ((m - 69) / 12)) / h)]); let reloj_ = performance.now(); let va = 255; let c0 = new Float32Array(12);
+  for (let q = 0; q < n; q++) {
+    const de = Math.floor(q * salto); let e = 0; for (let i = 0; i < N; i++) { let s = 0; const p = de + i * baja; for (let k = 0; k < baja; k++) s += x[p + k]; y[i] = (s / baja) * v[i]; e += y[i] * y[i]; }
+    const c = new Float32Array(12); if (e > 1e-4) for (const [i, k] of w) { let a = 0; let b = 0; for (let j = 0; j < N; j++) { const z = y[j] + k * a - b; b = a; a = z; } c[i] += Math.max(0, a * a + b * b - k * a * b); }
+    let t = 0; for (let i = 0; i < 12; i++) { c0[i] = c0[i] * 0.45 + c[i]; t += c0[i]; } let j = 0; for (let i = 1; i < 12; i++) if (c0[i] > c0[j]) j = i; if (t > 0 && c0[j] > t * 0.22) { if (va === 255 || c0[j] > c0[va] * 1.25) va = j; } else va = 255; r[q] = va; if (performance.now() - reloj_ > 40) { await new Promise((ok) => setTimeout(ok)); reloj_ = performance.now(); }
+  } return r;
 }
 /** Grave y agudo entre 0 y 1 en un momento dado. */
 export function nivelEn(p, ms) {
   if (!p) return { g: 0, a: 0 };
   const q = Math.max(0, ms / PASO); const i = Math.floor(q); if (i >= p.n - 1) return { g: 0, a: 0 }; const f = q - i;
-  return { g: (p.g[i] * (1 - f) + p.g[i + 1] * f) / 255, a: (p.a[i] * (1 - f) + p.a[i + 1] * f) / 255 };
+  return { g: (p.g[i] * (1 - f) + p.g[i + 1] * f) / 255, a: (p.a[i] * (1 - f) + p.a[i + 1] * f) / 255, m: p.m ? (p.m[i] * (1 - f) + p.m[i + 1] * f) / 255 : 0, nota: p.notas?.[Math.floor(ms / 100)] ?? 255 };
 }
 /** Lo que Android ve en el sonido de cualquier app (Vista.java): 16 niveles, unas veinte veces por segundo. */
 const VIVO = { t: -1e9, b: null };
 export function ponerVivo(b) { VIVO.t = b ? performance.now() : -1e9; VIVO.b = b && b.map((x, i) => { const v = x / 100; const a = VIVO.b?.[i] || 0; return v > a ? v : a * 0.72 + v * 0.28; }); }
-export function vivoAhora() { if (performance.now() - VIVO.t > 700 || !VIVO.b) return null; const { b } = VIVO; const m = (i, j) => { let s = 0; for (let k = i; k < j; k++) s += b[k]; return s / (j - i); }; return { b, g: Math.min(1, m(0, 4) * 1.2), a: Math.min(1, m(9, 15) * 1.4) }; }
+export function vivoAhora() { if (performance.now() - VIVO.t > 700 || !VIVO.b) return null; const { b } = VIVO; const m = (i, j) => { let s = 0; for (let k = i; k < j; k++) s += b[k]; return s / (j - i); }; return { b, g: Math.min(1, m(0, 4) * 1.2), a: Math.min(1, m(9, 15) * 1.4), m: Math.min(1, m(4, 9) * 1.3), nota: 255 }; }
 /** Avisa cada golpe una sola vez: con los medidos del archivo o, si suena en otra app, cuando el grave salta. */
-export const golpeador = () => { let antes = 0; let base = 0; let ultimo = 0; return (t) => { if (t.liso) return false; let si = false; if (t.pulso && t.suena) { const { finos } = t.pulso; if (t.ms > antes && t.ms - antes < 600) si = finos ? finos.some((x) => x > antes && x <= t.ms) : t.pulso.golpes.some((i) => i * PASO > antes && i * PASO <= t.ms); } else if (t.suena && t.g > base * 1.35 + 0.12 && t.ahora - ultimo > 170) si = true; base += (t.g - base) * 0.08; antes = t.ms; if (si) ultimo = t.ahora; return si; }; };
+export const golpeador = () => { let antes = 0; let base = 0; let ultimo = 0; return (t) => { if (t.liso) return false; let si = false; if (t.pulso && !t.b && t.suena) { const { finos } = t.pulso; if (t.ms > antes && t.ms - antes < 600) si = finos ? finos.some((x) => x > antes && x <= t.ms) : t.pulso.golpes.some((i) => i * PASO > antes && i * PASO <= t.ms); } else if (t.suena && t.g > base * 1.35 + 0.12 && t.ahora - ultimo > 170) si = true; base += (t.g - base) * 0.08; antes = t.ms; if (si) ultimo = t.ahora; return si; }; };
+/** Cada sonidito por separado: la caja o las palmas (saltan los medios y los agudos), el platillo (solo los agudos) y la nota que manda. Sirve igual con un archivo y con lo que se oye de otra app. */
+export function detallista() {
+  let ma = 0; let aa = 0; let caja = 0; let plato = 0; let hue = 0; let hay = 0; return (t, dt) => { const m = t.m || 0; const a = t.a || 0; const f = Math.min(1, dt * 14); const sm = Math.max(0, m - ma); const sa = Math.max(0, a - aa); ma += (m - ma) * f; aa += (a - aa) * f; const freno = t.liso ? 0.3 : 1; caja = Math.max(caja * Math.exp(-dt * 7), Math.min(1, (sm * 1.6 + sa) * 1.7) * freno * (sm > 0.12 ? 1 : 0)); plato = Math.max(plato * Math.exp(-dt * 11), Math.min(1, sa * 2.6) * freno);
+    if (t.nota !== undefined && t.nota < 12) { let d = t.nota / 12 - hue; d -= Math.round(d); hue = (hue + d * Math.min(1, dt * 10) + 1) % 1; hay += (1 - hay) * Math.min(1, dt * 6); } else hay *= Math.exp(-dt * 2); return { m: ma, caja, plato, hue, hay }; };
+}
 /** El compás: en qué parte de los cuatro tiempos va la canción, de 0 a 4. Con tus archivos sale de su rejilla; con otra app se engancha a los golpes que oye. */
 export function compasero() {
   let paso = 500; let fase = 0; let antes = 0; let previo = 0; return (t, pega) => {
