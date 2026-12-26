@@ -31,7 +31,7 @@ const ADENTRO = {
 };
 Object.assign(ESCENAS, ADENTRO);
 export const CON_LENTE = Object.keys(ADENTRO);
-const aLuz = (s) => [1, 3, 5].map((i) => (parseInt(s.slice(i, i + 2), 16) / 255) ** 1.6);
+const NADA_U = [0, 0, 0, 0]; const aLuz = (s) => [1, 3, 5].map((i) => (parseInt(s.slice(i, i + 2), 16) / 255) ** 1.6);
 
 /** Mientras la tarjeta arma el lugar: los colores de la canción, respirando. */
 function amanece(c, w, h, m, ahora, g) { c.fillStyle = m[0]; c.fillRect(0, 0, w, h); const r = Math.max(w, h) * (0.42 + 0.05 * Math.sin(ahora / 700) + g * 0.12); const l = c.createRadialGradient(w / 2, h * 0.5, 0, w / 2, h * 0.5, r); l.addColorStop(0, `${m[3]}99`); l.addColorStop(0.5, `${m[2]}55`); l.addColorStop(1, `${m[0]}00`); c.fillStyle = l; c.fillRect(0, 0, w, h); }
@@ -47,7 +47,7 @@ export function hacerAdentro(n, o, propio = {}) {
       if (pega) b = 1; else b *= Math.exp(-dt * 4.6); if (!t.liso && t.suena && t.pulso?.rej && Math.floor(F) !== cayo) b = Math.max(b, 0.25 + t.g * 0.6);
       g += (t.g - g) * Math.min(1, dt * (t.g > g ? 26 : 6)); a += (t.a - a) * Math.min(1, dt * 16); L += (t.g * 0.7 + t.a * 0.3 - L) * Math.min(1, dt * 0.35); const mo = momentoEn(t.pulso?.momentos, t.ms); if (!t.quieto) T += dt * (t.suena ? 1 : 0.35); if (t.quieto) { g = 0.55; a = 0.4; b = 0.35; } I[0] += ((t.ix || 0) - I[0]) * Math.min(1, dt * 7); I[1] += ((t.iy || 0) - I[1]) * Math.min(1, dt * 7);
       const P = new Float32Array(16); toques.forEach((x, i) => P.set([x.x, x.y, (t.ahora - x.t) / 1000, 1], i * 4)); const z = fino(t, dt); const extra = propio.cada?.({ w, h, dt, pega, t, g, b, F, T, z, mo }) || {}; const largo_ = t.dur || (t.pulso ? t.pulso.n * 50 : 0);
-      const v = { T: T % 3600, G: g, A: a, B: b, Q: largo_ ? Math.min(1, t.ms / largo_) : 0.5 - 0.5 * Math.cos(T / 76), Z: [z.m, z.caja, z.plato, z.hue], J: z.hay, S: intensas() && !t.liso ? 1 : 0, N, V: extra.V || 0, D: extra.D ?? mo.parte, F, H: ((H % 4096) + 4096) % 4096, K: t.liso ? mo.K * 0.4 : mo.K, E: t.liso ? mo.E * 0.35 : mo.E, L: t.suena ? L : 0.5, M: extra.M || 0, W: w / h, I, P, C0: C[0], C1: C[1], C2: C[2], C3: C[3], C4: C[4] };
+      const v = { T: T % 3600, G: g, A: a, B: b, Q: largo_ ? Math.min(1, t.ms / largo_) : 0.5 - 0.5 * Math.cos(T / 76), Z: [z.m, z.caja, z.plato, z.hue], J: z.hay, S: intensas() && !t.liso ? 1 : 0, N, V: extra.V || 0, D: extra.D ?? mo.parte, F, H: ((H % 4096) + 4096) % 4096, K: t.liso ? mo.K * 0.4 : mo.K, E: t.liso ? mo.E * 0.35 : mo.E, L: t.suena ? L : 0.5, M: extra.M || 0, W: w / h, I, P, U: o.velo?.luz.u || NADA_U, U1: o.velo?.luz.a || C[0], U2: o.velo?.luz.b || C[4], C0: C[0], C1: C[1], C2: C[2], C3: C[3], C4: C[4] };
       const salio = lente.pintar(c, w, h, t.ahora, v, extra.dibujos, t.nitido || (t.quieto && c.canvas.width >= 1000)); if (salio === 'espera') return amanece(c, w, h, o.m, t.ahora, g);
       if (!salio) { c.fillStyle = o.m[0]; c.fillRect(0, 0, w, h); if (!propio.aviso) { propio.aviso = true; o.sinLente?.(); } }
     },

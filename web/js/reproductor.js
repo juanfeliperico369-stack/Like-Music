@@ -1,6 +1,6 @@
 // Una sola cara para dos motores: <audio> en la web y el servicio nativo en Android.
 import { ES_ANDROID } from './base.js';
-import { S, agregarEscuchas, guardarAjustes } from './estado.js';
+import { S, agregarEscuchas, guardarAjustes, obraDePista, todasLasObras, vetada } from './estado.js';
 import { db } from './almacen.js';
 import { cuenta } from './metricas.js';
 import { GENERO, aplicarSonido, ecualizar, emparejar, escucharPista, mezclaMovida } from './sonido.js';
@@ -31,6 +31,14 @@ export function barajar(lista, primero) {
   if (primero) { r.splice(r.indexOf(primero), 1); r.unshift(primero); }
   return r;
 }
+
+/** El azar que la gente pide: primero lo que hace más que no suena, sin repetir hasta dar casi toda la vuelta, y nunca dos seguidas del mismo artista si se puede. ultima(x) dice cuándo sonó. Pura. */
+export function barajarBien(lista, primero, ultima, az = Math.random) {
+  const mezcla_ = (l) => { const r = l.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(az() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }; const l = lista.filter((x) => x !== primero);
+  const oidas = l.filter((x) => ultima(x) > 0).sort((a, b) => ultima(b) - ultima(a)).slice(0, Math.floor(l.length * 0.6)); const ya = new Set(oidas); const r = mezcla_(l.filter((x) => !ya.has(x))); oidas.reverse(); const tanda = Math.max(4, Math.ceil(oidas.length / 5)); for (let i = 0; i < oidas.length; i += tanda) r.push(...mezcla_(oidas.slice(i, i + tanda)));
+  if (primero) r.unshift(primero); for (let i = 1; i < r.length; i++) { const choca = (x) => x.ar && (x.ar === r[i - 1].ar || x.ar === r[i - 2]?.ar); if (!choca(r[i])) continue; const j = r.findIndex((x, n) => n > i && n < i + 14 && !choca(x)); if (j > 0) r.splice(i, 0, r.splice(j, 1)[0]); } return r;
+}
+const ultimaDe = (p) => todasLasObras().get(obraDePista(p))?.ultima || 0; const alAzarR = (l, primero) => barajarBien(l, primero, ultimaDe);
 
 let audio = null; let contador = null; let url = ''; let relojDormir = 0; let fallos = 0;
 // El relevo es la canción que sigue, ya cargada: entra apenas termina la actual, sin leer nada en el medio.
@@ -145,7 +153,9 @@ export const paraNativo = (p) => (p.url ? { id: p.id, url: p.url, url2: p.url2 |
 export function tocar(lista, i = 0, azar = S.ajustes.azar) {
   if (!lista.length) return;
   const primero = lista[i]; if (primero.url) azar = false;
-  R.cola = azar ? barajar(lista, primero) : lista.slice(); R.i = azar ? 0 : i;
+  // Lo vetado no entra solo; si es la que se escogió, sí.
+  if (!primero.url && lista.length > 1 && Object.keys(S.ajustes.vetos || {}).length) lista = lista.filter((p) => p === primero || !vetada(obraDePista(p)));
+  R.cola = azar ? alAzarR(lista, primero) : lista.slice(); R.i = azar ? 0 : lista.indexOf(primero);
   window.dispatchEvent(new Event('lm-toca-local'));
   if (ES_ANDROID) { mandar('cola', { cola: R.cola.map(paraNativo), i: R.i, repetir: S.ajustes.repetir }); emitir('pista'); } else cargarWeb();
 }
@@ -181,7 +191,7 @@ export function cambiarRepetir() { const m = ['no', 'todo', 'una']; S.ajustes.re
 export function cambiarAzar() {
   S.ajustes.azar = !S.ajustes.azar; guardarAjustes();
   const p = actual();
-  if (p && S.ajustes.azar) { const resto = barajar(R.cola.slice(R.i + 1)); R.cola = [...R.cola.slice(0, R.i + 1), ...resto]; if (ES_ANDROID) mandar('reordenar', { cola: R.cola.map(paraNativo), i: R.i }); }
+  if (p && S.ajustes.azar) { const resto = alAzarR(R.cola.slice(R.i + 1)); R.cola = [...R.cola.slice(0, R.i + 1), ...resto]; if (ES_ANDROID) mandar('reordenar', { cola: R.cola.map(paraNativo), i: R.i }); }
   emitir('cola');
 }
 /** Minutos; 0 es no apagar y −1, al terminar esta canción. */

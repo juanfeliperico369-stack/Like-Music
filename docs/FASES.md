@@ -10,11 +10,11 @@ Pedido del autor (27-dic-2026): retomar en serio, por fases, hasta que todo cone
 | Fase | Qué queda hecho | Estado |
 |---|---|---|
 | **0 · Base firme** | 3.6.0: escenas nítidas, buscador a la mano, arranque más rápido | ✅ |
-| **1 · Escenas y cine** | La app lee el sentimiento de cada canción (sonido, letra y lo que se sabe de ella) y con eso escoge lugares, luz, ritmo de cámara y color. Las escenas cuentan una sola historia, con lógica entre una y otra, y responden al dedo. Cada estética lleva el sentimiento a su manera. Impresión épica al abrir | 🔄 |
+| **1 · Escenas y cine** | La app lee el sentimiento de cada canción (sonido, letra y lo que se sabe de ella) y con eso escoge lugares, luz, ritmo de cámara y color. Las escenas cuentan una sola historia, con lógica entre una y otra, y responden al dedo. Cada estética lleva el sentimiento a su manera. Impresión épica al abrir | ✅ 3.7.0 la lectura, la luz, el camino, el puente y la apertura · 🔄 que las escenas respondan más al dedo |
 | **2 · Juegos en la escena** | Los minijuegos suceden dentro de la escena que suena, no en una pantalla aparte. La app desarma tu canción (golpes, melodía, partes) y arma el nivel: teclas que caen, ruta de luces, y los que ya hay (Salto, Rueda). Puede proponerlos sola en el momento justo; se apaga con un toque | ⏳ |
 | **3 · Radio** | La radio con todo lo que ya tienen las canciones: sentimiento, escenas, juegos, letra, locutor, guardar lo que sonó | ⏳ |
 | **4 · Las otras apps, desde aquí** | Lo mismo con YouTube, Spotify y las demás: que la experiencia esté en Like Music y dé gusto quedarse. Solo reproductores oficiales | ⏳ |
-| **5 · Voces, DJ, mezclas y karaoke** | Dos voces propias en cada app (un hombre de voz gruesa y tranquila; una mujer serena y cálida), la colección de voces, el lector con actuación y lo que le falta al DJ, las mezclas y el karaoke | 🔄 investigación |
+| **5 · Voces, DJ, mezclas y karaoke** | Dos voces propias en cada app (un hombre de voz gruesa y tranquila; una mujer serena y cálida), la colección de voces, el lector con actuación y lo que le falta al DJ, las mezclas y el karaoke | 🔄 voces propias en Like Music 3.7.0; sigue Like Book 1.6.0 |
 | **6 · Todo con todo, y menos** | Unir lo repetido, quitar pasos y nombres raros. Las dos apps se sienten hermanas: mismos gestos, mismos lugares, se pasan música y lectura | ⏳ |
 | **7 · Para todas las personas** | Terminar la inclusión: ver, oír, moverse y entender. Pruebas con lector de pantalla, una sola mano, sin sonido y sin color | ⏳ |
 | **8 · Livianas** | Menos batería, menos peso instalado, y copias y exportaciones más rápidas y pequeñas | ⏳ · se mide desde ya |

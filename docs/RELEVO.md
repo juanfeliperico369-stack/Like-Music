@@ -1,4 +1,4 @@
-# Relevo · Like Music (26-dic-2026, versión 3.6.0)
+# Relevo · Like Music (26-dic-2026, versión 3.7.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -16,6 +16,14 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 
 ## Estado
 - **El plan por fases: `docs/FASES.md`.** Manda sobre el orden de lo que sigue.
+- **3.7.0 (27-dic):** la app lee qué siente cada canción y las voces propias.
+  - **Sentimiento:** `sentimiento.js` (puro) cruza sonido, letra, género y las medidas de AcousticBrainz, y saca doce sentimientos, uno por parte. `emocion.js` es su pantalla (`#/siente`): dice por qué y se deja corregir. `velo.js` lo pinta: la luz (en `comun.glsl`, `sentir()`), el aire y un objeto que viaja por toda la película, dibujado a la manera de cada estética. `director.js` escoge lugares vecinos y termina donde empezó.
+  - **El puente (Calma):** de como estás a como quieres estar, con el principio iso.
+  - **La apertura:** `obertura.js`, una por estética; un toque la salta y sale como mucho cada media hora.
+  - **Voces propias:** `garganta.js` (motor y recetas) y `fonemas.js` (cómo se lee el español). Roble, Media Luz y «A tu medida». 20 MB que se bajan una sola vez de `voces/`. Cómo se hicieron: `docs/VOCES.md`.
+  - **De la investigación (`docs/LO-QUE-PIDE-LA-GENTE.md`):** azar sin repetir, «No ponerla más», ordenar y buscar en las listas, varias listas a la vez.
+  - **Comprobado:** 93 pruebas; nueve idiomas sin faltantes; en Chromium, una canción de prueba con cinco sentimientos escritos a propósito, bien leída, en cinco estéticas.
+  - **Sin probar:** cómo le suenan las voces a una persona y qué tan rápido van en un celular; la bajada dentro de la app de Android; AcousticBrainz en vivo (desde aquí MusicBrainz contestó 503).
 - **3.6.0 (27-dic):** escenas nítidas, buscador a la mano y arranque más rápido. El celular del autor dibujaba las escenas a 200 píxeles de ancho: el lienzo y el lente se achicaban a la vez, y los atrasos no eran por la imagen. `ceder()` en `lente.js` ahora baja a 30 cuadros primero, tiene piso y devuelve la nitidez si achicar no ayudó.
 - **3.5.0 (26-dic):** unida a `main`. El **locutor** (`locutor.js`): una voz opcional que presenta lo que suena en archivos propios, en las páginas de adentro, en las otras apps (Android) y en la radio. Mira la letra y termina antes del primer verso. «Tu programa» escoge las canciones y dice por qué va cada una. **Corregido: la radio no sonaba en la web desde la 2.7.0**, porque un comentario se había tragado código; hay una prueba que lo impide. ⏳ Falta oírlo con una voz de verdad: aquí se probó con una simulada.
 - **3.4.0 (26-dic):** unida a `main`. La web sin extensión. `disquera.js` busca la canción en el canal oficial de cada artista (18.589 en `canales.json`, sacados de Wikidata) con el reproductor oficial de YouTube; si un video no se deja poner adentro, busca otro. `toca.js`: mezclas de un toque. `temas.js`: catorce temas del reproductor (`marco`) y diez formas de carátula (`forma`). ⏳ Falta confirmar la reproducción en una conexión de casa: desde el servidor de trabajo YouTube niega muchos videos.

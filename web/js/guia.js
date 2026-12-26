@@ -48,6 +48,9 @@ export const CAMINOS_MR = [
 const RESPUESTAS_MR = [
   ['jugar juego minijuego saltar bola nivel puntos', 'Pon una canción y abre Juegos: en Salto brincas en cada golpe y en Rueda llevas una bola por las puertas.', '#/juegos'],
   ['estrés dormir relajar calmar ansiedad concentrar estudiar respirar tranquilo meditar', 'En Calma hay ratos para concentrarte, bajar el ritmo o solo oír. Al final dejo un momento casi en silencio.', '#/calma'],
+  ['siente sentimiento emoción significa triste alegre qué dice trata', 'En «Qué siente» te digo qué transmite la canción, parte por parte, y por qué lo creo. Si no acierto, me corriges.', '#/siente'],
+  ['ánimo animar triste rabia bajón mal día calmarme cambiar humor', 'En Calma está el puente: empiezo con canciones como tú estás y te llevo despacio a donde quieres.', '#/calma'],
+  ['repite repetir misma vetar bloquear no poner más nunca odio', 'Toca los tres puntos de la canción y «No ponerla más». También sirve con el artista entero. En Ajustes la haces volver.', '#/ajustes'],
   ['color colores notas sinestesia oído entrenar', 'Cada nota tiene su color en las escenas. En Oír colores lo aprendes de oído, de tres en tres.', '#/colores'],
   ['otra animación repetir escena distinta vibra personajes baile cambiar toma', 'En el Cine toca «Otra toma» y la misma canción va por otro camino. En el botón de al lado escoges la vibra.', '#/cine'],
   ['luces destellos parpadean titilan epilepsia molestan', 'Los destellos fuertes vienen apagados. En Accesibilidad se prenden, o se quita también el golpe de luz.', '#/accesible'],

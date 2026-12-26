@@ -1,6 +1,6 @@
 // DJ automático: la pantalla de la mezcla sola y las sesiones. Las cuentas están en fusion.js.
 import { $, esc, num, plural, reloj } from './base.js';
-import { S, obraDePista, todasLasObras } from './estado.js';
+import { S, obraDePista, todasLasObras, vetada } from './estado.js';
 import { nombreTono } from './golpe.js';
 import { ANIMOS, ajusteFusion, armarSesion, estudiando, estudiarPista, iniciarFusion, ponerFusion, prepararFusion, proximaMezcla, sabeDe } from './fusion.js';
 import { actual, posAhora, tocar } from './reproductor.js';
@@ -40,7 +40,7 @@ export async function cambioCorrido(t) {
   const q = t.dataset.fu; if (!q) return false; await ponerFusion({ [q]: q === 's' ? +t.value : t.checked }); if (q === 'si') { CO.pintar(); CO.avisar(t.checked ? 'Las canciones se mezclan solas.' : 'Las canciones vuelven a sonar de una en una.'); } else refrescarCorrido(); return true;
 }
 export const moverCorrido = (t) => { if (t.dataset.fu !== 's') return false; t.nextElementSibling.textContent = `${t.value} s`; t.setAttribute('aria-valuetext', `${t.value} segundos`); return true; };
-const cuales = () => { const ya = new Set(); return S.pistas.filter((p) => { const k = obraDePista(p); return !ya.has(k) && ya.add(k) && !(p.dur > 900000) && !(p.dur && p.dur < 45000); }); };
+const cuales = () => { const ya = new Set(); return S.pistas.filter((p) => { const k = obraDePista(p); return !vetada(k) && !ya.has(k) && ya.add(k) && !(p.dur > 900000) && !(p.dur && p.dur < 45000); }); };
 async function armar() {
   const todas = cuales(); const hacen = Math.min(todas.length, Math.max(24, Math.ceil(CO.min / 3.5) * 3)); const n = (p) => todasLasObras().get(obraDePista(p))?.n || 0; const l = todas.map((p) => [p, Math.random() + Math.min(1, Math.log2(1 + n(p)) / 5)]).sort((a, b) => b[1] - a[1]).slice(0, hacen).map((x) => x[0]);
   const mio = CO.arma = { n: 0, de: l.length, ya: false }; CO.pintar(); for (const p of l) { if (CO.arma !== mio || mio.ya) break; await estudiarPista(p); mio.n++; const b = $('#arma-barra'); if (b) { b.value = mio.n; $('#arma-van').textContent = num(mio.n); } } if (CO.arma !== mio) return; CO.arma = null;

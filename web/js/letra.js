@@ -48,6 +48,8 @@ function buscarLetra(p, pintar) {
   const otra = Object.keys(guardadas).find((y) => y.startsWith(obra)); if (otra) return { x: guardadas[otra], otra: true }; const q = pedirLetra(p, pintar); return q === null ? { espera: true } : q === 'instrumental' ? { instrumental: true } : {};
 }
 
+/** La letra guardada de una canción cualquiera, en renglones, o null. No busca en internet. */
+export function renglonesDe(p) { if (!guardadas) return null; const [k, obra] = claveLetra(p); const x = guardadas[k] || guardadas[Object.keys(guardadas).find((y) => y.startsWith(obra))]; return x ? leerLrc(x).lineas.map((y) => y.x) : null; }
 /** La canción de la que se muestra la letra, o null. */
 export const pistaLetra = () => { const f = enFoco(); return f && (f.tipo !== 'radio' || f.cancion) ? f.p : null; };
 const enRed = new Map(); // por canción: null mientras busca, '' si no hay
