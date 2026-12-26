@@ -120,7 +120,9 @@ function analizarNueva(e) {
 
   // «Artista - Título»: solo cuando la fuente no separa bien (videos y archivos sin etiquetas).
   if ((deVideo && !esTema) || !artista) {
-    const m = titulo.match(/^(.+?)\s+[-|:]\s+(.+)$/) || titulo.match(/^([^"]+?)\s*"([^"]+)"(.*)$/);
+    let m = titulo.match(/^(.+?)\s+[-|:]\s+(.+)$/) || titulo.match(/^([^"]+?)\s*"([^"]+)"(.*)$/);
+    // «Título (From "Película"/Score)»: lo de adentro de un paréntesis no parte el nombre en artista y título.
+    if (m && (m[1].match(/[([]/g) || []).length > (m[1].match(/[)\]]/g) || []).length) m = null;
     if (m) {
       const izq = m[1]; const der = (m[2] + (m[3] || '')).trim();
       const kCanal = llaveArtista(artista);

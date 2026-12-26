@@ -5,6 +5,8 @@ import { analizar, describir, familiaDe, FAMILIAS } from './identidad.js';
 import { desdePeriodo, estratosDe } from './metricas.js';
 import { ACTOS, claveDe } from './actos.js';
 import { ESCENAS } from './escenas.js';
+import { CON_LENTE } from './escenas3.js';
+import { hayLente } from './lente.js';
 import { R, actual } from './reproductor.js';
 import { boton, soloIcono, periodo, ruta, gruposBib } from './vistas.js';
 import { dueloActivo, posDuelo, largoDuelo } from './versus.js';
@@ -78,11 +80,13 @@ export function vActos() {
   <section><h2>Todos</h2><p class="entrada">${cuantos ? `Has hecho ${plural(cuantos, 'acto', 'actos')}; te ${ACTOS.length - por.size === 1 ? 'falta' : 'faltan'} ${ACTOS.length - por.size} por descubrir.` : 'Se descubren al hacerlos.'}</p><ul class="actos">${ACTOS.map((a) => `<li class="${por.has(a.id) ? 'hecho' : ''}"><strong>${a.t}</strong><small>${por.has(a.id) ? `${esc(a.d.replace('%s', 'una canción'))}` : 'Sin descubrir'}</small></li>`).join('')}</ul></section>`;
 }
 
+/** Primero las que se viven por dentro; si el celular no puede con ellas, no salen. */
+const ordenEscenas = () => { const l = Object.entries(ESCENAS); const d = (x) => CON_LENTE.includes(x[0]); return [...(hayLente() ? l.filter(d) : []), ...l.filter((x) => !d(x))]; };
 /** Escenario a pantalla completa. */
 export function vEscena(id) {
   const p = enFoco(); const e = ESCENAS[id]; if (!p || !e) return '<section class="vacio"><h1>No hay nada sonando</h1><p>Pon una canción aquí o en otra app y vuelve a la escena.</p><a class="btn" href="#/biblioteca">Ir a la biblioteca</a></section>';
-  return `<div class="tablas" data-escena="${id}"><canvas id="lienzo" role="img" aria-label="${e.n}: ${e.d}"></canvas><header>${soloIcono('volver-escena', 'atras', 'Volver a la canción')}<span class="aire"></span>${id === 'luz' ? boton('borrar-luz', 'Borrar mi luz', { clase: 'leve' }) : ''}${soloIcono('sobre-escena', 'info', 'Qué es esta escena', { id })}${soloIcono('compartir-escena', 'compartir', 'Compartir una imagen')}</header>
-  <p id="pie-escena" class="pie"></p><footer><div class="corrida" role="group" aria-label="Escenas">${Object.entries(ESCENAS).map(([k, x]) => `<a href="${ruta('escena', k)}" class="btn"${k === id ? ' aria-current="true"' : ''}>${x.n}</a>`).join('')}</div>${mandoEscena()}</footer></div>`;
+  return `<div class="tablas" data-escena="${id}"><canvas id="lienzo" role="img" aria-label="${e.n}: ${e.d}"></canvas><header>${soloIcono('volver-escena', 'atras', 'Volver a la canción')}<span class="aire"></span>${id === 'luz' ? boton('borrar-luz', 'Borrar mi luz', { clase: 'leve' }) : ''}${navigator.vibrate ? `<button type="button" class="ic" data-a="sentir" aria-pressed="${!!S.ajustes.sentir}" aria-label="Sentir los golpes" title="Sentir los golpes">${icono('sentir')}</button>` : ''}${soloIcono('sobre-escena', 'info', 'Qué es esta escena', { id })}${soloIcono('compartir-escena', 'compartir', 'Compartir una imagen')}</header>
+  <p id="pie-escena" class="pie"></p><footer><div class="corrida" role="group" aria-label="Escenas">${ordenEscenas().map(([k, x]) => `<a href="${ruta('escena', k)}" class="btn"${k === id ? ' aria-current="true"' : ''}>${x.n}</a>`).join('')}</div>${mandoEscena()}</footer></div>`;
 }
 export const mandoEscena = () => `<button type="button" class="ic central" id="mando-escena" data-a="foco-alternar" aria-label="${enFoco()?.suena ? 'Pausar' : 'Reproducir'}">${icono(enFoco()?.suena ? 'pausa' : 'play')}</button>`;
 export const hoyClave = () => claveDia(Date.now());

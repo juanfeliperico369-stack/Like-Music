@@ -8,11 +8,13 @@ import { identificar, buscarEnCatalogo, wikiAlDia } from './catalogo.js';
 import { leerEtiquetas } from './etiquetas.js';
 import { leerHistorial } from './importar.js';
 import { R, actual, alCambiar, tocar, alternar, avanzar, buscar, irA, ponerDespues, cambiarRepetir, cambiarAzar, dormirEn, agregarPistas, quitarDeCola, subirEnCola, vaciarCola, refrescarSonido } from './reproductor.js';
+import { entrarInmersion, salirInmersion, mostrarMandos, alternarMandos } from './inmersion.js';
+import { montarLargas, moverLargas, irAFila } from './larga.js';
 import { SERVICIOS, conectarNativo, drenarNativo, OYENTES, enFoco, posFoco, buscarFoco, alternarFoco, avanzarFoco, sumarRadio } from './puentes.js';
 import { tarjeta, portada, icono, tonoDe } from './arte.js';
 import { ESTETICAS, esteticaDe } from './esteticas.js';
 import { vEstetica, vPrivacidad, vPresenta, JUNTAR, LLAVE_IDIOMA } from './acogida.js';
-import { vInicio, vBiblioteca, vResultados, vMetricas, vPuentes, vCancion, vArtista, vGrupo, vSonando, suelta, vMini, gruposBib, listaVisible, ruta } from './vistas.js';
+import { vInicio, vBiblioteca, vResultados, vMetricas, vPuentes, vCancion, vArtista, vGrupo, grupoBib, vTodas, vSonando, suelta, vMini, gruposBib, listaVisible, ruta } from './vistas.js';
 import { vCorte, vCalendario, vDia, vMezcla, datosCorte, nombrePeriodo } from './relatos.js';
 import { vSonido, moverSala, soltarSala, conectarComparar, llegoSalida, accionesSala, moverOido, cerrarOido } from './sala.js';
 import { ponerNombres, reconocerBiblioteca, corregirPistas } from './reconocer.js';
@@ -38,14 +40,25 @@ import { deseoValido, resumenValido } from './nube.js';
 import { abrirDuelo, cerrarDuelo, dueloActivo, posDuelo, alternarDuelo, irDuelo, pasarA } from './versus.js';
 
 const vista = $('#vista'); let pestana = 'metricas'; let rutaActual = ''; const alturas = new Map();
-let topeMetricas = 20;
+/** El lugar de cada pantalla. La biblioteca guarda uno por pestaña: volver a «Artistas» te deja donde ibas en «Artistas». */
+const lugarDe = (h) => (h.startsWith('#/biblioteca') ? `${h}|${S.filtroBib}` : h || '#/inicio');
+const irAltura = (y) => { scrollTo(0, y); moverLargas(); };
+const recordarAltura = () => { alturas.set(lugarDe(rutaActual), scrollY); if (alturas.size > 60) alturas.delete(alturas.keys().next().value); };
+/** Si la app se cierra y se abre el mismo día, sigue en la misma pantalla, a la misma altura. */
+let cuantasHubo = 0; const LUGAR = 'lm-lugar'; const DURA_LUGAR = 12 * 36e5; const SIN_REGRESO = ['', 'inicio', 'bienvenida', 'escena', 'karaoke', 'versus', 'que-suena', 'trivia', 'cuenta'];
+function guardarLugar() { if (rutaActual !== location.hash) return; recordarAltura(); try { localStorage.setItem(LUGAR, JSON.stringify({ t: Date.now(), h: location.hash, f: S.filtroBib, q: S.busqueda, a: [...alturas].slice(-20) })); } catch { /* sin espacio: abre en Inicio */ } }
+function volverAlLugar() {
+  if (location.hash || location.search) return; let x; try { x = JSON.parse(localStorage.getItem(LUGAR)); } catch { return; } if (!x || !(Date.now() - x.t < DURA_LUGAR) || !/^#\//.test(x.h)) return;
+  for (const [k, y] of x.a || []) alturas.set(k, +y || 0); S.filtroBib = x.f || 'canciones'; S.busqueda = x.q || ''; if (SIN_REGRESO.includes(x.h.slice(2).split(/[/?]/)[0])) return;
+  history.replaceState(null, '', '#/inicio'); history.pushState(null, '', x.h);
+}
 
 function leerRuta() {
   const [r, extra] = (location.hash.slice(2) || 'inicio').split('?'); const [tipo, ...k] = r.split('/');
   let clave = ''; try { clave = decodeURIComponent(k.join('/')); } catch { /* enlace dañado: se va al inicio */ }
   return { tipo, k: clave, info: extra === 'info' };
 }
-const PRINCIPALES = { deseos: vDeseos, resumenes: vResumenes, espejo: vEspejo, 'que-suena': vOido, inicio: () => vInicio(tarjetaActo(), tarjetaReto(), avisoCuenta()), galeria: vGaleria, actos: vActos, museo: vMuseo, biblioteca: vBiblioteca, metricas: () => vMetricas(topeMetricas), puentes: () => vPuentes(resumenCuenta()), sonando: () => vSonando(vEmisora), sonido: vSonido, karaoke: vKaraoke, radio: vRadio, mando: vMando, mapa: vMapa, amigos: vAmigos, letra: vLetra, corte: vCorte, calendario: vCalendario, estetica: vEstetica, privacidad: vPrivacidad, bienvenida: vPresenta, trivia: vTrivia, cuenta: vCuenta };
+const PRINCIPALES = { deseos: vDeseos, resumenes: vResumenes, espejo: vEspejo, 'que-suena': vOido, inicio: () => vInicio(tarjetaActo(), tarjetaReto(), avisoCuenta()), galeria: vGaleria, actos: vActos, museo: vMuseo, biblioteca: vBiblioteca, metricas: vMetricas, todas: vTodas, puentes: () => vPuentes(resumenCuenta()), sonando: () => vSonando(vEmisora), sonido: vSonido, karaoke: vKaraoke, radio: vRadio, mando: vMando, mapa: vMapa, amigos: vAmigos, letra: vLetra, corte: vCorte, calendario: vCalendario, estetica: vEstetica, privacidad: vPrivacidad, bienvenida: vPresenta, trivia: vTrivia, cuenta: vCuenta };
 /** El acto del día se escoge una vez y no cambia aunque sigas escuchando. */
 function escogerActo() {
   const dia = hoyClave(); if (S.ajustes.acto?.dia === dia && todasLasObras().has(S.ajustes.acto.k)) return;
@@ -56,12 +69,12 @@ let turnoEscena = 0;
 async function pintarEscena(id) {
   const f = enFoco(); const p = f?.p; const k = f?.k; const viva = escenaActiva(); document.documentElement.dataset.v = 'escena'; if (ESCENAS[id] && S.ajustes.escena !== id) { S.ajustes.escena = id; guardarAjustes().catch(() => {}); }
   if (p && viva?.id === id && viva.k === k && viva.pista === p.id && viva.lienzo.isConnected) { const b = $('#mando-escena'); const foco = document.activeElement === b; b.outerHTML = mandoEscena(); if (foco) $('#mando-escena').focus(); return; }
-  const corrida = $('.tablas .corrida')?.scrollLeft; cerrarEscena(); vista.innerHTML = vEscena(id); const c = $('.tablas .corrida'); if (c) { if (corrida !== undefined) c.scrollLeft = corrida; const b = c.querySelector('[aria-current]'); if (b && (b.offsetLeft < c.scrollLeft || b.offsetLeft + b.offsetWidth > c.scrollLeft + c.clientWidth)) c.scrollLeft = b.offsetLeft - 24; } pintarMini(); if (!p || !ESCENAS[id]) return;
+  const corrida = $('.tablas .corrida')?.scrollLeft; cerrarEscena(); vista.innerHTML = vEscena(id); const c = $('.tablas .corrida'); if (c) { if (corrida !== undefined) c.scrollLeft = corrida; const b = c.querySelector('[aria-current]'); if (b && (b.offsetLeft < c.scrollLeft || b.offsetLeft + b.offsetWidth > c.scrollLeft + c.clientWidth)) c.scrollLeft = b.offsetLeft - 24; } pintarMini(); if (!p || !ESCENAS[id]) return salirInmersion(); entrarInmersion();
   const mio = ++turnoEscena; const llaveLuz = `luz:${k}`; const gesto = id === 'luz' ? await db.leer('varios', llaveLuz).catch(() => null) || [] : []; if (mio !== turnoEscena || !$('#lienzo')) return;
   // Android avisa la posición de a ratos; entre aviso y aviso se calcula con el reloj para que el dibujo no salte.
   let base = R.pos; let visto = performance.now(); const leer = () => { if (f.tipo !== 'local') return { ms: posFoco(), dur: f.dur, suena: !!enFoco()?.suena }; const ya = performance.now(); if (R.pos !== base) { base = R.pos; visto = ya; } else if (!R.sonando) visto = ya; return { ms: base + (R.sonando ? Math.min(1500, ya - visto) : 0), dur: R.dur, suena: R.sonando }; };
   let relojLuz = 0; const guardar = () => { clearTimeout(relojLuz); relojLuz = 0; db.guardar('varios', gesto, llaveLuz).catch(() => {}); };
-  const e = abrirEscena($('#lienzo'), id, { k, titulo: f.tipo === 'local' ? nombres(k).ti : p.ti, veces: todasLasObras().get(k)?.n || 0, gesto, leer, buscar: buscarFoco, alGrabar: () => { relojLuz ||= setTimeout(guardar, 800); }, dejar: () => { if (relojLuz) guardar(); } });
+  const e = abrirEscena($('#lienzo'), id, { k, titulo: f.tipo === 'local' ? nombres(k).ti : p.ti, veces: todasLasObras().get(k)?.n || 0, gesto, leer, buscar: buscarFoco, alGrabar: () => { relojLuz ||= setTimeout(guardar, 800); }, dejar: () => { if (relojLuz) guardar(); }, alTocar: alternarMandos, alGolpe: (g) => { if (S.ajustes.sentir) navigator.vibrate?.(Math.round(12 + g * 22)); }, sinLente: () => { $('#pie-escena').textContent = 'Este dispositivo no puede mostrar esta escena. Prueba otra de la lista.'; } });
   e.pista = p.id; e.limpiar = () => { e.e.borrar(); guardar(); };
   const pie = $('#pie-escena'); if (id === 'luz') pie.textContent = gesto.length ? 'Tu luz vuelve con la canción. Toca para sumar más.' : 'Toca y arrastra mientras suena.'; else pie.textContent = 'Midiendo el sonido…';
   const pulso = f.tipo === 'local' ? await pulsoDe(p) : null; if (escenaActiva() !== e) return; e.pulso = pulso;
@@ -82,9 +95,9 @@ async function prepararVersus() { const yo = E; yo.error = ''; try { await abrir
 function cerrarVersus() { clearInterval(relojVersus); cerrarDuelo(); E = null; moviendoVersus = false; }
 function pintar() {
   const { tipo, k } = leerRuta();
-  if (tipo === 'versus') { cerrarEscena(); return pintarVersus(k); }
+  if (tipo === 'versus') { cerrarEscena(); salirInmersion(); return pintarVersus(k); }
   cerrarVersus(); if (tipo !== 'karaoke') salirKaraoke(); nivelesVivos(['escena'].includes(tipo));
-  if (tipo === 'escena') return pintarEscena(k);
+  if (tipo === 'escena') return pintarEscena(k); salirInmersion();
   if (tipo !== 'trivia' || !k || rondaVieja()) salirRonda();
   cerrarEscena(); if (tipo === 'inicio' || tipo === 'actos') escogerActo();
   const y = scrollY; const foco = document.activeElement?.id;
@@ -98,10 +111,10 @@ function pintar() {
   else if (['lista', 'artista-bib', 'album-bib'].includes(tipo)) h = vGrupo(tipo, k);
   else h = PRINCIPALES.inicio();
   vista.innerHTML = h; document.documentElement.dataset.v = tipo;
-  const madre = { karaoke: 'mando', radio: 'mando', mapa: 'metricas', amigos: 'metricas', deseos: 'biblioteca', 'que-suena': 'inicio', resumenes: 'metricas', espejo: 'metricas', cuenta: 'puentes', estetica: 'puentes', privacidad: 'puentes', bienvenida: 'inicio', trivia: 'inicio', sonido: 'mando', letra: 'mando', cancion: 'metricas', artista: 'metricas', corte: 'metricas', calendario: 'metricas', galeria: 'metricas', museo: 'metricas', actos: 'metricas', dia: 'metricas', mezcla: 'biblioteca', lista: 'biblioteca', 'artista-bib': 'biblioteca', 'album-bib': 'biblioteca' }[tipo] || tipo;
+  const madre = { karaoke: 'mando', radio: 'mando', mapa: 'metricas', todas: 'metricas', amigos: 'metricas', deseos: 'biblioteca', 'que-suena': 'inicio', resumenes: 'metricas', espejo: 'metricas', cuenta: 'puentes', estetica: 'puentes', privacidad: 'puentes', bienvenida: 'inicio', trivia: 'inicio', sonido: 'mando', letra: 'mando', cancion: 'metricas', artista: 'metricas', corte: 'metricas', calendario: 'metricas', galeria: 'metricas', museo: 'metricas', actos: 'metricas', dia: 'metricas', mezcla: 'biblioteca', lista: 'biblioteca', 'artista-bib': 'biblioteca', 'album-bib': 'biblioteca' }[tipo] || tipo;
   for (const a of $$('#nav a')) a.toggleAttribute('aria-current', a.dataset.r === madre);
   if (foco) document.getElementById(foco)?.focus({ preventScroll: true });
-  scrollTo(0, y); pintarMini(); if (tipo === 'radio') montarGlobo(); if (tipo === 'karaoke') entrarKaraoke(); centrarMapa(); if (tipo === 'galeria') pintarGaleria(vista); if (tipo === 'inicio') guardarEntrada();
+  montarLargas(vista); irAltura(y); pintarMini(); if (tipo === 'radio') montarGlobo(); if (tipo === 'karaoke') entrarKaraoke(); centrarMapa(); if (tipo === 'galeria') pintarGaleria(vista); if (tipo === 'inicio') guardarEntrada();
 }
 addEventListener('resize', () => { if (leerRuta().tipo === 'galeria') pintarGaleria(vista); });
 /** Lo que manda en el color: la canción que suena o, si no suena nada, la última que oíste. */
@@ -117,17 +130,17 @@ function pintarMini() { const m = $('#mini'); const f = enFoco(); const de = lee
 /** En Android, las escenas oyen lo que sale del celular aunque venga de otra app. */
 let vivos = false; function nivelesVivos(si) { si = si && enFoco()?.tipo !== 'local'; if (!ES_ANDROID || vivos === si) return; vivos = si; window.LMAndroid.orden(JSON.stringify({ o: 'vista', si })); if (!si) ponerVivo(null); }
 function alNavegar() {
-  alturas.set(rutaActual, scrollY); const antes = rutaActual; rutaActual = location.hash; if (antes.startsWith('#/que-suena') && antes !== rutaActual) callarOido();
+  recordarAltura(); const antes = rutaActual; rutaActual = location.hash; if (antes.startsWith('#/que-suena') && antes !== rutaActual) callarOido();
   const r = leerRuta(); pestana = r.info ? 'info' : 'metricas';
-  if (antes.split('?')[0] !== rutaActual.split('?')[0]) topeMetricas = 20;
   if ($('#hoja').open) $('#hoja').close();
-  pintar(); scrollTo(0, alturas.get(rutaActual) || 0);
+  pintar(); irAltura(alturas.get(lugarDe(rutaActual)) || 0);
   if (r.tipo === 'cancion' && r.k) informar(r.k);
 }
 /** Repinta sin estorbar: no mientras se escribe ni con la pantalla apagada. */
 let pendiente = 0;
 function repintar() { clearTimeout(pendiente); pendiente = setTimeout(() => { if (document.hidden || (document.activeElement?.matches('input:not([type=range]):not([type=checkbox]),select') && vista.contains(document.activeElement))) return; pintar(); }, 60); }
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { repintar(); drenarNativo().then((n) => n && repintar()); } });
+addEventListener('pagehide', guardarLugar);
+document.addEventListener('visibilitychange', () => { if (document.hidden) guardarLugar(); else { repintar(); drenarNativo().then((n) => n && repintar()); } });
 
 let relojAviso = 0;
 function avisar(t) { const a = $('#aviso'); a.textContent = t; a.classList.add('ve'); clearTimeout(relojAviso); relojAviso = setTimeout(() => a.classList.remove('ve'), 4200); }
@@ -216,7 +229,7 @@ const gruposDe = (tipo, k) => {
   const { lista, mapa } = gruposBib();
   if (tipo === 'mezcla') return mezcla(k, todasLasObras(), lista.map((g) => g.k)).map((x) => mapa.get(x)).filter(Boolean);
   if (tipo === 'lista') return (S.ajustes.listas.find((x) => x.id === k)?.ks || []).map((x) => mapa.get(x)).filter(Boolean);
-  const claves = [...$$('#vista [data-a="tocar-grupo"][data-de]')].map((b) => b.dataset.de); return lista.filter((g) => claves.includes(g.k));
+  return grupoBib(tipo, k);
 };
 const textoDe = (k) => { const { ti, ar } = nombres(k); return `${ti} ${ar}`.trim(); };
 const opcion = (a, t, d = {}) => `<li><button type="button" data-a="${a}"${Object.entries(d).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')}>${t}</button></li>`;
@@ -225,12 +238,11 @@ const cerrarSiAbierta = () => { if ($('#hoja').open) cerrarHoja(); };
 const salirYa = async (d) => { await salirA(d.s, { k: d.k, texto: d.t || textoDe(d.k), ...(d.t ? {} : nombres(d.k)) }); pintar(); };
 const ACCIONES = {
   volver: () => (history.length > 1 ? history.back() : (location.hash = '#/inicio')), 'cerrar-hoja': cerrarHoja,
-  periodo: (d) => { S.ajustes.periodo = d.p; guardarAjustes(); pintar(); }, filtro: (d) => { S.filtroBib = d.f; pintar(); },
+  periodo: (d) => { S.ajustes.periodo = d.p; guardarAjustes(); pintar(); }, filtro: (d) => { recordarAltura(); S.filtroBib = d.f; pintar(); irAltura(alturas.get(lugarDe(rutaActual)) || 0); },
   pestana: (d) => { pestana = d.p; pintar(); const { k } = leerRuta(); if (d.p === 'info') informar(k); },
-  'mostrar-mas': (d) => { $('#resultados').innerHTML = vResultados(+d.n); }, 'mas-metricas': (d) => { topeMetricas = +d.n; pintar(); },
   'elegir-audio': () => elegir('#f-audio'), 'elegir-carpeta': elegirCarpeta, 'elegir-historial': () => elegir('#f-historial'),
   'permiso-audio': () => window.LMAndroid.pedir('audio'), 'permiso-oido': () => window.LMAndroid.pedir('oido'), 'info-app': () => window.LMAndroid.pedir('info'), bateria: () => window.LMAndroid.pedir('bateria'),
-  'tocar-bib': (d) => { const l = listaVisible(); tocarGrupos(l, l[+d.i].k); }, 'tocar-todo': () => tocarGrupos(listaVisible(), '', false), 'azar-todo': () => tocarGrupos(listaVisible(), '', true),
+  'tocar-bib': (d) => { const l = listaVisible(); tocarGrupos(l, l[+d.i].k); }, 'ir-a-suena': () => { const p = actual(); irAFila(p ? listaVisible().findIndex((g) => g.k === obraDePista(p)) : -1); }, 'tocar-todo': () => tocarGrupos(listaVisible(), '', false), 'azar-todo': () => tocarGrupos(listaVisible(), '', true),
   'tocar-grupo': (d) => { const g = gruposDe(d.tipo, d.k); tocarGrupos(g, d.de || ''); }, 'tocar-obra': (d) => tocar(pistasDe(d.k), 0, false), 'tocar-pista': (d) => { const p = S.pistas.find((x) => x.id === d.id); if (p) tocar([p]); },
   alternar, siguiente: () => avanzar(1), anterior: () => avanzar(-1), ir: (d) => irA(+d.i), azar: cambiarAzar, repetir: cambiarRepetir,
   dormir: () => abrirHoja('Apagar la música en', `<ul class="opciones">${[15, 30, 45, 60, 90].map((m) => opcion('dormir-en', `${m} minutos`, { m })).join('')}${R.dormir ? opcion('dormir-en', 'No apagar', { m: 0 }) : ''}</ul>`),
@@ -240,7 +252,7 @@ const ACCIONES = {
   'abrir-sin': async (d) => { S.ajustes.contarIda = false; await guardarAjustes(); cerrarSiAbierta(); return salirYa(d); },
   escuchar: (d) => ACCIONES['abrir-en']({ ...d, s: S.ajustes.casa }),
   'otros-servicios': (d) => abrirHoja('Escuchar en', `<ul class="opciones">${Object.entries(SERVICIOS).filter(([, s]) => s.url).map(([s, x]) => opcion('abrir-en', esc(x.n), { s, k: d.k, t: d.t || '' })).join('')}</ul>`),
-  fuente: (d) => { S.fuente = d.f; topeMetricas = 20; pintar(); },
+  fuente: (d) => { S.fuente = d.f; pintar(); },
   cantar: (d) => { tocar(pistasDe(d.k), 0, false); location.hash = '#/karaoke'; },
   'radio-genero': async (d) => { location.hash = '#/radio'; await espera(50); await buscarRadio(d.g, pintar); },
   menu: (d) => {
@@ -272,7 +284,7 @@ const ACCIONES = {
   'compartir-sala': async (d) => { const s = salasDe(+d.anio)[+d.m]; entregar(await tarjeta({ antes: `${s.mes[0].toUpperCase()}${s.mes.slice(1)} de ${d.anio}`, grande: s.titulo, n: s.n, tras: s.n === 1 ? 'vez' : 'veces', semilla: s.semilla, despues: `La canción de mi mes${s.artista ? `, de ${s.artista}` : ''}.`, versiones: s.versiones }), `like-music-${s.mes}-${d.anio}.png`); },
   'compartir-museo': async (d) => entregar(await cartelMuseo(+d.anio), `like-music-museo-${d.anio}.png`),
   'compartir-obra': async (d) => entregar(await cartelObra(d.o), `like-music-${d.o === 'clave' ? 'clave' : 'partitura'}.png`), 'oir-clave': oirClave,
-  'volver-escena': () => location.replace('#/sonando'), 'sobre-escena': (d) => abrirHoja(ESCENAS[d.id].n, `<p>${ESCENAS[d.id].d}</p><p class="nota">${ESCENAS[d.id].de}</p>`),
+  sentir: (d, b) => { S.ajustes.sentir = !S.ajustes.sentir; guardarAjustes(); b.setAttribute('aria-pressed', S.ajustes.sentir); if (S.ajustes.sentir) navigator.vibrate?.(35); mostrarMandos(); avisar(S.ajustes.sentir ? 'El celular vibra con los golpes. Gasta un poco más de batería.' : 'Sin vibración.'); }, 'volver-escena': () => location.replace('#/sonando'), 'sobre-escena': (d) => abrirHoja(ESCENAS[d.id].n, `<p>${ESCENAS[d.id].d}</p><p class="nota">${ESCENAS[d.id].de}</p>`),
   'compartir-escena': async () => { const e = escenaActiva(); if (!e) return; const { ti, ar } = nombres(e.k); entregar(await cartelEscena({ titulo: ti, artista: ar }), `like-music-${e.id}.png`); },
   'borrar-luz': () => { escenaActiva()?.limpiar?.(); $('#pie-escena').textContent = 'Toca y arrastra mientras suena.'; },
   'acto-hecho': async (d) => { const a = S.ajustes.actos; if (a[d.dia]) delete a[d.dia]; else { a[d.dia] = S.ajustes.acto.id; avisar(`«${ACTOS.find((x) => x.id === a[d.dia]).t}» quedó entre tus actos.`); } await guardarAjustes(); pintar(); },
@@ -296,7 +308,7 @@ const ACCIONES = {
   empezar: async () => { S.ajustes.visto = 1; await guardarAjustes(); if (leerRuta().tipo === 'bienvenida') location.hash = '#/inicio'; else { pintar(); scrollTo(0, 0); $('#vista').focus({ preventScroll: true }); } },
   'ver-bienvenida': () => { S.juntas = [0]; location.hash = '#/bienvenida'; },
   'borrar-app': () => abrirHoja('¿Borrar todo?', '<p>No se puede deshacer si no tienes una copia.</p><p class="acciones"><button type="button" data-a="exportar">Guardar copia primero</button><button type="button" class="peligro" data-a="borrar-app-si">Borrar todo</button></p>'),
-  'borrar-app-si': async () => { if (R.sonando) alternar(); await desconectar(); for (const a of ['escuchas', 'pistas', 'catalogo', 'varios']) await db.vaciar(a); clearTimeout(relojEntrada); try { localStorage.removeItem(ENTRADA); } catch { /* nada guardado */ } location.hash = '#/inicio'; location.reload(); },
+  'borrar-app-si': async () => { if (R.sonando) alternar(); await desconectar(); for (const a of ['escuchas', 'pistas', 'catalogo', 'varios']) await db.vaciar(a); clearTimeout(relojEntrada); removeEventListener('pagehide', guardarLugar); try { localStorage.removeItem(ENTRADA); localStorage.removeItem(LUGAR); } catch { /* nada guardado */ } location.hash = '#/inicio'; location.reload(); },
   'borrar-seguro': async () => { await desconectar(); await db.vaciar('escuchas'); S.escuchas = []; guardarEntrada(); invalidar(); cerrarHoja(); pintar(); avisar('Escuchas borradas.'); },
 };
 const deseos = accionesDeseos({ pintar, avisar, abrirHoja, cerrarHoja });
@@ -325,6 +337,7 @@ function oirClave() {
 function filasUnir(cand, k, texto) { const t = texto.toLowerCase(); const l = cand.filter((o) => `${o.titulo} ${o.artista}`.toLowerCase().includes(t)); return (l.length ? l : cand).slice(0, 40).map((o) => opcion('unir-con', `<strong>${esc(o.titulo)}</strong><small>${esc(o.artista)} · ${veces(o.n)}</small>`, { k, con: o.k })).join('') || '<li class="nota">No hay otras canciones escuchadas todavía.</li>'; }
 
 document.addEventListener('click', (e) => {
+  if (e.target.closest('.tablas[data-escena] :is(header,footer)')) mostrarMandos();
   const b = e.target.closest('[data-a]'); if (b) { const f = ACCIONES[b.dataset.a]; if (f) Promise.resolve(f(b.dataset, b)).catch((x) => { console.error(x); avisar('Eso no funcionó. Intenta otra vez.'); }); return; }
   leer(e);
 });
@@ -333,7 +346,7 @@ document.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse')
 document.addEventListener('input', (e) => {
   if (moverSala(e.target)) return; if (e.target.id === 'nivel-oido') moverOido(+e.target.value);
   if (e.target.dataset.k && e.target.closest('.cabina')) { e.target.nextElementSibling.textContent = moverCabina(e.target.dataset.k, +e.target.value); refrescarSonido(); }
-  if (e.target.id === 'busca') { S.busqueda = e.target.value; $('#resultados').innerHTML = vResultados(); }
+  if (e.target.id === 'busca') { S.busqueda = e.target.value; $('#resultados').innerHTML = vResultados(); montarLargas(vista); }
   if (e.target.id === 'busca-unir') { const { k } = e.target.dataset; $('#unir-lista').innerHTML = filasUnir(porEscuchas(todasLasObras()).filter((o) => o.k !== k), k, e.target.value); }
   if (e.target.id === 'avance-versus') { moviendoVersus = true; $('#vpos').textContent = reloj(+e.target.value); }
   if (e.target.id === 'avance') { arrastrando = true; e.target.style.setProperty('--v', `${(e.target.value / e.target.max) * 100}%`); $('#tpos').textContent = reloj(+e.target.value); }
@@ -367,7 +380,7 @@ document.addEventListener('keydown', (e) => { if (e.target.closest('input,textar
 alCambiar((que) => {
   if (que === 'tiempo') { const h = $('#hilo'); if (h) h.style.width = `${R.dur ? (R.pos / R.dur) * 100 : 0}%`; const a = $('#avance'); if (a && !arrastrando) { a.max = Math.round(R.dur) || 1; a.value = R.pos; a.style.setProperty('--v', `${R.dur ? (R.pos / R.dur) * 100 : 0}%`); $('#tpos').textContent = reloj(R.pos); $('#tdur').textContent = reloj(R.dur); } return; }
   if (que === 'error') avisar(R.error);
-  if (que === 'pista' && S.ajustes.estetica === 'cambia' && vestir()) repintar();
+  if (que === 'pista' && S.ajustes.estetica === 'cambia' && vestir()) repintar(); else if (que === 'pista' && leerRuta().tipo === 'biblioteca') moverLargas(true);
   pintarMini(); if (['sonando', 'karaoke'].includes(leerRuta().tipo) || que === 'escucha' || (que === 'pista' && ['letra', 'radio', 'sonido'].includes(leerRuta().tipo))) repintar(); if (leerRuta().tipo === 'mando') refrescarMando(); if (leerRuta().tipo === 'escena') pintarEscena(leerRuta().k);
 });
 
@@ -391,19 +404,19 @@ function mostrarEntrada() {
   try { const x = JSON.parse(localStorage.getItem(ENTRADA)); if (!x || (x.i || 'es') !== IDIOMA || leerRuta().tipo !== 'inicio') return; const r = document.documentElement; r.dataset.e = x.e; r.classList.toggle('oscuro', x.o); r.style.cssText = x.c; r.dataset.v = 'inicio'; vista.innerHTML = x.h; vista.inert = true; } catch { /* se abre como siempre */ }
 }
 async function arrancar() {
-  mostrarEntrada();
+  volverAlLugar(); mostrarEntrada();
   const regreso = recibirRegreso();
   try { await cargarEstado(); } catch { S.ajustes = { ...AJUSTES_BASE }; avisar('Este navegador no deja guardar datos. Sal del modo privado para conservar tus escuchas.'); }
   vista.inert = false; vestir(); db.borrar('varios', 'spotify').catch(() => {}); // la llave que guardaban las versiones 1.0 a 1.5
   conectarLetra(() => { const r = leerRuta().tipo; if (r === 'letra' || r === 'karaoke') { pintar(); seguirLetra(); } }); conectarComparar(); await ponerNombres().catch(() => {}); if (ES_ANDROID) refrescarSonido();
-  addEventListener('hashchange', alNavegar); rutaActual = location.hash; if (leerRuta().info) pestana = 'info'; pintar();
+  addEventListener('hashchange', alNavegar); rutaActual = location.hash; if (leerRuta().info) pestana = 'info'; pintar(); irAltura(alturas.get(lugarDe(rutaActual)) || 0);
   const r = leerRuta(); if (r.tipo === 'cancion' && r.k) informar(r.k);
   Object.assign(ACCIONES, ACCIONES_CUENTA, iniciarSalida({ avisar, abrirHoja, pintar }));
   OYENTES.pistas = () => { ponerNombres().then((n) => n && repintar()).catch(() => {}); clearTimeout(relojNombres); relojNombres = setTimeout(arreglarNombres, 5000); }; if (!ES_ANDROID) relojNombres = setTimeout(arreglarNombres, 5000);
   OYENTES.salida = (e) => llegoSalida(e, () => { if (['sonido', 'mando'].includes(leerRuta().tipo)) repintar(); }); OYENTES.apps = (e) => { S.apps = e.apps; S.fm = e.fm; if (['mando', 'radio'].includes(leerRuta().tipo)) repintar(); };
-  OYENTES.vista = (e) => ponerVivo(e.b); OYENTES.ir = (e) => { location.hash = `#/${e.a}`; }; OYENTES['sonido-apagado'] = () => { S.ajustes.sonido.todas = false; guardarAjustes(); if (leerRuta().tipo === 'sonido') repintar(); };
+  OYENTES.vista = (e) => ponerVivo(e.b); OYENTES.muesca = (e) => document.body.style.setProperty('--muesca', `${e.px}px`); OYENTES.ir = (e) => { location.hash = `#/${e.a}`; }; OYENTES['sonido-apagado'] = () => { S.ajustes.sonido.todas = false; guardarAjustes(); if (leerRuta().tipo === 'sonido') repintar(); };
   OYENTES.compartido = (e) => deseos.recibir(e.texto, e.asunto);
-  conectarNativo((que) => { if (que === 'atras') { if ($('#hoja').open) return cerrarHoja(); if (['', '#/inicio'].includes(location.hash)) return window.LMAndroid.orden('{"o":"salir"}'); return history.length > 1 ? history.back() : (location.hash = '#/inicio'); } if (que === 'biblioteca') avisar(`${plural(S.pistas.length, 'canción', 'canciones')} en tu biblioteca.`); if (que !== 'externa') return repintar(); pintarMini(); const r = leerRuta(); if (r.tipo === 'escena') pintarEscena(r.k); else if (r.tipo === 'mando' && S.externas.length < 2) refrescarMando(); else if (['inicio', 'mando', 'letra', 'karaoke'].includes(r.tipo)) repintar(); });
+  conectarNativo((que) => { if (que === 'atras') { if ($('#hoja').open) return cerrarHoja(); if (['', '#/inicio'].includes(location.hash)) return window.LMAndroid.orden('{"o":"salir"}'); return history.length > 1 ? history.back() : (location.hash = '#/inicio'); } if (que === 'biblioteca' && cuantasHubo !== S.pistas.length && (cuantasHubo = S.pistas.length)) avisar(`${plural(S.pistas.length, 'canción', 'canciones')} en tu biblioteca.`); if (que !== 'externa') return repintar(); pintarMini(); const r = leerRuta(); if (r.tipo === 'escena') pintarEscena(r.k); else if (r.tipo === 'mando' && S.externas.length < 2) refrescarMando(); else if (['inicio', 'mando', 'letra', 'karaoke'].includes(r.tipo)) repintar(); });
   const llego = new URLSearchParams(location.search); if (llego.has('texto') || llego.has('enlace')) { history.replaceState(null, '', location.pathname + (location.hash || '#/deseos')); rutaActual = location.hash; pintar(); deseos.recibir(`${llego.get('texto') || ''} ${llego.get('enlace') || ''}`.trim(), llego.get('titulo') || ''); }
   navigator.storage?.persist?.(); reconocerFondo(); renovarBase().catch(() => {});
   iniciarCuenta({ avisar, abrirHoja, cerrarHoja, pintar: (soloCuenta) => { if (!soloCuenta || leerRuta().tipo === 'cuenta') repintar(); } }, regreso).catch(() => {});

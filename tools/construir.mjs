@@ -1,10 +1,10 @@
 // Une web/ en un solo HTML (dist/index.html) y lo copia a los recursos de Android. Sin dependencias.
 import { IDIOMAS, CARGADOR, NAV, armar, cambiarHtml, empacar, fijos, revisar, traducir } from './idiomas.mjs';
-import { readFileSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs';
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, cpSync, rmSync } from 'node:fs';
 const raiz = new URL('../', import.meta.url); const lee = (r) => readFileSync(new URL(r, raiz), 'utf8');
 const { version } = JSON.parse(lee('package.json'));
 // El orden importa: cada archivo solo usa al cargar lo que ya está arriba.
-const ORDEN = ['base', 'identidad', 'perfiles', 'capas', 'metricas', 'historia', 'actos', 'saber', 'cultura', 'rastro', 'almacen', 'estado', 'nube', 'catalogo', 'etiquetas', 'importar', 'trazos', 'esteticas', 'arte', 'sonido', 'reproductor', 'pulso', 'versus', 'escenas', 'escenas2', 'ejemplo', 'puentes', 'reconocer', 'privacidad', 'acogida', 'vistas', 'relatos', 'galeria', 'letra', 'sala', 'karaoke', 'mundo', 'radio', 'mando', 'mapa', 'amigos', 'trivia', 'deseos', 'oido', 'espejo', 'cuenta', 'salida', 'app'];
+const ORDEN = ['base', 'identidad', 'perfiles', 'capas', 'metricas', 'historia', 'actos', 'saber', 'cultura', 'rastro', 'almacen', 'estado', 'nube', 'catalogo', 'etiquetas', 'importar', 'trazos', 'esteticas', 'arte', 'sonido', 'reproductor', 'pulso', 'versus', 'inmersion', 'escenas', 'escenas2', 'lente', 'escenas3', 'ejemplo', 'puentes', 'reconocer', 'privacidad', 'acogida', 'larga', 'vistas', 'relatos', 'galeria', 'letra', 'sala', 'karaoke', 'mundo', 'radio', 'mando', 'mapa', 'amigos', 'trivia', 'deseos', 'oido', 'espejo', 'cuenta', 'salida', 'app'];
 const vistos = new Map(); let js = ''; let plantilla = ''; const paquete = empacar(); const cerrar = (s) => s.replaceAll('</script', '<\\/script');
 for (const n of ORDEN) {
   let t = lee(`web/js/${n}.js`);
@@ -20,10 +20,12 @@ const idiomas = { es: { t: paquete.t.es }, ...Object.fromEntries(IDIOMAS.map((i)
 const { ICONOS } = await import('../web/js/arte.js');
 const nav = ['inicio', 'biblioteca', 'mando', 'metricas', 'puentes'].map((r, i) => [r, NAV[i]]).map(([r, t]) => `<a href="#/${r}" data-r="${r}">${ICONOS[r]}<span>${t}</span></a>`).join('');
 const base = lee('web/base.json'); // las canciones de la trivia, dentro del mismo archivo para que sirvan sin internet
+// Las sombras (GLSL) van sin comentarios ni sangría.
+const sombras = Object.fromEntries(readdirSync(new URL('web/sombras/', raiz)).filter((f) => f.endsWith('.glsl')).sort().map((f) => [f.slice(0, -5), lee(`web/sombras/${f}`).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s+/gm, '').trim()]));
 const html = lee('web/index.html')
   .replace('<!--CABEZA-->', () => `<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono/icono-192.png"><link rel="apple-touch-icon" href="icono/icono-192.png">\n<style>${lee('web/letras.css')}${lee('web/estilos.css')}</style>`)
   .replace('<!--NAV-->', () => nav)
-  .replace('<!--CODIGO-->', () => `<script type="application/json" id="base" data-fecha="${JSON.parse(base).fecha}">${base.replaceAll('</', '<\\/')}</script>\n<script type="text/plain" id="codigo">const __VERSION__='${version}';\n${cerrar(plantilla)}\n</script>\n${Object.entries(idiomas).map(([i, x]) => `<script type="application/json" data-idioma="${i}">${JSON.stringify(x).replaceAll('</', '<\\/')}</script>\n`).join('')}<script>${CARGADOR}</script>`);
+  .replace('<!--CODIGO-->', () => `<script type="application/json" id="base" data-fecha="${JSON.parse(base).fecha}">${base.replaceAll('</', '<\\/')}</script>\n<script type="text/plain" id="codigo">const __VERSION__='${version}';\nconst SOMBRAS=${cerrar(JSON.stringify(sombras))};\n${cerrar(plantilla)}\n</script>\n${Object.entries(idiomas).map(([i, x]) => `<script type="application/json" data-idioma="${i}">${JSON.stringify(x).replaceAll('</', '<\\/')}</script>\n`).join('')}<script>${CARGADOR}</script>`);
 rmSync(new URL('dist/', raiz), { recursive: true, force: true }); mkdirSync(new URL('dist/', raiz));
 writeFileSync(new URL('dist/index.html', raiz), html);
 // Página pública de privacidad en cada idioma: el mismo texto de la app, sin código ni nada de afuera.

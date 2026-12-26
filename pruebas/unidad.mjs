@@ -5,7 +5,11 @@ import { alinear } from '../web/js/versus.js';
 import { componer } from '../web/js/ejemplo.js';
 import { ACTOS, actoDe, claveDe } from '../web/js/actos.js';
 import { medir, nivelEn } from '../web/js/pulso.js';
-import { placa, MODOS } from '../web/js/escenas.js';
+import { placa, MODOS, ESCENAS, HACER } from '../web/js/escenas.js';
+import { CON_LENTE } from '../web/js/escenas3.js';
+import { nitidez } from '../web/js/lente.js';
+import { crearMirada } from '../web/js/inmersion.js';
+import { inicial, tramoVisible } from '../web/js/larga.js';
 import { construirObras, resumir, cuenta } from '../web/js/metricas.js';
 import { leerSpotify, leerYouTube, leerYouTubeHtml, leerLastfm, fechaTakeout, abrirZip } from '../web/js/importar.js';
 import { leerMusicBrainz, leerBusqueda, separarDatos } from '../web/js/catalogo.js';
@@ -249,6 +253,18 @@ await prueba('mapa y apps: raíces que existen, géneros del catálogo y título
   for (const [id, g] of Object.entries(GENEROS)) for (const x of g[4]) { assert.ok(GENEROS[x], `${id} viene de ${x}, que no está`); assert.ok(GENEROS[x][1] <= g[1], `${id} nació antes que ${x}`); }
   assert.equal(generoDe({ generos: ['cosa rara', 'bebop'] }), 'jazz'); assert.equal(generoDe({}), '');
   assert.deepEqual(nombreExterno({ app: 'com.android.chrome', ti: '(3) Juanes - La Camisa Negra - YouTube', ar: 'youtube.com' }), { ti: 'La Camisa Negra', ar: 'Juanes' }); assert.equal(nombreExterno({ app: 'com.android.chrome', ti: 'Correo', ar: 'mail.example.com' }), null); assert.deepEqual(nombreExterno({ app: 'com.spotify.music', ti: 'X', ar: 'Y' }), { ti: 'X', ar: 'Y' });
+});
+await prueba('listas largas: solo las filas que se ven, sin huecos ni filas de más', () => {
+  for (const cols of [1, 2, 5]) for (const y of [0, 5000, 1e7]) { const { de, a, total } = tramoVisible(3762, 70, cols, y, 800); assert.ok(de % cols === 0 && de < a && a <= 3762 && a - de <= 40 * cols, `${cols} ${y} ${de} ${a}`); assert.equal(total, Math.ceil(3762 / cols)); if (y === 5000) assert.ok((de / cols) * 70 <= 5000 && (a / cols) * 70 >= 5800); }
+  assert.deepEqual(['Ñame', '«Ámame»', '99 Luftballons', 'Ящик', ''].map(inicial), ['N', 'A', '#', '…', '#']);
+});
+await prueba('escenas por dentro: la mirada parte de como tengas el celular y la nitidez cede antes que la fluidez', () => {
+  const m = crearMirada(); m.mover(50, 10); assert.ok(Math.abs(m.v.x) < 1e-9 && Math.abs(m.v.y) < 1e-9); m.mover(50, 23); assert.ok(m.v.x > 0.4 && m.v.x < 0.55); m.mover(50, 90); assert.ok(Math.abs(m.v.x) <= 1); m.mover(null, null);
+  let q = 1; for (let i = 0; i < 30; i++) q = nitidez(q, 40); assert.equal(q, 0.28); for (let i = 0; i < 60; i++) q = nitidez(q, 16.7); assert.equal(q, 1); assert.equal(nitidez(0.6, 22), 0.6);
+  for (const id of CON_LENTE) assert.ok(HACER[id] && ESCENAS[id].d && readFileSync(new URL(`../web/sombras/${id}.glsl`, import.meta.url), 'utf8').includes('gl_FragColor'), id);
+});
+await prueba('identidad: la película entre paréntesis no se vuelve título', () => {
+  const a = analizar({ ti: `The Time Of Your Life (From "A Bug's Life"/Score)`, ar: '', f: 'local' }); assert.equal(a.titulo, 'The Time Of Your Life'); assert.equal(a.artista, ''); assert.equal(analizar({ ti: 'Queen "Bohemian Rhapsody" (Live)', ar: '', f: 'local' }).artista, 'Queen');
 });
 await prueba('idiomas: nada sin traducir, nada dañado y el código se vuelve a armar igual', () => {
   const { faltan, malos, sobran } = revisar(); for (const i of IDIOMAS) assert.deepEqual(faltan[i], [], `${i}: textos sin traducir`); assert.deepEqual(malos, []); assert.deepEqual(sobran, [], 'traducciones que ya nadie usa');

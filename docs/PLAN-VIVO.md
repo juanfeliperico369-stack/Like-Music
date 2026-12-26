@@ -67,6 +67,16 @@ Los 10 idiomas y el documento de historia del mismo mensaje son de HILVANA (`Tri
 | Karaoke en cada canción | ✅ entradas con cuenta atrás, tono y afinación; quitar la voz solo con archivos propios | `karaoke.js`, `letra.js` |
 | Red social completa | ⏳ pide servidor, moderación y presupuesto · ✅ comparar gustos con un código | `amigos.js` |
 
+## Pedidos tras probar la 2.0 (26-dic-2026) → 2.1.0
+| Pedido | Estado | Dónde quedó |
+|---|---|---|
+| Ver todas las canciones sin «Mostrar más» | ✅ también artistas, álbumes, listas y métricas (`#/todas`) | `larga.js`: solo existen las filas que se ven; abecedario en el borde |
+| Que recuerde el estado de la pantalla | ✅ al volver, al cambiar de pestaña y al reabrir en las 12 horas siguientes | `guardarLugar()` y `volverAlLugar()` en `app.js` |
+| Escenas más reales e inmersivas, de diferentes formas | 🔄 primera entrega: Concierto, Lluvia, Fogata y Mar; pantalla completa, mirar moviendo el celular y sentir los golpes | `escenas3.js`, `lente.js`, `inmersion.js`, `web/sombras/` |
+| Seguir puliendo funciones | 🔄 «Título (From "Película")» ya no se parte mal | `identidad.js` |
+
+**Siguiente en escenas (propuesta, falta que el autor escoja):** rehacer Vinilo, Casete y Ladera con el lente; un viaje que cambie de escena con las partes de la canción; la escena en el televisor con el celular como instrumento; la letra dentro de la escena.
+
 ## Visión
 Like Music no compite por reproducir más canciones: es **la memoria musical de una persona**, sin importar dónde escuche. Cuatro pilares:
 1. **Una sola cuenta.** Todo lo que suena, de cualquier app, sin repetir.
@@ -88,7 +98,8 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 10. **Reconocer y mirarse (1.9.0).** ✅ (falta probar en celular real) «¿Qué suena?» con huella propia, «Por oír», resúmenes, El espejo, letras y dibujos propios, arranque inmediato y cuentas tres veces más rápidas. Recoge lo que era la 1.10.
 11. **Idiomas (1.10.0).** ✅ (falta probar en celular real) Toda la app, la notificación, el widget y la privacidad en español, inglés y portugués.
 12. **Todo suena aquí (2.0.0).** ✅ (falta probar en celular real) Mando, sonido por aparato, radio, karaoke, nombres y letras solos, mapa, escenas nuevas y nueve idiomas.
-13. **Lanzamiento (2.1).** ⏳ Auditoría completa, anuncios, pago único, Google Play y web pública. Después, computador y iPhone.
+13. **Adentro de la música (2.1.0).** 🔄 Listas completas, lugar recordado y escenas inmersivas.
+14. **Lanzamiento.** ⏳ Auditoría completa, anuncios, pago único, Google Play y web pública. Después, computador y iPhone.
 
 ## Banco de ideas (sin compromiso; el autor escoge)
 | Idea | Por qué | Esfuerzo |

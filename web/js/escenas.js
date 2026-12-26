@@ -1,7 +1,8 @@
 // Escenas: cuatro maneras de interpretar la canción que suena. Dibujo propio en un lienzo, movido por el pulso medido del archivo.
 import { huella, num } from './base.js';
 import { mineralDe, letraGrande, letraTexto } from './arte.js';
-import { PASO, nivelEn, vivoAhora } from './pulso.js';
+import { PASO, nivelEn, vivoAhora, golpeador } from './pulso.js';
+import { MIRADA } from './inmersion.js';
 
 export const ESCENAS = {
   arena: { n: 'Arena', d: 'Cada canción hace vibrar una placa y la arena busca las líneas quietas. Los granos de otro color son tus escuchas. Toca para esparcirla.', de: 'Parte de las figuras acústicas de Ernst Chladni, de 1787: arena sobre una placa que vibra.' },
@@ -120,20 +121,20 @@ export const HACER = { arena: hacerArena, partitura: hacerPartitura, pico: hacer
 
 let activa = null;
 export const escenaActiva = () => activa;
-export function cerrarEscena() { if (!activa) return; cancelAnimationFrame(activa.raf); activa.medida.disconnect(); activa.dejar?.(); activa = null; }
+export function cerrarEscena() { if (!activa) return; cancelAnimationFrame(activa.raf); activa.medida.disconnect(); activa.e.soltar?.(); activa.dejar?.(); activa = null; }
 /** Monta una escena en un lienzo. leer() devuelve { ms, suena }. */
-export function abrirEscena(lienzo, id, { k, titulo, veces, gesto = [], leer, buscar, alGrabar = () => {}, dejar }) {
+export function abrirEscena(lienzo, id, { k, titulo, veces, gesto = [], leer, buscar, alGrabar = () => {}, dejar, alTocar, alGolpe, sinLente }) {
   let agarrada = false;
-  cerrarEscena(); const o = { k, titulo, veces, gesto, alGrabar, m: mineralDe(k) }; const e = HACER[id](o); const c = lienzo.getContext('2d'); let w = 1; let h = 1; const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  cerrarEscena(); const o = { k, titulo, veces, gesto, alGrabar, sinLente, m: mineralDe(k) }; const golpe = golpeador(); const e = HACER[id](o); const c = lienzo.getContext('2d'); let w = 1; let h = 1; const quieto = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const ajustar = () => { const r = lienzo.getBoundingClientRect(); const z = Math.min(2, devicePixelRatio || 1); w = r.width || 1; h = r.height || 1; lienzo.width = Math.round(w * z); lienzo.height = Math.round(h * z); c.setTransform(z, 0, 0, z, 0, 0); };
   const medida = new ResizeObserver(ajustar); medida.observe(lienzo); ajustar();
   const yo = { id, k, e, o, lienzo, medida, dejar, pulso: null, raf: 0, dibujar: (g, an, al) => e.pintar(g, an, al, { ...estado(performance.now()), quieto: true }) };
-  const estado = (ahora) => { const { ms, suena, dur = 0 } = leer(); const v = suena && !yo.pulso ? vivoAhora() : null; const q = v || (suena ? nivelEn(yo.pulso, ms) : { g: 0, a: 0 }); return { ms, dur, suena, ahora, pulso: yo.pulso, quieto, ...q }; };
-  let previo = 0; const paso = (ahora) => { yo.raf = requestAnimationFrame(paso); if (document.hidden || (quieto && ahora - previo < 500)) return; previo = ahora; e.pintar(c, w, h, estado(ahora)); }; yo.raf = requestAnimationFrame(paso);
-  let agarre = null; const donde = (ev) => { const r = lienzo.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
-  lienzo.onpointerdown = (ev) => { lienzo.setPointerCapture(ev.pointerId); const [x, y] = donde(ev); if (e.arrastra) { agarrada = true; e.arrastra(x, y, w, h, true, estado(performance.now())); } else if (e.mueve) agarre = { x, ms: leer().ms }; else e.toque?.(x, y, w, h, estado(performance.now())); };
-  lienzo.onpointermove = (ev) => { if (!lienzo.hasPointerCapture(ev.pointerId)) return; const [x, y] = donde(ev); if (agarrada) { const ms = e.arrastra(x, y, w, h, false, estado(performance.now())); if (ms !== null) buscar(ms); } else if (agarre) buscar(Math.max(0, agarre.ms - ((x - agarre.x) / w) * (w > h ? 14000 : 8000))); else if (id !== 'pico') e.toque?.(x, y, w, h, estado(performance.now())); };
-  lienzo.onpointerup = lienzo.onpointercancel = () => { agarre = null; agarrada = false; e.suelta?.(); };
+  const estado = (ahora) => { const { ms, suena, dur = 0 } = leer(); const v = suena && !yo.pulso ? vivoAhora() : null; const q = v || (suena ? nivelEn(yo.pulso, ms) : { g: 0, a: 0 }); return { ms, dur, suena, ahora, pulso: yo.pulso, quieto, ix: MIRADA.x, iy: MIRADA.y, ...q }; };
+  let previo = 0; const paso = (ahora) => { yo.raf = requestAnimationFrame(paso); if (document.hidden || (quieto && ahora - previo < 500)) return; previo = ahora; const t = estado(ahora); if (alGolpe && golpe(t)) alGolpe(t.g); e.pintar(c, w, h, t); }; yo.raf = requestAnimationFrame(paso);
+  let agarre = null; let toque = null; const donde = (ev) => { const r = lienzo.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+  lienzo.onpointerdown = (ev) => { lienzo.setPointerCapture(ev.pointerId); const [x, y] = donde(ev); toque = { x, y, t: ev.timeStamp }; if (e.arrastra) { agarrada = true; e.arrastra(x, y, w, h, true, estado(performance.now())); } else if (e.mueve) agarre = { x, ms: leer().ms }; else e.toque?.(x, y, w, h, estado(performance.now())); };
+  lienzo.onpointermove = (ev) => { if (!lienzo.hasPointerCapture(ev.pointerId)) return; const [x, y] = donde(ev); if (toque && Math.hypot(x - toque.x, y - toque.y) > 12) toque = null; if (agarrada) { const ms = e.arrastra(x, y, w, h, false, estado(performance.now())); if (ms !== null) buscar(ms); } else if (agarre) buscar(Math.max(0, agarre.ms - ((x - agarre.x) / w) * (w > h ? 14000 : 8000))); else if (id !== 'pico') e.toque?.(x, y, w, h, estado(performance.now())); };
+  lienzo.onpointerup = lienzo.onpointercancel = (ev) => { if (toque && ev.type === 'pointerup' && ev.timeStamp - toque.t < 320) alTocar?.(); toque = null; agarre = null; agarrada = false; e.suelta?.(); };
   return activa = yo;
 }
 

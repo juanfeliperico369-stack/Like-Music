@@ -21,6 +21,8 @@ import android.provider.Settings;
 import android.util.Base64;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowManager;
+import android.view.Window;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
 import android.webkit.ValueCallback;
@@ -59,6 +61,8 @@ public final class MainActivity extends Activity {
     private WebView web;
     private FrameLayout marco;
     private boolean lista;
+    /** Dentro de una escena: sin barras del sistema y con la pantalla encendida. */
+    private boolean inmersa; private int luzBarras, muesca;
     private ValueCallback<Uri[]> eleccion;
     private PermissionRequest microfono;
     /** Lo que otra app compartió antes de que la página estuviera lista. */
@@ -74,7 +78,8 @@ public final class MainActivity extends Activity {
         super.onCreate(b); visible = new WeakReference<>(this);
         marco = new FrameLayout(this); marco.setBackgroundColor(getPreferences(MODE_PRIVATE).getInt("fondo", Color.parseColor("#0C0F22"))); web = new WebView(this); web.setBackgroundColor(Color.TRANSPARENT); marco.addView(web); setContentView(marco);
         marco.setOnApplyWindowInsetsListener((v, x) -> {
-            if (Build.VERSION.SDK_INT >= 30) { Insets s = x.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime()); v.setPadding(s.left, s.top, s.right, s.bottom); return WindowInsets.CONSUMED; }
+            if (Build.VERSION.SDK_INT >= 30) { Insets s = x.getInsets(inmersa ? WindowInsets.Type.ime() : WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime()); muesca(x.getInsets(WindowInsets.Type.displayCutout()).top); v.setPadding(s.left, s.top, s.right, s.bottom); return WindowInsets.CONSUMED; }
+            if (Build.VERSION.SDK_INT >= 28) muesca(x.getDisplayCutout() == null ? 0 : x.getDisplayCutout().getSafeInsetTop());
             v.setPadding(x.getSystemWindowInsetLeft(), x.getSystemWindowInsetTop(), x.getSystemWindowInsetRight(), x.getSystemWindowInsetBottom()); return x.consumeSystemWindowInsets();
         });
         WebSettings s = web.getSettings();
@@ -85,6 +90,18 @@ public final class MainActivity extends Activity {
         web.loadUrl("https://" + HOST + "/index.html");
         if (b == null) recibir(getIntent());
         if (Build.VERSION.SDK_INT >= 33) getOnBackInvokedDispatcher().registerOnBackInvokedCallback(OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::atras);
+    }
+
+    @SuppressWarnings("deprecation")
+    private void barras() {
+        Window w = getWindow(); if (inmersa) w.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else w.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        if (Build.VERSION.SDK_INT >= 28) { WindowManager.LayoutParams p = w.getAttributes(); p.layoutInDisplayCutoutMode = inmersa ? WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES : WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_DEFAULT; w.setAttributes(p); }
+        w.getDecorView().setSystemUiVisibility(inmersa ? View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION : luzBarras);
+    }
+    /** Le dice a la página cuánto ocupa la cámara, para que los botones de una escena no queden debajo. */
+    private void muesca(int px) {
+        int m = inmersa ? Math.round(px / getResources().getDisplayMetrics().density) : 0; if (m == muesca) return; muesca = m;
+        try { emitir("muesca", new JSONObject().put("px", m)); } catch (JSONException e) { throw new IllegalStateException(e); }
     }
 
     @Override protected void onNewIntent(Intent x) { super.onNewIntent(x); setIntent(x); recibir(x); }
@@ -223,6 +240,7 @@ public final class MainActivity extends Activity {
                     case "sonido": s.poner(o); ServicioMusica.mandar(MainActivity.this, o); return;
                     case "crudo": s.crudo(o.optBoolean("si")); return;
                     case "volumen": s.volumen(o.optInt("v")); return;
+                    case "inmersa": inmersa = o.optBoolean("si"); barras(); marco.requestApplyInsets(); return;
                     case "vista": mirar(o.optBoolean("si")); return;
                     default: if (q.startsWith("ext-")) EscuchaExterna.mandar(o); else ServicioMusica.mandar(MainActivity.this, o);
                 }
@@ -273,8 +291,8 @@ public final class MainActivity extends Activity {
             revisar(k); int c = Color.parseColor(fondo); getPreferences(MODE_PRIVATE).edit().putInt("fondo", c).apply();
             runOnUiThread(() -> {
                 marco.setBackgroundColor(c); getWindow().setStatusBarColor(c); getWindow().setNavigationBarColor(c);
-                int f = oscuro ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (Build.VERSION.SDK_INT >= 26 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
-                getWindow().getDecorView().setSystemUiVisibility(f);
+                luzBarras = oscuro ? 0 : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | (Build.VERSION.SDK_INT >= 26 ? View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR : 0);
+                barras();
             });
         }
     }

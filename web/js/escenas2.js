@@ -1,7 +1,7 @@
 // Siete escenas más, hechas de cosas que existen: un disco, agua, agujas, cinta, cuerdas, una ladera de noche y la aurora.
 import { HACER, ESCENAS, TAU, semilla } from './escenas.js';
 import { letraGrande, letraTexto } from './arte.js';
-import { PASO } from './pulso.js';
+import { PASO, golpeador } from './pulso.js';
 import { reloj } from './base.js';
 
 Object.assign(ESCENAS, {
@@ -17,7 +17,6 @@ const rgb = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16));
 const con = (s, a) => { const [r, g, b] = rgb(s); return `rgba(${r},${g},${b},${a})`; };
 const largo = (t) => t.dur || (t.pulso ? t.pulso.n * PASO : 0);
 /** ¿Cayó un golpe entre el cuadro anterior y este? Sin pulso medido, se nota porque el grave salta. */
-const golpeador = () => { let antes = 0; let base = 0; let ultimo = 0; return (t) => { let si = false; if (t.pulso && t.suena) { const a = antes / PASO; const b = t.ms / PASO; if (b > a && b - a < 12) si = t.pulso.golpes.some((i) => i > a && i <= b); } else if (t.suena && t.g > base * 1.35 + 0.12 && t.ahora - ultimo > 170) si = true; base += (t.g - base) * 0.08; antes = t.ms; if (si) ultimo = t.ahora; return si; }; };
 
 function hacerVinilo(o) {
   let disco = null; let llave = ''; let giro = 0; let antes = 0; let sujeta = null;

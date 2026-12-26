@@ -9,6 +9,7 @@ import { barraEstratos, portada, icono, columnas, barras, cifraCapas, leyendaCap
 import { R, actual } from './reproductor.js';
 import { SERVICIOS, nombreFuente, appActiva, enFoco } from './puentes.js';
 import { vPresenta, filaEsteticas, selectorIdioma } from './acogida.js';
+import { larga } from './larga.js';
 
 const urlsArte = new Map();
 export function artePista(p) {
@@ -86,8 +87,8 @@ const filaIr = (r, t, d) => `<a class="fila ir" href="#/${r}"><b>${t}</b><small>
 const atajos = () => `<nav class="atajos" aria-label="Atajos"><a href="#/radio">${icono('radio')}<b>Radio</b></a><a href="#/karaoke">${icono('voz')}<b>Karaoke</b></a><a href="#/mapa">${icono('mapa')}<b>Géneros</b></a><a href="#/que-suena">${icono('oido')}<b>¿Qué suena?</b></a></nav>`;
 const entradaCorte = () => '<a class="al-corte" href="#/corte"><span aria-hidden="true"><i class="f-original"></i><i class="f-video"></i><i class="f-reedicion"></i><i class="f-envivo"></i><i class="f-colaboracion"></i></span><b>El Corte</b><small>Baja por tu música, capa por capa</small></a>';
 
-const TOPE = 150;
-const filaBib = (g, i) => { const o = todasLasObras().get(g.k); return `<li class="fila"><button type="button" class="toca" data-a="tocar-bib" data-i="${i}">${portada(g.k, artePista(g.pistas[0]))}<span class="txt"><strong>${esc(g.titulo)}</strong><small>${[esc(g.artista), o?.n ? veces(o.n) : ''].filter(Boolean).join(' · ') || 'Sin artista'}</small></span></button><a class="ic" href="${ruta('cancion', g.k)}" aria-label="Información de ${esc(g.titulo)}">${icono('info')}</a>${soloIcono('menu', 'puntos', `Opciones de ${g.titulo}`, { k: g.k })}</li>`; };
+const sonandoAhora = () => { const p = actual(); return p ? obraDePista(p) : ''; };
+const filaBib = (g, i) => { const o = todasLasObras().get(g.k); return `<li class="fila"${g.k === sonandoAhora() ? ' data-suena' : ''}><button type="button" class="toca" data-a="tocar-bib" data-i="${i}">${portada(g.k, artePista(g.pistas[0]))}<span class="txt"><strong>${esc(g.titulo)}</strong><small>${[esc(g.artista), o?.n ? veces(o.n) : ''].filter(Boolean).join(' · ') || 'Sin artista'}</small></span></button><a class="ic" href="${ruta('cancion', g.k)}" aria-label="Información de ${esc(g.titulo)}">${icono('info')}</a>${soloIcono('menu', 'puntos', `Opciones de ${g.titulo}`, { k: g.k })}</li>`; };
 
 /** Lista que se ve ahora en la biblioteca; app.js la usa como cola. */
 export function listaVisible() {
@@ -101,7 +102,7 @@ export function vBiblioteca() {
   <label class="buscar">${icono('lupa')}<input id="busca" type="search" placeholder="Canción, artista o álbum" value="${esc(S.busqueda)}" autocomplete="off" enterkeyhint="search"><span class="oculto">Buscar</span></label>
   <div class="pestanas" role="group" aria-label="Ver por">${[['canciones', 'Canciones'], ['artistas', 'Artistas'], ['albumes', 'Álbumes'], ['listas', 'Listas'], ['gustan', 'Me gusta']].map(([k, n]) => `<button type="button" data-a="filtro" data-f="${k}" aria-pressed="${S.filtroBib === k}">${n}</button>`).join('')}</div><div id="resultados">${vResultados()}</div>`;
 }
-export function vResultados(tope = TOPE) {
+export function vResultados() {
   const { lista, mapa } = gruposBib(); const q = S.busqueda.trim() ? llave(S.busqueda) : '';
   const enLinea = q && S.ajustes.enLinea ? `<section class="catalogo"><h2>En el catálogo mundial</h2><div id="tienda">${boton('buscar-tienda', `Buscar «${esc(S.busqueda.trim())}»`, { ic: 'lupa' })}</div></section>` : '';
   if (S.filtroBib === 'listas') {
@@ -110,30 +111,38 @@ export function vResultados(tope = TOPE) {
   if (S.filtroBib === 'artistas' || S.filtroBib === 'albumes') {
     const m = new Map(); const esArt = S.filtroBib === 'artistas';
     for (const g of lista) for (const p of esArt ? [g.pistas[0]] : g.pistas) { const n = esArt ? g.artista || 'Sin artista' : p.al || 'Sin álbum'; if (q && !llave(`${n} ${g.artista}`).includes(q)) continue; const k = llave(n); let x = m.get(k); if (!x) m.set(k, x = { n, s: esArt ? '' : g.artista, c: new Set(), p }); x.c.add(g.k); }
-    return `<ul class="rejilla">${[...m].sort((a, b) => a[1].n.localeCompare(b[1].n, 'es')).slice(0, 400).map(([k, x]) => `<li><a href="${ruta(esArt ? 'artista-bib' : 'album-bib', k)}">${portada(x.n, artePista(x.p))}<strong>${esc(x.n)}</strong><small>${x.s ? `${esc(x.s)} · ` : ''}${plural(x.c.size, 'canción', 'canciones')}</small></a></li>`).join('') || '<li class="nota">Nada por aquí todavía.</li>'}</ul>`;
+    if (!m.size) return '<p class="nota">Nada por aquí todavía.</p>';
+    return larga([...m].sort((a, b) => a[1].n.localeCompare(b[1].n, 'es')), ([k, x]) => `<li><a href="${ruta(esArt ? 'artista-bib' : 'album-bib', k)}">${portada(x.n, artePista(x.p))}<strong>${esc(x.n)}</strong><small>${x.s ? `${esc(x.s)} · ` : ''}${plural(x.c.size, 'canción', 'canciones')}</small></a></li>`, { clase: 'rejilla', letra: q ? null : ([, x]) => x.n });
   }
   const l = listaVisible();
   const escuchadas = q ? porEscuchas(todasLasObras()).filter((o) => !mapa.has(o.k) && llave(`${o.titulo} ${o.artista}`).includes(q)).slice(0, 30) : [];
   if (!lista.length && !q) return `<section class="vacio"><h2>${S.filtroBib === 'gustan' ? 'Marca canciones con el corazón' : 'Aún no hay música aquí'}</h2><p>${ES_ANDROID ? 'Dale permiso a Like Music para leer los audios del celular.' : 'Agrega archivos MP3, M4A, FLAC, OGG o WAV. En Chrome y Edge de computador también puedes elegir una carpeta entera.'}</p>${ES_ANDROID ? boton('permiso-audio', 'Leer mi música', { clase: 'principal' }) : ''}</section>`;
-  return `${l.length ? `<p class="acciones">${boton('tocar-todo', 'Reproducir', { ic: 'play', clase: 'principal' })}${boton('azar-todo', 'Al azar', { ic: 'azar' })}<small>${plural(l.length, 'canción', 'canciones')}</small></p>` : ''}<ul class="lista">${l.slice(0, tope).map(filaBib).join('') || (escuchadas.length ? '' : `<li class="nota">${S.filtroBib === 'gustan' && !q ? 'Las canciones con corazón que tengas en archivos salen aquí.' : 'No hay archivos con ese nombre.'}</li>`)}</ul>${l.length > tope ? boton('mostrar-mas', `Mostrar más (${num(l.length - tope)})`, { d: { n: tope + 300 } }) : ''}
+  return `${l.length ? `<p class="acciones">${boton('tocar-todo', 'Reproducir', { ic: 'play', clase: 'principal' })}${boton('azar-todo', 'Al azar', { ic: 'azar' })}${l.length > 60 && l.some((g) => g.k === sonandoAhora()) ? boton('ir-a-suena', 'Ir a la que suena', { clase: 'leve' }) : ''}<small>${plural(l.length, 'canción', 'canciones')}</small></p>` : ''}${l.length ? larga(l, filaBib, { letra: q || S.filtroBib !== 'canciones' ? null : (g) => g.titulo }) : escuchadas.length ? '' : `<p class="nota">${S.filtroBib === 'gustan' && !q ? 'Las canciones con corazón que tengas en archivos salen aquí.' : 'No hay archivos con ese nombre.'}</p>`}
   ${escuchadas.length ? `<h2>En tus escuchas</h2><ul class="lista">${escuchadas.map((o) => filaObra(o)).join('')}</ul>` : ''}${enLinea}`;
 }
 export const filaGrupo = (g, tipo, k, extra = '') => `<li class="fila">${g.pistas.length ? `<button type="button" class="toca" data-a="tocar-grupo" data-tipo="${tipo}" data-k="${esc(k)}" data-de="${esc(g.k)}">` : `<a href="${ruta('cancion', g.k)}">`}${portada(g.k, arteObra(g.k))}<span class="txt"><strong>${esc(g.titulo)}</strong><small>${[esc(g.artista), g.pistas.length ? '' : 'sin archivo aquí'].filter(Boolean).join(' · ')}</small></span>${g.pistas.length ? '</button>' : '</a>'}<a class="ic" href="${ruta('cancion', g.k)}" aria-label="Información de ${esc(g.titulo)}">${icono('info')}</a>${extra}</li>`;
+export const grupoBib = (tipo, k) => gruposBib().lista.filter((g) => (tipo === 'artista-bib' ? llave(g.artista || 'Sin artista') === k : g.pistas.some((p) => llave(p.al || 'Sin álbum') === k)));
 export function vGrupo(tipo, k) {
-  const l = tipo === 'lista' ? null : gruposBib().lista.filter((g) => (tipo === 'artista-bib' ? llave(g.artista || 'Sin artista') === k : g.pistas.some((p) => llave(p.al || 'Sin álbum') === k)));
+  const l = tipo === 'lista' ? null : grupoBib(tipo, k);
   const li = tipo === 'lista' ? S.ajustes.listas.find((x) => x.id === k) : null;
   if (tipo === 'lista' && !li) return '<section class="vacio"><h1>Esta lista ya no existe</h1></section>';
   const nombre = li ? li.n : tipo === 'artista-bib' ? l[0]?.artista || 'Sin artista' : l[0]?.pistas.find((p) => llave(p.al || 'Sin álbum') === k)?.al || 'Sin álbum';
   const filas = li ? li.ks.map((x) => gruposBib().mapa.get(x) || (() => { const o = todasLasObras().get(x); return { k: x, titulo: o?.titulo || x.split('|')[1], artista: o?.artista || '', pistas: [] }; })()) : l;
   return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>${esc(nombre || '')}</h1>${li ? boton('borrar-lista', 'Borrar lista', { clase: 'leve', d: { id: k } }) : ''}</header>${filas.some((g) => g.pistas.length) ? `<p class="acciones">${boton('tocar-grupo', 'Reproducir', { ic: 'play', clase: 'principal', d: { tipo, k } })}${tipo === 'artista-bib' ? `<a class="btn" href="${ruta('artista', filas[0].k.split('|')[0])}">Ver métricas</a>` : ''}</p>` : ''}
-  <ul class="lista">${filas.map((g) => filaGrupo(g, tipo, k, li ? soloIcono('quitar-de-lista', 'cerrar', `Quitar ${g.titulo}`, { id: k, k: g.k }) : '')).join('') || '<li class="nota">Lista vacía. Agrega canciones desde sus opciones.</li>'}</ul>`;
+  ${filas.length ? larga(filas, (g) => filaGrupo(g, tipo, k, li ? soloIcono('quitar-de-lista', 'cerrar', `Quitar ${g.titulo}`, { id: k, k: g.k }) : '')) : '<p class="nota">Lista vacía. Agrega canciones desde sus opciones.</p>'}`;
 }
 
 const DIAS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado', 'domingo'];
 export const HORAS = [...Array(24)].map((_, h) => horaDe(h));
-export function vMetricas(tope = 20) {
-  const fs = fuentesOidas(); const de = fs.some(([f]) => f === S.fuente) ? S.fuente : ''; const { resumen: r } = datos(undefined, de);
-  const cuales = fs.length > 1 ? `<div class="corrida fuentes" role="group" aria-label="De qué app">${[['', 'Todas'], ...fs.map(([f]) => [f, nombreFuente(f)])].map(([f, n]) => `<button type="button" data-a="fuente" data-f="${esc(f)}" aria-pressed="${f === de}">${esc(n)}</button>`).join('')}</div>` : '';
+const fuenteVista = (fs) => (fs.some(([f]) => f === S.fuente) ? S.fuente : '');
+const filaFuentes = (fs, de) => (fs.length > 1 ? `<div class="corrida fuentes" role="group" aria-label="De qué app">${[['', 'Todas'], ...fs.map(([f]) => [f, nombreFuente(f)])].map(([f, n]) => `<button type="button" data-a="fuente" data-f="${esc(f)}" aria-pressed="${f === de}">${esc(n)}</button>`).join('')}</div>` : '');
+/** Todas las canciones del periodo, de la más oída a la menos. */
+export function vTodas() {
+  const fs = fuentesOidas(); const de = fuenteVista(fs); const { resumen: r } = datos(undefined, de);
+  return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Tus canciones</h1></header>${periodo()}${filaFuentes(fs, de)}${r.lista.length ? larga(r.lista, filaObra, { tag: 'ol' }) : '<p class="nota">Sin escuchas en este periodo</p>'}`;
+}
+export function vMetricas() {
+  const fs = fuentesOidas(); const de = fuenteVista(fs); const { resumen: r } = datos(undefined, de); const cuales = filaFuentes(fs, de);
   if (!r.n) return `<header class="cab"><h1>Métricas</h1></header>${periodo()}${cuales}<section class="vacio"><h2>Sin escuchas en este periodo</h2><p>Cuando suene música, aquí verás qué escuchas, cuándo, desde dónde y en qué versión.</p><a class="btn" href="#/puentes">Conectar mi música</a></section>`;
   const h = hallazgos(r); const v = r.lista.filter((o) => o.versiones.length > 1).length;
   return `<header class="cab"><h1>Métricas</h1>${boton('compartir-resumen', 'Compartir', { ic: 'compartir' })}</header>${periodo()}${cuales}${de ? `<h2 class="cual">Tus canciones de ${esc(nombreFuente(de))}</h2>` : ''}
@@ -141,7 +150,7 @@ export function vMetricas(tope = 20) {
   <p class="acciones"><a class="btn" href="#/corte">Ver el Corte</a><a class="btn" href="#/galeria">Galería</a><a class="btn" href="#/calendario">Calendario</a><a class="btn" href="#/espejo">El espejo</a><a class="btn" href="#/mapa">Géneros</a><a class="btn" href="#/amigos">Gustos en común</a><a class="btn" href="#/resumenes">Resúmenes</a></p>
   ${r.sinDur ? `<p class="nota">${plural(r.sinDur, 'escucha no trae', 'escuchas no traen')} duración: suman en veces, no en tiempo.</p>` : ''}
   ${h.length ? `<section><h2>Lo que no se ve a simple vista</h2><ul class="hallazgos">${h.map((x) => `<li><a href="${ruta('cancion', x.k)}"><strong>${esc(x.t)}</strong><span>${esc(x.d)}</span></a></li>`).join('')}</ul></section>` : ''}
-  <div class="dos"><section><h2>Canciones</h2><ol class="lista">${r.lista.slice(0, tope).map((o, i) => filaObra(o, i)).join('')}</ol>${r.lista.length > tope ? boton('mas-metricas', 'Mostrar más', { d: { n: tope + 50 } }) : ''}</section>
+  <div class="dos"><section><h2>Canciones</h2><ol class="lista">${r.lista.slice(0, 20).map((o, i) => filaObra(o, i)).join('')}</ol>${r.lista.length > 20 ? `<a class="btn" href="#/todas">Ver las ${num(r.lista.length)}</a>` : ''}</section>
   <div><section>${barras([...r.familias].sort((a, b) => b[1] - a[1]).map(([f, n]) => ({ t: FAMILIAS[f], n, f })), { titulo: 'Qué versiones prefieres', color: (x) => `f-${x.f}` })}</section>
   ${de ? '' : `<section>${barras([...r.fuentes].sort((a, b) => b[1] - a[1]).map(([f, n]) => ({ t: nombreFuente(f), n })), { titulo: 'Dónde escuchas' })}</section>`}
   <section>${columnas(r.horas, HORAS, { titulo: 'A qué hora', cada: 6 })}</section><section>${columnas(r.semana, DIAS, { titulo: 'Qué días', cortas: DIAS.map((d) => d.slice(0, 3)) })}</section>
@@ -152,7 +161,7 @@ export function vMetricas(tope = 20) {
 export function vArtista(ka) {
   const suyas = S.escuchas.filter((e) => obraDe(e).split('|')[0] === ka); const obras = new Map([...todasLasObras()].filter(([k]) => k.split('|')[0] === ka)); const r = resumir(suyas, obras, S.catalogo);
   const nombre = r.lista[0]?.artista || ka;
-  return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>${esc(nombre)}</h1></header><dl class="cifras"><div><dt>Escuchas</dt><dd>${num(r.n)}</dd></div><div><dt>Tiempo</dt><dd>${duracionLarga(r.ms)}</dd></div><div><dt>Canciones</dt><dd>${num(r.canciones)}</dd></div><div><dt>Versiones</dt><dd>${num(r.versiones)}</dd></div></dl><div class="dos"><section><h2>Tus canciones</h2><ol class="lista">${r.lista.slice(0, 100).map(filaObra).join('')}</ol></section><section>${columnas(r.horas, HORAS, { titulo: 'A qué hora', cada: 6 })}${barras([...r.fuentes].map(([f, n]) => ({ t: nombreFuente(f), n })), { titulo: 'Dónde' })}</section></div>`;
+  return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>${esc(nombre)}</h1></header><dl class="cifras"><div><dt>Escuchas</dt><dd>${num(r.n)}</dd></div><div><dt>Tiempo</dt><dd>${duracionLarga(r.ms)}</dd></div><div><dt>Canciones</dt><dd>${num(r.canciones)}</dd></div><div><dt>Versiones</dt><dd>${num(r.versiones)}</dd></div></dl><div class="dos"><section><h2>Tus canciones</h2>${larga(r.lista, filaObra, { tag: 'ol' })}</section><section>${columnas(r.horas, HORAS, { titulo: 'A qué hora', cada: 6 })}${barras([...r.fuentes].map(([f, n]) => ({ t: nombreFuente(f), n })), { titulo: 'Dónde' })}</section></div>`;
 }
 
 /** Nombre de una canción que todavía no se ha oído: viene del catálogo o de «Por oír». */
