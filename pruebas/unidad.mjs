@@ -29,6 +29,7 @@ import { distancia, tonoEn } from '../web/js/karaoke.js';
 import { codificarGusto, cotejar, leerGusto } from '../web/js/amigos.js';
 import { GENEROS, generoDe } from '../web/js/mapa.js';
 import { nombreExterno } from '../web/js/puentes.js';
+import { atrasEn, caminoDe, caminoSano, cimaDe, irEn } from '../web/js/camino.js';
 import { IDIOMAS, igual, revisar } from '../tools/idiomas.mjs';
 let n = 0; const prueba = async (t, f) => { try { await f(); n++; } catch (e) { console.error(`FALLA: ${t}\n${e.message}`); process.exitCode = 1; } };
 const A = (ti, ar = '', al = '', f = 'spotify') => analizar({ ti, ar, al, f });
@@ -276,6 +277,14 @@ await prueba('viaje: cambia donde la canción cambia, repite siempre la misma ru
 await prueba('radio: el mapa de emisoras se abre bien y no quedan repetidas', () => {
   const d = abrirEmisoras(JSON.parse(readFileSync(new URL('../web/emisoras.json', import.meta.url), 'utf8'))); assert.ok(d.lugares.length > 2000 && d.lugares.every((x) => Math.abs(x.lat) <= 90 && Math.abs(x.lon) <= 180 && x.n > 0)); assert.ok(d.lugares.some((x) => Math.abs(x.lat - 4.6) < 0.4 && Math.abs(x.lon + 74.1) < 0.4), 'Bogotá');
   assert.equal(nombreEmisora('Blu Radio (HJCK, 89.9 MHz FM, Bogotá)'), 'Blu Radio'); assert.equal(nombreEmisora('Olímpica (Medellín) 104.9'), 'Olímpica (Medellín) 104.9'); const e = (ti, url, c = 'CO') => ({ ti, url, c }); assert.equal(unicas([e('A', 'https://x/1'), e('a', 'https://x/2'), e('B', 'http://x/1'), e('A', 'https://x/3', 'MX')]).length, 2);
+});
+await prueba('camino: volver siempre lleva a donde estabas y cada pestaña guarda lo suyo', () => {
+  const pasos = (c, ...l) => l.reduce((x, h) => (h === '<' ? atrasEn(x).c : h[0] === '=' ? irEn(x, h.slice(1), true).c : irEn(x, h).c), c); const c0 = caminoDe(''); const va = (...l) => cimaDe(pasos(c0, ...l));
+  const b = pasos(c0, '=#/biblioteca', '#/artista-bib/x', '#/cancion/a'); assert.equal(b.t, 'biblioteca', 'la canción queda en Biblioteca'); assert.equal(cimaDe(pasos(b, '<')), '#/artista-bib/x'); assert.equal(cimaDe(pasos(b, '=#/metricas', '=#/biblioteca')), '#/cancion/a', 'la pestaña vuelve a donde ibas'); assert.equal(cimaDe(pasos(b, '=#/biblioteca')), '#/biblioteca', 'tocarla otra vez va a su comienzo');
+  assert.equal(va('=#/mando', '#/escena/mar', '#/escena/lluvia', '<'), '#/mando', 'salir de una escena no pasa por las otras'); assert.equal(va('=#/biblioteca', '#/sonando', '#/letra', '#/karaoke', '<'), '#/sonando'); assert.equal(va('=#/biblioteca', '#/sonando', '=#/metricas', '=#/biblioteca'), '#/biblioteca', 'lo que suena no espera debajo');
+  assert.equal(va('#/radio', '#/sonando', '#/radio', '<'), '#/inicio', 'sin vueltas en círculo'); assert.equal(va('=#/puentes', '#/mando', '<'), '#/puentes'); assert.equal(va('=#/puentes', '=#/mando', '<'), '#/inicio'); assert.equal(atrasEn(c0), null); assert.equal(va('=#/metricas', '#/calendario', '#/calendario/2026-11', '#/dia/2026-11-03', '<', '<'), '#/metricas');
+  assert.equal(caminoDe('#/cancion/a?info').t, 'metricas'); assert.equal(irEn(caminoDe('#/cancion/a'), '#/cancion/a?info').modo, 'mismo'); assert.deepEqual(caminoSano(JSON.parse(JSON.stringify(b))), b); assert.equal(caminoSano({ t: 'x' }), null); assert.equal(caminoSano({ ...b, h: { ...b.h, mando: ['javascript:1'] } }), null);
+  let c = c0; for (let i = 0; i < 90; i++) c = irEn(c, `#/cancion/${i}`).c; assert.ok(c.h.inicio.length <= 30 && c.h.inicio[0] === '#/inicio');
 });
 await prueba('idiomas: nada sin traducir, nada dañado y el código se vuelve a armar igual', () => {
   const { faltan, malos, sobran } = revisar(); for (const i of IDIOMAS) assert.deepEqual(faltan[i], [], `${i}: textos sin traducir`); assert.deepEqual(malos, []); assert.deepEqual(sobran, [], 'traducciones que ya nadie usa');

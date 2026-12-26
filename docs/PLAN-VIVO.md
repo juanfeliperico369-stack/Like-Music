@@ -67,6 +67,14 @@ Los 10 idiomas y el documento de historia del mismo mensaje son de HILVANA (`Tri
 | Karaoke en cada canción | ✅ entradas con cuenta atrás, tono y afinación; quitar la voz solo con archivos propios | `karaoke.js`, `letra.js` |
 | Red social completa | ⏳ pide servidor, moderación y presupuesto · ✅ comparar gustos con un código | `amigos.js` |
 
+## Pedidos del 26-dic-2026 → 2.3.0
+| Pedido | Estado | Dónde quedó |
+|---|---|---|
+| Unir la 2.2 a `main` | ✅ PR #6 | |
+| Mejorar el cambio entre pestañas; que no devuelvan a pantallas equivocadas | ✅ (falta el gesto de atrás en su celular) | `camino.js`, `andarA` y `volver` en `app.js` |
+| Interfaces más intuitivas, sin perder el hilo | ✅ volver con nombre, movimiento con sentido, «Ajustes» en vez de «Puentes», puertas con descripción en Métricas y Ajustes | `vistas.js`, `estilos.css` |
+| Decirle qué más se puede mejorar o añadir | ✅ propuesto en el chat; lo escogido se anota aquí | Banco de ideas |
+
 ## Pedidos del 26-dic-2026 → 2.2.0
 | Pedido | Estado | Dónde quedó |
 |---|---|---|
@@ -108,9 +116,11 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 12. **Todo suena aquí (2.0.0).** ✅ (falta probar en celular real) Mando, sonido por aparato, radio, karaoke, nombres y letras solos, mapa, escenas nuevas y nueve idiomas.
 13. **Adentro de la música (2.1.0).** 🔄 Listas completas, lugar recordado y escenas inmersivas.
 14. **Radio completa y el viaje (2.2.0).** 🔄
-15. **Lanzamiento.** ⏳ Auditoría completa, anuncios, pago único, Google Play y web pública. Después, computador y iPhone.
+15. **El camino (2.3.0).** ✅
+16. **Lanzamiento.** ⏳ Auditoría completa, anuncios, pago único, Google Play y web pública. Después, computador y iPhone.
 
 ## Banco de ideas (sin compromiso; el autor escoge)
+- **Propuestas del 26-dic:** un buscador de todo (canciones, artistas, emisoras y funciones); una rutina para despertar y dormir con radio o música; grabar el Viaje como video corto para compartir; un widget de Android con lo que suena; Android Auto.
 | Idea | Por qué | Esfuerzo |
 |---|---|---|
 | Árbol de una canción: samples, covers y quién la versionó (MusicBrainz) | Lleva la ⓘ a otro nivel | Medio |

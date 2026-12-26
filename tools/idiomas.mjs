@@ -80,7 +80,7 @@ export const igual = (codigo) => recorrer(trocear(codigo), () => null) === codig
 const PAGINAS = ['web/index.html', 'web/privacidad.html'];
 export function cambiarHtml(html, unidad) { const cuerpo = html.replace(/<!--[\s\S]*?-->/g, (x) => x.replace(/./g, '\uE010')); const f = segmentar(cuerpo, [], '\uE011', (t) => { const r = unidad(t); return r ?? null; }); let i = 0; const notas = html.match(/<!--[\s\S]*?-->/g) || []; return f.replace(/\uE010+/g, () => notas[i++]); }
 const deHtml = (html) => { const l = new Set(); cambiarHtml(html, (t) => { l.add(t); return null; }); return [...l]; };
-export const NAV = ['Inicio', 'Biblioteca', 'Mando', 'Métricas', 'Puentes'];
+export const NAV = ['Inicio', 'Biblioteca', 'Mando', 'Métricas', 'Ajustes'];
 const deManifiesto = (m) => [m.description, ...m.shortcuts.map((x) => x.name)];
 
 /** { archivo: [textos] } de toda la app. */

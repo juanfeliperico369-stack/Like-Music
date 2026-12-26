@@ -108,7 +108,7 @@ Un mensaje cada mañana. Ninguna pasa de tres minutos, y juntas recorren toda la
 | 9 | Lee El espejo. ¿Acertó? |
 | 10 | Prueba «¿Qué suena?» con una canción de tu biblioteca |
 | 11 | Comparte un cuadro de tu museo |
-| 12 | Guarda una copia desde Puentes |
+| 12 | Guarda una copia desde Ajustes |
 | 13 | Pon el widget en la pantalla de inicio |
 | 14 | Tres preguntas: ¿qué usarías mañana?, ¿qué quitarías?, ¿a quién se la mostrarías? |
 
