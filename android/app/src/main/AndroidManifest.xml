@@ -25,9 +25,12 @@
     <application android:label="${nombre}" android:icon="@mipmap/icono" android:theme="@style/Tema" android:allowBackup="true" android:networkSecurityConfig="@xml/red" android:supportsRtl="true" android:enableOnBackInvokedCallback="true">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:windowSoftInputMode="adjustResize" android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboard|keyboardHidden|navigation|density|fontScale">
             <intent-filter><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent-filter>
+            <intent-filter><action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" /><category android:name="android.intent.category.DEFAULT" /></intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/atajos" />
             <intent-filter android:label="@string/por_oir"><action android:name="android.intent.action.SEND" /><category android:name="android.intent.category.DEFAULT" /><data android:mimeType="text/plain" /></intent-filter>
         </activity>
+        <meta-data android:name="com.google.android.gms.car.application" android:resource="@xml/tablero" />
+        <service android:name=".Carro" android:exported="true" android:label="@string/app"><intent-filter><action android:name="android.media.browse.MediaBrowserService" /></intent-filter></service>
         <service android:name=".ServicioMusica" android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <service android:name=".ServicioSonido" android:exported="false" android:foregroundServiceType="specialUse">
             <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="System-wide audio equalizer: keeps the user's sound profile applied to the music of any app until the user turns it off." />

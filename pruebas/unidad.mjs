@@ -4,7 +4,14 @@ import { analizar, describir, afinar, pareceMusica } from '../web/js/identidad.j
 import { alinear } from '../web/js/versus.js';
 import { componer } from '../web/js/ejemplo.js';
 import { ACTOS, actoDe, claveDe } from '../web/js/actos.js';
-import { medir, nivelEn } from '../web/js/pulso.js';
+import { compasero, medir, momentosGrandes, nivelEn } from '../web/js/pulso.js';
+import { momentoEn } from '../web/js/escenas3.js';
+import { medirToques } from '../web/js/atiempo.js';
+import { crearReloj } from '../web/js/reproductor.js';
+import { ANIMOS, armarSesion, cruceEn, estudioDe, planFusion } from '../web/js/fusion.js';
+import { cuadrosDe } from '../web/js/cuadros.js';
+import { cifrar, codigoBonito, codigoNuevo, descifrar, leerCodigo, lectorM, llavesDe, mqttPublicar } from '../web/js/canal.js';
+import { desfaseReloj, mezclaGrupo, nuevaJam, posCasa, recibirEn, recuerdoDe, repartirVoces, sonarEn, vistaJam } from '../web/js/jam.js';
 import { placa, MODOS, ESCENAS, HACER, semilla } from '../web/js/escenas.js';
 import { CON_LENTE } from '../web/js/escenas3.js';
 import { armarMp4, mejorTramo } from '../web/js/cinta.js';
@@ -41,7 +48,7 @@ import { entender, sinSobras, DICHOS } from '../web/js/voz.js';
 import { llave } from '../web/js/identidad.js';
 import { accesoAlDia, ACCESO_BASE } from '../web/js/acceso.js';
 import { toqueDe } from '../web/js/tacto.js';
-import { correrLetra, cantado, vozEn } from '../web/js/boca.js';
+import { correrLetra, horarioDe, llenado, vozEn } from '../web/js/boca.js';
 import { leerLrc } from '../web/js/letra.js';
 import { calmar, leerDicho, leerServidor, enOrden } from '../web/js/antena.js';
 import { casan, encaje, rejillaDe, nombreTono, tonoMusical } from '../web/js/golpe.js';
@@ -355,7 +362,9 @@ await prueba('letra: se cuadra sola con la voz del archivo y no se mueve si no e
   let z = 5; const az = () => (z = (z * 1103515245 + 12345) % 2147483648) / 2147483648; const lineas = []; let t = 14000; for (let i = 0; i < 34; i++) { lineas.push({ t, x: `línea ${i}` }); t += 3000 + az() * 2600 + (i % 8 === 7 ? 9000 : 0); }
   const dura = Math.floor((t + 9000) / 1000); const hz = 11025; const cancion = (corre) => { const L = new Float32Array(dura * hz); const R = new Float32Array(L.length); for (let i = 0; i < L.length; i++) { const s = i / hz; const g = Math.sin(2 * Math.PI * 330 * s) * 0.06; L[i] = g + (az() - 0.5) * 0.05; R[i] = -g + (az() - 0.5) * 0.05; const p = (s * 2) % 1; const b = Math.sin(2 * Math.PI * 60 * s) * Math.exp(-p * 9) * 0.4; L[i] += b; R[i] += b; } for (const l of lineas) { const a = Math.floor(((l.t + corre) / 1000) * hz); const n = Math.floor(2.1 * hz); for (let i = 0; i < n && a + i < L.length; i++) { const v = Math.sin((2 * Math.PI * 440 * i) / hz) * 0.22 * (0.6 + 0.4 * Math.sin(i / 900)); L[a + i] += v; R[a + i] += v; } } return vozEn(L, R, hz); };
   for (const corre of [0, 1700, -2400, 4200]) { const d = correrLetra(lineas, cancion(corre)); assert.ok(d !== null && Math.abs(d + corre) <= 160, `corrida ${corre}: ${d}`); } assert.equal(correrLetra(lineas, Float32Array.from({ length: 4000 }, az)), null); assert.equal(correrLetra(lineas.slice(0, 3), cancion(900)), null);
-  const v = new Float32Array(200); v.fill(1, 25, 50); assert.ok(cantado(v, 1000, 5000, 2000) > 0.8 && cantado(v, 1000, 5000, 1000) < 0.05 && cantado(v, 1000, 5000, 5000) > 0.99); const w = leerLrc('[00:10.00]<00:10.00>Hola <00:10.60>mundo').lineas[0]; assert.deepEqual([w.x, w.w, w.px], ['Hola mundo', [10000, 10600], ['Hola', 'mundo']]);
+  // La voz entra en 1,2 s y no en 1,0, y calla en la mitad de la línea: las palabras caen donde de verdad cantan.
+  const v = new Float32Array(400); v.fill(1, 60, 100); v.fill(1, 150, 200); const [h] = horarioDe([{ t: 1000, x: 'uno dos tres cuatro' }, { t: 6000, x: '' }], v); assert.ok(Math.abs(h.p[0] - 1200) <= 60, `entra en ${h.p[0]}`); assert.ok(h.p.some((x) => Math.abs(x - 3000) <= 80), h.p.join()); assert.ok(h.p.every((x, i) => !i || x > h.p[i - 1]) && h.fin >= h.p.at(-1)); assert.equal(llenado(h, 0, h.p[0] - 1), 0); assert.equal(llenado(h, 3, h.fin + 900), 1);
+  const [ha] = horarioDe([{ t: 1000, x: 'uno dos tres cuatro' }, { t: 6000, x: '' }], v, 300); assert.ok(Math.abs(ha.p[0] - 1500) <= 60, 'la letra corrida cae igual'); const [hs] = horarioDe([{ t: 2000, x: 'sin medir la voz' }]); assert.equal(hs.t, 2000); const w = leerLrc('[00:10.00]<00:10.00>Hola <00:10.60>mundo').lineas[0]; assert.deepEqual([w.x, w.w, w.px], ['Hola mundo', [10000, 10600], ['Hola', 'mundo']]);
 });
 await prueba('radio: entiende lo que escribe cada emisora y deja por fuera los avisos', () => {
   const p = (t, e = 'Radio Uno') => leerDicho(t, e)?.partes || null; assert.deepEqual(p('JOE ARROYO - LA REBELION'), ['Joe Arroyo', 'La Rebelion']); assert.deepEqual(p('Now Playing: Shakira – Antología [03:42]'), ['Shakira', 'Antología']); assert.deepEqual(p('Carlos Vives / La Tierra del Olvido'), ['Carlos Vives', 'La Tierra del Olvido']);
@@ -375,6 +384,33 @@ await prueba('fila, cine, Mr Music y tablet: siguen, cuentan, responden y se lla
   const c = [{ k: 'a', ti: 'a', ar: 'X', genero: 'salsa' }, { k: 'b', ti: 'b', ar: 'Y', genero: 'metal' }, { k: 'c', ti: 'c', ar: 'Z', genero: 'salsa', anio: 1986 }, { k: 'd', ti: 'd', ar: 'Z', genero: 'salsa' }, { k: 'e', ti: 'e', ar: 'Z', genero: 'salsa' }]; const l = parecidasA({ genero: 'salsa', anio: 1986 }, 'X', c, () => 0, new Set(['a'])); assert.equal(l[0].k, 'c'); assert.ok(!l.some((x) => x.k === 'a')); assert.equal(l.filter((x) => x.ar === 'Z').length, 2);
   const g = guionDe({ ti: 'T', ar: 'A', anio: 1986, veces: 4 }, [{ de: 0, f: 0.3 }, { de: 60000, f: 0.8 }, { de: 120000, f: 0.5 }], 200000); for (let i = 1; i < g.length; i++) assert.ok(g[i].de >= g[i - 1].a, `${g[i].t} se monta`); assert.ok(g.some((x) => x.t === 'titulo') && g.at(-1).t === 'creditos' && g.at(-1).a <= 200000); assert.ok(direccionDe('jazz', 'k')); assert.equal(direccionDe('', 'k'), direccionDe('', 'k'));
   assert.ok(Object.keys(LECCIONES).length > 9); assert.equal(responderGuia('la música se corta en segundo plano', [{ p: 'karaoke cantar', r: 'k' }, { p: 'se corta apaga segundo plano', r: 'b' }])[0].r, 'b'); assert.deepEqual(responderGuia('la de los', []), []); assert.equal(paraTableta([['celular', 'tableta']], 'el celular, los celulares'), 'el tableta, los celulares');
+});
+await prueba('a tiempo: los golpes caen donde suenan, el reloj no salta y el tambor mide el atraso', () => {
+  // Cuatro minutos con un bombo parejo: el último golpe tiene que quedar tan bien puesto como el primero.
+  const hz = 11025; const x = new Float32Array(hz * 240); const real = []; for (let t = 0.337; t < 238; t += 0.4687) { real.push(t * 1000); const a = Math.round(t * hz); for (let i = 0; i < 2200; i++) x[a + i] += Math.sin((2 * Math.PI * 60 * i) / hz) * Math.exp((-i / hz) * 18) * 0.8; }
+  const p = medir(x, hz); assert.ok(p.finos.length > real.length * 0.95); const lejos = p.finos.map((f) => Math.min(...real.map((r) => Math.abs(r - f)))); assert.ok(Math.max(...lejos) <= 14, `se corre ${Math.max(...lejos)} ms`);
+  const r = { bpm: 120, uno: 1, golpes: Array.from({ length: 40 }, (_, i) => i / 2) }; const c = compasero(); assert.ok(Math.abs(c({ ms: 500, pulso: { rej: r } }, false)) < 1e-6 && Math.abs(c({ ms: 1250, pulso: { rej: r } }, false) - 1.5) < 1e-6);
+  const re = crearReloj(); let antes = re(1000, 0); for (let t = 16; t < 3000; t += 16) { const v = re(1000 + t + (t % 160 < 16 ? 60 : 0), t); assert.ok(v >= antes && v - antes < 30, 'el reloj saltó'); antes = v; } assert.equal(re(90000, 3016), 90000); assert.equal(re(500, 3032, false), 500);
+  const g = Array.from({ length: 60 }, (_, i) => i * 500); const m = medirToques(g.slice(10, 20).map((t, i) => t + 180 + (i % 3) * 10), g); assert.ok(m.seguro && Math.abs(m.d - 215) < 25, `${m.d}`); assert.equal(medirToques(g.slice(10, 20).map((t, i) => t + ((i * 197) % 480)), g).seguro, false); assert.equal(medirToques([1, 2], g).seguro, false);
+  const n = 2400; const q = { n, g: Uint8Array.from({ length: n }, (_, i) => (i < 1210 ? 20 : i % 10 < 3 ? 250 : 120)), a: new Uint8Array(n).fill(60), golpes: Array.from({ length: 119 }, (_, i) => 1210 + i * 10) }; const l = momentosGrandes(q, partesDe(q)); assert.equal(l[0].tipo, 'estallido'); assert.ok(Math.abs(l[0].t - 60500) <= 100, `estalla en ${l[0].t}`); assert.ok(momentoEn(l, l[0].t - 500).K > 0.8 && momentoEn(l, l[0].t + 100).E > 0.9 && momentoEn(l, l[0].t + 100).K === 0 && momentoEn([], 5).E === 0);
+});
+await prueba('DJ automático: casa los golpes cuando se puede, no toca lo que ya viene unido y ordena la sesión', () => {
+  const e = (bpm, dur = 200000) => { const c = Array.from({ length: Math.floor((dur * bpm) / 240000) }, (_, i) => Math.round((i * 240000) / bpm)); return { v: 1, dur, ini: 100, fin: dur - 400, sube: 4000, baja: dur - 12000, bpm, firme: true, tono: null, e: 60, abre: c.filter((t) => t < 60000), cierra: c.filter((t) => t > dur - 90000) }; };
+  const a = planFusion(e(120), e(124)); assert.equal(a.tipo, 'golpe'); assert.ok(a.ritmo > 0.9 && a.ritmo < 1.1 && a.sale + a.dura <= 200000 && a.dura > 1500); assert.equal(planFusion(e(120), e(82)).tipo, 'suave'); const u = { ...e(120), fin: 199950 }; assert.equal(planFusion(u, { ...e(120), ini: 20 }, { seguida: true }).tipo, 'pegada'); assert.equal(planFusion(e(120), e(120, 20000)).tipo, 'pegada');
+  for (const q of [0, 0.3, 0.5, 1]) { const [x, y] = cruceEn(q); assert.ok(Math.abs(x * x + y * y - 1) < 1e-9); }
+  const l = Array.from({ length: 40 }, (_, i) => ({ id: `${i}`, ar: `A${i % 8}`, dur: 200000, gusto: 0.5 })); for (const k of Object.keys(ANIMOS)) { const s = armarSesion(l, { animo: k, min: 60, sabe: (id) => ({ ...e(90 + +id), e: +id * 2 }), az: () => 0.4 }); assert.ok(s.length >= 16 && s.length <= 20, `${k}: ${s.length}`); assert.equal(new Set(s.map((x) => x.id)).size, s.length); assert.ok(s.every((x, i) => !i || x.ar !== s[i - 1].ar), `${k} repite artista`); }
+  const hz = 11025; const x = new Float32Array(hz * 60); for (let i = hz * 2; i < hz * 57; i++) x[i] = Math.sin(i / 9) * 0.3; const d = estudioDe(x, hz); assert.ok(Math.abs(d.ini - 2000) <= 150 && Math.abs(d.fin - 57000) <= 150, `${d.ini} ${d.fin}`);
+});
+await prueba('Jam: el código abre el candado, los turnos son justos y nadie manda de más', async () => {
+  const c = codigoNuevo(); assert.equal(leerCodigo(`Entra con ${codigoBonito(c).toLowerCase()} ya`), c); assert.equal(leerCodigo('hola'), ''); const { llave: k, tema } = await llavesDe(c); assert.match(tema, /^lmj\/[0-9a-f]{32}$/); const b = await cifrar(k, { t: 'hola', n: 'Ñoño' }); assert.deepEqual(await descifrar(k, b), { t: 'hola', n: 'Ñoño' }); const otra = await llavesDe(codigoNuevo()); await assert.rejects(descifrar(otra.llave, b));
+  const m = mqttPublicar(tema, b); const le = lectorM(); assert.deepEqual(le(m.slice(0, 9)), []); const [y] = le(m.slice(9)); assert.equal(y.tema, tema); assert.deepEqual([...y.datos], [...b]);
+  const q = cuadrosDe('http://192.168.1.20:8357/j/abcdefghij/'); assert.ok(q.length >= 21 && (q.length - 17) % 4 === 0); assert.ok(q[0].slice(0, 7).every(Boolean) && !q[1][1] && q[3][3]);
+  const T = 1e6; const j = nuevaJam('Ana', T); for (const [id, n] of [['BETO', 'Beto'], ['CARO', 'Caro']]) assert.equal(recibirEn(j, id, { t: 'hola', n }, T).que, 'llega'); for (const ti of ['B1', 'B2', 'B3']) recibirEn(j, 'BETO', { t: 'pide', ti, ar: 'x' }, T + j.cola.length); recibirEn(j, 'CARO', { t: 'pide', ti: 'C1', ar: 'y' }, T + 9); assert.deepEqual(j.cola.map((x) => x.ti).slice(0, 2), ['B1', 'C1'], 'por turnos');
+  assert.equal(recibirEn(j, 'ZETA', { t: 'pide', ti: 'x' }, T).que, 'quien'); assert.deepEqual(recibirEn(j, '<b>', { t: 'hola' }, T), {}); const mia = j.cola.find((x) => x.ti === 'C1'); recibirEn(j, 'BETO', { t: 'quita', u: mia.u }, T + 9000); assert.ok(j.cola.includes(mia), 'nadie quita lo de otro');
+  sonarEn(j, j.cola[0], T + 10000); assert.equal(recibirEn(j, 'CARO', { t: 'salta' }, T + 11000).que, ''); assert.equal(recibirEn(j, 'BETO', { t: 'salta' }, T + 11000).que, 'salta'); assert.equal(vistaJam(j, T + 12000).suena.ti, 'B1'); let v = 0; for (let i = 0; i < 40; i++) if (recibirEn(j, 'CARO', { t: 'reac', r: 'fuego' }, T + 20000).que) v++; assert.ok(v <= 14, 'inundó la sala');
+  sonarEn(j, j.cola[0], T + 60000); const re = recuerdoDe(j, T + 90000); assert.equal(re.canciones[0].ti, 'B1'); assert.equal(re.gente.length, 3);
+  const g = mezclaGrupo({ a: { a: ['Juanes'], c: [] }, b: { a: ['Metallica'], c: [] } }, [...Array(6)].map((_, i) => ({ k: `${i}`, ti: `t${i}`, ar: i % 2 ? 'Juanes' : 'Metallica' })), 4, () => 0.5); assert.equal(new Set(g.map((x) => (x.x || x).ar)).size, 2, 'la mezcla es de todos'); assert.ok(repartirVoces([{ t: 0, x: 'a' }, { t: 3000, x: 'b' }, { t: 20000, x: 'c' }]).every((x) => x >= 0 && x <= 2));
+  assert.equal(desfaseReloj([{ a: 0, h: 5010, b: 20 }, { a: 100, h: 5400, b: 500 }, { a: 1000, h: 6012, b: 1024 }]) - 5000 < 60, true); assert.equal(posCasa({ va: 1, pos: 1000, h: 500, vel: 1, dur: 9e5 }, 1500), 2000);
 });
 await prueba('idiomas: nada sin traducir, nada dañado y el código se vuelve a armar igual', () => {
   const { faltan, malos, sobran } = revisar(); for (const i of IDIOMAS) assert.deepEqual(faltan[i], [], `${i}: textos sin traducir`); assert.deepEqual(malos, []); assert.deepEqual(sobran, [], 'traducciones que ya nadie usa');

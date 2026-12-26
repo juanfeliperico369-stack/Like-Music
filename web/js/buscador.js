@@ -12,6 +12,10 @@ import { filaEm, hallarRadio, ponerHalladas, sitiosRadio } from './radio.js';
 
 /** Lo que la app sabe hacer: grupo, nombre, qué es, a dónde lleva y otras palabras con las que alguien lo buscaría. «@» es una acción; «=», un título o un ajuste dentro de Ajustes. */
 export const FUNCIONES = [
+  ['Oír', 'Jam', 'La misma música entre amigos: piden, votan y reaccionan', '#/jam', 'amigos fiesta grupo juntos compartir sala invitar código qr votar colaborativo reunión'],
+  ['Oír', 'Modo carro', 'Teclas enormes para manejar y Cine para cuando estés quieto', '#/carro', 'carro auto coche manejar conducir vehículo android auto carplay viaje carretera tablero'],
+  ['Oír', 'Cuadrar luces y letra', 'Toca al ritmo y los audífonos sin cable quedan a tiempo', '#/cine', 'sincronizar sincronía desfase retraso atraso bluetooth latencia tarde'],
+  ['Oír', 'DJ automático', 'Une las canciones solo y arma sesiones', '#/auto', 'mezclar transición crossfade fundido automix sesión fiesta seguidas sin pausa'],
   ['Oír', 'Cine', 'La canción como una película, con créditos y letra', '#/cine', 'película pantalla completa inmersión cinematográfico grande tele'],
   ['Oír', 'Lo que sigue', 'La lista de lo que viene, para ordenar y agregar', '#/mando', 'cola fila siguiente agregar próxima editar lista spotify youtube'],
   ['Crear', 'Modo DJ', 'Mezcla tus canciones con dos platos', '#/dj', 'mezclar scratch platos fiesta tornamesa bpm remix transición'],

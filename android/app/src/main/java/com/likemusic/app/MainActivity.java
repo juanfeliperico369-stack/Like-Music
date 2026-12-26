@@ -109,6 +109,7 @@ public final class MainActivity extends Activity {
     /** «Compartir» desde Shazam, Spotify, YouTube o una nota: solo texto. La página muestra lo que entendió antes de guardar. */
     private void recibir(Intent x) {
         if (x != null && x.getStringExtra("ir") != null) { destino = x.getStringExtra("ir"); entregarCompartido(); }
+        if (x != null && MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH.equals(x.getAction()) && (x.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) { JSONObject o = Carro.buscar(this, x.getStringExtra(SearchManager.QUERY)); if (o != null) ServicioMusica.mandar(this, o); return; }
         if (x == null || !Intent.ACTION_SEND.equals(x.getAction()) || (x.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
         CharSequence t = x.getCharSequenceExtra(Intent.EXTRA_TEXT); String a = x.getStringExtra(Intent.EXTRA_SUBJECT); if (t == null) return;
         try { compartido = new JSONObject().put("texto", t.length() > 20000 ? t.toString().substring(0, 20000) : t.toString()).put("asunto", a == null ? "" : a); } catch (JSONException e) { throw new IllegalStateException(e); }
@@ -121,7 +122,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onResume() { super.onResume(); visible = new WeakReference<>(this); web.onResume(); if (lista) contarTodo(); }
     @Override protected void onPause() { Vista.poner(false); emitir("vista", null); super.onPause(); }
-    @Override protected void onDestroy() { if (visible.get() == this) { visible.clear(); Voz.soltar(); Sonido.de(this).vozAjena(0); } marco.removeView(web); web.destroy(); web = null; super.onDestroy(); }
+    @Override protected void onDestroy() { if (visible.get() == this) { visible.clear(); Voz.soltar(); Sala.cerrar(); Sonido.de(this).vozAjena(0); } marco.removeView(web); web.destroy(); web = null; super.onDestroy(); }
     /** Desde Android 16 el botón atrás ya no pasa por onBackPressed: llega por el despachador (API 33 en adelante). */
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() { if (completa != null) quitarCompleta(); else if (lista) emitir("atras", null); else super.onBackPressed(); }
@@ -251,6 +252,7 @@ public final class MainActivity extends Activity {
                 Sonido s = Sonido.de(MainActivity.this);
                 switch (q) {
                     case "salir": moveTaskToBack(true); return;
+                    case "carro": Carro.guardar(MainActivity.this, o); return;
                     case "sonido": s.poner(o); ServicioMusica.mandar(MainActivity.this, o); return;
                     case "familias": s.familias(o); return;
                     case "retrato": s.afinar(); return;
@@ -265,7 +267,7 @@ public final class MainActivity extends Activity {
                     case "no-voz": Voz.callar(); return;
                     case "vista": mirar(o.optBoolean("si")); return;
                     case "voz-fuera": Sonido.de(MainActivity.this).vozAjena(o.optDouble("v", 0)); return;
-                    default: if (q.startsWith("ext-")) EscuchaExterna.mandar(o); else ServicioMusica.mandar(MainActivity.this, o);
+                    default: if (q.startsWith("jam-")) Sala.orden(MainActivity.this, o); else if (q.startsWith("ext-")) EscuchaExterna.mandar(o); else ServicioMusica.mandar(MainActivity.this, o);
                 }
             });
         }

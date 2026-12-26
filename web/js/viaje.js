@@ -1,5 +1,5 @@
 // El viaje: las escenas por dentro, una detrás de otra. Cambia de lugar cuando la canción cambia de parte.
-import { PASO } from './pulso.js';
+import { PASO, momentosGrandes } from './pulso.js';
 import { HACER, semilla } from './escenas.js';
 
 const MINIMO = 16; const CADA_VIAJE = 42000;
@@ -13,10 +13,12 @@ export function partesDe(p) {
   const l = [0, ...cortes.sort((x, y) => x - y), n]; for (let i = 0; i < l.length - 1;) if (l[i + 1] - l[i] > 75) l.splice(i + 1, 0, Math.round((l[i] + l[i + 1]) / 2)); else i++;
   return l.slice(0, -1).map((de, i) => ({ de: de * 1000, f: media(g, de, l[i + 1]) * 0.6 + media(a, de, l[i + 1]) * 0.25 + Math.min(1, media(golpes, de, l[i + 1])) * 0.15 }));
 }
+/** Le agrega al pulso sus momentos grandes, para que las escenas los vean venir. */
+export const conMomentos = (p) => { if (p && !p.momentos) p.momentos = momentosGrandes(p, partesDe(p)); return p; };
 /** A qué lugar va cada parte: las más fuertes, al concierto; las más calmadas, al agua o al bosque. Nunca el mismo lugar dos veces seguidas. */
 export function rutaDe(partes, az) {
   const orden = partes.map((x) => x.f).sort((a, b) => a - b); const rango = (f) => (orden.length < 2 ? 0.5 : orden.indexOf(f) / (orden.length - 1)); let antes = '';
-  return partes.map((x, i) => { const r = rango(x.f); const l = (i === 0 && r < 0.8 ? ['carretera'] : r > 0.66 ? ['concierto', 'vuelo', 'fogata', 'orbita'] : r > 0.33 ? ['vuelo', 'orbita', 'fogata', 'carretera', 'lluvia'] : ['mar', 'bosque', 'lluvia', 'orbita']).filter((y) => y !== antes); antes = l[Math.floor(az() ** 1.7 * Math.min(l.length, 4))] || l[0]; return { ...x, id: antes }; });
+  return partes.map((x, i) => { const r = rango(x.f); const l = (i === 0 && r < 0.8 ? ['carretera'] : r > 0.66 ? ['concierto', 'tunel', 'vuelo', 'vitral', 'fogata'] : r > 0.33 ? ['ciudad', 'vuelo', 'orbita', 'fogata', 'carretera', 'lluvia'] : ['mar', 'bosque', 'lluvia', 'orbita']).filter((y) => y !== antes); antes = l[Math.floor(az() ** 1.7 * Math.min(l.length, 4))] || l[0]; return { ...x, id: antes }; });
 }
 function hacerViaje(o) {
   const lugares = new Map(); let ruta = null; let de = null; let va = null; let cruce = 1; let antes = 0; let llego = 0; let deTiempo = null; const DURA = 2.6; const chico = document.createElement('canvas'); chico.width = chico.height = 8;

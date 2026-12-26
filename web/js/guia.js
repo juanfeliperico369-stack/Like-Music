@@ -12,6 +12,9 @@ export const mrMusic = (clase = '') => `<svg class="mr ${clase}" viewBox="0 0 10
 
 /** Lecciones cortas por pantalla: [título, [[dónde mirar, qué decir]…]]. Los pasos cuyo sitio no está en pantalla se saltan. */
 export const LECCIONES = {
+  jam: ['Jam', [['.caminos', 'Escoge cómo están: juntos en el mismo wifi, o lejos con un código.'], ['.invita', 'Muestra este código. Tus amigos apuntan la cámara y entran.'], ['#j-cola', 'Aquí piden todos. Va por turnos, y los votos adelantan.'], ['.reacciones', 'Un toque y tu reacción flota en todos los celulares.'], ['.juntos', 'Luces, letra a dos voces y una mezcla con los gustos del grupo.']]],
+  carro: ['Modo carro', [['.quien', 'Dime quién mira: quien maneja ve teclas enormes; los demás, el Cine.']]],
+  auto: ['DJ automático', [['.encender', 'Enciéndelo y las canciones se unen solas.'], ['#proxima', 'Aquí ves la mezcla que viene: qué entra, cuándo y a qué velocidad.'], ['.animos', 'Escoge un ánimo y una duración: ordeno tus canciones para que cada una lleve a la otra.']]],
   inicio: ['Inicio', [['.al-buscador', 'Aquí se busca todo: canciones, emisoras y hasta funciones de la app. Si no sabes dónde está algo, escríbelo.'], ['.atajos', 'Los atajos llevan a lo que más se usa.'], ['#nav', 'Con estas cinco puertas nunca te pierdes. Si tocas la puerta donde ya estás, vuelves al comienzo.']]],
   biblioteca: ['Biblioteca', [['[data-a=elegir-audio],[data-a=permiso-audio]', 'Por aquí entran tus archivos. No se suben a ninguna parte.'], ['.pestanas', 'Mira tu música por canción, artista, álbum o lista.'], ['.explora', 'Y aquí se crea: el modo DJ para mezclar y el estudio para componer.']]],
   mando: ['Mando', [['#foco', 'Lo que suena en cualquier app aparece aquí, y desde aquí lo manejas.'], ['#siguen', 'Esta es tu lista. Agrega, quita y ordena sin salir. Cuando una canción termina, sigue la próxima.'], ['.voz-fuera', 'Con esta barra la voz se va para atrás o para adelante, también en otras apps.'], ['.cajon', 'Tus apps de música, con lo que has oído hoy en cada una.']]],
@@ -29,6 +32,7 @@ export const LECCIONES = {
 };
 /** Caminos con una meta. Cada paso se marca solo cuando entras a su pantalla. */
 export const CAMINOS_MR = [
+  ['Con amigos', 'La música entre todos', [['jam', 'Abre un Jam o entra a uno'], ['auto', 'Que las canciones vayan de corrido'], ['amigos', 'Compara tus gustos'], ['trivia', 'Jueguen a la trivia']]],
   ['Empezar', 'Lo básico en cinco minutos', [['biblioteca', 'Pon tu música'], ['sonando', 'Mira lo que suena'], ['mando', 'Maneja las otras apps'], ['radio', 'Oye una emisora lejana'], ['estetica', 'Escoge cómo se ve']]],
   ['Vivir una canción', 'Para oír con todo', [['cine', 'Mírala como una película'], ['escena', 'Entra a una escena'], ['karaoke', 'Cántala'], ['sentir', 'Siéntela en la mano'], ['video', 'Mira su video']]],
   ['Hacer música', 'De cero a tu primera canción', [['dj', 'Mezcla dos canciones'], ['estudio', 'Arma un ritmo'], ['sonido', 'Afina tus audífonos']]],
@@ -36,6 +40,8 @@ export const CAMINOS_MR = [
 ];
 /** Lo que se suele preguntar con otras palabras: [palabras, respuesta, a dónde llevar]. */
 const RESPUESTAS_MR = [
+  ['jam amigos juntos grupo invitar código fiesta votar pedir compartir sala', 'Abre un Jam. En el mismo wifi tus amigos solo escanean un código, sin instalar nada. De lejos, entran con un código de diez letras.', '#/jam'],
+  ['mezclar solo automático transición corrido sin pausa crossfade sesión', 'En DJ automático enciende «Mezclar solo». También armo sesiones: escoges el ánimo y la duración, y yo ordeno.', '#/auto'],
   ['quitar voz sola instrumental pista sin cantante separar acapella', 'Con tus archivos la voz se separa en Sonido, en «Capas de la canción». Con otras apps Android no entrega la canción por partes: ahí se puede alejar o acercar desde el Mando.', '#/sonido'],
   ['siguiente lista cola agregar ordenar después fila seguir', 'En el Mando está «Lo que sigue». Toca «Agregar canciones», y con «Editar» las ordenas o las quitas.', '#/mando'],
   ['mezclar juntar dos canciones fiesta dj scratch', 'En el modo DJ pon una canción en cada plato, toca «Igualar» y mueve la barra de abajo. O toca «Mezclar ya».', '#/dj'],
@@ -52,6 +58,7 @@ const RESPUESTAS_MR = [
 ];
 /** [lo que casi todos saben, lo que casi nadie]. */
 export const SABIDURIA = [
+  ['Una «jam» es tocar juntos sin ensayar.', 'En los años treinta, los músicos de jazz se juntaban así de madrugada, al terminar su trabajo en las orquestas.'],
   ['El karaoke nació en Japón.', 'Daisuke Inoue armó la primera máquina en 1971 y nunca la patentó: no ganó casi nada con ella.'],
   ['Un vinilo tiene un surco en espiral.', 'Es un solo surco, y sus dos paredes suenan distinto: una lleva el canal izquierdo y la otra el derecho.'],
   ['El MP3 achica las canciones.', 'Se afinó oyendo una y otra vez «Tom’s Diner», de Suzanne Vega: su voz sola delataba cualquier error.'],

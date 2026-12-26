@@ -6,7 +6,7 @@ import { analizar } from './identidad.js';
 import { leerEtiquetas } from './etiquetas.js';
 import { audioDe } from './reproductor.js';
 import { decodificar } from './pulso.js';
-import { correrLetra, vozEn } from './boca.js';
+import { correrLetra, horarioDe, vozEn } from './boca.js';
 import { retardoWeb } from './sonido.js';
 import { enFoco, mandoExterno, posFoco } from './puentes.js';
 import { letraEnLinea } from './reconocer.js';
@@ -62,7 +62,17 @@ export function letraVigente() { const p = pistaLetra(); if (!p) return {}; cons
 const DL = { auto: null, pide: '', voz: new Map(), radio: {}, tocando: false, voy: '' }; const claveD = () => { const f = enFoco(); const p = pistaLetra(); return p ? `${claveLetra(p)[0]}@${f.tipo === 'ext' ? f.app : f.tipo}` : ''; }; const salidaD = () => S.salida?.id || 'parlante';
 const desfases = () => (S.ajustes.desfases ||= {}); const mioD = () => { const f = enFoco(); return f?.tipo === 'radio' ? DL.radio[f.p.id] : desfases()[claveD()]; };
 export function desfaseLetra() { const p = pistaLetra(); if (!p) return 0; const m = mioD(); return (m ?? DL.auto?.[p.id] ?? 0) + (S.ajustes.desfaseSalida?.[salidaD()] || 0); }
+/** Lo que se corre por la canción sola, sin lo del parlante. */
+export const desfaseCancion = () => desfaseLetra() - (S.ajustes.desfaseSalida?.[salidaD()] || 0);
+/** Cuánto va adelante la posición de lo que de verdad se oye: lo que demoran los audífonos o el parlante. */
+export const corrimiento = () => (S.ajustes.desfaseSalida?.[salidaD()] || 0) - (enFoco()?.tipo === 'local' ? retardoWeb() : 0);
+export function ponerCorrimiento(ms) { const d = ms === null ? 0 : ms + (enFoco()?.tipo === 'local' ? retardoWeb() : 0); (S.ajustes.desfaseSalida ||= {})[salidaD()] = Math.round(Math.max(-900, Math.min(900, d))); refrescarCuadre(); return guardarAjustes(); }
 export const msLetra = (ms = posFoco()) => ms + desfaseLetra() - (enFoco()?.tipo === 'local' ? retardoWeb() : 0);
+let memoH = {};
+/** A qué hora entra cada palabra de la letra que va, o null. Con tu archivo sale de la voz; si no, de las sílabas. */
+export function horarioLetra() { const l = letraVigente(); if (!l.lineas) return null; const voz = vozDeFoco(); const corre = desfaseCancion(); if (memoH.l !== l.lineas || memoH.voz !== voz || memoH.corre !== corre) memoH = { l: l.lineas, voz, corre, h: horarioDe(l.lineas, voz, corre).map((h, i) => { const y = l.lineas[i]; return y.w && y.px?.length === y.w.length ? { t: y.t, fin: Math.min(l.lineas[i + 1]?.t ?? Infinity, y.w.at(-1) + 900), p: y.w, px: y.px } : { ...h, px: y.x.split(/\s+/).filter(Boolean) }; }) }; return memoH.h; }
+/** La línea que va según el horario: la última que ya empezó. */
+export const lineaDe = (h, ms) => { let a = 0; let b = h.length; while (a < b) { const m = (a + b) >> 1; if (h[m].t <= ms) a = m + 1; else b = m; } return a - 1; };
 /** Dónde canta la voz del archivo que suena, o null. */
 export const vozDeFoco = () => DL.voz.get(pistaLetra()?.id) || null;
 /** Oye el archivo una vez, busca dónde entra la voz y corre la letra si venía de otra edición. */
