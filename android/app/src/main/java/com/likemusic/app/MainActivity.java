@@ -143,7 +143,7 @@ public final class MainActivity extends Activity {
             if (!p.equals("/index.html") && !p.equals("/")) return nada();
             try (InputStream in = getAssets().open("index.html")) {
                 ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] b = new byte[16384]; for (int n; (n = in.read(b)) > 0; ) o.write(b, 0, n);
-                String puente = "<script>(()=>{const n=window.LMNativo,k='" + clave + "';window.LMAndroid=Object.fromEntries(['listo','orden','escuchas','confirmar','abrirEn','pedir','compartir','compartirTexto','tema','cuenta','archivo','idioma'].map(m=>[m,(...a)=>n[m](k,...a)]))})()</script>";
+                String puente = "<script>(()=>{const n=window.LMNativo,k='" + clave + "';window.LMAndroid=Object.fromEntries(['listo','orden','escuchas','confirmar','abrirEn','pedir','compartir','compartirTexto','tema','cuenta','archivo','idioma','pedazo','aac','compartirArchivo','guardarVideo'].map(m=>[m,(...a)=>n[m](k,...a)]))})()</script>";
                 String h = o.toString("UTF-8").replaceFirst("<head>", "<head>" + java.util.regex.Matcher.quoteReplacement(puente));
                 return new WebResourceResponse("text/html", "utf-8", new ByteArrayInputStream(h.getBytes(StandardCharsets.UTF_8)));
             } catch (IOException e) { throw new IllegalStateException(e); }
@@ -275,13 +275,22 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void cuenta(String k, String orden, String dato) { revisar(k); runOnUiThread(() -> Cuenta.pedir(MainActivity.this, orden, dato, PIDE_CUENTA)); }
         @JavascriptInterface public void archivo(String k, String orden, String dato) { revisar(k); Archivo.pedir(MainActivity.this, orden, dato, PIDE_COPIA); }
         @JavascriptInterface public void compartir(String k, String b64, String nombre, String mime, String texto) throws IOException {
-            revisar(k); File f = new File(Compartidos.carpeta(MainActivity.this), new File(nombre).getName());
+            revisar(k); File f = propio(nombre);
             try (FileOutputStream o = new FileOutputStream(f)) { o.write(Base64.decode(b64, Base64.DEFAULT)); }
+            compartirYa(f, mime, texto);
+        }
+        private File propio(String nombre) { return new File(Compartidos.carpeta(MainActivity.this), new File(nombre).getName()); }
+        private void compartirYa(File f, String mime, String texto) {
             Uri u = Compartidos.uri(MainActivity.this, f); Intent x = new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             if (!texto.isEmpty()) x.putExtra(Intent.EXTRA_TEXT, texto);
-            x.setClipData(ClipData.newUri(getContentResolver(), nombre, u));
+            x.setClipData(ClipData.newUri(getContentResolver(), f.getName(), u));
             runOnUiThread(() -> startActivity(Intent.createChooser(x, null)));
         }
+        /** Un archivo grande llega por pedazos. */
+        @JavascriptInterface public void pedazo(String k, String nombre, String b64, boolean primero) throws IOException { revisar(k); try (FileOutputStream o = new FileOutputStream(propio(nombre), !primero)) { o.write(Base64.decode(b64, Base64.DEFAULT)); } }
+        @JavascriptInterface public String aac(String k, String nombre, int hz) throws IOException { revisar(k); File f = propio(nombre); try { return Base64.encodeToString(Cinta.aac(f, hz), Base64.NO_WRAP); } finally { f.delete(); } }
+        @JavascriptInterface public void compartirArchivo(String k, String nombre, String mime, String texto) { revisar(k); compartirYa(propio(nombre), mime, texto); }
+        @JavascriptInterface public boolean guardarVideo(String k, String nombre) { revisar(k); return Cinta.guardar(MainActivity.this, propio(nombre)); }
         @JavascriptInterface public void compartirTexto(String k, String texto) {
             revisar(k); Intent x = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, texto); runOnUiThread(() -> startActivity(Intent.createChooser(x, null)));
         }

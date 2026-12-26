@@ -7,6 +7,8 @@ import { ACTOS, actoDe, claveDe } from '../web/js/actos.js';
 import { medir, nivelEn } from '../web/js/pulso.js';
 import { placa, MODOS, ESCENAS, HACER, semilla } from '../web/js/escenas.js';
 import { CON_LENTE } from '../web/js/escenas3.js';
+import { armarMp4, mejorTramo } from '../web/js/cinta.js';
+import { cuadre, parecidas } from '../web/js/buscador.js';
 import { partesDe, rutaDe } from '../web/js/viaje.js';
 import { abrirEmisoras, nombreEmisora, unicas } from '../web/js/radio.js';
 import { nitidez } from '../web/js/lente.js';
@@ -285,6 +287,18 @@ await prueba('camino: volver siempre lleva a donde estabas y cada pestaña guard
   assert.equal(va('#/radio', '#/sonando', '#/radio', '<'), '#/inicio', 'sin vueltas en círculo'); assert.equal(va('=#/puentes', '#/mando', '<'), '#/puentes'); assert.equal(va('=#/puentes', '=#/mando', '<'), '#/inicio'); assert.equal(atrasEn(c0), null); assert.equal(va('=#/metricas', '#/calendario', '#/calendario/2026-11', '#/dia/2026-11-03', '<', '<'), '#/metricas');
   assert.equal(caminoDe('#/cancion/a?info').t, 'metricas'); assert.equal(irEn(caminoDe('#/cancion/a'), '#/cancion/a?info').modo, 'mismo'); assert.deepEqual(caminoSano(JSON.parse(JSON.stringify(b))), b); assert.equal(caminoSano({ t: 'x' }), null); assert.equal(caminoSano({ ...b, h: { ...b.h, mando: ['javascript:1'] } }), null);
   let c = c0; for (let i = 0; i < 90; i++) c = irEn(c, `#/cancion/${i}`).c; assert.ok(c.h.inicio.length <= 30 && c.h.inicio[0] === '#/inicio');
+});
+await prueba('video: el MP4 queda bien armado y empieza en el mejor pedazo', () => {
+  const bytes = (n, k) => Uint8Array.from({ length: n }, () => k); const cuadros = Array.from({ length: 75 }, (_, i) => ({ d: bytes(10 + i, i + 1), clave: i % 60 === 0 })); const tramas = Array.from({ length: 118 }, (_, i) => bytes(5 + (i % 3), 200));
+  const l = armarMp4({ ancho: 1088, alto: 1920, codec: 'avc1.42E028', desc: bytes(8, 1), cuadros }, { codec: 'aac', hz: 48000, desc: bytes(2, 17), por: 1024, tramas }); const f = Uint8Array.from(l.flatMap((x) => [...x])); const v = new DataView(f.buffer); const tipo = (i) => String.fromCharCode(...f.slice(i + 4, i + 8));
+  const cajas = (de, a) => { const r = []; for (let i = de; i < a; i += v.getUint32(i)) { assert.ok(v.getUint32(i) >= 8 && i + v.getUint32(i) <= a, tipo(i)); r.push([tipo(i), i]); } return r; }; assert.deepEqual(cajas(0, f.length).map((x) => x[0]), ['ftyp', 'moov', 'mdat']);
+  const hondas = (de, a) => cajas(de, a).flatMap(([t, i]) => [[t, i], ...(['moov', 'trak', 'mdia', 'minf', 'stbl', 'dinf'].includes(t) ? hondas(i + 8, i + v.getUint32(i)) : [])]); const todas = hondas(0, f.length); const de = (t) => todas.filter((x) => x[0] === t).map((x) => x[1]);
+  const [sv, sa] = de('stco'); assert.equal(f[v.getUint32(sv + 16)], 1); assert.equal(f[v.getUint32(sv + 20)], 31); assert.equal(f[v.getUint32(sa + 16)], 200); assert.equal(v.getUint32(de('stsz')[0] + 16), 75); assert.equal(v.getUint32(de('stsz')[1] + 16), 118); assert.equal(v.getUint32(de('stss')[0] + 12), 2);
+  const n = 200 * 20; const p = { n, g: Uint8Array.from({ length: n }, (_, i) => (i > 2000 ? 230 : 40)), a: new Uint8Array(n), golpes: [] }; const m = mejorTramo(p, 15000); assert.ok(m < 100000 && m + 15000 > 100000, m); assert.equal(mejorTramo({ n: 100, g: new Uint8Array(100), a: new Uint8Array(100), golpes: [] }, 15000), 0);
+});
+await prueba('buscador: exige todas las palabras, ordena por parecido y perdona una letra', () => {
+  assert.ok(cuadre('rio de neon la ruta', 'rio') > cuadre('un rio', 'rio')); assert.equal(cuadre('calendario', 'rio'), 0); assert.ok(cuadre('ecualizador graves', 'graves ecua')); assert.equal(cuadre('rio de neon', 'rio salsa'), 0); assert.equal(cuadre('rio de neon', 'neom'), 0); assert.ok(cuadre('rio de neon', 'neom', true));
+  assert.ok(parecidas('shakira', 'shakria') && parecidas('vallenato', 'vayenato') && !parecidas('rock', 'pop') && !parecidas('faso', 'mora') && !parecidas('sol', 'sal'));
 });
 await prueba('idiomas: nada sin traducir, nada dañado y el código se vuelve a armar igual', () => {
   const { faltan, malos, sobran } = revisar(); for (const i of IDIOMAS) assert.deepEqual(faltan[i], [], `${i}: textos sin traducir`); assert.deepEqual(malos, []); assert.deepEqual(sobran, [], 'traducciones que ya nadie usa');

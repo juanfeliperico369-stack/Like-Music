@@ -16,7 +16,7 @@ function programaDe(n) {
 }
 /** Cuánta nitidez aguanta el celular: baja si los cuadros se atrasan y vuelve a subir despacio. Pura. */
 export function nitidez(q, media, tope = 1) { return media > 26 ? Math.max(0.28, q * 0.86) : media < 18.5 ? Math.min(tope, q * 1.05) : q; }
-/** Pinta una sombra en `c` (lienzo común). `datos` son los valores; `dibujos`, lienzos que la sombra lee como X1 y X2. */
+/** Pinta una sombra en `c` (lienzo común). `datos` son los valores; `dibujos`, lienzos que la sombra lee como X1 y X2. `quieto` puede ser un número: la nitidez fija de un video. */
 export function crearLente(n) {
   let q = 0.62; let antes = 0; let media = 17; let cuenta = 0; let contexto = null; let texturas = {}; let fallo = false;
   const textura = (k, i, d) => { const { gl } = LENTE; let x = texturas[k]; if (!x) { x = texturas[k] = { t: gl.createTexture(), v: -1 }; } gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, x.t); if (x.v !== d.v) { x.v = d.v; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, d.lienzo); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); } };
@@ -26,7 +26,7 @@ export function crearLente(n) {
     pintar(c, w, h, ahora, datos, dibujos = {}, quieto = false) {
       if (fallo || !hayLente()) return false; const { gl, lienzo } = LENTE; if (contexto !== gl) { contexto = gl; texturas = {}; }
       if (antes && ahora > antes) { const d = Math.min(120, ahora - antes); media += (d - media) * 0.06; if (++cuenta > 45) { cuenta = 0; q = nitidez(q, media); } } antes = ahora;
-      const z = quieto ? 1 : c.getTransform().a * q; const an = Math.max(2, Math.round(w * z)); const al = Math.max(2, Math.round(h * z)); if (lienzo.width !== an || lienzo.height !== al) { lienzo.width = an; lienzo.height = al; }
+      const z = typeof quieto === 'number' ? quieto : quieto ? 1 : c.getTransform().a * q; const an = Math.max(2, Math.round(w * z)); const al = Math.max(2, Math.round(h * z)); if (lienzo.width !== an || lienzo.height !== al) { lienzo.width = an; lienzo.height = al; }
       let pr; try { pr = programaDe(n); } catch (e) { console.warn(e.message); fallo = true; return false; } gl.viewport(0, 0, an, al); gl.useProgram(pr.p);
       const v = { ...datos, R: [an, al] }; let i = 0; for (const [k, d] of Object.entries(dibujos)) if (pr.u[k]) { textura(k, i, d); gl.uniform1i(pr.u[k][0], i++); }
       for (const [k, [donde, tipo]] of Object.entries(pr.u)) { const x = v[k]; if (x === undefined) continue; if (tipo === gl.FLOAT) gl.uniform1f(donde, x); else if (tipo === gl.FLOAT_VEC2) gl.uniform2fv(donde, x); else if (tipo === gl.FLOAT_VEC3) gl.uniform3fv(donde, x); else if (tipo === gl.FLOAT_VEC4) gl.uniform4fv(donde, x); }

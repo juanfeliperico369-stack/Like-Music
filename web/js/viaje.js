@@ -22,7 +22,7 @@ function hacerViaje(o) {
   const lugares = new Map(); let ruta = null; let de = null; let va = null; let cruce = 1; let antes = 0; let llego = 0; let deTiempo = null; const DURA = 2.6; const chico = document.createElement('canvas'); chico.width = chico.height = 8;
   const lugar = (id) => { let e = lugares.get(id); if (!e) lugares.set(id, e = HACER[id]({ ...o, k: o.k + id })); return e; };
   /** Cuando no se puede medir el sonido (otra app, una emisora), se cambia cada cierto tiempo. */
-  const sinMedir = (ms) => { if (!deTiempo) { const az = semilla(o.k + 'ruta'); deTiempo = rutaDe(Array.from({ length: 40 }, () => ({ f: az() })), az); } return deTiempo[Math.floor(Math.max(0, ms) / CADA_VIAJE) % 40]; };
+  const sinMedir = (ms) => { if (!deTiempo) { const az = semilla(o.k + 'ruta'); deTiempo = rutaDe(Array.from({ length: 40 }, () => ({ f: az() })), az); } return deTiempo[Math.floor(Math.max(0, ms) / (o.cada || CADA_VIAJE)) % 40]; };
   const parada = (t, ms) => { if (!t.pulso) return sinMedir(ms); ruta ||= rutaDe(partesDe(t.pulso), semilla(o.k + 'ruta')); let x = ruta[0]; for (const y of ruta) if (y.de <= ms) x = y; return x; };
   return {
     get lugar() { return va; }, suelta() { if (va) lugar(va).suelta?.(); }, soltar() { for (const e of lugares.values()) e.soltar?.(); lugares.clear(); }, toque(...a) { if (va) lugar(va).toque?.(...a); },

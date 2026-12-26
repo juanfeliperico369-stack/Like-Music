@@ -1,4 +1,4 @@
-# Relevo · Like Music (26-dic-2026, versión 2.3.0)
+# Relevo · Like Music (26-dic-2026, versión 2.4.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -13,6 +13,11 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 - Registro corto con estados. Español de Colombia, para todo público.
 
 ## Estado
+- **2.4.0 (26-dic):** «únelo a main y empieza la 2.4». PR #7 (2.3) unido a `main` con su permiso. La 2.4 está en la rama, **sin PR**.
+  - **Buscador de todo** (`#/buscar`, tecla «/»): lo propio sale con cada letra; las emisoras, al dejar de escribir; el catálogo mundial, solo con un botón.
+  - **Video de la escena:** el botón de la cámara en cualquier escena. Se dibuja cuadro por cuadro, así sale parejo aunque el celular sea lento. Empieza solo cerca del cambio más fuerte. Si la música es de otra app, sale en silencio.
+  - **Comprobado:** 50 pruebas; las 17 escenas filmadas en Chromium (H.264, 1088×1920) y decodificadas con ffmpeg; sonido Opus real y AAC armado aparte; cancelar a medias; emisoras y catálogo reales; lint y APK firmada.
+  - **Sin probar en un celular:** cuánto tarda en crear un video, el AAC del sistema (`Cinta.java`), guardar en la galería y compartir a otras apps.
 - **2.3.0 (26-dic):** el autor dijo que al cambiar de pestaña se pierde el hilo y que «volver» lleva a pantallas equivocadas. PR #6 (2.2) unido a `main` con su permiso.
   - **Causa:** «Volver» repetía el historial del navegador, con pestañas y escenas apiladas; una canción abierta en Biblioteca marcaba Métricas; las escenas salían siempre al reproductor.
   - **Ahora:** `camino.js` lleva un camino por pestaña. «Volver» dice a dónde va, lo nuevo empieza arriba y lo anterior queda donde se dejó. «Puentes» se llama «Ajustes» (la ruta sigue siendo `#/puentes`).
@@ -54,7 +59,7 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 ## Qué falta de verdad
 | Falta | De quién depende | Estado |
 |---|---|---|
-| Probar la 2.3 en el celular, primero la radio (la 2.0 ya se probó y le encantó; no dio detalle del sonido, el Mando ni el karaoke) | Autor | 🔄 |
+| Probar la 2.4 en el celular: la radio, el gesto de atrás y crear un video (la 2.0 ya se probó y le encantó; no dio detalle del sonido, el Mando ni el karaoke) | Autor | 🔄 |
 | Web pública: Settings → Pages → Source: GitHub Actions | Autor, un clic | ⏳ |
 | Entrar con Google: identificador web (`docs/PUBLICAR.md`) | Autor | ⏳ |
 | Anuncios y pago único de 3 dólares | Cuentas de AdMob y Google Play del autor; después, desarrollo | ⏳ 2.0 |

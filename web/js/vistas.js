@@ -33,7 +33,7 @@ export function gruposBib() {
 
 const frase = (o, conEnlace = true) => { const p = estratosDe(o.versiones); return `<div class="dicho"><span>Escuchaste</span>${conEnlace ? `<h1><a href="${ruta('cancion', o.k)}">${esc(o.titulo)}</a></h1>` : ''}<p>${cifraCapas(o.n, p)}<em>${o.n === 1 ? 'vez' : 'veces'}</em></p></div>${leyendaCapas(p)}`; };
 const fraseVersion = (o) => `<p class="mejor"><span>${o.versiones.length > 1 ? 'La versión que más escuchaste fue:' : 'Siempre la misma versión:'}</span> ${esc(describir(o.versiones[0]))}</p>`;
-const filaObra = (o, i) => `<li class="fila"><a href="${ruta('cancion', o.k)}">${i === undefined ? '' : `<b class="puesto">${i + 1}</b>`}${portada(o.k, arteObra(o.k))}<span class="txt"><strong>${esc(o.titulo)}</strong><small>${esc(o.artista)}</small>${barraEstratos(o.versiones)}</span><span class="cuenta"><b>${num(o.n)}</b><small>${plural(o.versiones.length, 'versión', 'versiones')}</small></span></a></li>`;
+export const filaObra = (o, i) => `<li class="fila"><a href="${ruta('cancion', o.k)}">${i === undefined ? '' : `<b class="puesto">${i + 1}</b>`}${portada(o.k, arteObra(o.k))}<span class="txt"><strong>${esc(o.titulo)}</strong><small>${esc(o.artista)}</small>${barraEstratos(o.versiones)}</span><span class="cuenta"><b>${num(o.n)}</b><small>${plural(o.versiones.length, 'versión', 'versiones')}</small></span></a></li>`;
 
 function externa() {
   const e = enFoco(); if (e?.tipo !== 'ext') return ''; const o = todasLasObras().get(e.k);
@@ -70,11 +70,11 @@ function momentos() {
 }
 
 const avisoEjemplo = () => (S.ajustes.ejemplo ? `<section class="prueba"><p>Estás viendo un ejemplo con música inventada.</p>${boton('quitar-ejemplo', 'Quitar')}</section>` : '');
-export function vInicio(acto = '', reto = '', cuenta = '') {
+export function vInicio(acto = '', reto = '', cuenta = '', buscar = '') {
   if (!S.escuchas.length) return externa() + (S.ajustes.visto || S.pistas.length ? bienvenida() : vPresenta());
   const { resumen: r } = datos(); const o = r.lista[0];
   const rec = S.escuchas.filter((e) => !e.s).slice(-5).reverse();
-  return `${externa()}${cuenta}${avisoEjemplo()}${S.ajustes.visto || S.ajustes.ejemplo ? '' : `<section><div class="cab chica"><h2>Nuevo: escoge su estética</h2>${boton('visto', 'Listo', { clase: 'leve' })}</div>${filaEsteticas()}</section>`}${periodo()}${o ? `<section class="heroe">${frase(o)}${fraseVersion(o)}</section>
+  return `${buscar}${externa()}${cuenta}${avisoEjemplo()}${S.ajustes.visto || S.ajustes.ejemplo ? '' : `<section><div class="cab chica"><h2>Nuevo: escoge su estética</h2>${boton('visto', 'Listo', { clase: 'leve' })}</div>${filaEsteticas()}</section>`}${periodo()}${o ? `<section class="heroe">${frase(o)}${fraseVersion(o)}</section>
   ${cifras(r, [['Escuchas', num(r.n), 'n'], ['Tiempo', duracionLarga(r.ms), 'ms'], ['Canciones', num(r.canciones), 'canciones']], 'tres')}${r.n >= 10 ? entradaCorte() : ''}`
     : '<section class="vacio"><h1>Nada en este periodo</h1><p>Elige uno más largo o pon a sonar algo.</p></section>'}
   ${atajos()}${acto}${reto}${momentos()}

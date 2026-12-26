@@ -67,6 +67,13 @@ Los 10 idiomas y el documento de historia del mismo mensaje son de HILVANA (`Tri
 | Karaoke en cada canción | ✅ entradas con cuenta atrás, tono y afinación; quitar la voz solo con archivos propios | `karaoke.js`, `letra.js` |
 | Red social completa | ⏳ pide servidor, moderación y presupuesto · ✅ comparar gustos con un código | `amigos.js` |
 
+## Pedidos del 26-dic-2026 → 2.4.0
+| Pedido | Estado | Dónde quedó |
+|---|---|---|
+| Unir la 2.3 a `main` | ✅ | PR #7 |
+| Un buscador de todo | ✅ | `buscador.js`: tu música, funciones de la app, países y géneros de radio, emisoras y catálogo mundial. Perdona errores al escribir; sin escribir nada muestra todo lo que la app puede hacer |
+| Video del Viaje y de las demás escenas | ✅ (falta probar en celular real) | `cinta.js` y `Cinta.java`: 15, 30 o 60 segundos, vertical, con sonido si el archivo es propio |
+
 ## Pedidos del 26-dic-2026 → 2.3.0
 | Pedido | Estado | Dónde quedó |
 |---|---|---|
@@ -117,10 +124,11 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 13. **Adentro de la música (2.1.0).** 🔄 Listas completas, lugar recordado y escenas inmersivas.
 14. **Radio completa y el viaje (2.2.0).** 🔄
 15. **El camino (2.3.0).** ✅
+16. **Buscar y filmar (2.4.0).** ✅ Buscador de todo y video de las escenas.
 16. **Lanzamiento.** ⏳ Auditoría completa, anuncios, pago único, Google Play y web pública. Después, computador y iPhone.
 
 ## Banco de ideas (sin compromiso; el autor escoge)
-- **Propuestas del 26-dic:** un buscador de todo (canciones, artistas, emisoras y funciones); una rutina para despertar y dormir con radio o música; grabar el Viaje como video corto para compartir; un widget de Android con lo que suena; Android Auto.
+- **Propuestas del 26-dic:** una rutina para despertar y dormir con radio o música; más lugares para el Viaje; un widget de Android con lo que suena; Android Auto.
 | Idea | Por qué | Esfuerzo |
 |---|---|---|
 | Árbol de una canción: samples, covers y quién la versionó (MusicBrainz) | Lleva la ⓘ a otro nivel | Medio |

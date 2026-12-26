@@ -43,7 +43,7 @@ function hacerVinilo(o) {
       const d = largo(t); const q2 = d ? Math.min(1, t.ms / d) : 0; const pr = r * (0.94 - q2 * 0.5); const px = cx + r * 0.98; const py = cy - r * 0.86; const an = Math.PI * 0.21 + q2 * 0.16; const ax = cx + Math.cos(an) * pr; const ay = cy + Math.sin(an) * pr;
       const brazo = (dx, dy, color, g) => { c.strokeStyle = color; c.lineWidth = g; c.lineCap = 'round'; c.beginPath(); c.moveTo(px + dx, py + dy); c.quadraticCurveTo(px + r * 0.1 + dx, cy + r * 0.2 + dy, ax + dx, ay + dy); c.stroke(); }; brazo(5, 9, '#0006', r * 0.035); brazo(0, 0, '#c9ccd2', r * 0.03); brazo(-1, -1, '#ffffffb0', r * 0.009);
       c.fillStyle = '#3a3b41'; c.beginPath(); c.arc(px, py, r * 0.12, 0, TAU); c.fill(); c.fillStyle = '#d9dbe0'; c.beginPath(); c.arc(px, py, r * 0.065, 0, TAU); c.fill(); c.save(); c.translate(ax, ay); c.rotate(an + 1.9); c.fillStyle = o.m[3]; c.fillRect(-r * 0.035, -r * 0.09, r * 0.07, r * 0.13); c.restore();
-      c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = `600 17px ${letraTexto()}`; if (d) c.fillText(`${reloj(t.ms)} · ${reloj(d)}`, cx, Math.min(h - 34, cy + r * 1.03 + 44)); c.textAlign = 'start';
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = `600 17px ${letraTexto()}`; if (d && !t.nitido) c.fillText(`${reloj(t.ms)} · ${reloj(d)}`, cx, Math.min(h - 34, cy + r * 1.03 + 44)); c.textAlign = 'start';
     },
   };
 }
@@ -100,7 +100,7 @@ function hacerCasete(o) {
       for (const [cx, r] of [[31, r1], [69, r2]]) { const z = c.createRadialGradient(x + u * cx, vy, 0, x + u * cx, vy, u * r); z.addColorStop(0, '#54382a'); z.addColorStop(0.9, '#3b241a'); z.addColorStop(1, '#6b4a38'); c.fillStyle = z; c.beginPath(); c.arc(x + u * cx, vy, u * r, 0, TAU); c.fill(); c.strokeStyle = '#0002'; c.lineWidth = 1; for (let i = 8; i < r; i += 1.4) { c.beginPath(); c.arc(x + u * cx, vy, u * i, 0, TAU); c.stroke(); } } c.restore();
       for (const [cx, g] of [[31, g1], [69, g2]]) { c.fillStyle = '#f2f2f0'; c.beginPath(); c.arc(x + u * cx, vy, u * 5.4, 0, TAU); c.fill(); c.fillStyle = '#17171a'; c.beginPath(); c.arc(x + u * cx, vy, u * 3.9, 0, TAU); c.fill(); c.fillStyle = '#f2f2f0'; for (let i = 0; i < 6; i++) { c.save(); c.translate(x + u * cx, vy); c.rotate(g + (i / 6) * TAU); c.fillRect(-u * 0.6, -u * 4.4, u * 1.2, u * 1.9); c.restore(); } }
       c.fillStyle = '#2a2a2f'; c.beginPath(); c.moveTo(x + u * 20, y + al); c.lineTo(x + u * 24, y + u * 50); c.lineTo(x + u * 76, y + u * 50); c.lineTo(x + u * 80, y + al); c.fill(); c.fillStyle = '#0b0b0d'; for (const [k, r] of [[30, 1.8], [42, 1.3], [58, 1.3], [70, 1.8]]) { c.beginPath(); c.arc(x + u * k, y + u * 58, u * r, 0, TAU); c.fill(); } for (const [k, z] of [[3, 3], [97, 3], [3, 61], [97, 61]]) { c.fillStyle = '#6b6c73'; c.beginPath(); c.arc(x + u * k, y + u * z, u * 1.2, 0, TAU); c.fill(); c.strokeStyle = '#1c1c20'; c.lineWidth = 1.4; c.beginPath(); c.moveTo(x + u * (k - 0.8), y + u * z); c.lineTo(x + u * (k + 0.8), y + u * z); c.stroke(); }
-      c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = `600 17px ${letraTexto()}`; if (d) c.fillText(`${reloj(t.ms)} · ${reloj(d)}`, w / 2, y + al + 40); c.textAlign = 'start';
+      c.fillStyle = '#fff'; c.textAlign = 'center'; c.font = `600 17px ${letraTexto()}`; if (d && !t.nitido) c.fillText(`${reloj(t.ms)} · ${reloj(d)}`, w / 2, y + al + 40); c.textAlign = 'start';
     },
   };
 }

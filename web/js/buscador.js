@@ -1,0 +1,123 @@
+// Buscar en todo: canciones, artistas, listas, emisoras y también lo que la app sabe hacer. Sin nada escrito, es el mapa de la app.
+import { $, esc, num, plural, veces } from './base.js';
+import { S, todasLasObras } from './estado.js';
+import { llave } from './identidad.js';
+import { porEscuchas } from './metricas.js';
+import { MEZCLAS } from './historia.js';
+import { icono, portada } from './arte.js';
+import { ESCENAS } from './escenas.js';
+import { larga, montarLargas } from './larga.js';
+import { arteObra, artePista, boton, filaGrupo, filaObra, gruposBib, ruta, soloIcono } from './vistas.js';
+import { filaEm, hallarRadio, ponerHalladas, sitiosRadio } from './radio.js';
+
+/** Lo que la app sabe hacer: grupo, nombre, qué es, a dónde lleva y otras palabras con las que alguien lo buscaría. «@» es una acción; «=», un título o un ajuste dentro de Ajustes. */
+const FUNCIONES = [
+  ['Oír', 'Radio', 'Emisoras de todo el mundo en un globo', '#/radio', 'emisora fm am estación globo mundo en vivo'],
+  ['Oír', 'Escenas', 'Entra a la música: concierto, mar, fogata y más', '#/escena/viaje', 'visual visualizador animación viaje carretera lluvia inmersivo'],
+  ['Oír', 'Video de la canción', 'Un video corto de la escena para compartir', '@video', 'grabar clip estado historia reel tiktok instagram whatsapp exportar'],
+  ['Oír', 'Karaoke', 'La letra al ritmo, con tu voz', '#/karaoke', 'cantar voz micrófono'],
+  ['Oír', 'Letra', 'La letra de lo que suena', '#/letra', 'lyrics texto palabras verso'],
+  ['Oír', 'Sonido', 'Ecualizador y volumen', '#/sonido', 'bajos graves agudos eq bass audífonos parlante parejo'],
+  ['Oír', 'Apagar después de un rato', 'La música se detiene sola', '@dormir', 'temporizador dormir sueño noche reloj'],
+  ['Oír', 'Mando', 'Maneja lo que suena en cualquier app', '#/mando', 'control remoto spotify youtube deezer apps pausar'],
+  ['Oír', '¿Qué suena?', 'Reconoce la canción que se oye cerca', '#/que-suena', 'reconocer identificar shazam micrófono nombre'],
+  ['Oír', 'Trivia', 'Preguntas sobre tu música', '#/trivia', 'juego preguntas reto adivinar'],
+  ['Oír', 'Por oír', 'Lo que quieres escuchar', '#/deseos', 'pendientes recomendadas guardar después'],
+  ['Tu historia', 'Métricas', 'Cuánto, cuándo y qué escuchas', '#/metricas', 'estadísticas números escuchas minutos horas top'],
+  ['Tu historia', 'El Corte', 'Tu música, capa por capa', '#/corte', 'wrapped resumen año historia recap'],
+  ['Tu historia', 'Calendario', 'Qué sonó cada día', '#/calendario', 'fecha mes ayer día'],
+  ['Tu historia', 'Géneros', 'De dónde viene lo que oyes', '#/mapa', 'mapa estilo origen salsa rock'],
+  ['Tu historia', 'Galería', 'Retratos de lo que oyes', '#/galeria', 'arte cuadros imágenes museo'],
+  ['Tu historia', 'El espejo', 'Tu manera de escuchar', '#/espejo', 'personalidad test perfil'],
+  ['Tu historia', 'Gustos en común', 'Compárate con alguien', '#/amigos', 'amigos pareja comparar código compatibilidad'],
+  ['Tu historia', 'Resúmenes', 'Los de cada app, juntos', '#/resumenes', 'wrapped replay recap spotify apple'],
+  ['Ajustes', 'Trae tu historial', 'Años de Spotify, YouTube o Last.fm', '=', 'importar zip archivo escuchas pasadas'],
+  ['Ajustes', 'Tu cuenta', 'Tu historia en otros equipos', '#/cuenta', 'google copia respaldo sincronizar computador nube'],
+  ['Ajustes', 'Estética', 'Letras, formas y colores', '#/estetica', 'tema oscuro claro color fuente apariencia diseño'],
+  ['Ajustes', 'Idioma', 'Cambia los textos de la app', '=', 'language english português français deutsch'],
+  ['Ajustes', 'Preferencias', 'Lo que hace sola y lo que consulta en internet', '=', 'configuración opciones internet nombres'],
+  ['Ajustes', 'Tus datos', 'Qué se guarda y dónde', '#/privacidad', 'privacidad permisos borrar seguridad'],
+];
+const TODO = { q: '', abierta: '', tolera: false, radio: null, buscando: false, turno: 0 }; const BUSCADOS = 'lm-buscados';
+
+/** ¿Se escriben casi igual? Perdona una letra cambiada, de más, de menos o en desorden; dos si la palabra es larga. */
+export function parecidas(a, b) {
+  const tope = b.length >= 8 ? 2 : b.length >= 4 ? 1 : 0; if (a === b) return true; if (!tope || a[0] !== b[0] && a[1] !== b[1] || Math.abs(a.length - b.length) > tope) return false;
+  let p2 = null; let p1 = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) { const f = [i]; for (let j = 1; j <= b.length; j++) { f[j] = Math.min(f[j - 1] + 1, p1[j] + 1, p1[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); if (p2 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) f[j] = Math.min(f[j], p2[j - 2] + 1); } p2 = p1; p1 = f; }
+  return p1[b.length] <= tope;
+}
+/** Qué tan bien responde un texto a lo buscado; 0 si le falta alguna palabra. Los dos llegan por llave(). */
+export function cuadre(texto, q, tolera = false) {
+  if (!q) return 0; const ps = texto.split(' '); let s = texto === q ? 6 : texto.startsWith(q) ? 3 : 0; const qs = q.split(' ');
+  for (const x of qs) { let m = 0; for (const p of ps) { const v = p === x ? 3 : p.startsWith(x) ? 2 : x.length > 3 && p.includes(x) ? 1 : tolera && (parecidas(p, x) || p.length > x.length && parecidas(p.slice(0, x.length), x)) ? 0.6 : 0; if (v > m) m = v; if (m === 3) break; } if (!m) return 0; s += m; }
+  return s / qs.length;
+}
+const mejores = (l, texto, q, peso = () => 0) => l.map((x) => { const p = cuadre(texto(x), q, TODO.tolera); return p && [x, p + peso(x)]; }).filter(Boolean).sort((a, b) => b[1] - a[1]);
+
+let reunido = { p: null, o: null };
+/** Todas las canciones, las que tienes y las que has oído, listas para comparar. Se arma una vez y sirve para cada letra que se escribe. */
+function canciones() {
+  const { lista, mapa, u } = gruposBib(); const obras = todasLasObras(); if (reunido.p === lista && reunido.o === obras && reunido.u === u) return reunido;
+  const l = [...lista.map((g) => ({ g, k: g.k, ti: g.titulo, ar: g.artista, n: obras.get(g.k)?.n || 0 })), ...porEscuchas(obras).filter((o) => !mapa.has(o.k)).map((o) => ({ o, k: o.k, ti: o.titulo, ar: o.artista, n: o.n }))]; for (const x of l) x.t = llave(`${x.ti} ${x.ar}`);
+  const artistas = new Map(); for (const x of l) { if (!x.ar) continue; const k = llave(x.ar); let a = artistas.get(k); if (!a) artistas.set(k, a = { k, n: x.ar, t: k, c: 0, v: 0, mia: null, x }); a.c++; a.v += x.n; if (x.g) a.mia ||= x.g; }
+  const albumes = new Map(); for (const g of lista) for (const p of g.pistas) if (p.al) { const k = llave(p.al); let a = albumes.get(k); if (!a) albumes.set(k, a = { k, n: p.al, ar: g.artista, t: llave(`${p.al} ${g.artista}`), p, c: new Set() }); a.c.add(g.k); }
+  return reunido = { p: lista, o: obras, u, l, artistas: [...artistas.values()], albumes: [...albumes.values()] };
+}
+let halladas_ = [];
+/** Las canciones con archivo que se encontraron, en orden: son la cola cuando se toca una. */
+export const cancionesHalladas = () => halladas_.map((x) => x.g).filter(Boolean);
+
+const irA_ = ([, n, , r]) => (r[0] === '#' ? `<a href="${r}">` : `<button type="button" class="toca" data-a="${r === '=' ? 'ir-ajuste' : r === '@video' ? 'ir-video' : 'dormir'}" data-t="${n}">`);
+const filaT = (abre, dibujo, n, d, extra = '') => `<li class="fila">${abre}${dibujo}<span class="txt"><strong>${esc(n)}</strong>${d ? `<small>${esc(d)}</small>` : ''}</span>${extra}</${abre.startsWith('<a') ? 'a' : 'button'}></li>`;
+const CAJON = { Oír: 'escena', 'Tu historia': 'metricas', Ajustes: 'puentes' };
+const deFuncion = (f) => filaT(irA_(f), `<i class="hace">${icono(CAJON[f[0]])}</i>`, f[1], f[2]);
+const escenasQue = (q) => mejores(Object.entries(ESCENAS), ([, e]) => llave(e.n), q).map(([[k, e], p]) => [['Oír', e.n, 'Escena', `#/escena/${k}`], p]);
+
+function secciones(q) {
+  const { l, artistas, albumes } = canciones(); const oidas = (n) => Math.min(0.9, Math.log10(1 + n) * 0.3); const r = [];
+  const pon = (id, h, lista, dibuja, alto = 6, clase = 'lista simple') => { if (!lista.length) return; const todas = TODO.abierta === id; r.push([lista[0][1], `<section><h2>${h}</h2>${larga(todas ? lista : lista.slice(0, alto), (x) => dibuja(x[0]), { clase })}${lista.length > alto && !todas ? boton('buscar-mas', `Ver ${num(lista.length)}`, { clase: 'leve', d: { id } }) : ''}</section>`]); };
+  const c = mejores(l, (x) => x.t, q, (x) => oidas(x.n) + (llave(x.ti).startsWith(q) ? 1.2 : 0)); halladas_ = c.map((x) => x[0]);
+  pon('canciones', 'Canciones', c, (x) => (x.g ? filaGrupo(x.g, 'todo', '') : filaObra(x.o)), 6, 'lista');
+  pon('artistas', 'Artistas', mejores(artistas, (x) => x.t, q, (x) => oidas(x.v) + 0.8), (a) => filaT(`<a href="${a.mia ? ruta('artista-bib', a.k) : ruta('artista', a.x.k.split('|')[0])}">`, portada(a.n, a.mia ? artePista(a.mia.pistas[0]) : arteObra(a.x.k)), a.n, [plural(a.c, 'canción', 'canciones'), a.v ? veces(a.v) : ''].filter(Boolean).join(' · ')), 4, 'lista');
+  pon('albumes', 'Álbumes', mejores(albumes, (x) => x.t, q), (a) => filaT(`<a href="${ruta('album-bib', a.k)}">`, portada(a.n, artePista(a.p)), a.n, `${a.ar ? `${a.ar} · ` : ''}${plural(a.c.size, 'canción', 'canciones')}`), 4, 'lista');
+  pon('listas', 'Listas', mejores([...S.ajustes.listas.map((x) => [ruta('lista', x.id), x.n, plural(x.ks.length, 'canción', 'canciones')]), ...Object.entries(MEZCLAS).map(([k, m]) => [ruta('mezcla', k), m.n, m.d])], (x) => llave(x[1]), q), ([h, n, d]) => filaT(`<a href="${h}">`, portada(n), n, d), 4, 'lista');
+  pon('hace', 'En la app', [...mejores(FUNCIONES, (f) => llave(`${f[1]} ${f[4]}`), q, (f) => (llave(f[1]).startsWith(q) ? 2 : 0)), ...escenasQue(q)].sort((a, b) => b[1] - a[1]), deFuncion, 5);
+  if (S.ajustes.enLinea) pon('sitios', 'Radio por país y género', mejores(sitiosRadio(), (x) => llave(x[1]), q), ([h, n, d]) => filaT(`<a href="${h}">`, `<i class="hace">${icono('radio')}</i>`, n, d), 4);
+  return r.sort((a, b) => b[0] - a[0]);
+}
+const recientes = () => { try { const l = JSON.parse(localStorage.getItem(BUSCADOS)); return Array.isArray(l) ? l.filter((x) => typeof x === 'string').slice(0, 8) : []; } catch { return []; } };
+/** Se recuerda lo que sirvió: lo escrito cuando se abre un resultado. Queda solo en este dispositivo. */
+export function anotarBusqueda() { const q = TODO.q.trim(); if (q.length < 2) return; try { localStorage.setItem(BUSCADOS, JSON.stringify([q, ...recientes().filter((x) => llave(x) !== llave(q))].slice(0, 8))); } catch { /* sin espacio: no se recuerda */ } }
+export const olvidarBusquedas = () => { try { localStorage.removeItem(BUSCADOS); } catch { /* nada guardado */ } };
+
+function mapaApp() {
+  const ya = recientes(); const grupos = [...new Set(FUNCIONES.map((f) => f[0]))];
+  return `${ya.length ? `<section><div class="cab chica"><h2>Lo último que buscaste</h2>${boton('olvidar-busquedas', 'Borrar', { clase: 'leve' })}</div><p class="fichas">${ya.map((x) => boton('buscar-esto', esc(x), { d: { q: x } })).join('')}</p></section>` : ''}<h2>Todo lo que puedes hacer</h2>${grupos.map((g) => `<section><h3>${g}</h3><nav class="explora" aria-label="${g}">${FUNCIONES.filter((f) => f[0] === g).map((f) => `${irA_(f)}<b>${f[1]}</b><small>${f[2]}</small></${f[3][0] === '#' ? 'a' : 'button'}>`).join('')}</nav></section>`).join('')}`;
+}
+function radioHallada() {
+  if (!S.ajustes.enLinea) return ''; if (TODO.buscando) return '<h2>Emisoras</h2><p class="nota" role="status">Buscando…</p>'; const l = TODO.radio; if (!l?.length) return ''; const todas = TODO.abierta === 'radio';
+  return `<h2>Emisoras</h2>${larga(todas ? l : l.slice(0, 5), (e, i) => filaEm(e, i, 't'), { clase: 'lista simple' })}${l.length > 5 && !todas ? boton('buscar-mas', `Ver ${num(l.length)}`, { clase: 'leve', d: { id: 'radio' } }) : ''}`;
+}
+function cuerpoTodo() {
+  const q = TODO.q.trim() && llave(TODO.q); if (!q) return mapaApp(); TODO.tolera = false; let s = secciones(q); if (!s.length) { TODO.tolera = true; s = secciones(q); } // solo si nada coincide se perdonan errores al escribir
+ 
+  return `${s.map((x) => x[1]).join('') || '<p class="nota">Nada con ese nombre en tu música ni en la app.</p>'}<section id="radio-todo">${radioHallada()}</section>${S.ajustes.enLinea ? `<section class="catalogo"><h2>En el catálogo mundial</h2><div id="tienda">${boton('buscar-tienda', `Buscar «${esc(TODO.q.trim())}»`, { ic: 'lupa', d: { q: TODO.q.trim() } })}</div></section>` : ''}`;
+}
+export function vBuscar() {
+  return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Buscar</h1></header><label class="buscar">${icono('lupa')}<input id="busca-todo" type="search" placeholder="Canción, emisora, función…" value="${esc(TODO.q)}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><span class="oculto">Buscar en todo</span></label><div id="todo">${cuerpoTodo()}</div>`;
+}
+const pintarTodo = () => { const n = $('#todo'); if (n) { n.innerHTML = cuerpoTodo(); montarLargas(n); } };
+const pintarRadioTodo = () => { const n = $('#radio-todo'); if (n) { n.innerHTML = radioHallada(); montarLargas(n); } };
+let relojTodo = 0;
+/** Lo propio sale con cada letra; las emisoras, cuando se deja de escribir. */
+export function buscarEnTodo(q) {
+  TODO.q = q; TODO.abierta = ''; const mio = ++TODO.turno; clearTimeout(relojTodo); const pide = S.ajustes.enLinea && q.trim().length > 2; TODO.radio = null; TODO.buscando = pide; pintarTodo(); if (!pide) return;
+  relojTodo = setTimeout(async () => { const { l } = await hallarRadio(q.trim(), 60).catch(() => ({ l: [] })); if (mio !== TODO.turno) return; TODO.radio = l.slice(0, 200); ponerHalladas(TODO.radio); TODO.buscando = false; pintarRadioTodo(); }, 550);
+}
+/** La entrada a la búsqueda, en el comienzo de cada pestaña. */
+export const entradaBuscar = () => `<a class="buscar al-buscador" href="#/buscar">${icono('lupa')}<span>Busca canciones, emisoras o funciones</span></a>`;
+export const accionesBuscar = () => ({
+  'buscar-mas': (d) => { TODO.abierta = d.id; pintarTodo(); }, 'olvidar-busquedas': () => { olvidarBusquedas(); pintarTodo(); },
+  'buscar-esto': (d) => { const n = $('#busca-todo'); if (n) n.value = d.q; buscarEnTodo(d.q); scrollTo(0, 0); },
+});

@@ -26,7 +26,7 @@ function hacerAdentro(n, o, propio = {}) {
       g += (t.g - g) * Math.min(1, dt * (t.g > g ? 16 : 5)); a += (t.a - a) * Math.min(1, dt * 9); if (!t.quieto) T += dt * (t.suena ? 1 : 0.35); if (t.quieto) { g = 0.55; a = 0.4; b = 0.35; } I[0] += ((t.ix || 0) - I[0]) * Math.min(1, dt * 7); I[1] += ((t.iy || 0) - I[1]) * Math.min(1, dt * 7);
       const P = new Float32Array(16); toques.forEach((x, i) => P.set([x.x, x.y, (t.ahora - x.t) / 1000, 1], i * 4)); const extra = propio.cada?.({ w, h, dt, pega, t, g }) || {}; const largo_ = t.dur || (t.pulso ? t.pulso.n * 50 : 0);
       const v = { T: T % 3600, G: g, A: a, B: b, Q: largo_ ? Math.min(1, t.ms / largo_) : 0.5, N, V: extra.V || 0, D: extra.D || 0, I, P, C0: C[0], C1: C[1], C2: C[2], C3: C[3], C4: C[4] };
-      if (!lente.pintar(c, w, h, t.ahora, v, extra.dibujos, t.quieto && c.canvas.width >= 1000)) { c.fillStyle = o.m[0]; c.fillRect(0, 0, w, h); if (!propio.aviso) { propio.aviso = true; o.sinLente?.(); } }
+      if (!lente.pintar(c, w, h, t.ahora, v, extra.dibujos, t.nitido || (t.quieto && c.canvas.width >= 1000))) { c.fillStyle = o.m[0]; c.fillRect(0, 0, w, h); if (!propio.aviso) { propio.aviso = true; o.sinLente?.(); } }
     },
   };
 }

@@ -38,9 +38,11 @@ function traerLugar(g) { const km = alcanceKm(); if (g.pide && g.km / km < 1.7 &
 let relojLugar = 0; const verLugar = (g, espera = 0) => { clearTimeout(relojLugar); relojLugar = setTimeout(() => traerLugar(g).catch(() => {}).then(() => { if (G.elegido === g) pintarPanel(); }), espera); };
 
 const esFav = (e) => S.ajustes.radio.favs.some((x) => x.id === e.id); const sonandoYa = (e) => actual()?.id === e.id;
-const filaEm = (e, i, de) => { const ya = sonandoYa(e); return `<li class="fila"${ya ? ' data-suena' : ''}><button type="button" class="toca" data-a="radio-tocar" data-de="${de}" data-i="${i}"><i class="onda${ya && R.sonando && !R.cargando ? ' viva' : ''}" aria-hidden="true"><b></b><b></b><b></b></i><span class="txt"><strong>${esc(e.ti)}</strong><small>${ya && R.cargando ? 'Sintonizando…' : ya && R.error ? esc(R.error) : `${esc(e.ar)}${e.tags ? ` · ${esc(e.tags)}` : ''}`}</small></span></button>${soloIcono('radio-fav', esFav(e) ? 'gustado' : 'gusta', esFav(e) ? 'Quitar de tus emisoras' : 'Guardar emisora', { de, i }, esFav(e) ? 'activo' : '')}</li>`; };
+export const filaEm = (e, i, de) => { const ya = sonandoYa(e); return `<li class="fila"${ya ? ' data-suena' : ''}><button type="button" class="toca" data-a="radio-tocar" data-de="${de}" data-i="${i}"><i class="onda${ya && R.sonando && !R.cargando ? ' viva' : ''}" aria-hidden="true"><b></b><b></b><b></b></i><span class="txt"><strong>${esc(e.ti)}</strong><small>${ya && R.cargando ? 'Sintonizando…' : ya && R.error ? esc(R.error) : `${esc(e.ar)}${e.tags ? ` · ${esc(e.tags)}` : ''}`}</small></span></button>${soloIcono('radio-fav', esFav(e) ? 'gustado' : 'gusta', esFav(e) ? 'Quitar de tus emisoras' : 'Guardar emisora', { de, i }, esFav(e) ? 'activo' : '')}</li>`; };
 const apagada = () => `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Radio</h1></header><section class="vacio"><h2>Internet está apagado en Like Music</h2><p>Enciende «Reconocer canciones en línea» en Ajustes.</p></section>`;
 const GENEROS_R = [['salsa', 'Salsa'], ['vallenato', 'Vallenato'], ['reggaeton', 'Reguetón'], ['cumbia', 'Cumbia'], ['bachata', 'Bachata'], ['merengue', 'Merengue'], ['regional mexican', 'Regional mexicana'], ['tango', 'Tango'], ['rock', 'Rock'], ['pop', 'Pop'], ['jazz', 'Jazz'], ['blues', 'Blues'], ['soul', 'Soul'], ['funk', 'Funk'], ['hip hop', 'Hip hop'], ['reggae', 'Reggae'], ['classical', 'Clásica'], ['electronic', 'Electrónica'], ['house', 'House'], ['techno', 'Techno'], ['ambient', 'Ambient'], ['lounge', 'Lounge'], ['metal', 'Metal'], ['folk', 'Folk'], ['country', 'Country'], ['flamenco', 'Flamenco'], ['1960s', 'Años 60'], ['1970s', 'Años 70'], ['1980s', 'Años 80'], ['1990s', 'Años 90'], ['news', 'Noticias'], ['sports', 'Deportes'], ['culture', 'Cultura'], ['children', 'Para niños'], ['christian', 'Cristiana']];
+/** Géneros y países de la radio, para el buscador: a dónde llevan, su nombre y qué son. */
+export const sitiosRadio = () => [...GENEROS_R.map(([t, n]) => [`#/emisoras/${encodeURIComponent(`t:${t}`)}`, n, 'Radio por género']), ...Object.entries(directorio().paises).map(([c, n]) => [`#/emisoras/${c}`, pais(c), `${num(n)} emisoras`])];
 const generosR = () => `<nav class="corrida" aria-label="Géneros de radio">${GENEROS_R.map(([t, n]) => `<a class="btn" href="#/emisoras/${encodeURIComponent(`t:${t}`)}">${n}</a>`).join('')}</nav>`;
 
 export function vRadio() {
@@ -115,7 +117,9 @@ function ponerEmisora(l, i) {
   const e = l[i]; if (!e) return; if (sonandoYa(e) && R.sonando) return alternar(); if (l === R.cola) return irA(i); const de = Math.max(0, i - 20); tocar(l.slice(de, de + 60), i - de, false);
   const r = S.ajustes.radio; r.recientes = [e, ...r.recientes.filter((x) => x.id !== e.id)].slice(0, 12); guardarAjustes(); if (!e.id.startsWith('p:')) pedirRadio(`url/${e.id}`).catch(() => {}); // el directorio pide avisar cada vez que alguien sintoniza
 }
-const listaDe = (de) => ({ f: S.ajustes.radio.favs, r: S.ajustes.radio.recientes, b: G.hallados || [], c: G.elegido?.l || [], e: filtradas(), q: R.cola })[de] || [];
+let paraTodo = [];
+export const ponerHalladas = (l) => { paraTodo = l; };
+const listaDe = (de) => ({ f: S.ajustes.radio.favs, r: S.ajustes.radio.recientes, b: G.hallados || [], c: G.elegido?.l || [], e: filtradas(), t: paraTodo, q: R.cola })[de] || [];
 export const accionesRadio = ({ pintar, avisar }) => ({
   'radio-tocar': (d) => { ponerEmisora(listaDe(d.de), +d.i); pintar(); },
   'radio-fav': (d) => { const e = d.de === 'x' ? actual() : listaDe(d.de)[+d.i]; if (!e?.url) return; const r = S.ajustes.radio; if (esFav(e)) r.favs = r.favs.filter((x) => x.id !== e.id); else r.favs.unshift(e); guardarAjustes(); pintar(); },
@@ -129,14 +133,18 @@ export function agregarEmisora({ ti, url }, avisar, pintar) {
   let u; try { u = new URL(url.trim()); } catch { return avisar('Esa dirección no es válida.'); } if (!/^https?:$/.test(u.protocol)) return avisar('Esa dirección no es válida.'); if (u.protocol === 'http:' && !ES_ANDROID) return avisar('El navegador solo abre emisoras con https. En la app de Android sí funciona.');
   const e = { id: `p:${u.href}`, url: u.href, ti: ti.trim().slice(0, 70) || u.hostname, ar: '', c: '', lat: null, lon: null, tags: '', kb: 0, n: 0, al: '' }; const r = S.ajustes.radio; r.favs = [e, ...r.favs.filter((x) => x.id !== e.id)]; guardarAjustes(); ponerEmisora(r.favs, 0); avisar('Emisora agregada.'); pintar();
 }
-/** Busca por nombre, género, país o ciudad a la vez. Con varias palabras, todas tienen que estar en la ficha. */
-export async function buscarRadio(q, pintar) {
-  G.busca = q.trim(); if (!G.busca) { G.hallados = null; return pintar(); } G.buscando = true; G.mal = false; pintarPanel(); const k = llave(G.busca); const palabras = k.split(' ').filter(Boolean);
-  const cod = Object.keys(directorio().paises).find((c) => llave(pais(c)) === k); const mio = miPais(); let bien = 0; const una = (x) => pedirEmisoras({ limit: 400, ...x }).then((l) => { bien++; return l; }).catch(() => []);
-  const nombres = [...new Set([...G.busca.toLowerCase().split(/\s+/), ...palabras])].filter((x) => x.length > 2 || palabras.length === 1).slice(0, 6); const [porNombre, resto] = await Promise.all([Promise.all(nombres.map((name) => una({ name }))), Promise.all([{ tag: G.busca.toLowerCase() }, { state: G.busca }, ...(cod ? [{ countrycode: cod }] : [])].map(una))]);
+/** Busca por nombre, género, país o ciudad a la vez. Con varias palabras, todas tienen que estar en la ficha. Devuelve las emisoras y si el directorio contestó. */
+export async function hallarRadio(q, limit = 400) {
+  const k = llave(q); const palabras = k.split(' ').filter(Boolean);
+  const cod = Object.keys(directorio().paises).find((c) => llave(pais(c)) === k); const mio = miPais(); let bien = 0; const una = (x) => pedirEmisoras({ limit, ...x }).then((l) => { bien++; return l; }).catch(() => []);
+  const nombres = [...new Set([...q.toLowerCase().split(/\s+/), ...palabras])].filter((x) => x.length > 2 || palabras.length === 1).slice(0, 6); const [porNombre, resto] = await Promise.all([Promise.all(nombres.map((name) => una({ name }))), Promise.all([{ tag: q.toLowerCase() }, { state: q }, ...(cod ? [{ countrycode: cod }] : [])].map(una))]);
   // Primero las que tienen todas las palabras; si no hay, las que tienen alguna.
   const todas = porNombre.flat(); const exactas = todas.filter((e) => { const t = llave(`${e.ti} ${e.ar} ${e.tags}`); return palabras.every((x) => t.includes(x)); }).concat(resto.flat()); const l = exactas.length ? exactas : todas; const peso = (e) => (e.n + 1) * (e.c === mio ? 6 : 1) * (llave(e.ti).startsWith(k) ? 4 : 1);
-  G.mal = !bien; G.hallados = unicas(l.sort((a, b) => peso(b) - peso(a))).slice(0, 500); G.buscando = false; const g = G.hallados.find((e) => Number.isFinite(e.lat)); if (g) G.meta = { lat: g.lat, lon: g.lon }; G.sacudir?.(); pintar();
+  return { l: unicas(l.sort((a, b) => peso(b) - peso(a))).slice(0, 500), bien: !!bien };
+}
+export async function buscarRadio(q, pintar) {
+  G.busca = q.trim(); if (!G.busca) { G.hallados = null; return pintar(); } const mia = G.busca; G.buscando = true; G.mal = false; pintarPanel(); const { l, bien } = await hallarRadio(mia); if (G.busca !== mia) return;
+  G.mal = !bien; G.hallados = l; G.buscando = false; const g = G.hallados.find((e) => Number.isFinite(e.lat)); if (g) G.meta = { lat: g.lat, lon: g.lon }; G.sacudir?.(); pintar();
 }
 /** El reproductor cuando suena una emisora: ella arriba y, si la dice, la canción que está poniendo. */
 export function vEmisora() {
