@@ -89,7 +89,7 @@ Todo está ✅ en código y probado en navegador; 🔄 falta el celular, la tabl
 | Locutores para la radio | ✅ Conduce cuando hablan, baila cuando hay música | `elenco.js` |
 | Escenas: espacio, Voyager, nebulosa, la nada, nueva ola, calle, terror, seda, club | ✅ | `web/sombras/`, `elenco.js` |
 | El wallpaper del autor como cara de la app | ✅ Ícono, barra, bienvenida, Inicio y la estética Cosmos | `marca.js`, `docs/marca/` |
-| App de libros | 🔄 | Repositorio `Libros` |
+| App de libros | ✅ 1.0.0 · ⏳ probar en celular | Repositorio `Libros` |
 
 ## Pedidos del 26-dic-2026 → 2.7.0
 | Pedido | Estado | Dónde quedó |

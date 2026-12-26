@@ -30,7 +30,7 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
   - **Ver y sentir** (`#/sentir`), **modo fácil** (`#/facil`) y **hablarle a la app** (tecla V, o mantener pulsado el ícono en Android).
   - **Comprobado:** 57 pruebas; axe-core en 34 pantallas, también al 200 %, y cinco de ellas en las 4 estéticas, claro y oscuro. Quedan: las barras por hora de Métricas miden 16 px de ancho (lo recomendado es 24) y avisos de nombre en Métricas, Museo, Calendario y Estéticas; APK firmada y lint sin errores.
   - **Sin probar:** TalkBack, el reconocedor de voz y la vibración en un celular. Ninguna persona con discapacidad la ha revisado: eso vale más que cualquier prueba automática.
-  - **Sigue:** 2.7, modo DJ, estudio y Mr Music (`docs/PLAN-VIVO.md`). La app de lectura: diseño en `docs/APP-DE-LECTURA.md`; el autor comparte su repositorio.
+  - **Sigue:** 2.7, modo DJ, estudio y Mr Music (`docs/PLAN-VIVO.md`). La app de lectura: diseño en `docs/APP-DE-LECTURA.md`; ya va en 1.0.0 en el repositorio `Libros`.
 - **2.5.0 (26-dic):** «Si hazlo»: PR #8 (2.4) unido a `main` con su permiso. PR #9 unido a `main`.
   - **Ecualizador que escucha:** cada canción se mide aparte (volumen, contraste y diez zonas) y se acerca a lo usual en su género. Quien ya usaba «Ajustar el sonido» lo recibe encendido; se apaga en Sonido.
   - **Video:** solo con el reproductor de YouTube y solo cuando la persona lo abre. Spotify y Android no entregan video de otras apps.
