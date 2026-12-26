@@ -55,7 +55,9 @@ import { CABEZAS, PIEZAS_LIBROS, PIEZAS_MARCA } from '../web/js/marca.js';
 import { nombreExterno } from '../web/js/puentes.js';
 import { atrasEn, caminoDe, caminoSano, cimaDe, irEn } from '../web/js/camino.js';
 import { IDIOMAS, igual, revisar } from '../tools/idiomas.mjs';
-import { entender, sinSobras, DICHOS } from '../web/js/voz.js';
+import { entender, sinSobras, vozDe, DICHOS } from '../web/js/voz.js';
+import { azarDe as azarL } from '../web/js/cultura.js';
+import { LOCUTORES, armarPrograma, caben, datosLocutor, guionLocutor, huecoPara, tardanza } from '../web/js/locutor.js';
 import { llave } from '../web/js/identidad.js';
 import { accesoAlDia, ACCESO_BASE } from '../web/js/acceso.js';
 import { toqueDe } from '../web/js/tacto.js';
@@ -493,6 +495,33 @@ await prueba('toca y suena: cada mezcla alcanza, arranca con video y no repite a
 await prueba('temas: los catorce dibujan su carátula, cada barra es de su canción y las formas son recortes válidos', () => {
   for (const [id, [, , barra]] of Object.entries(TEMAS)) { const h = tapa(id, 'x~y', '', '<u>'); assert.ok(h.includes('class="portada') && !h.includes('<u>'), id); if (barra !== 'linea') { assert.equal(trazoBarra(barra, 'a'), trazoBarra(barra, 'a')); assert.ok(!/NaN|undefined/.test(trazoBarra(barra, 'a')), barra); if (!['cuentas', 'dial'].includes(barra)) assert.notEqual(trazoBarra(barra, 'a'), trazoBarra(barra, 'b'), barra); } }
   assert.equal(Object.keys(TEMAS).length, 14); for (const [id, [, c]] of Object.entries(SILUETAS)) assert.ok(id === 'propia' || (/^(polygon|circle|inset)\(/.test(c) && !/NaN/.test(c)), id);
+});
+await prueba('el locutor termina antes de que entre la voz, o espera un hueco', () => {
+  const v = (t, fin) => ({ t, fin, p: [t] });
+  assert.equal(huecoPara(null, 900, 5000), 900); assert.equal(huecoPara([v(12000, 15000)], 900, 5000), 900);
+  assert.equal(huecoPara([v(2000, 5000), v(5200, 8000), v(20000, 23000)], 900, 5000), 8250); assert.equal(huecoPara([v(1000, 4000), v(4200, 9000)], 900, 5000), null);
+  assert.equal(huecoPara([{ t: 1000, fin: 1000, p: [] }, v(30000, 31000)], 900, 5000), 900, 'un renglón vacío no es canto');
+  assert.ok(tardanza('hola a todos', 72, 0.9) > tardanza('hola a todos', 72, 1.1));
+  assert.equal(caben(['Uno.', 'Dos.', 'Una frase larguísima que no cabe.', 'Tres.'], 15, (s) => s.length), 'Uno. Dos. Tres.'); assert.equal(caben(['No cabe', 'a'], 3, (s) => s.length), '');
+});
+await prueba('el locutor dice solo lo que se sabe', () => {
+  const az = azarL('a'); const ahora = Date.UTC(2026, 5, 1); const nada = { ti: 'X', ar: 'Y', n: 3, ahora, ultima: ahora - 864e5 };
+  assert.deepEqual(datosLocutor(nada, az), []); assert.equal(guionLocutor(nada, 'mr', az).length, 1); assert.equal(guionLocutor({ ti: 'X', ar: '' }, 'noche', az)[0], 'Suena X.');
+  assert.ok(datosLocutor({ ...nada, ultima: ahora - 100 * 864e5 }, az).includes('Hacía 3 meses que no la ponías.')); assert.ok(datosLocutor({ ...nada, anio: 1971, anioA: 2001 }, az).includes('Retrocedemos 30 años: es de 1971.'));
+  assert.ok(guionLocutor({ ...nada, porque: 'cierre', anio: 1990, n: 40 }, 'mr', az).length <= 1 + LOCUTORES.mr.datos); assert.equal(guionLocutor({ ...nada, porque: 'cierre' }, 'cabina', az).length, 1);
+});
+await prueba('el programa abre con lo tuyo, trae olvidadas y nuevas, y cierra con la más oída', () => {
+  const ahora = Date.now(); const mias = Array.from({ length: 30 }, (_, i) => ({ k: `a${i}`, ti: `T${i}`, ar: `A${i % 9}`, n: 30 - i, ultima: ahora - (i % 2 ? 90 : 1) * 864e5, horas: [] })); const otras = Array.from({ length: 80 }, (_, i) => ({ k: `n${i}`, ti: `N${i}`, ar: `B${i % 20}`, anio: 1970 + (i % 50) }));
+  const l = armarPrograma({ mias, otras, ficha: () => ({ anio: 2010 }), az: azarL('p'), hora: 9, ahora }); assert.equal(l.length, 14); assert.equal(new Set(l.map((x) => x.k)).size, 14); assert.equal(l[0].b, 'abre'); assert.deepEqual([l.at(-1).k, l.at(-1).b], ['a0', 'cierre']);
+  for (const b of ['tuya', 'olvidada', 'nueva', 'raiz']) assert.ok(l.some((x) => x.b === b), b); assert.ok(l.every((x, i) => !i || x.ar !== l[i - 1].ar)); assert.ok(l.filter((x) => x.b === 'nueva').every((x) => x.k[0] === 'n'));
+  assert.deepEqual(armarPrograma({ mias: [], az: azarL('p') }), []); assert.ok(armarPrograma({ mias: [], otras, az: azarL('p') }).every((x) => x.b === ''));
+});
+await prueba('la voz del equipo va antes que la que manda el texto afuera', () => {
+  const v = [{ name: 'Nube Natural', lang: 'es-CO', localService: false }, { name: 'Ana', lang: 'es-ES', localService: true }, { name: 'Luz', lang: 'es_MX', localService: true }, { name: 'Bob', lang: 'en-US', localService: true, default: true }];
+  assert.equal(vozDe(v, 'es-CO').name, 'Ana'); assert.equal(vozDe(v, 'es-CO', true).name, 'Luz'); assert.equal(vozDe(v, 'fr-FR'), null);
+});
+await prueba('ningún comentario a mitad de renglón se traga código', () => {
+  for (const d of ['../web/js/', '../extension/']) for (const f of readdirSync(new URL(d, import.meta.url)).filter((x) => x.endsWith('.js'))) for (const [i, l] of readFileSync(new URL(d + f, import.meta.url), 'utf8').split('\n').entries()) { const m = /\S.*?\s\/\/\s(.*)$/.exec(l); assert.ok(!m || !/;\s*(?:const|let|if|return|for)\b|=>|\b(?:const|let) [\w$]+ =|\s=\s[{[\w$]|\w\([^)]*\);/.test(m[1]), `${f}:${i + 1}`); }
 });
 await prueba('idiomas: nada sin traducir, nada dañado y el código se vuelve a armar igual', () => {
   const { faltan, malos, sobran } = revisar(); for (const i of IDIOMAS) assert.deepEqual(faltan[i], [], `${i}: textos sin traducir`); assert.deepEqual(malos, []); assert.deepEqual(sobran, [], 'traducciones que ya nadie usa');

@@ -12,7 +12,7 @@ export const DICHOS = {
   favoritas: 'pon mis favoritas, mis favoritas, favoritas, lo que me gusta', azar: 'sorpréndeme, pon algo, pon música, cualquier cosa, lo que sea', radio: 'pon la radio, la radio, radio, pon una emisora', letra: 'muéstrame la letra, la letra, letra', escena: 'abre una escena, escenas, escena', facil: 'modo fácil, abre el modo fácil', dormir: 'apágate en media hora, apaga la música en media hora, me voy a dormir', ayuda: 'qué puedo decir, ayuda, ayúdame',
   carro: 'modo carro, voy manejando, voy en el carro',
   jam: 'abre un jam, un jam, jam, con mis amigos', corrido: 'mezcla sola, mezcla las canciones, dj automático, mezclar solo',
-  dj: 'modo dj, abre el modo dj, quiero mezclar', estudio: 'abre el estudio, el estudio, hacer una canción', cine: 'pon el cine, modo cine, cine', fila: 'lo que sigue, qué sigue, muéstrame la cola', maestro: 'míster music, mister music, guíame',
+  dj: 'modo dj, abre el modo dj, quiero mezclar', estudio: 'abre el estudio, el estudio, hacer una canción', cine: 'pon el cine, modo cine, cine', fila: 'lo que sigue, qué sigue, muéstrame la cola', maestro: 'míster music, mister music, guíame', locutor: 'pon el locutor, el locutor, locutor', programa: 'mi programa, pon mi programa, empieza mi programa',
 };
 const PIDE_EMISORA = 'pon la emisora, la emisora, emisora, sintoniza, pon la radio de, radio de'; const PIDE_CANCION = 'quiero oír, quiero escuchar, pon la canción, pon algo de, pon música de, ponme, pon, toca, reproduce, busca, canción';
 const SOBRAN = new Set(llave('de, del, la, el, los, las, por, con, canción').split(' '));
@@ -35,12 +35,14 @@ export const HAY_OIDOR = ES_ANDROID || !!Oidor;
 const LENGUA = () => { const mia = navigator.language || ''; return mia.slice(0, 2) === 'es-CO'.slice(0, 2) ? mia : 'es-CO'; };
 let boca = null; let alTerminar = null;
 const acabo = () => { const f = alTerminar; alTerminar = null; f?.(); };
+/** La voz para este idioma. Primero las que hablan en el equipo: las demás mandan el texto a un servidor. Pura. */
+export function vozDe(voces, lengua, otra = false) { const l = lengua.slice(0, 2).toLowerCase(); const nota = (v) => (v.localService ? 8 : 0) + (v.lang.replace('_', '-').toLowerCase() === lengua.toLowerCase() ? 4 : 0) + (/natural|premium|enhanced|mejorad/i.test(v.name) ? 3 : 0) + (v.default ? 1 : 0); const b = voces.filter((v) => v.lang.slice(0, 2).toLowerCase() === l).sort((a, z) => nota(z) - nota(a)); return (otra && b[1]?.localService ? b[1] : b[0]) || null; }
 /** Dice algo en voz alta. Se resuelve al terminar, para devolver la música. */
-export function decirVoz(t) {
+export function decirVoz(t, { vel = 1, tono = 1, otra = false } = {}) {
   return new Promise((ok) => {
     acabo(); let ya = false; const fin = () => { if (!ya) { ya = true; ok(); } }; alTerminar = fin; setTimeout(fin, 3000 + t.length * 110);
-    if (ES_ANDROID) return window.LMAndroid.orden(JSON.stringify({ o: 'di', t, l: LENGUA() })); if (!window.speechSynthesis) return fin();
-    speechSynthesis.cancel(); boca = new SpeechSynthesisUtterance(t); boca.lang = LENGUA(); boca.onend = boca.onerror = acabo; speechSynthesis.speak(boca);
+    if (ES_ANDROID) return window.LMAndroid.orden(JSON.stringify({ o: 'di', t, l: LENGUA(), vel, tono })); if (!window.speechSynthesis) return fin();
+    speechSynthesis.cancel(); boca = new SpeechSynthesisUtterance(t); boca.lang = LENGUA(); boca.rate = vel; boca.pitch = tono; const v = vozDe(speechSynthesis.getVoices(), LENGUA(), otra); if (v) boca.voice = v; boca.onend = boca.onerror = acabo; speechSynthesis.speak(boca);
   });
 }
 export const terminoVoz = acabo;

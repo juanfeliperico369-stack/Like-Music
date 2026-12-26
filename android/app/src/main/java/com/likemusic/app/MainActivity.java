@@ -309,7 +309,7 @@ public final class MainActivity extends Activity {
                     case "inmersa": inmersa = o.optBoolean("si"); barras(); marco.requestApplyInsets(); return;
                     case "vibra": Tacto.dar(MainActivity.this, o.optInt("ms"), o.optInt("f")); return;
                     case "oir": oir(o.optString("l")); return;
-                    case "di": Voz.decir(MainActivity.this, o.optString("t"), o.optString("l")); return;
+                    case "di": Voz.decir(MainActivity.this, o.optString("t"), o.optString("l"), (float) o.optDouble("vel", 1), (float) o.optDouble("tono", 1)); return;
                     case "no-voz": Voz.callar(); return;
                     case "vista": mirar(o.optBoolean("si")); return;
                     case "voz-fuera": Sonido.de(MainActivity.this).vozAjena(o.optDouble("v", 0)); return;

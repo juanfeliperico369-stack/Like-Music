@@ -25,6 +25,7 @@ export const FUNCIONES = [
   ['Oír', 'En la tele', 'Cine, karaoke y fiesta en la pantalla grande', '#/tele', 'televisor tv android google smart pantalla grande hdmi control remoto fiesta transmitir'],
   ['Oír', 'Modo carro', 'Teclas enormes para manejar y Cine para cuando estés quieto', '#/carro', 'carro auto coche manejar conducir vehículo android auto carplay viaje carretera tablero'],
   ['Oír', 'Cuadrar luces y letra', 'Toca al ritmo y los audífonos sin cable quedan a tiempo', '#/cine', 'sincronizar sincronía desfase retraso atraso bluetooth latencia tarde'],
+  ['Oír', 'Locutor y tu programa', 'Una voz presenta lo que suena', '#/locutor', 'locutor voz radio presentador anunciar hablar programa narrador'],
   ['Oír', 'DJ automático', 'Une las canciones solo y arma sesiones', '#/auto', 'mezclar transición crossfade fundido automix sesión fiesta seguidas sin pausa'],
   ['Oír', 'Cine', 'La canción como una película, con créditos y letra', '#/cine', 'película pantalla completa inmersión cinematográfico grande tele'],
   ['Oír', 'Lo que sigue', 'La lista de lo que viene, para ordenar y agregar', '#/mando', 'cola fila siguiente agregar próxima editar lista spotify youtube'],

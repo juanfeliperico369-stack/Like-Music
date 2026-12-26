@@ -1,8 +1,8 @@
 ---
 name: libros-desarrollo
-description: Trabajar en Like Libros (repositorio Libros), la app de lectura de Infinite Tree para Android y web. Cubre el mapa del código, las leyes de la lectura, cómo se abre un archivo, cómo se preparan lugares y personajes, los grabados, el lector, el narrador, el servicio de Android, las pruebas y el relevo. Úsala antes de cambiar cualquier archivo de ese repositorio.
+description: Trabajar en Like Book (repositorio Libros), la app de lectura de Infinite Tree para Android y web. Cubre el mapa del código, las leyes de la lectura, cómo se abre un archivo, cómo se preparan lugares y personajes, los grabados, el lector, el narrador, el servicio de Android, las pruebas y el relevo. Úsala antes de cambiar cualquier archivo de ese repositorio.
 ---
-# Like Libros: cómo se trabaja
+# Like Book: cómo se trabaja
 Vanilla JS en módulos que `tools/construir.mjs` une en un solo HTML. Sin librerías ni servidor.
 
 ## Reglas del código
@@ -21,6 +21,9 @@ Vanilla JS en módulos que `tools/construir.mjs` une en un solo HTML. Sin librer
 | `estado`, `almacen` | IndexedDB: libros, textos, imagenes, notas, dias, varios |
 | `lector` | Hojas por columnas CSS, posición `{ c, b, o, p }`, guía, selección, seguimiento de la voz |
 | `voz`, `ambiente` | La cola del narrador y el sonido del lugar |
+| `musica` | El tema de cada libro. `temaDe` y `compasDe` son puras. Calla más de lo que suena, y un cambio llega con el compás siguiente |
+| `marca`, `citas` | El dibujo (nace en `Like-Music/web/js/marca.js`, `PIEZAS_LIBROS`) · las citas en texto. Íconos: `tools/iconos.mjs`, `letrero.mjs` y `tarjeta.mjs` |
+| `catalogo`, `biblioteca` | Los clásicos: `catalogo.js` lo escribe `tools/biblioteca.mjs` (no se edita). `SALAS` son las listas; `paraTi`, `hallarClasicos` y `dondeEmpieza` son puras; `traerClasico` baja y guarda. Toda pantalla con `ficha()` llama después a `mirarFichas()`. Un clásico nuevo: una línea en `L`, con las reglas de derechos de `docs/RELEVO.md`, y si sobra algo al comienzo o al final, `CORTE` |
 | `vistas`, `app` | Pantallas (solo HTML) y acciones (`data-a` → `A`) |
 | `Narrador.java` | Servicio en primer plano con la voz de Android. `MainActivity.java`: puente con clave, archivos, teclas |
 
@@ -31,6 +34,7 @@ Va en la ficha del libro y manda sobre lo deducido: `l.mano[c] = [lugar, noche]`
 - `ES_TV` (`base.js`) dice si es una TV; para probar en el navegador, `?tv` y 960 × 540. Las teclas pasan por `conControl` (`app.js`) y el foco por `mando.js`. En la TV todo se debe alcanzar con cuatro flechas, OK y Atrás.
 - «Una frase» y «En grande» van frase por frase: pregunta con `enFrase()`, no comparando `modo`.
 - Recibir por wifi: `Recibidor.java` sirve `web/recibir.html` y manda el archivo por `/entrada/<n>`. El letrero de la TV: `node tools/letrero.mjs`, también si cambia el nombre.
+- Seguir en otra pantalla: `paso.js` empaca y revisa el libro con su lugar; `Vecinos.java` encuentra los equipos (NSD) y `Recibidor.mandar` lo envía con el número de la pantalla. Un campo nuevo del libro se agrega en `empacarLibro` y en `revisarPaquete`, o se pierde en el camino.
 
 ## El nombre de la app
 Solo en `package.json`, en `nombre`. En el código se escribe `__NOMBRE__`.

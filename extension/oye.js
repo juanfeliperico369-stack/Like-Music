@@ -18,7 +18,7 @@
   };
   setInterval(mirar, 1000); for (const e of ['play', 'pause', 'seeked', 'ended']) document.addEventListener(e, () => setTimeout(mirar, 60), true);
   addEventListener('message', (e) => {
-    const o = e.source === window && e.origin === location.origin && e.data?.lmOrden; if (!o) return; const m = vivo(); const va = m && !m.paused; const que = { alternar: va ? 'pause' : 'play', pausar: 'pause', seguir: 'play', siguiente: 'nexttrack', anterior: 'previoustrack', buscar: 'seekto' }[o.orden]; if (!que || (o.orden === 'pausar' && m && !va)) return;
+    const o = e.source === window && e.origin === location.origin && e.data?.lmOrden; if (!o) return; const m = vivo(); if (o.orden === 'volumen') { if (m) { if (o.v < 1) { m.lmVol ??= m.volume; m.volume = m.lmVol * o.v; } else if (m.lmVol != null) { m.volume = m.lmVol; m.lmVol = null; } } return; } const va = m && !m.paused; const que = { alternar: va ? 'pause' : 'play', pausar: 'pause', seguir: 'play', siguiente: 'nexttrack', anterior: 'previoustrack', buscar: 'seekto' }[o.orden]; if (!que || (o.orden === 'pausar' && m && !va)) return;
     try { if (manos[que]) manos[que]({ action: que, ...(que === 'seekto' ? { seekTime: (o.ms || 0) / 1000 } : {}) }); else if (que === 'pause') m?.pause(); else if (que === 'play') m?.play(); else if (que === 'seekto' && m) m.currentTime = (o.ms || 0) / 1000; } catch { /* la página no quiso */ } setTimeout(mirar, 120);
   });
 })();

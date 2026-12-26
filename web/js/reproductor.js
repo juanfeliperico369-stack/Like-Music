@@ -73,7 +73,9 @@ async function fundirWeb(pl) {
 function volverAlPaso(a, v, meta) { clearInterval(vuelveF); vuelveF = setInterval(() => { if (a !== audio) return clearInterval(vuelveF); v += Math.sign(meta - v) * Math.min(0.003, Math.abs(meta - v)); a.playbackRate = v; if (v === meta) clearInterval(vuelveF); }, 250); }
 let antesDeVoz = null;
 /** Baja la música mientras alguien habla encima. En Android lo hace el sistema. */
-export function agachar(si) { if (ES_ANDROID || !audio) return; if (si && antesDeVoz === null && !saliente) { antesDeVoz = audio.volume; audio.volume *= 0.3; } else if (!si && antesDeVoz !== null) { audio.volume = antesDeVoz; antesDeVoz = null; } }
+export function agachar(si) { if (ES_ANDROID || !audio) return; if (si && antesDeVoz === null && !saliente) { antesDeVoz = audio.volume; deslizar(audio, antesDeVoz * 0.3); } else if (!si && antesDeVoz !== null) { deslizar(audio, antesDeVoz); antesDeVoz = null; } }
+/** El volumen cambia en un cuarto de segundo, sin saltos. */
+let deslizaV = 0; function deslizar(a, meta) { clearInterval(deslizaV); const de = a.volume; let i = 0; deslizaV = setInterval(() => { if (saliente) return clearInterval(deslizaV); a.volume = de + (meta - de) * (++i / 8); if (i === 8) clearInterval(deslizaV); }, 32); }
 export const refrescarSonido = () => { aplicarSonido(audio?.src ? audio : null, relevo?.a); if (!ES_ANDROID) { if (actual() && audio.src) { emparejar(audio, actual(), archivoDe); escucharPista(audio, actual(), archivoDe); } if (relevo) emparejar(relevo.a, relevo.p, archivoDe); } };
 
 export async function archivoDe(p) {
@@ -117,9 +119,10 @@ async function cargarWeb() {
 /** La radio suena en un reproductor propio: así no pasa por el ecualizador, que el navegador no permite con sonido de otros sitios. */
 let emisora = null; let suenaDesde = 0; const cerrarTiempo = (p) => { if (suenaDesde) window.dispatchEvent(new CustomEvent('lm-radio', { detail: { id: p.id, n: p.ti, ms: Date.now() - suenaDesde } })); suenaDesde = 0; };
 function soltarEmisora() { if (!emisora) return; const e = emisora; emisora = null; cerrarTiempo(e.p); R.cargando = false; e.ctx?.close().catch(() => {}); e.a.pause(); e.a.removeAttribute('src'); e.a.load(); if (audio === e.a) audio = crearAudio(); }
+/** Pide el sonido con permiso de verse: si la emisora lo da, las escenas se mueven con ella. */
 async function tocarEmisora(p, mio) {
   soltarEmisora(); contador = null; audio.pause(); audio.removeAttribute('src'); if (url) { URL.revokeObjectURL(url); url = ''; } soltarRelevo(); Object.assign(R, { pos: 0, dur: 0, error: '', sonando: false, cargando: true });
-  const a = new Audio(); a.ajeno = true; let abierta = true; a.crossOrigin = 'anonymous'; // si la emisora lo permite, las escenas pueden ver su sonido emisora = { a, p }; audio = a; const si = (f) => () => { if (emisora?.a === a) f(); };
+  const a = new Audio(); a.ajeno = true; let abierta = true; a.crossOrigin = 'anonymous'; emisora = { a, p }; audio = a; const si = (f) => () => { if (emisora?.a === a) f(); };
   const quieta = () => { R.cargando = false; }; a.onplaying = si(() => { suenaDesde ||= Date.now(); a.vueltas = 0; a.onended = si(() => a.onerror()); quieta(); marcar(true); emitir('pista'); }); a.onwaiting = si(() => { R.cargando = true; emitir('pista'); }); a.onpause = si(() => { cerrarTiempo(p); marcar(false); }); a.onerror = si(() => { if (abierta && !suenaDesde) { abierta = false; a.removeAttribute('crossorigin'); a.src = p.url; a.play().catch(() => {}); return; } if (suenaDesde || a.vueltas) { if ((a.vueltas = (a.vueltas || 0) + 1) < 30 && mio === pedido) { cerrarTiempo(p); R.cargando = true; emitir('pista'); setTimeout(si(() => { a.src = p.url; a.play().catch(() => {}); }), Math.min(20000, 1000 * a.vueltas)); return; } } quieta(); R.error = 'Esta emisora no respondió. Prueba otra.'; cerrarTiempo(p); R.sonando = false; emitir('error'); });
   a.src = p.url; sesion(p); emitir('pista'); try { await a.play(); } catch (e) { if (mio === pedido && e.name !== 'AbortError' && e.name !== 'NotSupportedError' && !R.error) { quieta(); R.error = 'Esta emisora no respondió. Prueba otra.'; emitir('error'); } }
 }

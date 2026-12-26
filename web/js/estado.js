@@ -77,7 +77,7 @@ const comoEscucha = (p) => { let e = fichas_.get(p); if (!e || e.ti !== p.ti || 
 /** Los archivos de cada canción, en un índice que se arma una vez. Antes cada pregunta recorría la biblioteca entera: con miles de canciones la app se congelaba. */
 let porCancion = {};
 function losArchivos() {
-  if (porCancion.p !== S.pistas || porCancion.v !== version || porCancion.n !== S.escuchas.length) { const m = new Map(); for (const p of S.pistas) { const k = obraDe(comoEscucha(p)); const l = m.get(k); if (l) l.push(p); else m.set(k, [p]); } porCancion = { p: S.pistas, v: version, n: S.escuchas.length, m }; }
+  if (porCancion.p !== S.pistas || porCancion.c !== S.pistas.length || porCancion.v !== version || porCancion.n !== S.escuchas.length) { const m = new Map(); for (const p of S.pistas) { const k = obraDe(comoEscucha(p)); const l = m.get(k); if (l) l.push(p); else m.set(k, [p]); } porCancion = { p: S.pistas, c: S.pistas.length, v: version, n: S.escuchas.length, m }; }
   return porCancion.m;
 }
 export const pistasDe = (k) => losArchivos().get(k)?.slice() || [];

@@ -19,7 +19,7 @@ import org.json.JSONObject;
 
 /** Oye una orden y contesta en voz alta con lo que ya trae el celular. Prefiere entender sin internet. No guarda sonido. Todo corre en el hilo principal. */
 final class Voz {
-    private static SpeechRecognizer oido; private static TextToSpeech boca; private static boolean puedeHablar; private static String[] pendiente;
+    private static SpeechRecognizer oido; private static TextToSpeech boca; private static boolean puedeHablar; private static String[] pendiente; private static float vel = 1, tono = 1;
     private Voz() { }
 
     private static void contar(String e, String k, Object v) { try { JSONObject o = new JSONObject().put("e", e); if (k != null) o.put(k, v); MainActivity.emitir("voz", o); } catch (JSONException x) { throw new IllegalStateException(x); } }
@@ -50,10 +50,12 @@ final class Voz {
     }
     private static void noOir() { SpeechRecognizer o = oido; oido = null; if (o != null) o.destroy(); }
 
-    static void decir(Context c, String t, String lengua) {
+    static void decir(Context c, String t, String lengua, float v, float p) { vel = Math.max(0.5f, Math.min(2, v)); tono = Math.max(0.5f, Math.min(2, p)); decir(c, t, lengua); }
+    private static void decir(Context c, String t, String lengua) {
         if (boca == null) { pendiente = new String[]{t, lengua}; Context a = c.getApplicationContext(); boca = new TextToSpeech(a, r -> { puedeHablar = r == TextToSpeech.SUCCESS; String[] p = pendiente; pendiente = null; if (!puedeHablar) { boca = null; acabo(); } else if (p != null) decir(a, p[0], p[1]); }); return; }
         if (!puedeHablar) { pendiente = new String[]{t, lengua}; return; }
         boca.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_ACCESSIBILITY).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()); if (boca.setLanguage(Locale.forLanguageTag(lengua)) < 0) boca.setLanguage(new Locale(Locale.forLanguageTag(lengua).getLanguage()));
+        boca.setSpeechRate(vel); boca.setPitch(tono);
         // Mientras habla, la música de cualquier app baja y después vuelve.
         AudioManager m = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE); AudioFocusRequest f = Build.VERSION.SDK_INT < 26 ? null : new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK).build(); if (f != null && Build.VERSION.SDK_INT >= 26) m.requestAudioFocus(f);
         boca.setOnUtteranceProgressListener(new UtteranceProgressListener() {

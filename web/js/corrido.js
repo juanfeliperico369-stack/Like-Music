@@ -3,12 +3,9 @@ import { $, esc, num, plural, reloj } from './base.js';
 import { S, obraDePista, todasLasObras } from './estado.js';
 import { nombreTono } from './golpe.js';
 import { ANIMOS, ajusteFusion, armarSesion, estudiando, estudiarPista, iniciarFusion, ponerFusion, prepararFusion, proximaMezcla, sabeDe } from './fusion.js';
-import { R, actual, agachar, posAhora, tocar } from './reproductor.js';
-import { fichaDe } from './cultura.js';
-import { laBase } from './trivia.js';
+import { actual, posAhora, tocar } from './reproductor.js';
 import { arteObra, boton, soloIcono } from './vistas.js';
 import { portada } from './arte.js';
-import { decirVoz } from './voz.js';
 
 const CO = { animo: 'camino', min: 60, arma: null, pintar() {}, avisar() {}, van: 0 };
 const ENTRAN = { golpe: 'Golpe con golpe', suave: 'Una se va mientras la otra llega', pegada: 'Van pegadas en el disco: no se tocan' };
@@ -26,7 +23,7 @@ export function vCorrido() {
   <div class="dos"><div>${c.si ? `<section><h2>Lo que viene</h2><div class="proxima" id="proxima">${proxima_()}</div></section>` : ''}
   <section class="bloque"><h2>A tu gusto</h2><label class="dial"><span>Cuánto dura la mezcla</span><input type="range" min="2" max="14" step="1" value="${c.s}" data-fu="s" aria-valuetext="${c.s} segundos"><output>${c.s} s</output></label>
   <label class="casilla"><span><strong>Golpe con golpe</strong><small>Ajusta la velocidad si las dos canciones se parecen</small></span><input type="checkbox" data-fu="golpe" ${c.golpe ? 'checked' : ''}></label>
-  <label class="casilla"><span><strong>Que Mr Music las presente</strong><small>Cada tres canciones cuenta algo corto de la que entra</small></span><input type="checkbox" data-fu="voz" ${c.voz ? 'checked' : ''}></label></section></div>
+  <label class="casilla"><span><strong>Con locutor</strong><small>Una voz presenta las canciones entre mezcla y mezcla</small></span><input type="checkbox" data-lo="si" ${S.ajustes.locutor?.si ? 'checked' : ''}></label></section></div>
   <section class="bloque"><h2>Armar una sesión</h2>${propias < 6 ? '<p>Con seis o más archivos tuyos te armo una sesión completa: escojo, ordeno y mezclo.</p><p><a class="btn" href="#/biblioteca">Ir a la biblioteca</a></p>' : x ? `<p role="status">Oyendo tus canciones para ordenarlas: <span id="arma-van">${num(x.n)}</span> de ${num(x.de)}.</p><progress id="arma-barra" max="${x.de}" value="${x.n}" aria-label="Avance"></progress><p class="acciones">${boton('sesion-ya', 'Empezar ya', { clase: 'principal' })}${boton('sesion-no', 'Dejarlo', { clase: 'leve' })}</p>` : `<div class="animos" role="group" aria-label="Ánimo">${Object.entries(ANIMOS).map(([k, a]) => `<button type="button" class="toca" data-a="animo" data-k="${k}" aria-pressed="${CO.animo === k}">${curva_(a.va)}<span class="txt"><strong>${a.n}</strong><small>${a.d}</small></span></button>`).join('')}</div>
   <div class="periodo" role="group" aria-label="Cuánto dura">${[[30, '30 min'], [60, '1 hora'], [120, '2 horas'], [240, '4 horas']].map(([v, t]) => `<button type="button" data-a="sesion-min" data-v="${v}" aria-pressed="${CO.min === v}">${t}</button>`).join('')}</div>
   <p class="acciones">${boton('sesion', 'Armar y sonar', { ic: 'play', clase: 'principal' })}</p>`}</section></div>
@@ -51,8 +48,5 @@ async function armar() {
 }
 export const accionesCorrido = { animo: (d) => { CO.animo = d.k; CO.pintar(); }, 'sesion-min': (d) => { CO.min = +d.v; CO.pintar(); }, sesion: () => armar(), 'sesion-ya': () => { if (CO.arma) CO.arma.ya = true; }, 'sesion-no': () => { CO.arma = null; CO.pintar(); }, 'mezcla-sola': async () => { const si = !ajusteFusion().si; await ponerFusion({ si }); CO.pintar(); CO.avisar(si ? 'Las canciones se mezclan solas.' : 'Las canciones vuelven a sonar de una en una.'); } };
 
-/** Lo que dice Mr Music de la que entra. Solo cosas que la app sabe de verdad. */
-function presenta(p) { const k = obraDePista(p); const [t, a] = nombrar(p); const f = fichaDe(laBase(), k); const n = todasLasObras().get(k)?.n || 0; return [a ? `Sigue ${t}, de ${a}.` : `Sigue ${t}.`, f?.anio ? `Es de ${f.anio}.` : '', n > 1 ? `La has escuchado ${num(n)} veces.` : ''].filter(Boolean).join(' '); }
-let relojPresenta = 0;
 /** app.js avisa cada vez que entra una canción. */
-export function pasoCorrido() { prepararFusion(); refrescarCorrido(); const c = ajusteFusion(); const p = actual(); clearTimeout(relojPresenta); if (!c.si || !c.voz || !p || p.url || CO.van++ % 3) return; relojPresenta = setTimeout(async () => { if (actual() !== p || !R.sonando) return; agachar(true); await decirVoz(presenta(p)); agachar(false); }, c.s * 1000 + 1500); }
+export function pasoCorrido() { prepararFusion(); refrescarCorrido(); }
