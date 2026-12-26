@@ -1,0 +1,26 @@
+# Las fases · Like Music y Like Book
+Pedido del autor (27-dic-2026): retomar en serio, por fases, hasta que todo conecte. Un solo plan para las dos apps; en `Libros` hay una copia. Estados: ✅ completado · 🔄 en proceso · ⏳ no empezado.
+
+**Lo que manda en todas las fases**
+- Cada versión sale completa y jugable, nunca a medias. Diseño propio: se aprende de otros, no se copia.
+- Nada se siente como un aparte: lo nuevo vive dentro de lo que ya se usa (el reproductor, la escena, el libro abierto).
+- Todo automático de entrada y opcional siempre. Un toque para entrar y un toque para salir.
+- La batería es una regla y no una fase: lo que se agregue se mide, y nada trabaja escondido.
+
+| Fase | Qué queda hecho | Estado |
+|---|---|---|
+| **0 · Base firme** | 3.6.0: escenas nítidas, buscador a la mano, arranque más rápido | ✅ |
+| **1 · Escenas y cine** | La app lee el sentimiento de cada canción (sonido, letra y lo que se sabe de ella) y con eso escoge lugares, luz, ritmo de cámara y color. Las escenas cuentan una sola historia, con lógica entre una y otra, y responden al dedo. Cada estética lleva el sentimiento a su manera. Impresión épica al abrir | 🔄 |
+| **2 · Juegos en la escena** | Los minijuegos suceden dentro de la escena que suena, no en una pantalla aparte. La app desarma tu canción (golpes, melodía, partes) y arma el nivel: teclas que caen, ruta de luces, y los que ya hay (Salto, Rueda). Puede proponerlos sola en el momento justo; se apaga con un toque | ⏳ |
+| **3 · Radio** | La radio con todo lo que ya tienen las canciones: sentimiento, escenas, juegos, letra, locutor, guardar lo que sonó | ⏳ |
+| **4 · Las otras apps, desde aquí** | Lo mismo con YouTube, Spotify y las demás: que la experiencia esté en Like Music y dé gusto quedarse. Solo reproductores oficiales | ⏳ |
+| **5 · Voces, DJ, mezclas y karaoke** | Dos voces propias en cada app (un hombre de voz gruesa y tranquila; una mujer serena y cálida), la colección de voces, el lector con actuación y lo que le falta al DJ, las mezclas y el karaoke | 🔄 investigación |
+| **6 · Todo con todo, y menos** | Unir lo repetido, quitar pasos y nombres raros. Las dos apps se sienten hermanas: mismos gestos, mismos lugares, se pasan música y lectura | ⏳ |
+| **7 · Para todas las personas** | Terminar la inclusión: ver, oír, moverse y entender. Pruebas con lector de pantalla, una sola mano, sin sonido y sin color | ⏳ |
+| **8 · Livianas** | Menos batería, menos peso instalado, y copias y exportaciones más rápidas y pequeñas | ⏳ · se mide desde ya |
+
+## Lo que se midió antes de empezar (línea de partida)
+Procesador seis veces más lento que un computador, 2.500 canciones y 25.000 escuchas:
+- abrir la app: 4,4 s de trabajo en la 3.5.0 y 2,6 s en la 3.6.0; el peor tramo sin responder pasó de 1,9 a 1,1 s;
+- quieta en el reproductor: 25 ms de trabajo por segundo; en la biblioteca, 9;
+- la página completa pesa 4,0 MB: 1,5 de textos en nueve idiomas, 0,7 de la base de canciones.

@@ -69,7 +69,8 @@ export const FUNCIONES = [
   ['Ajustes', 'Preferencias', 'Lo que hace sola y lo que consulta en internet', '=', 'configuración opciones internet nombres'],
   ['Ajustes', 'Tus datos', 'Qué se guarda y dónde', '#/privacidad', 'privacidad permisos borrar seguridad'],
 ];
-const TODO = { q: '', abierta: '', tolera: false, radio: null, buscando: false, turno: 0 }; const BUSCADOS = 'lm-buscados';
+const TODO = { q: '', abierta: '', tolera: false, radio: null, buscando: false, turno: 0 };
+const BUSCADOS = 'lm-buscados';
 
 /** ¿Se escriben casi igual? Perdona una letra cambiada, de más, de menos o en desorden; dos si la palabra es larga. */
 export function parecidas(a, b) {

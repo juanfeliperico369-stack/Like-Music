@@ -94,7 +94,7 @@ const baseD = () => S.ajustes.desfaseSalida?.[salidaD()] || 0;
 export function tocarLinea(t) { const f = enFoco(); if (!DL.tocando && f?.mueve) return false; DL.tocando = false; ponerD(t + (f?.tipo === 'local' ? retardoWeb() : 0) - posFoco() - baseD()); return true; }
 let repintarLetra = () => {}; let vigente = null;
 export function vLetra() {
-  const p = pistaLetra(); const cab = `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Letra</h1>${p ? '<a class="btn" href="#/karaoke">Karaoke</a>' : ''}</header>`; vigente = null; ultima = -2;
+  const p = pistaLetra(); const cab = `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Letra</h1>${soloIcono('alcance', 'lupa', 'Buscar en tu música')}${p ? '<a class="btn" href="#/karaoke">Karaoke</a>' : ''}</header>`; vigente = null; ultima = -2;
   if (!p) return `${cab}<section class="vacio"><h2>No hay nada sonando</h2><p>Pon una canción aquí o en otra app y su letra sale sola.</p><a class="btn" href="#/biblioteca">Ir a la biblioteca</a></section>`;
   const b = buscarLetra(p, () => repintarLetra()); const nombre = `<p class="entrada">${esc(analizar({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' }).titulo)}${p.ar ? `, ${esc(p.ar)}` : ''}</p>`;
   if (marcando && marcando.p !== p.id) marcando = null;

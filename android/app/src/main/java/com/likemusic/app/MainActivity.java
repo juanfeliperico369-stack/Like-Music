@@ -203,9 +203,9 @@ public final class MainActivity extends Activity {
             } catch (IOException | NumberFormatException | SecurityException e) { return nada(); }
         }
         private WebResourceResponse arte(String id) {
-            Bitmap b; try { b = Arte.leer(MainActivity.this, Long.parseLong(id), 500); } catch (NumberFormatException e) { return nada(); }
+            int t = 500; int q = id.indexOf('/'); Bitmap b; try { if (q > 0) { t = Math.max(96, Math.min(1200, Integer.parseInt(id.substring(q + 1)))); id = id.substring(0, q); } b = Arte.leer(MainActivity.this, Long.parseLong(id), t); } catch (NumberFormatException e) { return nada(); }
             if (b == null) return nada();
-            ByteArrayOutputStream o = new ByteArrayOutputStream(); b.compress(Bitmap.CompressFormat.JPEG, 85, o);
+            ByteArrayOutputStream o = new ByteArrayOutputStream(); b.compress(Bitmap.CompressFormat.JPEG, t > 600 ? 92 : 85, o);
             return imagen(o.toByteArray(), "image/jpeg", "max-age=86400");
         }
         /** Android a veces cierra la página para recuperar memoria: se vuelve a abrir sola y la música, que va aparte, no se corta. */

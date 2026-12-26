@@ -1,6 +1,8 @@
 # Plan vivo · Like Music
 Estados: ✅ Completado · 🔄 En proceso · ⏳ No completado. El plan cambia: se vuelve atrás a pulir y entran ideas nuevas.
 
+**Lo que sigue está en `docs/FASES.md`** (ocho fases, pedidas por el autor el 27-dic-2026).
+
 ## Pedidos del autor (21-dic-2026)
 | Pedido | Estado | Dónde quedó |
 |---|---|---|
@@ -260,3 +262,8 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 | Un locutor virtual con el DJ, en todo: archivos, otras apps y radio | ✅ 3.5.0 (falta oírlo en un aparato) | `locutor.js`: tres maneras de hablar, cada cuánto, y «Tu programa». En Spotify web la canción espera, porque no deja bajar su volumen |
 | La radio muda en la web | ✅ 3.5.0 | `tocarEmisora` en `reproductor.js` |
 | La app de libros se llama Like Book, definitivo | ✅ | Repositorio `Libros` |
+| Imágenes más nítidas | ✅ 3.6.0 (falta verlo en su celular) | `lente.js`: primero baja a 30 cuadros y solo después la nitidez, con un piso; repaso final en `sombras/afinar.glsl`. Carátulas por tamaño |
+| El buscador a la mano en el reproductor | ✅ 3.6.0 | `alcance.js`: también en escenas, cine, letra, karaoke y Mando |
+| Optimizar | ✅ 3.6.0 el arranque · 🔄 sigue en la fase 8 | `sembrarAnalisis` en `identidad.js` |
+| Sentimiento de la canción, estéticas e impresión épica | 🔄 fase 1 | — |
+| Voces más reales, dos por app | 🔄 fase 5 (investigación en curso) | — |

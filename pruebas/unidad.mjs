@@ -31,7 +31,8 @@ import { CON_ELENCO } from '../web/js/elenco.js';
 import '../web/js/tinta.js';
 import { BAILES, GESTOS, OFICIOS, huesos, poseDe } from '../web/js/cuerpo.js';
 import { abrirEmisoras, nombreEmisora, unicas } from '../web/js/radio.js';
-import { nitidez } from '../web/js/lente.js';
+import { ceder } from '../web/js/lente.js';
+import { deCabecera } from '../web/js/alcance.js';
 import { crearMirada } from '../web/js/inmersion.js';
 import { inicial, tramoVisible } from '../web/js/larga.js';
 import { construirObras, resumir, cuenta } from '../web/js/metricas.js';
@@ -355,7 +356,10 @@ await prueba('listas largas: solo las filas que se ven, sin huecos ni filas de m
 });
 await prueba('escenas por dentro: la mirada parte de como tengas el celular y la nitidez cede antes que la fluidez', () => {
   const m = crearMirada(); m.mover(50, 10); assert.ok(Math.abs(m.v.x) < 1e-9 && Math.abs(m.v.y) < 1e-9); m.mover(50, 23); assert.ok(m.v.x > 0.4 && m.v.x < 0.55); m.mover(50, 90); assert.ok(Math.abs(m.v.x) <= 1); m.mover(null, null);
-  let q = 1; for (let i = 0; i < 30; i++) q = nitidez(q, 40); assert.equal(q, 0.2); for (let i = 0; i < 90; i++) q = nitidez(q, 16.7); assert.equal(q, 1); assert.equal(nitidez(0.6, 22), 0.6);
+  // Un aparato justo: primero baja a 30 cuadros con la misma imagen; si no alcanza, cede algo de nitidez, nunca hasta lo borroso.
+  let e = ceder({ q: 1, lento: false }, 40); assert.deepEqual([e.q, e.lento], [1, true]); for (let i = 0; i < 40; i++) e = ceder(e, 33 + Math.max(0, e.q - 0.6) * 90); assert.ok(e.q >= 0.5 && e.q < 0.8 && !e.firme, JSON.stringify(e));
+  // Ahorrando batería todo va a 30 pase lo que pase: la imagen queda entera. Y si achicarla no ayuda, se devuelve.
+  let a = { q: 0.6, lento: false }; for (let i = 0; i < 40; i++) a = ceder(a, 33.3); assert.equal(a.q, 1); let f = { q: 0.9, lento: false }; for (let i = 0; i < 12; i++) f = ceder(f, 60); assert.equal(f.q, 0.9); assert.ok(f.firme); let r = { q: 0.6, lento: false }; for (let i = 0; i < 30; i++) r = ceder(r, 16.7); assert.deepEqual([r.q, r.lento], [1, false]);
   for (const id of CON_LENTE.filter((x) => x !== 'viaje')) assert.ok(HACER[id] && ESCENAS[id].d && readFileSync(new URL(`../web/sombras/${id}.glsl`, import.meta.url), 'utf8').includes('gl_FragColor'), id);
 });
 await prueba('identidad: la película entre paréntesis no se vuelve título', () => {
@@ -519,6 +523,9 @@ await prueba('el programa abre con lo tuyo, trae olvidadas y nuevas, y cierra co
 await prueba('la voz del equipo va antes que la que manda el texto afuera', () => {
   const v = [{ name: 'Nube Natural', lang: 'es-CO', localService: false }, { name: 'Ana', lang: 'es-ES', localService: true }, { name: 'Luz', lang: 'es_MX', localService: true }, { name: 'Bob', lang: 'en-US', localService: true, default: true }];
   assert.equal(vozDe(v, 'es-CO').name, 'Ana'); assert.equal(vozDe(v, 'es-CO', true).name, 'Luz'); assert.equal(vozDe(v, 'fr-FR'), null);
+});
+await prueba('el buscador a la mano empieza por lo que más oyes y no repite', () => {
+  const l = ['a', 'b', 'c', 'd'].map((k) => ({ k })); assert.deepEqual(deCabecera(l, (k) => ({ c: 5, b: 9 })[k] || 0, 3).map((x) => x.k), ['b', 'c', 'a']);
 });
 await prueba('ningún comentario a mitad de renglón se traga código', () => {
   for (const d of ['../web/js/', '../extension/']) for (const f of readdirSync(new URL(d, import.meta.url)).filter((x) => x.endsWith('.js'))) for (const [i, l] of readFileSync(new URL(d + f, import.meta.url), 'utf8').split('\n').entries()) { const m = /\S.*?\s\/\/\s(.*)$/.exec(l); assert.ok(!m || !/;\s*(?:const|let|if|return|for)\b|=>|\b(?:const|let) [\w$]+ =|\s=\s[{[\w$]|\w\([^)]*\);/.test(m[1]), `${f}:${i + 1}`); }
