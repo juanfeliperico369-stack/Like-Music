@@ -67,6 +67,15 @@ Los 10 idiomas y el documento de historia del mismo mensaje son de HILVANA (`Tri
 | Karaoke en cada canción | ✅ entradas con cuenta atrás, tono y afinación; quitar la voz solo con archivos propios | `karaoke.js`, `letra.js` |
 | Red social completa | ⏳ pide servidor, moderación y presupuesto · ✅ comparar gustos con un código | `amigos.js` |
 
+## Pedidos del 26-dic-2026 → 3.1.0
+«Sigue con Like Music en la TV. Sigue mejorando y desarrollando más ambas apps, después las pruebo.»
+| Pedido | Estado | Dónde quedó |
+|---|---|---|
+| Like Music en la tele, «debe ser genial» | ✅ en código · 🔄 falta una tele real | `tele.js`, `.tv` en `estilos.css`, `MainActivity.java`, `docs/EXPERIENCIAS.md` |
+| Fiesta: la tele muestra el código y cada quien pide desde su celular | ✅ en código · 🔄 falta con celulares reales | `vFiesta`, `#rincon`, `abrirFiesta` en `juntos.js` |
+| Llevar la música a la tele sin cuenta ni cable | ✅ en código (también sirve entre celulares) | `Recibidor.java`, `web/recibir.html`, `Cinta.guardarRecibida` |
+| Que `main` no marque error mientras Pages está apagado | ✅ | `publicar.yml`, salida `hay` |
+
 ## Pedidos del 26-dic-2026 → 3.0.0
 Todo está ✅ en código y probado en navegador; 🔄 falta el celular, la tablet y el carro reales. El detalle: `docs/EXPERIENCIAS.md` y `docs/JAM.md`.
 | Pedido | Estado | Dónde quedó |
@@ -196,6 +205,7 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 18. **Para todas las personas (2.6.0).** ✅ en código (🔄 falta que la revisen personas que usen estas ayudas) Lector de pantalla, ver y sentir, voz, modo fácil, texto al doble, contraste, menos movimiento, escenas sin destellos y mono.
 19. **Jugar con la música (2.7.0).** ✅ en código (🔄 falta probarla en celular y tablet) Modo DJ, estudio, Mr Music, cine, lo que sigue, segundo plano, radio que reconoce y letra exacta.
 20. **Adentro del concierto (3.0.0).** ✅ en código (🔄 falta probarla en celular, tablet y carro) Marca nueva, director, elenco, juegos, calma, Jam, mezcla sola y carro.
+21. **La sala (3.1.0).** ✅ en código (🔄 falta una tele real) Inicio propio con control remoto, Cine en reposo, Fiesta y traer por wifi. ⏳ Samsung (Tizen) y LG (webOS) piden otro paquete; su navegador puede abrir la web cuando se publique.
 21. **Lanzamiento.** ⏳ Auditoría completa, anuncios, pago único, Google Play y web pública. Después, computador y iPhone.
 
 ## La app de lectura (aprobada el 26-dic; el diseño completo está en `docs/APP-DE-LECTURA.md`)

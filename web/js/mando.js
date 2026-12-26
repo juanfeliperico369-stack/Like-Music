@@ -9,7 +9,7 @@ import { salidaAhora } from './sonido.js';
 import { vVozAjena } from './sala.js';
 import { refrescarFila, vFila } from './fila.js';
 
-const arteFoco = (f) => (f.tipo === 'ext' ? `/arte-ext/${f.app}?${encodeURIComponent(f.p.ti)}` : arteObra(f.k, 500));
+export const arteFoco = (f) => (f.tipo === 'ext' ? `/arte-ext/${f.app}?${encodeURIComponent(f.p.ti)}` : arteObra(f.k, 500));
 const hoyDe = (f) => { const d = claveDia(Date.now()); let n = 0; for (let i = S.escuchas.length - 1; i >= 0 && claveDia(S.escuchas[i].t) === d; i--) if (!S.escuchas[i].s && S.escuchas[i].f === f) n++; return n; };
 export const nombreSalida = () => { const s = salidaAhora(); return s.id && !['parlante', 'cable'].includes(s.tipo) ? s.n : s.id ? CLASES[s.clase] : ''; };
 function tarjetaFoco() {
@@ -31,7 +31,7 @@ export function vMando() {
   ${otras.length ? `<section><h2>También abiertas</h2><ul class="lista simple">${otras.map((e) => `<li class="fila"><span class="quieta">${portada(e.ti, `/arte-ext/${e.app}?${encodeURIComponent(e.ti)}`)}<span class="txt"><strong>${esc(e.ti)}</strong><small>${esc(e.ar)} · ${esc(e.nombre)}</small></span></span>${soloIcono('ext', e.sonando ? 'pausa' : 'play', e.sonando ? 'Pausar' : 'Reproducir', { o: 'alternar', app: e.app })}</li>`).join('')}</ul></section>` : ''}
   <section><h2>Tus apps</h2><p class="nota">${ES_ANDROID ? 'Se abren con tu cuenta, tal como la tienes. Like Music cuenta lo que suene.' : 'Se abren con tu cuenta. Un navegador no puede oír otras apps; la versión de Android sí las cuenta y las maneja.'}</p><ul class="cajon">${apps.map((a) => { const n = hoyDe(a.f); return `<li><button type="button" class="toca" ${a.a}>${a.ic}<strong>${esc(a.n)}</strong>${n ? `<small>${num(n)} hoy</small>` : ''}</button></li>`; }).join('')}<li><a href="#/radio">${icono('radio')}<strong>Radio</strong></a></li><li><a href="#/biblioteca">${icono('biblioteca')}<strong>${SERVICIOS.local.n}</strong></a></li></ul></section>`;
 }
-setInterval(() => { const a = $('#avance-mando'); if (!a || a.matches(':active') || document.hidden) return; const p = posFoco(); a.value = p; $('#mpos').textContent = reloj(Math.min(p, +a.max)); }, 500);
+if (typeof document !== 'undefined') setInterval(() => { const a = $('#avance-mando'); if (!a || a.matches(':active') || document.hidden) return; const p = posFoco(); a.value = p; $('#mpos').textContent = reloj(Math.min(p, +a.max)); }, 500);
 /** Cambia solo la tarjeta de arriba: el resto de la pantalla no salta con cada canción. */
 export const refrescarMando = () => { const n = $('#foco'); const f = enFoco(); const s = $('#siguen'); if (!n || (s && f && s.dataset.donde !== f.tipo) || !s === (!!f && f.tipo !== 'radio')) return false; n.innerHTML = tarjetaFoco(); refrescarFila(); return true; };
 export const accionesMando = ({ pasar }) => ({

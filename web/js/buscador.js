@@ -17,6 +17,7 @@ export const FUNCIONES = [
   ['Oír', 'Oír colores', 'Aprende qué color tiene cada nota', '#/colores', 'sinestesia notas oído entrenar color'],
   ['Oír', 'Vibra de una canción', 'Fiesta, calma, gala, espacio… y otra toma', '#/cine', 'escena animación personajes baile teatro cambiar'],
   ['Oír', 'Jam', 'La misma música entre amigos: piden, votan y reaccionan', '#/jam', 'amigos fiesta grupo juntos compartir sala invitar código qr votar colaborativo reunión'],
+  ['Oír', 'En la tele', 'Cine, karaoke y fiesta en la pantalla grande', '#/tele', 'televisor tv android google smart pantalla grande hdmi control remoto fiesta transmitir'],
   ['Oír', 'Modo carro', 'Teclas enormes para manejar y Cine para cuando estés quieto', '#/carro', 'carro auto coche manejar conducir vehículo android auto carplay viaje carretera tablero'],
   ['Oír', 'Cuadrar luces y letra', 'Toca al ritmo y los audífonos sin cable quedan a tiempo', '#/cine', 'sincronizar sincronía desfase retraso atraso bluetooth latencia tarde'],
   ['Oír', 'DJ automático', 'Une las canciones solo y arma sesiones', '#/auto', 'mezclar transición crossfade fundido automix sesión fiesta seguidas sin pausa'],

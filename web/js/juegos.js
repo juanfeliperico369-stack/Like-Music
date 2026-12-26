@@ -1,5 +1,5 @@
 // Los juegos: la canción que suena es el nivel. En «Salto» cada obstáculo pide saltar justo en un golpe; en «Rueda» una bola baja por una pista que se dobla con la melodía. Diseño propio.
-import { $, esc, num, sinMover } from './base.js';
+import { $, ES_TV, esc, num, sinMover } from './base.js';
 import { S, guardarAjustes } from './estado.js';
 import { PASO, pulsoDe, vivoAhora } from './pulso.js';
 import { conMomentos } from './viaje.js';
@@ -13,7 +13,7 @@ import { ruta, soloIcono } from './vistas.js';
 import { rige } from './acceso.js';
 
 export const JUEGOS = {
-  salto: { n: 'Salto', d: 'Corre sobre la canción y salta en el golpe.', c: 'Toca la pantalla, o la barra espaciadora, justo en cada golpe.' },
+  salto: { n: 'Salto', d: 'Corre sobre la canción y salta en el golpe.', c: ES_TV ? 'Pulsa OK justo en cada golpe.' : 'Toca la pantalla, o la barra espaciadora, justo en cada golpe.' },
   rueda: { n: 'Rueda', d: 'Una bola que baja sin freno y puertas que llegan a tiempo.', c: 'Arrastra a los lados, o usa las flechas, y pasa por cada puerta.' },
 };
 /** Los tiempos de la canción en milisegundos. Sin medida, un compás parejo. Puro. */

@@ -14,6 +14,7 @@ jobs:
   web:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs: { hay: '${{ steps.hay.outputs.hay }}' }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,11 +28,15 @@ jobs:
         continue-on-error: true # si Radio Browser no contesta, sale el que está en el repositorio
         run: node tools/emisoras.mjs
       - run: npm run construir && npm run prueba
-      - uses: actions/upload-pages-artifact@v3
+      - id: hay # mientras el autor no active Pages, la web se compila y se prueba, pero no se intenta publicar
         if: github.ref == 'refs/heads/main'
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: echo "hay=$(gh api "repos/$GITHUB_REPOSITORY" --jq .has_pages)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.hay.outputs.hay == 'true'
         with: { path: dist }
   pages:
-    if: github.ref == 'refs/heads/main'
+    if: needs.web.outputs.hay == 'true'
     needs: web
     runs-on: ubuntu-latest
     permissions: { pages: write, id-token: write }

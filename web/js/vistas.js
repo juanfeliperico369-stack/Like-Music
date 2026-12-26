@@ -103,7 +103,7 @@ export function listaVisible() {
   return l;
 }
 export function vBiblioteca() {
-  return `<header class="cab"><h1>Biblioteca</h1>${ES_ANDROID ? boton('permiso-audio', 'Actualizar', { clase: 'leve' }) : `${boton('elegir-audio', 'Agregar', { ic: 'mas' })}${boton('elegir-carpeta', 'Carpeta', { clase: 'leve' })}`}</header>
+  return `<header class="cab"><h1>Biblioteca</h1>${ES_ANDROID ? boton('recibir', 'Traer por wifi', { ic: 'bajar', clase: 'leve' }) + boton('permiso-audio', 'Actualizar', { clase: 'leve' }) : `${boton('elegir-audio', 'Agregar', { ic: 'mas' })}${boton('elegir-carpeta', 'Carpeta', { clase: 'leve' })}`}</header>
   ${exploraDe('Crear', [['dj', 'Modo DJ', 'Mezcla tus canciones'], ['estudio', 'Estudio', 'Haz una canción tuya']])}<label class="buscar">${icono('lupa')}<input id="busca" type="search" placeholder="Canción, artista o álbum" value="${esc(S.busqueda)}" autocomplete="off" enterkeyhint="search"><span class="oculto">Buscar</span></label>
   <div class="pestanas" role="group" aria-label="Ver por">${[['canciones', 'Canciones'], ['artistas', 'Artistas'], ['albumes', 'Álbumes'], ['listas', 'Listas'], ['gustan', 'Me gusta']].map(([k, n]) => `<button type="button" data-a="filtro" data-f="${k}" aria-pressed="${S.filtroBib === k}">${n}</button>`).join('')}</div><div id="resultados">${vResultados()}</div>`;
 }

@@ -21,6 +21,8 @@ Reproductor y contador de música para Android y web. Junta todas las versiones 
 | Cine, escenas, juegos con la canción que suena, Calma y Oír colores | Sí | Sí |
 | Jam: pedir, votar y reaccionar entre amigos | Sí, abrir y entrar | Entrar; abrir solo por internet |
 | Mezclar sola una canción con otra | Sí, tus archivos | Sí, tus archivos (en iPhone van pegadas) |
+| Tele: inicio propio con el control remoto, Cine solo, karaoke gigante y Fiesta | Sí, Android TV y Google TV | Sí, con `?tv` en un computador por HDMI |
+| Traer canciones, letras y copias por wifi, sin cable ni internet | Sí | No: un navegador no puede recibir |
 | Carro: teclas enormes y cine | Sí; en Android Auto, listas y controles | Sí, en el navegador del carro |
 | Métricas, ⓘ información y tarjetas para compartir | Sí | Sí |
 

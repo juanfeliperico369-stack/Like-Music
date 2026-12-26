@@ -1,4 +1,4 @@
-# Relevo · Like Music (26-dic-2026, versión 3.0.0)
+# Relevo · Like Music (26-dic-2026, versión 3.1.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -13,7 +13,11 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 - Registro corto con estados. Español de Colombia, para todo público.
 
 ## Estado
-- **3.0.0 (26-dic):** en la rama `claude/epic-darwin-sdneeh`, **sin PR**. Unirla pide permiso nuevo. Incluye lo que era la 2.8.
+- **3.1.0 (26-dic):** en la rama `claude/epic-darwin-sdneeh`, **sin PR**. Unirla pide permiso nuevo.
+  - **Nuevo:** Like Music en la tele: inicio propio, control remoto, Cine en reposo, Fiesta y traer canciones, letras y copias por wifi. `tele.js` y «En la tele» en `docs/EXPERIENCIAS.md`.
+  - **Comprobado:** 73 pruebas; nueve idiomas sin faltantes; en Chromium a 960×540 con flechas por 18 pantallas, sin errores; Fiesta, letra recibida y reposo con un Android simulado; el recibidor de Java con un navegador de celular real subiendo dos archivos (uno con tildes); APK firmada y lint sin errores.
+  - **Sin probar:** una tele real. En especial: fluidez de las escenas en teles modestas, el teclado en pantalla, guardar en la tele lo que llega y leer una USB.
+- **3.0.0 (26-dic):** unida a `main` con su permiso (PR #11). Incluye lo que era la 2.8.
   - **Nuevo:** marca del autor, siete estéticas, director con doce vibras, elenco que baila y actúa, siete escenas con sombra propia, juegos, Calma, Oír colores, bolita de Mr Music, luces de fondo, Jam, mezcla sola, tambor para cuadrar, modo carro y reconocedor más rápido. `docs/EXPERIENCIAS.md`, `docs/JAM.md`.
   - **Comprobado:** 70 pruebas; los nueve idiomas sin faltantes (550 textos nuevos); en Chromium, celular, acostado y computador, sin errores; cambio de canción en el cine; reconocer con micrófono simulado; axe-core; APK firmada y lint sin errores.
   - **Sin probar:** celular, tablet y carro reales. En especial: Android Auto, enviar la pantalla, el Jam entre dos celulares, y la mezcla con la pantalla cerrada.

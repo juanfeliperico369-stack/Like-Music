@@ -74,6 +74,24 @@ final class Cinta {
     }
 
     /** Una canción hecha aquí queda en Music/Like Music, donde la encuentran todas las apps. */
+    /** Una canción que llegó por el wifi. Queda en la carpeta de música del equipo, con su nombre, y no se repite. */
+    @SuppressWarnings("deprecation")
+    static boolean guardarRecibida(Context c, File f, String nombre) {
+        int p = nombre.lastIndexOf('.'); String mime = p < 0 ? null : android.webkit.MimeTypeMap.getSingleton().getMimeTypeFromExtension(nombre.substring(p + 1).toLowerCase(java.util.Locale.ROOT)); if (mime == null || !mime.startsWith("audio/")) mime = "audio/mpeg";
+        if (Build.VERSION.SDK_INT < 29) {
+            File d = new File(c.getExternalFilesDir(Environment.DIRECTORY_MUSIC), nombre); if (d.length() == f.length() && f.length() > 0) return true;
+            try (InputStream in = new FileInputStream(f); OutputStream o = new java.io.FileOutputStream(d)) { byte[] b = new byte[65536]; for (int k; (k = in.read(b)) > 0; ) o.write(b, 0, k); } catch (IOException e) { d.delete(); return false; }
+            android.media.MediaScannerConnection.scanFile(c, new String[]{d.getPath()}, new String[]{mime}, null); return true;
+        }
+        ContentResolver r = c.getContentResolver(); Uri donde = MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), u = null;
+        try (android.database.Cursor k = r.query(donde, new String[]{MediaStore.Audio.Media._ID}, MediaStore.Audio.Media.DISPLAY_NAME + "=? AND " + MediaStore.Audio.Media.SIZE + "=?", new String[]{nombre, String.valueOf(f.length())}, null)) { if (k != null && k.moveToFirst()) return true; }
+        ContentValues v = new ContentValues(); v.put(MediaStore.Audio.Media.DISPLAY_NAME, nombre); v.put(MediaStore.Audio.Media.MIME_TYPE, mime); v.put(MediaStore.Audio.Media.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/Like Music"); v.put(MediaStore.Audio.Media.IS_PENDING, 1);
+        try {
+            u = r.insert(donde, v); if (u == null) return false;
+            try (InputStream in = new FileInputStream(f); OutputStream o = r.openOutputStream(u)) { if (o == null) throw new IOException("sin salida"); byte[] b = new byte[65536]; for (int k; (k = in.read(b)) > 0; ) o.write(b, 0, k); }
+            v.clear(); v.put(MediaStore.Audio.Media.IS_PENDING, 0); r.update(u, v, null, null); return true;
+        } catch (IOException | RuntimeException e) { if (u != null) r.delete(u, null, null); return false; }
+    }
     static boolean guardarMusica(Context c, File f, String titulo) {
         if (Build.VERSION.SDK_INT < 29) return false;
         ContentResolver r = c.getContentResolver(); ContentValues v = new ContentValues(); String n = f.getName(); int p = n.lastIndexOf('.'); String fin = p < 0 ? "" : n.substring(p);

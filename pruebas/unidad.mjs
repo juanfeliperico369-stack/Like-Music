@@ -61,6 +61,7 @@ import { direccionDe, guionDe } from '../web/js/cine.js';
 import { retosDeMesa } from '../web/js/tarima.js';
 import { responderGuia, LECCIONES } from '../web/js/guia.js';
 import { paraTableta } from '../tools/idiomas.mjs';
+import { esperarLetra, letrasListas, masCerca, tocaCine } from '../web/js/tele.js';
 import { relatoDe, tempoDe } from '../web/js/accesible.js';
 let n = 0; const prueba = async (t, f) => { try { await f(); n++; } catch (e) { console.error(`FALLA: ${t}\n${e.message}`); process.exitCode = 1; } };
 const A = (ti, ar = '', al = '', f = 'spotify') => analizar({ ti, ar, al, f });
@@ -437,6 +438,16 @@ await prueba('Jam: el código abre el candado, los turnos son justos y nadie man
   sonarEn(j, j.cola[0], T + 60000); const re = recuerdoDe(j, T + 90000); assert.equal(re.canciones[0].ti, 'B1'); assert.equal(re.gente.length, 3);
   const g = mezclaGrupo({ a: { a: ['Juanes'], c: [] }, b: { a: ['Metallica'], c: [] } }, [...Array(6)].map((_, i) => ({ k: `${i}`, ti: `t${i}`, ar: i % 2 ? 'Juanes' : 'Metallica' })), 4, () => 0.5); assert.equal(new Set(g.map((x) => (x.x || x).ar)).size, 2, 'la mezcla es de todos'); assert.ok(repartirVoces([{ t: 0, x: 'a' }, { t: 3000, x: 'b' }, { t: 20000, x: 'c' }]).every((x) => x >= 0 && x <= 2));
   assert.equal(desfaseReloj([{ a: 0, h: 5010, b: 20 }, { a: 100, h: 5400, b: 500 }, { a: 1000, h: 6012, b: 1024 }]) - 5000 < 60, true); assert.equal(posCasa({ va: 1, pos: 1000, h: 500, vel: 1, dur: 9e5 }, 1500), 2000);
+});
+await prueba('tele: las flechas van a lo que está enfrente', () => {
+  const c = (x, y, w = 100, h = 40) => ({ left: x, top: y, right: x + w, bottom: y + h }); const l = [c(120, 0), c(240, 0), c(0, 60), c(120, 60), c(400, 300)];
+  assert.equal(masCerca(c(0, 0), l, [1, 0]), 0); assert.equal(masCerca(c(0, 0), l, [0, 1]), 2); assert.equal(masCerca(c(120, 60), l, [0, -1]), 0); assert.equal(masCerca(c(0, 0), l, [-1, 0]), -1); assert.equal(masCerca(c(240, 0), l, [0, 1]), 3);
+});
+await prueba('tele: el Cine entra solo con música y sin nadie en el control', () => {
+  const x = { quieto: 200000, suena: true, tipo: 'inicio', hoja: false }; assert.ok(tocaCine(x)); for (const y of [{ quieto: 9000 }, { suena: false }, { hoja: true }, { tipo: 'karaoke' }, { tipo: 'juegos' }]) assert.ok(!tocaCine({ ...x, ...y }));
+});
+await prueba('tele: la letra que llega por wifi encuentra su canción, aunque llegue antes', () => {
+  const p = { fn: 'Faro.MP3', ti: 'Faro', ar: 'La Ruta' }; const q = { fn: '02.mp3', ti: 'Sal', ar: 'La Ruta' }; esperarLetra('faro.lrc', 'a'); esperarLetra('La Ruta - Sal.lrc', 'b'); assert.deepEqual(letrasListas([]), []); assert.deepEqual(letrasListas([p, q]), [[p, 'a'], [q, 'b']]); assert.deepEqual(letrasListas([p, q]), []);
 });
 await prueba('idiomas: nada sin traducir, nada dañado y el código se vuelve a armar igual', () => {
   const { faltan, malos, sobran } = revisar(); for (const i of IDIOMAS) assert.deepEqual(faltan[i], [], `${i}: textos sin traducir`); assert.deepEqual(malos, []); assert.deepEqual(sobran, [], 'traducciones que ya nadie usa');
