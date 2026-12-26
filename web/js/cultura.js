@@ -7,7 +7,7 @@ import { SABER } from './saber.js';
 export function abrirBase(b) {
   if (b?.formato !== 1 || !Array.isArray(b.canciones) || !Array.isArray(b.artistas)) return null;
   const arts = b.artistas.map(([n, p, h, a, l, r]) => ({ n, pais: lugarEn(b.paises[p]), persona: !!h, anio: a, lugar: lugarEn(l), real: r, k: llave(n).replace(/^the /, '') }));
-  const canciones = b.canciones.map(([t, a, y, au, p, g, i, f, q, r]) => ({ t, ar: a.map((x) => arts[x]), anio: y, autores: au.map((x) => b.autores[x]), genero: b.generos[g] || '', idioma: b.idiomas[i] || '', fama: f, q, raices: (r || []).map(([c, n]) => ({ usa: c === 1, n })), kt: llave(t) }));
+  const canciones = b.canciones.map(([t, a, y, au, p, g, i, f, q, r, v]) => ({ t, ar: a.map((x) => arts[x]), anio: y, autores: au.map((x) => b.autores[x]), genero: b.generos[g] || '', idioma: b.idiomas[i] || '', fama: f, q, video: v || '', raices: (r || []).map(([c, n]) => ({ usa: c === 1, n })), kt: llave(t) }));
   const porObra = new Map(); const porTitulo = new Map(); const hijas = new Map(); const porArtista = new Map();
   for (const s of canciones) {
     const l = porTitulo.get(s.kt); if (l) l.push(s); else porTitulo.set(s.kt, [s]);

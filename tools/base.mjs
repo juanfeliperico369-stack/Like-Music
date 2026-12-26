@@ -26,6 +26,7 @@ const lista = (p) => p.map((x) => `wd:${x}`).join(' '); const tandas = async (l,
 const de = async (l, props) => (await tandas(l, 350, (v) => `SELECT ?s ?p ?v WHERE { VALUES ?s {${v}} VALUES ?p {${props.map((x) => `wdt:${x}`).join(' ')}} ?s ?p ?v. FILTER(ISIRI(?v)) }`)).filter((x) => /^Q\d+$/.test(x.v)); // sin los «valor desconocido»
 const solo = (l, p) => l.filter((x) => x.p.endsWith(`/${p}`)); const hechos = await de(ids, ['P175', 'P86', 'P676', 'P136', 'P495', 'P407', 'P144', 'P5707']); console.log(`${hechos.length} datos de canciones`);
 const fechas = await tandas(ids, 400, (v) => `SELECT ?s (MIN(YEAR(?d)) AS ?a) WHERE { VALUES ?s {${v}} ?s wdt:P577 ?d. } GROUP BY ?s`);
+const videos = new Map((await tandas(ids, 400, (v) => `SELECT ?s ?v WHERE { VALUES ?s {${v}} ?s wdt:P1651 ?v. }`)).filter((x) => /^[\w-]{11}$/.test(x.v)).reverse().map((x) => [x.s, x.v]));
 // 3. Quiénes son los artistas.
 const artistas = [...new Set(solo(hechos, 'P175').map((x) => x.v))]; const vidas = await de(artistas, ['P27', 'P495', 'P19']); console.log(`${artistas.length} artistas`);
 const anios = await tandas(artistas, 300, (v) => `SELECT ?s (MIN(YEAR(?n)) AS ?nace) (MIN(YEAR(?f)) AS ?forma) (SAMPLE(?h) AS ?humano) WHERE { VALUES ?s {${v}} OPTIONAL{?s wdt:P569 ?n} OPTIONAL{?s wdt:P571 ?f} OPTIONAL{?s wdt:P31 wd:Q5. BIND(1 AS ?h)} } GROUP BY ?s`);
@@ -47,7 +48,7 @@ const canciones = [];
 for (const id of ids) {
   const t = titulo.get(id); const quien = G.i.get(id); const a = anio.get(id); if (!t || !quien || !a || a < 1880 || quien.size > 6) continue;
   const autores = [...new Map([...(G.c.get(id) || []), ...(G.l.get(id) || [])]).values()].filter((x) => !/dominio p|tradicional|an[oó]nimo|public domain|desconocid/i.test(x)).slice(0, 5).map(AU.de); const raiz = [...(G.b.get(id) || [])].map(([, n]) => [0, limpio(n)]).concat([...(G.m.get(id) || [])].map(([, n]) => [1, limpio(n)])).filter(([, n]) => n && n.toLowerCase() !== t.toLowerCase()).slice(0, 2);
-  canciones.push([mayus(t), [...quien].slice(0, 4).map(([i, n]) => artista(i, n)), a, autores, P.de(paisDe(G.p.get(id))), GE.de(primero(G.g.get(id))), ID.de(G.id.get(id)?.size === 1 ? primero(G.id.get(id)) : ''), fama.get(id), +id.slice(1), ...(raiz.length ? [raiz] : [])]);
+  canciones.push([mayus(t), [...quien].slice(0, 4).map(([i, n]) => artista(i, n)), a, autores, P.de(paisDe(G.p.get(id))), GE.de(primero(G.g.get(id))), ID.de(G.id.get(id)?.size === 1 ? primero(G.id.get(id)) : ''), fama.get(id), +id.slice(1), ...(videos.has(id) ? [raiz.length ? raiz : 0, videos.get(id)] : raiz.length ? [raiz] : [])]);
 }
 canciones.sort((x, y) => y[7] - x[7] || x[8] - y[8]);
 if (canciones.length < 1500) throw new Error(`Solo llegaron ${canciones.length} canciones: se deja la base anterior.`);

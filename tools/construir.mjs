@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, writeFileSync, mkdirSync, cpSync, rmSync } f
 const raiz = new URL('../', import.meta.url); const lee = (r) => readFileSync(new URL(r, raiz), 'utf8');
 const { version } = JSON.parse(lee('package.json'));
 // El orden importa: cada archivo solo usa al cargar lo que ya está arriba.
-const ORDEN = ['base', 'identidad', 'perfiles', 'capas', 'metricas', 'historia', 'actos', 'saber', 'cultura', 'rastro', 'almacen', 'estado', 'nube', 'catalogo', 'etiquetas', 'importar', 'trazos', 'esteticas', 'arte', 'sonido', 'reproductor', 'pulso', 'versus', 'inmersion', 'escenas', 'escenas2', 'lente', 'escenas3', 'viaje', 'cinta', 'ejemplo', 'puentes', 'reconocer', 'privacidad', 'acogida', 'camino', 'larga', 'vistas', 'relatos', 'galeria', 'letra', 'sala', 'karaoke', 'mundo', 'radio', 'mando', 'mapa', 'amigos', 'trivia', 'deseos', 'oido', 'espejo', 'buscador', 'cuenta', 'salida', 'app'];
+const ORDEN = ['base', 'identidad', 'perfiles', 'retrato', 'capas', 'metricas', 'historia', 'actos', 'saber', 'cultura', 'rastro', 'almacen', 'estado', 'nube', 'catalogo', 'etiquetas', 'importar', 'trazos', 'esteticas', 'arte', 'sonido', 'reproductor', 'pulso', 'versus', 'inmersion', 'escenas', 'escenas2', 'lente', 'escenas3', 'viaje', 'cinta', 'ejemplo', 'puentes', 'reconocer', 'privacidad', 'acogida', 'camino', 'larga', 'vistas', 'relatos', 'galeria', 'letra', 'sala', 'karaoke', 'mundo', 'radio', 'mando', 'mapa', 'amigos', 'trivia', 'dinamico', 'video', 'despertar', 'deseos', 'oido', 'espejo', 'buscador', 'cuenta', 'salida', 'app'];
 const vistos = new Map(); let js = ''; let plantilla = ''; const paquete = empacar(); const cerrar = (s) => s.replaceAll('</script', '<\\/script');
 for (const n of ORDEN) {
   let t = lee(`web/js/${n}.js`);

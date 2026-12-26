@@ -1,4 +1,4 @@
-// Escenas para estar adentro: un concierto, una ventana con lluvia, una fogata y el mar de noche.
+// Escenas para estar adentro: un concierto, una ventana con lluvia, una fogata, el mar de noche, un bosque, el cielo y la órbita.
 import { HACER, ESCENAS, semilla } from './escenas.js';
 import { golpeador } from './pulso.js';
 import { crearLente } from './lente.js';
@@ -10,12 +10,15 @@ const ADENTRO = {
   lluvia: { n: 'Lluvia', d: 'Una ventana de noche frente a la ciudad. Las luces laten con los golpes. Limpia el vidrio con el dedo.', de: 'Lo poco conocido: cada gota es un lente y muestra la ciudad al revés. Aquí también.' },
   fogata: { n: 'Fogata', d: 'El bajo levanta la llama y los golpes sueltan chispas. Toca un lado para soplar.', de: 'Lo poco conocido: el amarillo del fuego es hollín encendido; al enfriarse se vuelve rojo.' },
   mar: { n: 'Mar', d: 'El bajo mueve las olas y los golpes encienden el agua. Toca el mar para que brille. El bote llega a la otra orilla cuando termina la canción.', de: 'Parte del plancton que brilla cuando algo lo mueve. En Colombia se ve cerca de Barú, en noches oscuras.' },
+  bosque: { n: 'Bosque', d: 'Luciérnagas entre la niebla. Cada una prende a su ritmo hasta que un golpe las pone de acuerdo. Toca para despertarlas.', de: 'Lo poco conocido: hay luciérnagas que de verdad se sincronizan y prenden miles a la vez.' },
+  vuelo: { n: 'Vuelo', d: 'Sobre un mar de nubes al amanecer. La energía es la velocidad y el sol sube con la canción. Toca una nube para abrir un claro.', de: 'Lo poco conocido: una nube blanca y liviana pesa cientos de toneladas. Flota porque el agua va repartida en gotas diminutas.' },
+  orbita: { n: 'Órbita', d: 'La Tierra de noche desde una estación. El bajo levanta la aurora y los golpes encienden tormentas. Amanece cuando termina la canción.', de: 'Lo poco conocido: desde la estación espacial se ven unos dieciséis amaneceres cada día.' },
 };
 Object.assign(ESCENAS, ADENTRO);
 export const CON_LENTE = Object.keys(ADENTRO);
 const aLuz = (s) => [1, 3, 5].map((i) => (parseInt(s.slice(i, i + 2), 16) / 255) ** 1.6);
 
-/** Lo que comparten las cuatro: el tiempo que corre con la música, los golpes que se apagan y los últimos toques. */
+/** Lo que comparten todas: el tiempo que corre con la música, los golpes que se apagan y los últimos toques. */
 function hacerAdentro(n, o, propio = {}) {
   const az = semilla(o.k + n); const lente = crearLente(n); const golpe = golpeador(); const N = az(); const C = o.m.map(aLuz); const toques = []; let antes = 0; let T = N * 60; let g = 0; let a = 0; let b = 0; const I = [0, 0];
   return {
@@ -32,8 +35,10 @@ function hacerAdentro(n, o, propio = {}) {
 }
 const hacerFogata = (o) => hacerAdentro('fogata', o);
 const hacerMar = (o) => hacerAdentro('mar', o);
+const hacerBosque = (o) => hacerAdentro('bosque', o);
+const hacerOrbita = (o) => hacerAdentro('orbita', o);
 /** Se avanza más rápido cuando la música tiene más energía, sin saltos. */
-function hacerCarretera(o) { let D = semilla(o.k + 'via')() * 4000; let v = 14; return hacerAdentro('carretera', o, { cada: ({ dt, t, g }) => { v += ((t.suena ? 15 + g * 24 : 7) - v) * Math.min(1, dt * 0.6); if (!t.quieto) D += v * dt; return { D: D % 60000 }; } }); }
+function hacerCarretera(o, n = 'carretera') { let D = semilla(o.k + 'via')() * 4000; let v = 14; return hacerAdentro(n, o, { cada: ({ dt, t, g }) => { v += ((t.suena ? 15 + g * 24 : 7) - v) * Math.min(1, dt * 0.6); if (!t.quieto) D += v * dt; return { D: D % 60000 }; } }); }
 /** Destello blanco del concierto y relámpago de la lluvia: máximo uno cada varios segundos, para no molestar a quien es sensible a la luz. */
 const destello = (cada, umbral) => { let v = 0; let ultimo = 0; return ({ dt, pega, t, g }) => { v *= Math.exp(-dt * 5); if (pega && g > umbral && t.ahora - ultimo > cada) { ultimo = t.ahora; v = 1; } return v; }; };
 function hacerConcierto(o) { const luz = destello(5000, 0.72); return hacerAdentro('concierto', o, { cada: (x) => ({ V: luz(x) }) }); }
@@ -59,4 +64,4 @@ function hacerLluvia(o) {
     cada(x) { seca += x.dt; if (hubo && seca > 0.35) { seca = 0; m.fillStyle = 'rgba(0,0,0,.022)'; m.fillRect(0, 0, 96, 192); X2.v++; } return { V: luz(x), dibujos: { X1, X2 } }; },
   });
 }
-Object.assign(HACER, { concierto: hacerConcierto, lluvia: hacerLluvia, fogata: hacerFogata, mar: hacerMar, carretera: hacerCarretera });
+Object.assign(HACER, { concierto: hacerConcierto, lluvia: hacerLluvia, fogata: hacerFogata, mar: hacerMar, carretera: hacerCarretera, bosque: hacerBosque, orbita: hacerOrbita, vuelo: (o) => hacerCarretera(o, 'vuelo') });

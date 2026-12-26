@@ -67,6 +67,20 @@ Los 10 idiomas y el documento de historia del mismo mensaje son de HILVANA (`Tri
 | Karaoke en cada canción | ✅ entradas con cuenta atrás, tono y afinación; quitar la voz solo con archivos propios | `karaoke.js`, `letra.js` |
 | Red social completa | ⏳ pide servidor, moderación y presupuesto · ✅ comparar gustos con un código | `amigos.js` |
 
+## Pedidos del 26-dic-2026 → 2.5.0
+«Probado» aquí es en el navegador y con un Android simulado; falta el celular real.
+| Pedido | Estado | Dónde quedó |
+|---|---|---|
+| Unir la 2.4 a `main` | ✅ | PR #8 |
+| Reconocer el volumen de cada canción por separado | ✅ norma BS.1770, igual en la web y en Android | `retrato.js`, `Retrato.java` |
+| Ecualizador dinámico según el tipo de canción y la intención que había detrás | ✅ 13 géneros; perdona lo pequeño y nunca pasa de 4 dB por zona. En otras apps pide el permiso de micrófono | `dinamico.js`, `sonido.js`, `Sonido.java` |
+| Ver el video de lo que suena, también desde Spotify y YouTube | ✅ siempre sale de YouTube: Spotify no entrega el suyo · 🔄 1.811 de 3.778 canciones de la base traen su video; las demás se buscan o se pegan una vez | `video.js`, `web/base.json` |
+| Despertar y dormir con radio o música | ✅ | `despertar.js`, `Despertador.java` |
+| Widget con lo que suena | ✅ de cualquier app, con controles | `Widget.java`, `widget_alto.xml` |
+| Más lugares para el Viaje | ✅ Bosque, Órbita y Vuelo | `web/sombras/`, `viaje.js` |
+| Accesibilidad completa en Like Music | ⏳ tema central de la 2.6 | Fase 18 |
+| ¿Una app para leer? ¿Juntas o separadas? | ✅ opinión dada: separadas y hermanas · ⏳ decide el autor | «La app de lectura», abajo |
+
 ## Pedidos del 26-dic-2026 → 2.4.0
 | Pedido | Estado | Dónde quedó |
 |---|---|---|
@@ -125,10 +139,20 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 14. **Radio completa y el viaje (2.2.0).** 🔄
 15. **El camino (2.3.0).** ✅
 16. **Buscar y filmar (2.4.0).** ✅ Buscador de todo y video de las escenas.
-16. **Lanzamiento.** ⏳ Auditoría completa, anuncios, pago único, Google Play y web pública. Después, computador y iPhone.
+17. **La intención de cada canción (2.5.0).** ✅ (falta probar en celular real) Ecualizador que escucha, video, dormir y despertar, widget de lo que suena y tres lugares nuevos.
+18. **Para todas las personas (2.6.0).** ⏳ Lector de pantalla en cada pantalla; sentir la música por vibración para quien no oye; control por voz; letra grande y contraste alto; menos movimiento; botones más grandes; audio en mono y balance por oído. Se revisa con personas que lo usen, no solo con pruebas.
+19. **Lanzamiento.** ⏳ Auditoría completa, anuncios, pago único, Google Play y web pública. Después, computador y iPhone.
+
+## La app de lectura (idea del autor, 26-dic; falta su decisión)
+**Opinión dada: dos apps separadas y hermanas.** Leer y oír se abren en momentos distintos, y juntas harían pesada a la que hoy es clara. Comparten el motor (escenas, estéticas, idiomas, métricas, buscador, privacidad); en Android, firmadas con la misma llave, pueden pasarse datos dentro del celular.
+- **Lo fuerte:** el libro es del lector y nunca sale del equipo; voz natural con dirección de lectura (pausas, énfasis, personajes); escenas y sonido según el capítulo; vibraciones en pocos momentos clave; adaptación total para personas con discapacidad.
+- **Los límites:** los libros de Kindle van con candado y no se abren; los audiolibros de Audible y Spotify se pueden contar y controlar, como la música; de la lectura en Kindle no llega ningún aviso.
+- **Lo que las une:** canciones que nacieron de un libro, música de la época sin letra para leer, y un Corte del año con las dos.
+- **Poco conocido:** las letras «para dislexia» ayudan poco según los estudios; más espacio entre letras y renglones ayuda más.
+- **Siguiente paso, si el autor dice que sí:** documento de diseño y repositorio propio.
 
 ## Banco de ideas (sin compromiso; el autor escoge)
-- **Propuestas del 26-dic:** una rutina para despertar y dormir con radio o música; más lugares para el Viaje; un widget de Android con lo que suena; Android Auto.
+- **Propuestas del 26-dic:** ~~despertar y dormir, más lugares para el Viaje y widget con lo que suena~~ (hechas en la 2.5); Android Auto.
 | Idea | Por qué | Esfuerzo |
 |---|---|---|
 | Árbol de una canción: samples, covers y quién la versionó (MusicBrainz) | Lleva la ⓘ a otro nivel | Medio |

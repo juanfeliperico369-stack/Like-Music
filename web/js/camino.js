@@ -2,9 +2,9 @@
 // Todo es puro: recibe un camino y devuelve otro. app.js lo pinta y lo guarda.
 export const PESTANAS = ['inicio', 'biblioteca', 'mando', 'metricas', 'puentes'];
 /** De qué pestaña cuelga una pantalla cuando se llega de la nada: un enlace, un aviso o la app recién abierta. */
-const MADRES = { karaoke: 'mando', radio: 'mando', emisoras: 'mando', sonido: 'mando', letra: 'mando', sonando: 'biblioteca', escena: 'biblioteca', deseos: 'biblioteca', mezcla: 'biblioteca', lista: 'biblioteca', 'artista-bib': 'biblioteca', 'album-bib': 'biblioteca', mapa: 'metricas', todas: 'metricas', amigos: 'metricas', resumenes: 'metricas', espejo: 'metricas', cancion: 'metricas', versus: 'metricas', artista: 'metricas', corte: 'metricas', calendario: 'metricas', dia: 'metricas', galeria: 'metricas', museo: 'metricas', actos: 'metricas', buscar: 'inicio', cuenta: 'puentes', estetica: 'puentes', privacidad: 'puentes' };
+const MADRES = { karaoke: 'mando', radio: 'mando', emisoras: 'mando', sonido: 'mando', video: 'mando', despertar: 'mando', letra: 'mando', sonando: 'biblioteca', escena: 'biblioteca', deseos: 'biblioteca', mezcla: 'biblioteca', lista: 'biblioteca', 'artista-bib': 'biblioteca', 'album-bib': 'biblioteca', mapa: 'metricas', todas: 'metricas', amigos: 'metricas', resumenes: 'metricas', espejo: 'metricas', cancion: 'metricas', versus: 'metricas', artista: 'metricas', corte: 'metricas', calendario: 'metricas', dia: 'metricas', galeria: 'metricas', museo: 'metricas', actos: 'metricas', buscar: 'inicio', cuenta: 'puentes', estetica: 'puentes', privacidad: 'puentes' };
 /** Pantallas de un momento: se ponen encima de la pestaña y no la esperan cuando vuelves a ella. */
-const ENCIMA = ['sonando', 'letra', 'karaoke', 'escena', 'versus', 'que-suena', 'bienvenida'];
+const ENCIMA = ['video', 'sonando', 'letra', 'karaoke', 'escena', 'versus', 'que-suena', 'bienvenida'];
 /** Entre estas se cambia de lado, sin apilar: la escena siguiente, el mes anterior, de la letra al karaoke. */
 const DE_LADO = { escena: 'escena', calendario: 'mes', dia: 'dia', museo: 'museo', letra: 'voz', karaoke: 'voz' };
 const trozosDe = (h) => { const [tipo, ...k] = (h || '').slice(2).split('?')[0].split('/'); return [tipo || 'inicio', k.join('/')]; };

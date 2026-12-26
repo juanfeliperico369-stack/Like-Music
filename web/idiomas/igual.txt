@@ -288,3 +288,10 @@ lista simple
 Enter
 url 
 {0} s
+{0} haswbstatement:P1651
+autoplay; encrypted-media; picture-in-picture; fullscreen
+{0}/embed/{1}?{2}
+d{0}
+{0}{1}z
+{0} LUFS
+{0} {1} video

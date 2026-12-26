@@ -18,6 +18,8 @@ export function leerSpotify(filas) {
 }
 
 const QUITAR = /^(watched|has visto|viste|se ha visto|visto|assistiu a|ouviste|listened to|has escuchado|escuchaste)\s+/i;
+/** El video de cada canción, tal como venía en el historial; app.js lo guarda con video.js. */
+export const VIDEOS_LEIDOS = [];
 export function leerYouTube(filas, soloMusica = true) {
   const r = [];
   for (const x of filas) {
@@ -25,6 +27,7 @@ export function leerYouTube(filas, soloMusica = true) {
     const ti = limpiar(x.title.replace(QUITAR, '')); const t = Date.parse(x.time); if (!t || /^https?:/.test(ti)) continue;
     const esMusic = /youtube music/i.test(x.header || '') || /music\.youtube/.test(x.titleUrl);
     if (!esMusic && soloMusica && !pareceMusica(ti, canal)) continue;
+    const id = x.titleUrl.match(/[?&]v=([\w-]{11})(?![\w-])/)?.[1]; if (id && !esMusic) VIDEOS_LEIDOS.push({ ti, ar: canal, id });
     r.push(crear(esMusic ? 'ytmusic' : 'youtube', t, 0, ti, canal, ''));
   }
   return r;

@@ -38,18 +38,19 @@ final class Sonido {
     private Sonido(Context c) {
         this.c = c; audio = (AudioManager) c.getSystemService(Context.AUDIO_SERVICE);
         try { ajustes = new JSONObject(datos().getString("sonido", "{}")); } catch (JSONException e) { /* ajustes dañados: suena normal */ }
+        try { familias = new JSONObject(datos().getString("familias", "{}")); } catch (JSONException e) { /* sin géneros: solo cuenta lo medido */ }
         audio.registerAudioDeviceCallback(new AudioDeviceCallback() {
             @Override public void onAudioDevicesAdded(AudioDeviceInfo[] l) { ui.postDelayed(Sonido.this::cambioSalida, 600); }
             @Override public void onAudioDevicesRemoved(AudioDeviceInfo[] l) { ui.postDelayed(Sonido.this::cambioSalida, 300); }
         }, ui);
-        android.content.BroadcastReceiver v = new android.content.BroadcastReceiver() { @Override public void onReceive(Context c, Intent x) { avisar(); } }; android.content.IntentFilter f = new android.content.IntentFilter("android.media.VOLUME_CHANGED_ACTION");
+        android.content.BroadcastReceiver v = new android.content.BroadcastReceiver() { @Override public void onReceive(Context c, Intent x) { double k = volumenAhora(); if (suave() && Math.abs(k - volAntes) > .01) repartir(); avisar(); } }; android.content.IntentFilter f = new android.content.IntentFilter("android.media.VOLUME_CHANGED_ACTION");
         if (Build.VERSION.SDK_INT >= 33) c.registerReceiver(v, f, Context.RECEIVER_NOT_EXPORTED); else c.registerReceiver(v, f);
     }
     private SharedPreferences datos() { return c.getSharedPreferences("ajustes", Context.MODE_PRIVATE); }
-    private void cambioSalida() { String s = salida() == null ? "" : id(salida()); if (!s.equals(ultimaSalida)) { ultimaSalida = s; repartir(); ServicioSonido.pintar(); } avisar(); }
+    private void cambioSalida() { String s = salida() == null ? "" : id(salida()); if (!s.equals(ultimaSalida)) { ultimaSalida = s; repartir(); afinar(); ServicioSonido.pintar(); } avisar(); }
 
     // ---- Órdenes ----
-    void poner(JSONObject o) { ajustes = o; datos().edit().putString("sonido", o.toString()).apply(); mezclaFalla = false; if (todas()) ServicioSonido.arrancar(c); else ServicioSonido.parar(c); repartir(); avisar(); }
+    void poner(JSONObject o) { ajustes = o; datos().edit().putString("sonido", o.toString()).apply(); mezclaFalla = false; if (todas()) ServicioSonido.arrancar(c); else ServicioSonido.parar(c); repartir(); afinar(); avisar(); }
     void crudo(boolean si) { crudo = si; repartir(); }
     void apagarTodas() { try { poner(ajustes.put("todas", false)); } catch (JSONException e) { throw new IllegalStateException(e); } MainActivity.emitir("sonido-apagado", null); }
     boolean todas() { return ajustes.optBoolean("si") && ajustes.optBoolean("todas"); }
@@ -57,7 +58,66 @@ final class Sonido {
     void sesionPropia(int s) { propia = s; repartir(); }
     void sesionAjena(int s, String paquete, boolean abre) { if (abre) ajenas.put(s, paquete); else ajenas.remove(s); repartir(); avisar(); }
 
-    JSONObject perfil() { JSONObject p = ajustes.optJSONObject("perfiles"); AudioDeviceInfo d = salida(); JSONObject x = p == null || d == null ? null : p.optJSONObject(id(d)); if (x == null) x = ajustes.optJSONObject("general"); return x == null ? new JSONObject() : x; }
+    private JSONObject perfilPuesto() { JSONObject p = ajustes.optJSONObject("perfiles"); AudioDeviceInfo d = salida(); JSONObject x = p == null || d == null ? null : p.optJSONObject(id(d)); if (x == null) x = ajustes.optJSONObject("general"); return x == null ? new JSONObject() : x; }
+
+    // ---- El ecualizador que escucha: lo que se le retoca a cada canción, encima del ajuste del aparato ----
+    /** Lo que suena: quién lo canta, su retrato si ya se midió y lo que la página sabe de ella. */
+    static final class Suena {
+        final String llave, ar, familia; final boolean propia, viejo, vivo; double[] b, medida;
+        Suena(String llave, String ar, String familia, boolean propia, boolean viejo, boolean vivo) { this.llave = llave; this.ar = ar; this.familia = familia; this.propia = propia; this.viejo = viejo; this.vivo = vivo; }
+    }
+    private JSONObject familias = new JSONObject(); private Suena mia, otra; private String midiendo = ""; private double volAntes = 1;
+    private final double[] puesto = new double[15]; private double[] meta = new double[15]; private int pasos;
+    private final Runnable andar = new Runnable() { @Override public void run() { for (int i = 0; i < 15; i++) puesto[i] += (meta[i] - puesto[i]) / pasos; repartir(); if (--pasos > 0) ui.postDelayed(this, 160); } };
+
+    void familias(JSONObject o) { familias = o; datos().edit().putString("familias", o.toString()).apply(); afinar(); }
+    void suenaPropia(Suena s) { if (s == null && mia == null) return; mia = s; afinar(); }
+    void suenaAjena(Suena s) { if (s == null ? otra == null : otra != null && otra.llave.equals(s.llave)) return; otra = s; if (s != null) s.b = leerAjena(s.llave); afinar(); }
+    private Suena actual() { return mia != null ? mia : otra; }
+    private boolean escucha() { return ajustes.optBoolean("si") && ajustes.optBoolean("din", true) && !auditivo(); }
+    private boolean auditivo() { AudioDeviceInfo d = salida(); if (d == null) return false; if (tipo(d.getType()).equals("auditivo")) return true; JSONObject v = ajustes.optJSONObject("vistos"), x = v == null ? null : v.optJSONObject(id(d)); return x != null && x.optString("clase").equals("auditivo"); }
+    private boolean suave() { return ajustes.optBoolean("si") && ajustes.optBoolean("suave", true) && !auditivo(); }
+    private double volumenAhora() { return (double) audio.getStreamVolume(AudioManager.STREAM_MUSIC) / Math.max(1, audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)); }
+
+    /** Primero lo que la persona corrigió, después el género de la canción y al final el de su artista. */
+    private String familiaDe(Suena s) {
+        String k = Retrato.clave(s.ar); JSONObject a = familias.optJSONObject("mias"), b = familias.optJSONObject("artistas"); String f = a == null ? "" : a.optString(k); if (f.isEmpty()) f = s.familia; if (f.isEmpty() && b != null) f = b.optString(k); return f;
+    }
+    private static double[] numeros(JSONArray l, int n) { double[] r = new double[n]; if (l != null) for (int i = 0; i < n; i++) r[i] = l.optDouble(i, 0); return r; }
+    void afinar() {
+        Suena s = actual(); double[] m = new double[15]; String f = s == null ? "" : familiaDe(s);
+        if (s != null && escucha() && (s.propia || todas())) {
+            JSONObject t = familias.optJSONObject("fam"), x = t == null ? null : t.optJSONObject(f.isEmpty() ? "otra" : f);
+            // De una app ajena sin género y sin retrato no se sabe nada: no se toca.
+            if (s.b != null || !f.isEmpty()) m = Retrato.correccion(s.b, numeros(x == null ? null : x.optJSONArray("t"), 10), numeros(x == null ? null : x.optJSONArray("x"), 5), ajustes.optDouble("cuanto", 5), s.viejo, s.vivo);
+        }
+        if (!java.util.Arrays.equals(m, meta)) { meta = m; pasos = 8; ui.removeCallbacks(andar); ui.post(andar); }
+        escucharAjena(s); contarRetrato(s, f);
+    }
+    /** Con el permiso de micrófono ya dado, el sistema deja mirar los niveles de otra app: alcanza para su retrato, que queda guardado. */
+    private void escucharAjena(Suena s) {
+        boolean pide = s != null && !s.propia && s.b == null && escucha() && todas() && c.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED; String cual = pide ? s.llave : "";
+        if (cual.equals(midiendo)) return; midiendo = cual; if (!pide) { Vista.retratar(null); return; }
+        Vista.retratar(b -> { midiendo = ""; if (actual() != s) return; JSONObject p = perfil(); for (int i = 0; i < 10; i++) b[i] -= Efectos.curva(p, Retrato.HZ[i]); s.b = b; guardarAjena(s.llave, b); afinar(); });
+    }
+    private SharedPreferences ajenos() { return c.getSharedPreferences("retrato-ajeno", Context.MODE_PRIVATE); }
+    private double[] leerAjena(String k) { String t = ajenos().getString(k, null); double[] x = Volumen.leer(t == null ? null : "0;;;" + t); return x == null ? null : java.util.Arrays.copyOfRange(x, 3, 13); }
+    private void guardarAjena(String k, double[] b) { SharedPreferences p = ajenos(); if (p.getAll().size() > 1500) p.edit().clear().apply(); p.edit().putString(k, Volumen.escribir(b)).apply(); }
+    private static JSONArray enLista(double[] l, int de, int a) { JSONArray r = new JSONArray(); for (int i = de; i < a; i++) r.put(Double.isNaN(l[i]) ? JSONObject.NULL : (Object) (Math.round(l[i] * 10) / 10.0)); return r; }
+    private void contarRetrato(Suena s, String f) {
+        try {
+            JSONObject o = new JSONObject(); if (s != null) { o.put("llave", s.llave).put("ar", s.ar).put("propia", s.propia).put("fam", f).put("midiendo", !midiendo.isEmpty()).put("c", enLista(meta, 0, 15)); if (s.b != null) o.put("b", enLista(s.b, 0, 10)); if (s.medida != null && !Double.isNaN(s.medida[1])) o.put("v", s.medida[1]).put("d", s.medida[2]).put("baja", s.medida[0]); }
+            MainActivity.emitir("retrato", o);
+        } catch (JSONException e) { throw new IllegalStateException(e); }
+    }
+    /** El ajuste del aparato, más lo de la canción, más lo que el oído pierde a bajo volumen. */
+    JSONObject perfil() {
+        JSONObject p = perfilPuesto(); volAntes = volumenAhora(); double[] v = suave() ? Retrato.compensar(volAntes) : new double[10]; boolean algo = false; for (double x : puesto) algo |= x != 0; for (double x : v) algo |= x != 0; if (!algo) return p;
+        try {
+            JSONObject r = new JSONObject(p.toString()); double[] g = numeros(p.optJSONArray("g"), 10); JSONArray l = new JSONArray(); for (int i = 0; i < 10; i++) l.put(Math.max(-14, Math.min(14, g[i] + puesto[i] + v[i]))); r.put("g", l);
+            for (int i = 0; i < 5; i++) r.put(Retrato.EXTRAS[i], Math.min(i == 1 ? 6 : 10, p.optDouble(Retrato.EXTRAS[i], 0) + puesto[10 + i])); return r;
+        } catch (JSONException e) { return p; }
+    }
 
     /** Con «todas las apps» manda un solo efecto sobre la mezcla. Si el celular no lo deja, uno por cada app que avisa su sesión. */
     private void repartir() {
@@ -98,6 +158,7 @@ final class Sonido {
         TreeSet<String> r = new TreeSet<>(); for (MediaCodecInfo k : new MediaCodecList(MediaCodecList.REGULAR_CODECS).getCodecInfos()) if (!k.isEncoder()) for (String t : k.getSupportedTypes()) if (t.startsWith("audio/")) r.add(t.substring(6).toLowerCase(java.util.Locale.ROOT)); return new JSONArray(r);
     }
     private JSONArray codecs;
+    void contarTodo() { afinar(); avisar(); }
     void avisar() {
         try {
             JSONObject o = new JSONObject().put("vol", audio.getStreamVolume(AudioManager.STREAM_MUSIC)).put("max", audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)); AudioDeviceInfo d = salida();

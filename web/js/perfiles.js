@@ -13,7 +13,7 @@ export function aDiez(g) {
 }
 /** Ajustes de sonido completos a partir de los de cualquier versión. */
 export function sonidoAlDia(a) {
-  const s = { si: false, todas: false, metodo: 0, perfiles: {}, vistos: {}, ...(a.sonido || {}) }; s.general = { ...perfilNuevo(), ...(s.general || {}) };
+  const s = { si: false, todas: false, metodo: 0, perfiles: {}, vistos: {}, din: true, cuanto: 5, suave: true, mias: {}, ...(a.sonido || {}) }; s.general = { ...perfilNuevo(), ...(s.general || {}) };
   if (a.eq) { if (!a.sonido && Array.isArray(a.eq.g)) { s.si = !!a.eq.si; s.general.g = aDiez(a.eq.g); } delete a.eq; }
   return s;
 }

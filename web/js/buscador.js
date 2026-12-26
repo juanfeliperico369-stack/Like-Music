@@ -13,11 +13,14 @@ import { filaEm, hallarRadio, ponerHalladas, sitiosRadio } from './radio.js';
 /** Lo que la app sabe hacer: grupo, nombre, qué es, a dónde lleva y otras palabras con las que alguien lo buscaría. «@» es una acción; «=», un título o un ajuste dentro de Ajustes. */
 const FUNCIONES = [
   ['Oír', 'Radio', 'Emisoras de todo el mundo en un globo', '#/radio', 'emisora fm am estación globo mundo en vivo'],
-  ['Oír', 'Escenas', 'Entra a la música: concierto, mar, fogata y más', '#/escena/viaje', 'visual visualizador animación viaje carretera lluvia inmersivo'],
+  ['Oír', 'Escenas', 'Entra a la música: concierto, mar, fogata y más', '#/escena/viaje', 'visual visualizador animación viaje carretera lluvia bosque espacio nubes inmersivo'],
   ['Oír', 'Video de la canción', 'Un video corto de la escena para compartir', '@video', 'grabar clip estado historia reel tiktok instagram whatsapp exportar'],
+  ['Oír', 'Ver el video', 'El video de lo que suena, desde YouTube', '#/video', 'videoclip clip youtube spotify oficial mirar'],
+  ['Oír', 'Dormir y despertar', 'Una alarma con tu emisora o tu música', '#/despertar', 'alarma despertador reloj levantarse mañana siesta sueño'],
   ['Oír', 'Karaoke', 'La letra al ritmo, con tu voz', '#/karaoke', 'cantar voz micrófono'],
   ['Oír', 'Letra', 'La letra de lo que suena', '#/letra', 'lyrics texto palabras verso'],
   ['Oír', 'Sonido', 'Ecualizador y volumen', '#/sonido', 'bajos graves agudos eq bass audífonos parlante parejo'],
+  ['Oír', 'El ecualizador que escucha', 'Ajusta cada canción según su género', '#/sonido', 'dinámico automático volumen lufs género inteligente mejorar'],
   ['Oír', 'Apagar después de un rato', 'La música se detiene sola', '@dormir', 'temporizador dormir sueño noche reloj'],
   ['Oír', 'Mando', 'Maneja lo que suena en cualquier app', '#/mando', 'control remoto spotify youtube deezer apps pausar'],
   ['Oír', '¿Qué suena?', 'Reconoce la canción que se oye cerca', '#/que-suena', 'reconocer identificar shazam micrófono nombre'],
