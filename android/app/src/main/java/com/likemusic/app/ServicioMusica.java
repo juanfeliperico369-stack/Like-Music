@@ -123,7 +123,7 @@ public final class ServicioMusica extends Service {
 
     /** Falso si Android no dejó arrancar la música: pasa sin el permiso de alarmas exactas. */
     static boolean despertar(Context c, JSONObject a) throws JSONException {
-        ordenes.add(new JSONObject().put("o", "despertar").put("cola", a.optJSONArray("cola")).put("sube", a.optInt("sube")));
+        ordenes.add(new JSONObject().put("o", "despertar").put("cola", a.optJSONArray("cola")).put("sube", a.optInt("sube")).put("vib", a.optBoolean("vib")));
         try { iniciar(c); return true; } catch (IllegalStateException e) { ordenes.clear(); return false; }
     }
     static void apagarDespertador() { if (vivo != null) vivo.ui.post(() -> { if (vivo != null) vivo.pausar(); }); }
@@ -170,7 +170,7 @@ public final class ServicioMusica extends Service {
 
     private void hacer(JSONObject o) {
         switch (o.optString("o")) {
-            case "despertar": alarma = true; error = ""; cola = o.optJSONArray("cola") == null ? new JSONArray() : o.optJSONArray("cola"); repetir = "todo"; fallos = 0; sube = o.optInt("sube") * 60000L; subeDesde = SystemClock.elapsedRealtime();
+            case "despertar": alarma = true; if (o.optBoolean("vib")) Tacto.insistir(this); error = ""; cola = o.optJSONArray("cola") == null ? new JSONArray() : o.optJSONArray("cola"); repetir = "todo"; fallos = 0; sube = o.optInt("sube") * 60000L; subeDesde = SystemClock.elapsedRealtime();
                 ui.removeCallbacks(vigilar); ui.postDelayed(vigilar, 25000); ui.removeCallbacks(mover); ui.post(mover); if (cola.length() == 0) timbrar(); else poner(0, 0); guardar(); break;
             case "cola": finAlarma(); error = ""; cola = o.optJSONArray("cola"); repetir = o.optString("repetir", "no"); fallos = 0; poner(o.optInt("i"), 0); guardar(); if (o.optBoolean("carro")) avisar(true); break;
             case "charla": charlaHasta = o.optBoolean("si") && radio() ? SystemClock.elapsedRealtime() + 6000 : 0; ui.removeCallbacks(bajar); ui.post(bajar); break;
@@ -209,7 +209,7 @@ public final class ServicioMusica extends Service {
         if (timbre != null || !alarma || audio.getMode() != AudioManager.MODE_NORMAL) return; android.net.Uri u = android.media.RingtoneManager.getActualDefaultRingtoneUri(this, android.media.RingtoneManager.TYPE_ALARM); if (u == null) u = android.provider.Settings.System.DEFAULT_ALARM_ALERT_URI;
         MediaPlayer t = timbre = new MediaPlayer(); try { t.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()); t.setDataSource(this, u); t.setLooping(true); t.setOnPreparedListener(MediaPlayer::start); t.prepareAsync(); } catch (IOException | RuntimeException e) { t.release(); timbre = null; }
     }
-    private void finAlarma() { if (!alarma) return; alarma = false; sube = 0; ui.removeCallbacks(vigilar); if (timbre != null) { timbre.release(); timbre = null; } Despertador.quitar(this); }
+    private void finAlarma() { if (!alarma) return; alarma = false; Tacto.parar(this); sube = 0; ui.removeCallbacks(vigilar); if (timbre != null) { timbre.release(); timbre = null; } Despertador.quitar(this); }
 
     private void insertar(JSONObject p, int en) {
         JSONArray n = new JSONArray();

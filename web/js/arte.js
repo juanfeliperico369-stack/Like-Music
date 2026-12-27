@@ -110,7 +110,7 @@ export function barraEstratos(versiones, { leyenda = false, clase = '' } = {}) {
 /** Columnas con lectura al tocar, pasar el cursor o enfocar. */
 export function columnas(valores, etiquetas, { titulo, unidad = 'escuchas', cada = 1, cortas = etiquetas }) {
   const max = Math.max(1, ...valores); const top = valores.indexOf(Math.max(...valores));
-  return `<figure class="grafica"><figcaption><h3>${esc(titulo)}</h3><output>${valores[top] ? `${esc(etiquetas[top])}: ${num(valores[top])} ${unidad}` : 'Sin datos'}</output></figcaption><div class="columnas" style="--n:${valores.length}">${valores.map((v, i) => `<button type="button" data-lee="${esc(etiquetas[i])}: ${num(v)} ${unidad}" aria-label="${esc(etiquetas[i])}: ${num(v)} ${unidad}" class="${i === top && v ? 'pico' : ''}"><i style="height:${v ? Math.max(2, (v / max) * 100) : 0}%"></i><span>${i % cada ? '' : esc(cortas[i])}</span></button>`).join('')}</div></figure>`;
+  return `<figure class="grafica"><figcaption><h3>${esc(titulo)}</h3><output>${valores[top] ? `${esc(etiquetas[top])}: ${num(valores[top])} ${unidad}` : 'Sin datos'}</output></figcaption><div class="columnas" style="--n:${valores.length}">${valores.map((v, i) => `<button type="button" data-lee="${esc(etiquetas[i])}: ${num(v)} ${unidad}" aria-label="${esc(etiquetas[i])}: ${num(v)} ${unidad}" class="${i === top && v ? 'pico' : ''}"><i style="height:${v ? Math.max(2, (v / max) * 100) : 0}%"></i><span aria-hidden="true">${i % cada ? '' : esc(cortas[i])}</span></button>`).join('')}</div></figure>`;
 }
 export function barras(filas, { titulo, color = () => 'neutra' }) {
   const max = Math.max(1, ...filas.map((f) => f.n));

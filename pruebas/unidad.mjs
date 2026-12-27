@@ -68,7 +68,7 @@ import { entender, sinSobras, vozDe, DICHOS } from '../web/js/voz.js';
 import { azarDe as azarL } from '../web/js/cultura.js';
 import { LOCUTORES, armarPrograma, caben, datosLocutor, guionLocutor, huecoPara, tardanza } from '../web/js/locutor.js';
 import { llave } from '../web/js/identidad.js';
-import { accesoAlDia, ACCESO_BASE } from '../web/js/acceso.js';
+import { accesoAlDia, ACCESO_BASE, MANERAS } from '../web/js/acceso.js';
 import { toqueDe } from '../web/js/tacto.js';
 import { correrLetra, horarioDe, llenado } from '../web/js/boca.js';
 import { leerLrc } from '../web/js/letra.js';
@@ -459,6 +459,10 @@ await prueba('voz: entiende órdenes, nombres y frases con cortesía', () => {
 });
 await prueba('voz: en cada idioma, la frase que se enseña hace lo que dice y ninguna choca con otra', () => {
   const es = Object.values(DICHOS); for (const i of ['es', ...IDIOMAS]) { const d = i === 'es' ? {} : JSON.parse(readFileSync(new URL(`../web/idiomas/${i}.json`, import.meta.url), 'utf8')); const vistas = new Map(); for (const t of es) for (const f of (i === 'es' ? t : d[t] || '').split(',').map(llave).filter(Boolean)) { assert.ok(!vistas.has(f) || vistas.get(f) === t, `${i}: «${f}» sirve para dos órdenes`); vistas.set(f, t); } assert.ok(vistas.size >= es.length * 2, i); }
+});
+await prueba('a tu manera: cada opción prende ajustes que existen y sobreviven al guardarse', () => {
+  assert.equal(Object.keys(MANERAS).length, 8); for (const [k, m] of Object.entries(MANERAS)) { const x = accesoAlDia({ ...ACCESO_BASE, ...m.a }); for (const [q, v] of Object.entries(m.a)) { assert.ok(q in ACCESO_BASE, `${k}: ${q}`); assert.equal(x[q], v, `${k}: ${q}`); assert.notEqual(v, ACCESO_BASE[q], `${k}: ${q} no cambia nada`); } }
+  assert.equal(accesoAlDia({ mano: 'pie' }).mano, ''); assert.equal(accesoAlDia({ mano: 'izq' }).mano, 'izq');
 });
 await prueba('accesibilidad: los ajustes dañados se arreglan y la vibración distingue grave de agudo', () => {
   assert.deepEqual(accesoAlDia(null), ACCESO_BASE); const x = accesoAlDia({ letra: 999, aire: 'sí', contraste: true, fuerza: 'x', facil: true, extra: 1 }); assert.equal(x.letra, 200); assert.equal(x.aire, false); assert.equal(x.contraste, true); assert.equal(x.fuerza, 'media'); assert.equal(x.facil, true); assert.ok(!('extra' in x));
