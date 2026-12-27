@@ -2,7 +2,7 @@
 import { $, ES_ANDROID, esc, reloj } from './base.js';
 import { S } from './estado.js';
 import { icono, portada } from './arte.js';
-import { accesoAlDia, ponerAcceso, rige } from './acceso.js';
+import { MANERAS, accesoAlDia, conManera, ponerAcceso, rige } from './acceso.js';
 import { APARATO, ahoraSuena, moverTacto, vibrarYa } from './tacto.js';
 import { nivelEn, vivoAhora } from './pulso.js';
 import { PASO } from './medida.js';
@@ -19,10 +19,12 @@ export const tablaAtajos = () => `<dl class="historia teclas">${ATAJOS.map(([k, 
 export function vAcceso() {
   const letra = rige('letra'); const vibra = S.ajustes.sentir;
   return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Accesibilidad</h1></header><p class="entrada">Cada quien ve, oye y toca distinto. Escoge lo que te sirva: el cambio se ve de una.</p>
+  <section class="bloque"><h2>A tu manera</h2><p>Un toque prende varias cosas a la vez. Se pueden sumar.</p><ul class="maneras llano">${Object.entries(MANERAS).map(([k, m]) => `<li><button type="button" data-a="manera" data-k="${k}" aria-pressed="${conManera(k)}"><i aria-hidden="true"></i><b>${m.n}</b><small>${m.d}</small></button></li>`).join('')}</ul>${Object.keys(MANERAS).some(conManera) ? `<p class="acciones">${boton('manera-fuera', 'Dejar todo como venía', { clase: 'leve' })}</p>` : ''}</section>
   <div class="dos"><div><section class="bloque"><h2>Ver y leer</h2><label class="dial"><span>Tamaño del texto</span><input type="range" min="100" max="200" step="10" value="${letra}" data-ac="letra" aria-valuetext="${letra} %"><output>${letra} %</output></label>
   ${tilde_('contraste', 'Más contraste', 'Fondo y texto en los extremos, con bordes marcados.')}${tilde_('sencilla', 'Letra sencilla', 'La del sistema, sin las letras dibujadas de cada estética.')}${tilde_('aire', 'Más espacio', 'Entre letras, palabras y renglones.')}${tilde_('grandes', 'Botones más grandes')}
   <p class="nota">Lo poco conocido: para la dislexia, separar letras y palabras tiene mejores pruebas a favor que las letras especiales. Aun así, no le sirve a todo el mundo.</p></section>
   <section class="bloque"><h2>Movimiento y luz</h2>${tilde_('quieto', 'Menos movimiento', 'Las pantallas cambian sin deslizarse y las escenas se quedan casi quietas.')}${tilde_('liso', 'Escenas sin golpes de luz', 'La luz sube y baja despacio en vez de saltar con cada golpe. Si te afectan los destellos, déjalo puesto.')}${tilde_('intensas', 'Luces intermitentes', 'Destellos fuertes en las escenas psicodélicas, hasta tres por segundo. Vienen apagados: pueden causar convulsiones en personas con epilepsia fotosensible.')}</section>
+  <section class="bloque"><h2>Tocar</h2>${escogerUno('mano', 'Con qué mano', [['', 'Con las dos'], ['der', 'La derecha'], ['izq', 'La izquierda']])}<p class="nota">En el celular, lo que está arriba baja hasta el pulgar.</p>${tilde_('pulso', 'Toques firmes', 'Un toque repetido sin querer no cuenta, nada se mueve al deslizar una canción y los avisos esperan más.')}</section>
   <section class="bloque"><h2>Modo fácil</h2><p>Una sola pantalla con lo necesario y botones enormes.</p><p class="acciones"><a class="btn" href="#/facil">Abrir el modo fácil</a></p>${tilde_('facil', 'Empezar siempre ahí')}</section></div>
   <div><section class="bloque"><h2>Oír y sentir</h2><p>Para seguir la música con los ojos y con la mano: lo que viene, la letra y la canción contada en palabras.</p><p class="acciones"><a class="btn" href="#/sentir">Ver y sentir</a></p>
   ${tilde_('sentir', 'Vibrar con la música', APARATO.vibra ? 'El grave es un golpe largo; el agudo, un toque corto. Gasta algo más de batería.' : 'Este equipo no vibra. En un celular con Android, sí.', vibra)}

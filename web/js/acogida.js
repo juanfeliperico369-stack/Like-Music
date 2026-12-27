@@ -11,7 +11,7 @@ const boton1 = (a, txt, clase = '', extra = '') => `<button type="button" class=
 function muestraE(e, breve) {
   const claves = Object.keys(ESTETICAS); const x = ESTETICAS[e] || { n: 'Cambiante', d: 'Cada artista trae la suya. La app se viste de lo que suena y tus listas mezclan todas.', noche: true };
   const arte = ESTETICAS[e] ? portada('tu|canción', '', '', e) : `<span class="cuatro">${[0, 3, 5, 6].map((i) => claves[i]).map((c) => portada('tu|canción', '', '', c)).join('')}</span>`;
-  return `<button type="button" class="e-muestra${x.noche ? ' oscuro' : ' dia'}" data-e="${ESTETICAS[e] ? e : 'neon'}" data-a="estetica" data-cual="${e}" aria-pressed="${S.ajustes.estetica === e}" aria-label="${esc(x.n)}">${arte}<span class="cual"><strong>${x.n}</strong>${breve ? '' : `<small>${x.d}</small>`}</span></button>`;
+  return `<button type="button" class="e-muestra${x.noche ? ' oscuro' : ' dia'}" data-e="${ESTETICAS[e] ? e : 'neon'}" data-a="estetica" data-cual="${e}" aria-pressed="${S.ajustes.estetica === e}" aria-label="${esc(x.n)}${breve ? '' : `. ${esc(x.d)}`}">${arte}<span class="cual"><strong>${x.n}</strong>${breve ? '' : `<small>${x.d}</small>`}</span></button>`;
 }
 export const filaEsteticas = () => `<div class="e-fila" role="group" aria-label="Estética">${[...Object.keys(ESTETICAS), 'cambia'].map((e) => muestraE(e, true)).join('')}</div>`;
 export function vEstetica() {

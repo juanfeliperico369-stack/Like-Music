@@ -2,6 +2,7 @@
 import { gruposGenero, listasGenero } from './generos.js';
 import { ES_ANDROID, IDIOMA, esc } from './base.js';
 import { S, guardarAjustes, pistasDe, todasLasObras } from './estado.js';
+import { rige } from './acceso.js';
 import { MEZCLAS, mezcla } from './historia.js';
 import { R, barajar, dormirEn, paraNativo, subirPoco, tocar } from './reproductor.js';
 import { enFoco } from './puentes.js';
@@ -28,7 +29,7 @@ export function colaDesp(que) {
 }
 const nombreQue = (que) => opcionesDe().flatMap((x) => x[1]).find(([v]) => v === que)?.[1] || 'El tono del celular';
 /** Android guarda cada alarma con su música lista, para no depender de la app. */
-export function mandarAlarmas() { if (ES_ANDROID) window.LMAndroid.orden(JSON.stringify({ o: 'despertadores', l: laLista().map((a) => ({ id: a.id, h: a.h, m: a.m, d: a.d, si: a.si, n: nombreQue(a.que), sube: a.sube, cola: colaDesp(a.que).slice(0, 60).map(paraNativo) })) })); }
+export function mandarAlarmas() { if (ES_ANDROID) window.LMAndroid.orden(JSON.stringify({ o: 'despertadores', l: laLista().map((a) => ({ id: a.id, h: a.h, m: a.m, d: a.d, si: a.si, n: nombreQue(a.que), sube: a.sube, vib: !!a.vib, cola: colaDesp(a.que).slice(0, 60).map(paraNativo) })) })); }
 let mandadas = false;
 /** Android cuenta cuál sigue y cuáles, de una sola vez, ya sonaron. */
 export async function llegoAlarma(e) {
@@ -59,15 +60,15 @@ function formaAlarma(a) {
   const op = opcionesDe(); const dias = [...Array(7)].map((_, i) => `<label><input type="checkbox" name="d${i}" ${a.d[i] === '1' ? 'checked' : ''}><span aria-hidden="true">${diaCorto(i, 'narrow')}</span><span class="oculto">${diaCorto(i, 'long')}</span></label>`).join('');
   return `<form data-f="alarma" data-id="${a.id}" class="apilado"><label>Hora<input type="time" name="t" required value="${String(a.h).padStart(2, '0')}:${String(a.m).padStart(2, '0')}"></label><fieldset class="dias"><legend>Días</legend>${dias}</fieldset><p class="nota">Sin días, suena una sola vez.</p>
   ${op.length ? `<label>Con qué<select name="que">${op.map(([n, l]) => `<optgroup label="${n}">${l.map(([v, t]) => `<option value="${esc(v)}" ${v === a.que ? 'selected' : ''}>${esc(t)}</option>`).join('')}</optgroup>`).join('')}</select></label>` : '<p>Guarda una emisora o agrega música para escoger con qué despertar. Mientras tanto timbra el tono del celular.</p>'}
-  <label>Sube de a poco<select name="sube">${[[0, 'No, de una'], [1, 'En 1 minuto'], [3, 'En 3 minutos'], [10, 'En 10 minutos']].map(([v, t]) => `<option value="${v}" ${a.sube === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label><p class="acciones"><button class="principal">Guardar</button>${a.nueva ? '' : boton('alarma-quitar', 'Borrar', { clase: 'leve', d: { id: a.id } })}</p></form>`;
+  <label>Sube de a poco<select name="sube">${[[0, 'No, de una'], [1, 'En 1 minuto'], [3, 'En 3 minutos'], [10, 'En 10 minutos']].map(([v, t]) => `<option value="${v}" ${a.sube === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>${ES_ANDROID ? `<label class="casilla"><span><strong>Que también vibre</strong></span><input type="checkbox" name="vib" ${a.vib ? 'checked' : ''}></label>` : ''}<p class="acciones"><button class="principal">Guardar</button>${a.nueva ? '' : boton('alarma-quitar', 'Borrar', { clase: 'leve', d: { id: a.id } })}</p></form>`;
 }
 export const accionesDespertar = ({ pintar, avisar, abrirHoja, cerrarHoja }) => {
   const queda = async () => { await guardarAjustes(); mandarAlarmas(); if (!ES_ANDROID) mirarWeb(); pintar(); }; addEventListener('lm-despertar', pintar);
   return { acciones: {
-    alarma: (d) => { const a = laLista().find((x) => x.id === d.id) || { id: Date.now().toString(36), h: 7, m: 0, d: '1111100', que: opcionesDe()[0]?.[1][0][0] || '', sube: 3, nueva: true }; abrirHoja(a.nueva ? 'Nueva alarma' : 'Cambiar la alarma', formaAlarma(a)); },
+    alarma: (d) => { const a = laLista().find((x) => x.id === d.id) || { id: Date.now().toString(36), h: 7, m: 0, d: '1111100', que: opcionesDe()[0]?.[1][0][0] || '', sube: 3, vib: rige('siempre'), nueva: true }; abrirHoja(a.nueva ? 'Nueva alarma' : 'Cambiar la alarma', formaAlarma(a)); },
     'alarma-quitar': async (d) => { const antes = laLista(); S.ajustes.despertar = antes.filter((a) => a.id !== d.id); cerrarHoja(); await queda(); avisar('Alarma borrada.', async () => { S.ajustes.despertar = antes; await queda(); }); }, 'despertar-permiso': () => window.LMAndroid.pedir('alarma'),
   }, formas: { alarma: async (f, d) => {
-    const [h, m] = f.t.split(':').map(Number); if (!Number.isFinite(h) || !Number.isFinite(m)) return; const a = { id: d.id, h, m, d: [...Array(7)].map((_, i) => (f[`d${i}`] ? '1' : '0')).join(''), que: f.que || '', sube: +f.sube, si: true };
+    const [h, m] = f.t.split(':').map(Number); if (!Number.isFinite(h) || !Number.isFinite(m)) return; const a = { id: d.id, h, m, d: [...Array(7)].map((_, i) => (f[`d${i}`] ? '1' : '0')).join(''), que: f.que || '', sube: +f.sube, vib: !!f.vib, si: true };
     S.ajustes.despertar = [...laLista().filter((x) => x.id !== a.id), a]; cerrarHoja(); if (ES_ANDROID) window.LMAndroid.pedir('avisos'); await queda(); avisar(`Te despierta en ${faltaPara(proximaAlarma(a))}.`);
   } }, cambio: async (t) => { const id = t.dataset.alarma; if (!id) return false; const a = laLista().find((x) => x.id === id); a.si = t.checked; await queda(); if (a.si) avisar(`Te despierta en ${faltaPara(proximaAlarma(a))}.`); return true; } };
 };

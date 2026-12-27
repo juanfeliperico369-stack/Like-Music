@@ -300,5 +300,10 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 | Pantallas vacías con personaje y un botón que sirve; espera animada | ✅ 3.16.0 | `.vacio` y `.busca` en `estilos.css` |
 | Un solo reproductor a la vez en Inicio | ✅ 3.16.0 | `vigilarSigue` en `app.js` |
 | Siete estéticas, de día y de noche, de 360 px a la tele | ✅ 3.16.0 en Chromium; faltan aparatos reales | bloque «3.16» de `estilos.css` |
+| Fase 10: «A tu manera», ocho maneras de uso con un toque | ✅ 3.17.0 | `MANERAS` en `acceso.js`; ficha en `accesible.js` |
+| Una sola mano y toques firmes | ✅ 3.17.0 | `mano` y `pulso` en `acceso.js`; bloque «3.17» de `estilos.css` |
+| Nada se dice solo con color; letra al 200 % en 320 px | ✅ 3.17.0 | bloque «3.17» de `estilos.css` |
+| La alarma también vibra | ✅ 3.17.0; ⏳ probar en celular | `Tacto.insistir` |
+| Prueba con personas con discapacidad y con TalkBack | ⏳ | `docs/PARA-TODAS-LAS-PERSONAS.md` |
 | Fases nuevas: sonido, funciones y mecánicas, y diseño e interfaces, para las dos apps (27-dic) | ✅ en el plan | `docs/FASES.md`, fases 6, 7 y 9 |
 | Neurociencia y psicología para concentrarse y estar tranquilo | ✅ el puente, con fuentes · 🔄 sigue en Like Book 1.6.0 | Calma y el mismo documento |

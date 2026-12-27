@@ -1,6 +1,7 @@
 // La mano: deslizar una canción, dejar el dedo quieto para escoger varias y arrastrarlas para ordenarlas. Todo lo que se hace con el dedo se puede hacer también con botones y con el teclado.
 import { $, ES_TV, esc, plural, sinMover } from './base.js';
 import { S, guardarAjustes, pistasDe, vetada, vetar } from './estado.js';
+import { rige } from './acceso.js';
 import { R, ponerDespues, tocar } from './reproductor.js';
 import { ESCOGIDAS, boton, listasOrdenadas, soloIcono } from './vistas.js';
 import { encolar } from './fila.js';
@@ -52,7 +53,7 @@ const soltarFila = (d) => { clearTimeout(d.reloj); const { li } = d; if (!li || 
 const soltarPasa = (d) => { const n = d.pasa; if (!n) return; n.style.transition = sinMover() ? 'none' : 'transform .18s,opacity .18s'; n.style.transform = ''; n.style.opacity = ''; setTimeout(() => { n.style.transition = ''; }, 200); };
 function baja(e) {
   sordo = 0; if (e.button || ES_TV || $('#hoja').open && !filaDe_(e.target)) return; const asa = e.target.closest?.('[data-asa]'); if (asa) return empezarMudanza(e, asa);
-  if (e.pointerType === 'mouse' || e.clientX < 24 || e.clientX > innerWidth - 24) return; const li = filaDe_(e.target); const pasa = li ? null : e.target.closest?.('#mini,.sonido .a-tema'); if (!li && !pasa) return;
+  if (rige('pulso') || e.pointerType === 'mouse' || e.clientX < 24 || e.clientX > innerWidth - 24) return; const li = filaDe_(e.target); const pasa = li ? null : e.target.closest?.('#mini,.sonido .a-tema'); if (!li && !pasa) return;
   D = { id: e.pointerId, x: e.clientX, y: e.clientY, li, pasa, modo: '', dx: 0, reloj: li && !escoge ? setTimeout(() => { if (D?.li === li && !D.modo) { D.modo = 'quieto'; sordo = 1; escogerVarias(li.dataset.ob); } }, 480) : 0 };
 }
 function mueve(e) {
