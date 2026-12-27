@@ -14,18 +14,19 @@ import { sabeDe } from './fusion.js';
 import { tocar } from './reproductor.js';
 import { arteObra, boton, soloIcono } from './vistas.js';
 import { portada } from './arte.js';
+import { perfilVivo } from './vivo.js';
 
 const EMO = { k: '', x: null, partes: null, afuera: new Map(), memo: null, avisar() {}, pintar() {}, foco: () => null, de: 'acelere', a: 'calma', min: 40, reloj: 0, vigia: 0 };
 export const iniciarEmocion = (x) => { Object.assign(EMO, x); db.leer('varios', 'sentidos').then((l) => { for (const [k, [a, b, v, e, seguro]] of Object.entries(l || {})) if (SENTIRES[a] && !sentidoDe(k)?.por?.length) anotarSentido(k, { a, b, v: v / 100, e: e / 100, seguro: seguro / 100, por: [], choca: '', m: { [a]: 1 } }); }).catch(() => {}); };
-const generoE = (k) => fichaDe(laBase(), k)?.genero || S.catalogo[k]?.generos?.[0] || generoDe(S.catalogo[k]) || '';
+const generoE = (k) => (k.startsWith('radio|') && EMO.foco()?.emisora?.tags) || fichaDe(laBase(), k)?.genero || S.catalogo[k]?.generos?.[0] || generoDe(S.catalogo[k]) || '';
 let relojS = 0; const SALVA = {};
 /** Se guarda poquito por canción: cuál, cuál más, y dónde queda entre triste y alegre, entre quieta y encendida. */
 const salvar = (k, s) => { SALVA[k] = [s.a, s.b, Math.round(s.v * 100), Math.round(s.e * 100), Math.round(s.seguro * 100)]; clearTimeout(relojS); relojS = setTimeout(async () => { const l = (await db.leer('varios', 'sentidos').catch(() => null)) || {}; Object.assign(l, SALVA); db.guardar('varios', l, 'sentidos').catch(() => {}); }, 4000); };
 /** Lo que siente la canción que suena: { s, arco, lineas } o null. Devuelve siempre el mismo objeto mientras no cambie nada, para que las escenas sepan cuándo rehacer el camino. */
 export function sentirAhora(k, x, partes, ti = '', ar = '') {
-  if (EMO.k !== k) { EMO.k = k; EMO.x = null; EMO.partes = null; EMO.memo = null; if (ti && !EMO.afuera.has(k)) { EMO.afuera.set(k, null); medidasDe(k, ti, ar).then((an) => { EMO.afuera.set(k, an); }); } } if (x) { EMO.x = x; EMO.partes = partes; }
+  if (EMO.k !== k) { EMO.k = k; EMO.x = null; EMO.partes = null; EMO.memo = null; if (ti && !EMO.afuera.has(k)) { EMO.afuera.set(k, null); medidasDe(k, ti, ar).then((an) => { EMO.afuera.set(k, an); }); } } if (x) { EMO.x = x; EMO.partes = partes; } else if (EMO.foco()?.tipo === 'radio') EMO.x = perfilVivo();
   const ahora = performance.now(); if (EMO.memo && ahora - EMO.reloj < 700 && EMO.memo.x === EMO.x && EMO.memo.mio === sentirMio(k)) return EMO.memo.r; EMO.reloj = ahora; const p = pistaLetra(); const l = p && EMO.foco()?.k === k ? letraVigente() : {}; const f = EMO.afuera.get(k) || null; const m = EMO.memo; const mio = sentirMio(k); if (m && m.x === EMO.x && m.l === l.x && m.f === f && m.mio === mio) return m.r;
-  const lineas = l.lineas || null; const texto = lineas ? lineas.map((y) => y.x) : l.x ? l.x.split('\n').filter((y) => !/^\s*\[/.test(y)) : null; const s0 = sentirDe({ x: EMO.x, l: texto && leerLetraS(texto), f, genero: generoE(k) }); if (s0) { anotarSentido(k, s0); if (EMO.x || texto) salvar(k, s0); } const s = sentidoDe(k); const r = s ? { s, arco: arcoDe(s, EMO.partes || [], lineas), partes: EMO.partes } : null; EMO.memo = { x: EMO.x, l: l.x, f, mio, r }; return r;
+  const lineas = l.lineas || null; const texto = lineas ? lineas.map((y) => y.x) : l.x ? l.x.split('\n').filter((y) => !/^\s*\[/.test(y)) : null; const s0 = sentirDe({ x: EMO.x, l: texto && leerLetraS(texto), f, genero: generoE(k) }); if (s0) { anotarSentido(k, s0); if ((EMO.x || texto) && !k.startsWith('radio|')) salvar(k, s0); } const s = sentidoDe(k); const r = s ? { s, arco: arcoDe(s, EMO.partes || [], lineas), partes: EMO.partes } : null; EMO.memo = { x: EMO.x, l: l.x, f, mio, r }; return r;
 }
 /** Lo que siente una canción que no está sonando, con lo que haya a la mano: su letra guardada, el estudio de la mezcla y el género. */
 function estimarS(p, k) {
@@ -38,7 +39,7 @@ async function todasS() { await cargarLetras(); const ya = new Set(); const r = 
 const sello_ = (k, l = 72) => { try { return `<img class="hilo-s" src="${hiloDibujo(k, esteticaDe(''), 144).toDataURL()}" width="${l}" height="${l}" alt="">`; } catch { return ''; } };
 /** Por qué la app cree eso, en frases cortas. */
 export function porqueS(s) {
-  return s.por.map((x) => x.t === 'sonido' ? `<b>El sonido</b> ${x.menor ? 'está en tono menor' : 'está en tono mayor'}${x.bpm ? `, a ${num(x.bpm)} golpes por minuto` : ''} y ${x.e > 0.62 ? 'va con toda' : x.e < 0.35 ? 'casi no levanta la voz' : 'va a media marcha'}.` : x.t === 'letra' ? `<b>La letra</b> ${x.w.length ? `insiste en ${x.w.map((w) => `«${esc(w)}»`).join(', ')}` : 'va por ahí'}.` : x.t === 'afuera' ? `<b>Otros oídos</b> la midieron como ${x.v > 0.15 ? 'más alegre que triste' : x.v < -0.15 ? 'más triste que alegre' : 'ni alegre ni triste'}.` : `<b>Su género</b>, ${esc(x.g)}, suele ir por ahí.`);
+  return s.por.map((x) => x.t === 'sonido' ? `<b>El sonido</b> ${x.menor === undefined ? x.bpm ? `va a ${num(x.bpm)} golpes por minuto` : 'no marca un paso' : `${x.menor ? 'está en tono menor' : 'está en tono mayor'}${x.bpm ? `, a ${num(x.bpm)} golpes por minuto` : ''}`} y ${x.e > 0.62 ? 'va con toda' : x.e < 0.35 ? 'casi no levanta la voz' : 'va a media marcha'}.` : x.t === 'letra' ? `<b>La letra</b> ${x.w.length ? `insiste en ${x.w.map((w) => `«${esc(w)}»`).join(', ')}` : 'va por ahí'}.` : x.t === 'afuera' ? `<b>Otros oídos</b> la midieron como ${x.v > 0.15 ? 'más alegre que triste' : x.v < -0.15 ? 'más triste que alegre' : 'ni alegre ni triste'}.` : `<b>Su género</b>, ${esc(x.g)}, suele ir por ahí.`);
 }
 const CHOCA = { baila: 'Suena alegre y dice algo triste. Pasa mucho en la salsa y el vallenato: el cuerpo baila lo que la voz llora.', rie: 'Suena triste y dice algo bueno. El sonido le pone duda a lo que promete la letra.' };
 /** El arco de la canción: qué tan fuerte va y qué siente cada parte. */

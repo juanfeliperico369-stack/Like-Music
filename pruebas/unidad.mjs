@@ -30,7 +30,11 @@ import { VIBRAS, caminoVibra, oreja, perfilDe, seTocan, vibraDe } from '../web/j
 import { CON_ELENCO } from '../web/js/elenco.js';
 import '../web/js/tinta.js';
 import { BAILES, GESTOS, OFICIOS, huesos, poseDe } from '../web/js/cuerpo.js';
-import { abrirEmisoras, nombreEmisora, unicas } from '../web/js/radio.js';
+import { abrirEmisoras, barajarR, nombreEmisora, unicas } from '../web/js/radio.js';
+import { correrDial, ruidoEn, sonadas } from '../web/js/dial.js';
+import { crearOido } from '../web/js/vivo.js';
+import { miradaDe, seAbre } from '../web/js/dedos.js';
+import { piezaViva } from '../web/js/juegos.js';
 import { ceder } from '../web/js/lente.js';
 import { deCabecera } from '../web/js/alcance.js';
 import { crearMirada } from '../web/js/inmersion.js';
@@ -384,6 +388,19 @@ await prueba('viaje: cambia donde la canción cambia, repite siempre la misma ru
   const n = 200 * 20; const fuerte = (i) => (i > 60 * 20 && i < 130 * 20); const p = { n, g: Uint8Array.from({ length: n }, (_, i) => (fuerte(i) ? 220 : 50)), a: Uint8Array.from({ length: n }, (_, i) => (fuerte(i) ? 200 : 60)), golpes: Array.from({ length: 140 }, (_, i) => 1200 + i * 10) };
   const l = partesDe(p); assert.ok([60, 130].every((s) => l.some((x) => Math.abs(x.de / 1000 - s) <= 1)), JSON.stringify(l)); const az = () => semilla('una canción'); const r = caminoVibra(l, az(), 'fiesta'); assert.deepEqual(r, caminoVibra(l, az(), 'fiesta')); assert.ok(VIBRAS.fiesta.l.flat().includes(r[0].id)); assert.ok(r.every((x, i) => HACER[x.id] && x.id !== r[i - 1]?.id));
   assert.deepEqual(partesDe({ n: 100, g: new Uint8Array(100), a: new Uint8Array(100), golpes: [] }), [{ de: 0, f: 0.5 }]); assert.ok(partesDe({ n: 6000, g: new Uint8Array(6000), a: new Uint8Array(6000), golpes: [] }).length >= 4);
+});
+await prueba('radio en vivo: encuentra el paso y las notas, y se da cuenta de que hablan', () => {
+  let n = 7; const az = () => (n = (n * 16807) % 2147483647) / 2147483647; const oir = (f, seg = 14) => { const o = crearOido(az); const l = []; for (let t = 0; t < seg * 1000; t += 25) { const x = o.oir(t, f(t)); if (x) l.push(x); } return { l, va: o.va }; };
+  const musica = oir((t) => { const g = Math.exp(-(t % 500) / 90); const h = Math.exp(-((t + 250) % 500) / 40); return Array.from({ length: 16 }, (_, b) => 14 + az() * 3 + (b < 4 ? 60 * g : b > 9 ? 34 * h : 18 * g)); }); assert.equal(musica.va.bpm, 120); assert.ok(musica.l.length > 24 && musica.l.length < 70, `${musica.l.length} notas`);
+  const enGolpe = musica.l.filter((x) => x.n < 2); assert.ok(enGolpe.length > 12 && enGolpe.every((x) => Math.min(x.t % 250, 250 - (x.t % 250)) <= 50), 'las notas caen en el golpe'); assert.ok(musica.l.every((x, i, a) => !i || x.t - a[i - 1].t > 150) && musica.l.every((x) => x.c >= 0 && x.c < 4 && x.x > 0.1 && x.x < 0.9 && x.y > 0.2 && x.y < 0.8));
+  let sigue = 0; let alto = 0; const voz = oir(() => { if (--sigue < 0) { sigue = 3 + az() * 14; alto = az() < 0.35 ? 4 : 20 + az() * 40; } return Array.from({ length: 16 }, (_, b) => (b > 3 && b < 11 ? alto : 5) + az() * 6); }); assert.equal(voz.va.bpm, 0, 'hablar no tiene paso'); assert.ok(voz.va.seguro < 0.16);
+  const s = []; for (const x of musica.l) { const p = piezaViva('salto', x, s); if (p) s.push(p); } assert.ok(s.length > 5 && s.every((x, i) => !i || x.t - s[i - 1].t >= s[i - 1].dura + 130)); const r = []; for (const x of musica.l) { const p = piezaViva('rueda', x, r); if (p) r.push(p); } assert.ok(r.length > 5 && r.every((x, i) => Math.abs(x.x) <= 1.1 && (!i || Math.abs(x.x - r[i - 1].x) <= 1.36))); assert.equal(piezaViva('teclas', musica.l[0], []), musica.l[0]);
+});
+await prueba('radio: el dial, lo que ha sonado y las emisoras de un toque', () => {
+  assert.equal(ruidoEn(3), 0); assert.equal(ruidoEn(3.5), 1); assert.equal(correrDial(2.4, 5), 2.4); assert.ok(correrDial(-3, 5) > -0.36 && correrDial(9, 5) < 4.36);
+  const e = (t, ti, em, f = 'radio') => ({ t, ti, ar: 'A', em, f }); const l = [e(1, 'Uno', 'X'), e(2, 'Uno', 'X'), e(3, 'Dos', 'Y'), e(4, 'Tres', 'X', 'local'), e(5, 'Uno', 'X')]; assert.deepEqual(sonadas(l).map((x) => x.t), [5, 3, 2]); assert.deepEqual(sonadas(l, 'Y').map((x) => x.ti), ['Dos']); assert.equal(sonadas(l, '', 1).length, 1);
+  const em = Array.from({ length: 60 }, (_, i) => ({ id: `${i}`, ti: `E${i}`, url: `https://a/${i}`, c: i % 3 ? 'US' : 'CO', n: 5 })); let k = 3; const az = () => (k = (k * 16807) % 2147483647) / 2147483647; const r = barajarR([...em, em[0]], 'CO', az); assert.equal(r.length, 40); assert.equal(new Set(r.map((x) => x.id)).size, 40); assert.ok(r.slice(0, 10).filter((x) => x.c === 'CO').length >= 4, 'las del país salen más');
+  assert.ok(seAbre(200, true) && !seAbre(20, true) && !seAbre(500, false) && seAbre(1200, false)); assert.ok(miradaDe(0.5, 0.5) === 0 && miradaDe(0, 1) < 1 && miradaDe(1, 0) > -1);
 });
 await prueba('radio: el mapa de emisoras se abre bien y no quedan repetidas', () => {
   const d = abrirEmisoras(JSON.parse(readFileSync(new URL('../web/emisoras.json', import.meta.url), 'utf8'))); assert.ok(d.lugares.length > 2000 && d.lugares.every((x) => Math.abs(x.lat) <= 90 && Math.abs(x.lon) <= 180 && x.n > 0)); assert.ok(d.lugares.some((x) => Math.abs(x.lat - 4.6) < 0.4 && Math.abs(x.lon + 74.1) < 0.4), 'Bogotá');

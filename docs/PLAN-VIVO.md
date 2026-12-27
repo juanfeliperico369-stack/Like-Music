@@ -1,7 +1,7 @@
 # Plan vivo · Like Music
 Estados: ✅ Completado · 🔄 En proceso · ⏳ No completado. El plan cambia: se vuelve atrás a pulir y entran ideas nuevas.
 
-**Lo que sigue está en `docs/FASES.md`** (ocho fases, pedidas por el autor el 27-dic-2026).
+**Lo que sigue está en `docs/FASES.md`** (once fases, pedidas por el autor el 27-dic-2026).
 
 ## Pedidos del autor (21-dic-2026)
 | Pedido | Estado | Dónde quedó |
@@ -273,5 +273,8 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 | Juegos dentro de la escena, parecidos a los de teclas y ritmo, armados con tu música y propuestos solos | ✅ 3.8.0 (falta jugarlo en un celular) | `desarme.js` y `juegos.js`: Teclas, Destellos, Pasos, Salto y Rueda |
 | Voces menos robóticas: Roble es la mejor de hombre pero le falta; las dos mujeres suenan mal. Aprender de ChatGPT, Claude y otros (27-dic) | ✅ 3.9.0 y Like Book 1.7.0; falta que el autor las oiga | `docs/VOCES.md`: motor nuevo, timbre y melodía por separado |
 | El Cine mientras se conduce: nadie quiere oír música estando quieto (27-dic) | ✅ 3.9.0; falta en un carro | `carretera.js`: quien maneja tiene un paisaje que rueda con la canción (sierra, mar, bosque o ciudad según el sentimiento), sin caras, letra ni destellos; los pasajeros, el Cine completo. Se quitó «Estamos quietos» |
+| Terminar la fase 1: las escenas responden al dedo (27-dic) | ✅ 3.10.0; falta el dedo en un celular real | `dedos.js` |
+| Fase 3: la radio con todo lo que ya tienen las canciones (27-dic) | ✅ 3.10.0; falta oírla en un celular real | `vivo.js`, `dial.js`, `radio.js`, `juegos.js`, `Sintonia.java` |
+| Idea: «Menos charla», que la radio baje sola cuando dejan de poner música | ⏳ el oído ya distingue música de charla (`vivoVa().hablan`) | `vivo.js` |
 | Fases nuevas: sonido, funciones y mecánicas, y diseño e interfaces, para las dos apps (27-dic) | ✅ en el plan | `docs/FASES.md`, fases 6, 7 y 9 |
 | Neurociencia y psicología para concentrarse y estar tranquilo | ✅ el puente, con fuentes · 🔄 sigue en Like Book 1.6.0 | Calma y el mismo documento |
