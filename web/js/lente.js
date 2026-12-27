@@ -30,6 +30,10 @@ export function ceder(e, media, tope = 1) {
 }
 /** El ritmo que pide la escena de turno: cada cuánto se pinta y cuándo pintó el lente por última vez. Lo lee quien lleva los cuadros. */
 export const RITMO = { ms: 10.5, lente: -1e9 };
+/** Queda poca batería, o el celular está en ahorro: las escenas van a 30 cuadros y con menos puntos. Se quita solo al cargar. */
+export const AHORRO = { si: false };
+/** ¿Toca ahorrar? nivel de 0 a 1. Pura. */
+export const tocaAhorrar = (nivel, carga, sistema = false) => !carga && (!!sistema || (Number.isFinite(nivel) && nivel <= 0.2));
 /** «Escenas a máxima nitidez», en Ajustes. */
 export const NITIDEZ = { maxima: false };
 const PUNTOS = 1250000; // más de esto no se nota y calienta el aparato
@@ -55,9 +59,9 @@ export function crearLente(n) {
     pintar(c, w, h, ahora, datos, dibujos = {}, quieto = false) {
       if (fallo || !hayLente()) return false; const { gl, lienzo } = LENTE; if (contexto !== gl) { contexto = gl; texturas = {}; }
       let pr; try { pr = programaDe(n, !!quieto); } catch (e) { console.warn(e.message); fallo = true; return false; } if (!pr) { antes = 0; return 'espera'; }
-      const base = c.getTransform().a; const tope = Math.min(1, Math.sqrt((NITIDEZ.maxima ? 2 : 1) * PUNTOS / (w * h * base * base)));
+      const base = c.getTransform().a; const tope = Math.min(1, Math.sqrt((AHORRO.si ? 0.5 : NITIDEZ.maxima ? 2 : 1) * PUNTOS / (w * h * base * base)));
       // El cuadro típico manda, no el promedio: un tropiezo suelto no le quita nitidez a la escena.
-      if (!quieto) { RITMO.lente = ahora; if (antes && ahora - antes < 1500) { if (++cuenta > 0) demoras.push(ahora - antes); if (demoras.length >= 16 && (demoras.length >= 44 || deMitad(demoras) > (va.lento ? 41 : 23))) { const l = va.lento; va = ceder(va, deMitad(demoras), tope); demoras = []; cuenta = l === va.lento ? 0 : -4; } } antes = ahora; RITMO.ms = va.lento ? 28 : 10.5; }
+      if (!quieto) { RITMO.lente = ahora; if (AHORRO.si) demoras = []; else if (antes && ahora - antes < 1500) { if (++cuenta > 0) demoras.push(ahora - antes); if (demoras.length >= 16 && (demoras.length >= 44 || deMitad(demoras) > (va.lento ? 41 : 23))) { const l = va.lento; va = ceder(va, deMitad(demoras), tope); demoras = []; cuenta = l === va.lento ? 0 : -4; } } antes = ahora; RITMO.ms = va.lento || AHORRO.si ? 28 : 10.5; }
       const fija = typeof quieto === 'number' ? quieto : quieto ? 1 : 0; const z = fija || base * (NITIDEZ.maxima ? tope : Math.min(va.q, tope)); const an = Math.max(2, Math.round(w * z)); const al = Math.max(2, Math.round(h * z)); const AN = fija ? an : Math.max(an, Math.round(w * base)); const AL = fija ? al : Math.max(al, Math.round(h * base));
       if (lienzo.width !== AN || lienzo.height !== AL) { lienzo.width = AN; lienzo.height = AL; }
       // Si la escena va más chica que la pantalla, pasa por la hoja y el repaso final la lleva a su tamaño.

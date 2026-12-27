@@ -304,6 +304,12 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 | Una sola mano y toques firmes | ✅ 3.17.0 | `mano` y `pulso` en `acceso.js`; bloque «3.17» de `estilos.css` |
 | Nada se dice solo con color; letra al 200 % en 320 px | ✅ 3.17.0 | bloque «3.17» de `estilos.css` |
 | La alarma también vibra | ✅ 3.17.0; ⏳ probar en celular | `Tacto.insistir` |
+| Fase 11: el globo de la radio solo se dibuja si algo cambia | ✅ 3.18.0; 66 % → 2 % de procesador en Chromium | `montarGlobo` y `.onda-g` |
+| Ahorro automático con 20 % de batería o el ahorro del celular | ✅ 3.18.0; ⏳ medir en celular | `AHORRO` y `tocaAhorrar` en `lente.js`; `avisarEnergia` en `MainActivity` |
+| APK a la mitad | ✅ 3.18.0; ⏳ abrirlo en un celular, sobre todo la cuenta de Google | R8 y `android/app/reglas.pro` |
+| La web trae un idioma, no nueve | ✅ 3.18.0 | `dist/idiomas/`, `cargador` en `tools/idiomas.mjs` |
+| Copias en ZIP; las de antes siguen abriendo | ✅ 3.18.0 | `enZip` en `importar.js` |
+| Las voces siguen bajando donde se cortaron | ✅ 3.18.0 | `bajarGarganta` |
 | Prueba con personas con discapacidad y con TalkBack | ⏳ | `docs/PARA-TODAS-LAS-PERSONAS.md` |
 | Fases nuevas: sonido, funciones y mecánicas, y diseño e interfaces, para las dos apps (27-dic) | ✅ en el plan | `docs/FASES.md`, fases 6, 7 y 9 |
 | Neurociencia y psicología para concentrarse y estar tranquilo | ✅ el puente, con fuentes · 🔄 sigue en Like Book 1.6.0 | Calma y el mismo documento |

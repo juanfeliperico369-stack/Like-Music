@@ -5,7 +5,7 @@ import { fichaDe } from './cultura.js';
 import { laBase } from './trivia.js';
 import { horarioLetra, lineaDe, msLetra } from './letra.js';
 import { partesDe } from './viaje.js';
-import { hayLente } from './lente.js';
+import { AHORRO, hayLente } from './lente.js';
 import { momentoEn } from './escenas3.js';
 import { rige } from './acceso.js';
 import { SENTIRES } from './sentimiento.js';
@@ -46,7 +46,7 @@ export const escenaCine = (k) => (hayLente() ? DIRECCIONES[direccionAhora(k)].e 
 /** Lo que se pone encima del lienzo de la escena. */
 export function vCine(k) { const d = direccionAhora(k); return `<div class="peli d-${letraCine(k)}" aria-hidden="true" style="--fr:1"><i class="franja"></i><div class="cuadro-t"></div><p class="sub"></p><i class="franja"></i></div><h1 class="oculto">${esc(todasLasObras().get(k)?.titulo || 'Cine')}</h1><header class="de-cine">${soloIcono('volver', 'atras', 'Volver')}<span class="aire"></span>${soloIcono('jugar', 'jugar', 'Jugar con esta canción')}${soloIcono('alcance', 'lupa', 'Buscar en tu música')}${boton('cine-direccion', DIRECCIONES[d].n, { clase: 'leve' })}${d === 'medida' ? soloIcono('cine-toma', 'repetir', 'Otra toma') : ''}${soloIcono('a-tiempo', 'sentir', 'Cuadrar luces y letra')}${soloIcono('cine-fila', 'cola', 'Lo que sigue')}${document.fullscreenEnabled ? soloIcono('cine-pantalla', 'caras', 'Pantalla completa') : ''}</header>`; }
 /** Arranca la película para lo que suena. leer() devuelve { ms, dur, suena }. */
-export function empezarCine({ k, ti, ar, leer, escena }) { salirCine(); K = { k, ti, ar, leer, escena, raf: 0, va: '', linea: -2, guion: null, dur: -1, pulso: undefined, fr: -1, panel: null }; const paso = () => { if (!K) return; K.raf = requestAnimationFrame(paso); if (!document.hidden) cuadroCine(); }; paso(); }
+export function empezarCine({ k, ti, ar, leer, escena }) { salirCine(); K = { k, ti, ar, leer, escena, raf: 0, t: 0, va: '', linea: -2, guion: null, dur: -1, pulso: undefined, fr: -1, panel: null }; const paso = (t = 0) => { if (!K) return; K.raf = requestAnimationFrame(paso); if (document.hidden || (AHORRO.si && t - K.t < 28)) return; K.t = t; cuadroCine(); }; paso(); }
 export function salirCine() { if (!K) return; cancelAnimationFrame(K.raf); K = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
 function rehacer(dur, pulso) {
   const o = todasLasObras().get(K.k); const g = fichaDe(laBase(), K.k); const p = R.cola[R.i + 1]; const sig = SIGUE.l[0] || (p && !S.externa?.sonando ? p : ideas(1, false, K.k)[0]); K.dur = dur; K.pulso = pulso; const partes = pulso ? partesDe(pulso) : dur > 60000 ? [0, 0.22, 0.44, 0.63, 0.82].map((q, i) => ({ de: Math.round(dur * q), f: [0.3, 0.6, 0.45, 0.8, 0.5][i] })) : [{ de: 0, f: 0.5 }]; const arco = sentirAhora(K.k)?.arco; if (arco?.length) partes.forEach((p, i) => { if (arco[i]) p.s = arco[i].k; }); K.arco = arco;

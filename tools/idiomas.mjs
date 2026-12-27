@@ -141,15 +141,18 @@ export function paraTableta(reglas, t) { let r = t; for (const [a, b] of reglas)
 const cargador = () => {
   const uno = (q) => document.getElementById(q); const C = uno('codigo').textContent; const cajas = Object.fromEntries([...document.querySelectorAll('script[data-idioma]')].map((x) => [x.dataset.idioma, x]));
   let suyo = ''; try { suyo = localStorage.getItem('lm-idioma') || ''; } catch { /* sin permiso para guardar: manda el del sistema */ }
-  const l = [suyo, ...(navigator.languages || [navigator.language])].map((x) => String(x).slice(0, 2).toLowerCase()).find((x) => cajas[x]) || 'en';
-  const [T, es] = [l, 'es'].map((i) => JSON.parse(cajas[i].textContent)); const F = T.f; for (const x of [uno('codigo'), ...Object.values(cajas)]) x.remove(); // solo se lee el idioma que se usa
+  const D = uno('codigo').dataset; const lejos = D.lejos.split(' '); const pedido = [suyo, ...(navigator.languages || [navigator.language])].map((x) => String(x).slice(0, 2).toLowerCase()).find((x) => cajas[x] || lejos.includes(x)) || 'en';
+  const deCaja = (i) => JSON.parse(cajas[i].textContent); const es = deCaja('es'); const armarEn = (l, T) => { const F = T.f; for (const x of [uno('codigo'), ...Object.values(cajas)]) x.remove(); // solo se lee el idioma que se usa
   const ancha = Math.min(screen.width, screen.height) >= 600 && (window.LMAndroid || /Android|iPad/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent))); window.LM_TABLETA = !!ancha; if (ancha) for (const x of [T.t, es.t]) x.forEach((t, i) => { if (t) x[i] = paraTableta(PALABRA_TABLETA[x === es.t ? 'es' : l] || [], t); });
   if (F) {
     document.documentElement.lang = T.l; const n = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); while (n.nextNode()) { const x = n.currentNode; const v = F[x.data.trim()]; if (v) x.data = v; }
     for (const e of document.querySelectorAll('[aria-label],meta[name=description]')) { const a = e.localName === 'meta' ? 'content' : 'aria-label'; const v = F[e.getAttribute(a)]; if (v) e.setAttribute(a, v); }
     const m = document.querySelector('link[rel=manifest]'); if (m) m.href = `manifest.${l}.webmanifest`;
   }
-  const s = document.createElement('script'); s.textContent = `'use strict';(()=>{const __NOMBRES__=${JSON.stringify(T.n || {})};${armar(C, T.t, es.t)}})();`; document.body.append(s);
+  const s = document.createElement('script'); s.textContent = `'use strict';(()=>{const __NOMBRES__=${JSON.stringify(T.n || {})};${armar(C, T.t, es.t)}})();`; document.body.append(s); };
+  if (cajas[pedido]) return armarEn(pedido, pedido === 'es' ? es : deCaja(pedido));
+  // En la web los otros idiomas van aparte. Si no llega, la app abre igual, en español.
+  window.LM_IDIOMA = `idiomas/${pedido}-${D.v}.json`; fetch(window.LM_IDIOMA).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((T) => armarEn(pedido, T), () => armarEn('es', es));
 };
 export const CARGADOR = `(()=>{const PALABRA_TABLETA={${Object.entries(PALABRA_TABLETA).map(([k, l]) => `${k}:[${l.map(([a, b]) => `[${JSON.stringify(a)},${typeof b === 'string' ? JSON.stringify(b) : b.toString()}]`).join()}]`).join()}};${paraTableta.toString()}\n${armar.toString()}\n(${cargador.toString()})();})();`;
 /** Textos fijos, nombres de lugares y código de idioma para la página. */

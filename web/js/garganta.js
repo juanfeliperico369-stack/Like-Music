@@ -34,17 +34,20 @@ export async function iniciarGarganta(al) { alCambiarG = al || alCambiarG; if (G
 const firmaG = async (b) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map((x) => x.toString(16).padStart(2, '0')).join('');
 /** Baja las voces. Avisa cada tanto cuánto va, de 0 a 1. */
 export async function bajarGarganta() {
-  if (GA.estado !== 'nada') return GA.estado === 'lista'; GA.estado = 'bajando'; GA.va = 0; alCambiarG(); let ya = 0; const total = PIEZAS_V.reduce((s, x) => s + x[2], 0) * 1e6;
+  if (GA.estado !== 'nada') return GA.estado === 'lista'; GA.estado = 'bajando'; GA.va = 0; GA.falla = ''; alCambiarG(); let ya = 0; const total = PIEZAS_V.reduce((s, x) => s + x[2], 0) * 1e6;
   try {
     const c = await caches.open(BODEGA); for (const [f, sha, mb] of PIEZAS_V) {
       if (await c.match(DE_DONDE + f)) { ya += mb * 1e6; continue; }
-      const r = await fetch(DE_DONDE + f); if (!r.ok) throw new Error(`HTTP ${r.status}`); const partes = []; const lee = r.body.getReader(); let dijo = 0;
-      for (;;) { const { done, value } = await lee.read(); if (done) break; partes.push(value); ya += value.length; if (performance.now() - dijo > 300) { dijo = performance.now(); GA.va = Math.min(0.99, ya / total); alCambiarG(); } }
-      const b = await new Blob(partes).arrayBuffer(); if (await firmaG(b) !== sha) throw new Error('La descarga llegó incompleta'); await c.put(DE_DONDE + f, new Response(b));
+      // Si la descarga se corta, lo que alcanzó a llegar se guarda y la próxima vez sigue desde ahí.
+      const media = `${DE_DONDE + f}.parte`; const antes = await c.match(media).then((x) => x?.arrayBuffer()); let r = await fetch(DE_DONDE + f, antes?.byteLength ? { headers: { Range: `bytes=${antes.byteLength}-` } } : {}); const sigue = r.status === 206; if (r.status === 416) r = await fetch(DE_DONDE + f); if (!r.ok) throw new Error(`HTTP ${r.status}`); const partes = sigue ? [antes] : []; if (sigue) ya += antes.byteLength; const lee = r.body.getReader(); let dijo = 0;
+      for (;;) { let q; try { q = await lee.read(); } catch (e) { await c.put(media, new Response(new Blob(partes))).catch(() => {}); throw e; } const { done, value } = q; if (done) break; partes.push(value); ya += value.length; if (performance.now() - dijo > 300) { dijo = performance.now(); GA.va = Math.min(0.99, ya / total); alCambiarG(); } }
+      const b = await new Blob(partes).arrayBuffer(); await c.delete(media); if (await firmaG(b) !== sha) throw new Error('La descarga llegó incompleta'); await c.put(DE_DONDE + f, new Response(b));
     } navigator.storage?.persist?.().catch(() => {}); GA.estado = 'lista'; GA.va = 1; alCambiarG(); return true;
   } catch (e) { GA.estado = 'nada'; GA.falla = e.message; alCambiarG(); return false; }
 }
-export async function borrarGarganta() { dormirG(); yaHechas.clear(); await caches.delete(BODEGA); GA.estado = 'nada'; GA.va = 0; alCambiarG(); }
+/** Si se cortó por falta de señal, sigue sola cuando vuelve el internet. */
+if (typeof addEventListener === 'function' && !NO_HAY) addEventListener('online', () => { const red = navigator.connection; if (GA.falla && GA.estado === 'nada' && !red?.saveData && red?.type !== 'cellular') bajarGarganta(); });
+export async function borrarGarganta() { dormirG(); yaHechas.clear(); await caches.delete(BODEGA); GA.estado = 'nada'; GA.va = 0; GA.falla = ''; alCambiarG(); }
 
 // ---- El hilo ----
 /** Vive aparte: recibe sonidos escritos y devuelve la voz ya vestida (cuerpo, presencia, aire y nivel parejo). */

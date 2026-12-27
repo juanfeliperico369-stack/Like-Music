@@ -8,7 +8,9 @@ import android.app.UiModeManager;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ContentUris;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.database.Cursor;
@@ -16,6 +18,7 @@ import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.net.Uri;
+import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -130,8 +133,20 @@ public final class MainActivity extends Activity {
     }
 
     @Override protected void onResume() { super.onResume(); visible = new WeakReference<>(this); web.onResume(); if (lista) contarTodo(); }
+    /** Con poca batería o el ahorro del celular prendido, las escenas se suavizan. Solo se mira con la app abierta. */
+    private final android.content.BroadcastReceiver energia = new android.content.BroadcastReceiver() { @Override public void onReceive(Context c, Intent x) { avisarEnergia(); } };
+    private boolean ahorra;
+    private void avisarEnergia() {
+        Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED)); int de = b == null ? 0 : b.getIntExtra(BatteryManager.EXTRA_SCALE, 0), va = b == null ? -1 : b.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+        boolean carga = b != null && b.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0, poca = de > 0 && va >= 0 && va * 5 <= de;
+        boolean si = !carga && (poca || ((android.os.PowerManager) getSystemService(POWER_SERVICE)).isPowerSaveMode()); if (si == ahorra || !lista) return; ahorra = si;
+        try { emitir("energia", new JSONObject().put("ahorra", si)); } catch (JSONException e) { throw new IllegalStateException(e); }
+    }
+    @Override protected void onStart() {
+        super.onStart(); IntentFilter f = new IntentFilter(android.os.PowerManager.ACTION_POWER_SAVE_MODE_CHANGED); for (String a : new String[]{Intent.ACTION_BATTERY_LOW, Intent.ACTION_BATTERY_OKAY, Intent.ACTION_POWER_CONNECTED, Intent.ACTION_POWER_DISCONNECTED}) f.addAction(a); registerReceiver(energia, f);
+    }
     @Override protected void onPause() { Vista.poner(false); emitir("vista", null); super.onPause(); }
-    @Override protected void onStop() { super.onStop(); cerrarPuerta(); }
+    @Override protected void onStop() { super.onStop(); unregisterReceiver(energia); cerrarPuerta(); }
     @Override protected void onDestroy() { cerrarPuerta(); mano.removeCallbacksAndMessages(null); if (visible.get() == this) { visible.clear(); Voz.soltar(); Sala.cerrar(); Sonido.de(this).vozAjena(0); } marco.removeView(web); web.destroy(); web = null; super.onDestroy(); }
     /** Desde Android 16 el botón atrás ya no pasa por onBackPressed: llega por el despachador (API 33 en adelante). */
     @SuppressWarnings("deprecation")
@@ -173,7 +188,7 @@ public final class MainActivity extends Activity {
         try { emitir("permisos", new JSONObject().put("oido", EscuchaExterna.permitida(this)).put("audio", tieneAudio()).put("ahorro", !((android.os.PowerManager) getSystemService(POWER_SERVICE)).isIgnoringBatteryOptimizations(getPackageName())).put("marca", android.os.Build.MANUFACTURER).put("corte", ServicioMusica.corte(this)).put("microfono", checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)); } catch (JSONException e) { throw new IllegalStateException(e); }
         AccessibilityManager am = (AccessibilityManager) getSystemService(ACCESSIBILITY_SERVICE);
         try { emitir("acceso", new JSONObject().put("lector", am.isEnabled() && am.isTouchExplorationEnabled()).put("vibra", Tacto.hay(this))); } catch (JSONException e) { throw new IllegalStateException(e); }
-        ServicioMusica.avisarPantalla(this); EscuchaExterna.avisarPantalla(); Sonido.de(this).contarTodo(); Apps.avisar(this); Despertador.avisar(this); emitir("registro", null);
+        ServicioMusica.avisarPantalla(this); EscuchaExterna.avisarPantalla(); Sonido.de(this).contarTodo(); Apps.avisar(this); Despertador.avisar(this); avisarEnergia(); emitir("registro", null);
     }
 
     // ---- La página ----

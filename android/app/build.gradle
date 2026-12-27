@@ -21,11 +21,17 @@ android {
             keyPassword System.getenv('LM_CLAVE')
         }
     }
+    // De la librería de Google solo quedan los nueve idiomas de la app.
+    androidResources { localeFilters += ['es', 'en', 'pt', 'fr', 'it', 'de', 'nl', 'ca', 'in'] }
+    packaging { resources { excludes += ['kotlin/**', 'DebugProbesKt.bin', 'META-INF/*.version', 'META-INF/*.kotlin_module', '*.properties'] } }
     buildTypes {
         // Para probar sin tocar la oficial: se instala al lado, con sus propios datos.
         debug { applicationIdSuffix '.prueba'; versionNameSuffix '-prueba'; manifestPlaceholders = [nombre: 'Like Music prueba'] }
         release {
-            minifyEnabled false
+            // Quita lo que nadie usa de la librería de Google: el APK queda en la mitad.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'reglas.pro'
             manifestPlaceholders = [nombre: '@string/app']
             if (llave) signingConfig signingConfigs.oficial
         }
