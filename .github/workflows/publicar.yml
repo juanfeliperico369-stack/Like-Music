@@ -22,10 +22,12 @@ jobs:
       - name: Renovar la base de canciones
         if: github.ref == 'refs/heads/main'
         continue-on-error: true # si Wikidata no contesta, sale la que está en el repositorio
+        timeout-minutes: 3 # y si se demora, no detiene la publicación
         run: node tools/base.mjs
       - name: Renovar el mapa de emisoras
         if: github.ref == 'refs/heads/main'
         continue-on-error: true # si Radio Browser no contesta, sale el que está en el repositorio
+        timeout-minutes: 3 # y si se demora, no detiene la publicación
         run: node tools/emisoras.mjs
       - run: npm run construir && npm run prueba
       - id: hay # mientras el autor no active Pages, la web se compila y se prueba, pero no se intenta publicar
