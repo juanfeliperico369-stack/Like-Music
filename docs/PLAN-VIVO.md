@@ -264,11 +264,14 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 | La app de libros se llama Like Book, definitivo | ✅ | Repositorio `Libros` |
 | Imágenes más nítidas | ✅ 3.6.0 (falta verlo en su celular) | `lente.js`: primero baja a 30 cuadros y solo después la nitidez, con un piso; repaso final en `sombras/afinar.glsl`. Carátulas por tamaño |
 | El buscador a la mano en el reproductor | ✅ 3.6.0 | `alcance.js`: también en escenas, cine, letra, karaoke y Mando |
-| Optimizar | ✅ 3.6.0 el arranque · 🔄 sigue en la fase 8 | `sembrarAnalisis` en `identidad.js` |
+| Optimizar | ✅ 3.6.0 el arranque · 🔄 sigue en la fase 11 | `sembrarAnalisis` en `identidad.js` |
 | Sentimiento de la canción, estéticas e impresión épica | ✅ 3.7.0 (falta verlo en su celular) | `sentimiento.js`, `emocion.js`, `velo.js`, `obertura.js` |
 | Voces más reales, dos por app, y cómo se hacen | ✅ Like Music 3.7.0 · 🔄 Like Book 1.6.0 (falta que el autor las oiga) | `garganta.js`, `fonemas.js`, `docs/VOCES.md` |
 | Colección de voces | 🔄 cuatro recetas y «A tu medida»; guardar varias propias, fase 5 | `RECETAS` en `garganta.js` |
 | Qué pide la gente en apps de música y de libros | ✅ | `docs/LO-QUE-PIDE-LA-GENTE.md`; lo que faltaba y cabía entró en la 3.7.0 |
 | No usar al Alma para todo: también Mr Music y otros nuevos (27-dic) | ✅ 3.8.0 y Like Book 1.6.1 | `compania.js`: once personajes. La canción llama a quien le queda; en Estética se puede escoger a alguien |
 | Juegos dentro de la escena, parecidos a los de teclas y ritmo, armados con tu música y propuestos solos | ✅ 3.8.0 (falta jugarlo en un celular) | `desarme.js` y `juegos.js`: Teclas, Destellos, Pasos, Salto y Rueda |
+| Voces menos robóticas: Roble es la mejor de hombre pero le falta; las dos mujeres suenan mal. Aprender de ChatGPT, Claude y otros (27-dic) | ✅ 3.9.0 y Like Book 1.7.0; falta que el autor las oiga | `docs/VOCES.md`: motor nuevo, timbre y melodía por separado |
+| El Cine mientras se conduce: nadie quiere oír música estando quieto (27-dic) | ✅ 3.9.0; falta en un carro | `carretera.js`: quien maneja tiene un paisaje que rueda con la canción (sierra, mar, bosque o ciudad según el sentimiento), sin caras, letra ni destellos; los pasajeros, el Cine completo. Se quitó «Estamos quietos» |
+| Fases nuevas: sonido, funciones y mecánicas, y diseño e interfaces, para las dos apps (27-dic) | ✅ en el plan | `docs/FASES.md`, fases 6, 7 y 9 |
 | Neurociencia y psicología para concentrarse y estar tranquilo | ✅ el puente, con fuentes · 🔄 sigue en Like Book 1.6.0 | Calma y el mismo documento |

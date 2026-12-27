@@ -13,7 +13,7 @@ Conteo propio de 10.501 reseñas públicas de la App Store (Colombia, México, E
 |---|---|---|
 | Precio y funciones detrás del pago | 23,7 | ✅ todo gratis; el pago opcional solo quitaría anuncios, y hoy no hay |
 | Listas y orden | 22,0 | ✅ 3.7.0: ordenar de cinco maneras, buscar dentro, una canción en varias listas y ver en cuáles está |
-| Se cierra o va lenta | 17,6 | 🔄 3.2.0 y 3.6.0; sigue en la fase 8 |
+| Se cierra o va lenta | 17,6 | 🔄 3.2.0 y 3.6.0; sigue en la fase 11 |
 | Rediseños que nadie pidió | 16,3 | ✅ siete estéticas y catorce temas: el cambio lo decide la persona |
 | Sin conexión no abre | 13,9 | ✅ los archivos propios y las voces funcionan sin internet |
 | Recomienda siempre lo mismo | 11,4 | 🔄 «Tu programa» y las mezclas dicen por qué va cada canción |
@@ -34,13 +34,13 @@ Conteo propio de 10.501 reseñas públicas de la App Store (Colombia, México, E
 | Temporizador para dormir, unir canciones, volumen parejo | ✅ |
 | Oír juntos | ✅ Jam |
 | Estadísticas que digan algo | ✅ |
-| Bloquear un género entero | ⏳ fase 6 |
+| Bloquear un género entero | ⏳ fase 8 |
 
 ## Libros
 | De qué se quejan | % | En Like Book |
 |---|---|---|
 | Precio | 23,2 | ✅ gratis |
-| Se cierra o va lenta | 15,2 | 🔄 fase 8 |
+| Se cierra o va lenta | 15,2 | 🔄 fase 11 |
 | Rediseños confusos | 13,8 | ✅ una sola forma de leer; lo demás es opcional |
 | Anuncios (Wattpad: 39,5) | 10,8 | ✅ ninguno |
 | La voz que lee | 10,0 | ✅ 1.6.0: dos voces propias y una a tu medida |

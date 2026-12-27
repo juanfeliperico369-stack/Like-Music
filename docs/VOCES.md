@@ -17,6 +17,17 @@ El autor pidió (27-dic-2026) voces más originales, fieles y reales: un hombre 
 2. En los modelos con varias personas, cada voz es una **lista de números** (la nuestra, de 512). Entre dos voces hay infinitas que nadie ha tenido: mezclando se crea una persona que no existe.
 3. Lo que da respeto o calma no es solo el tono. Pesan más la **velocidad**, el **silencio** entre frases y qué tan parejo se habla.
 
+## Cómo lo hicieron los demás
+Investigado el 27-dic-2026, porque el autor pidió aprender de ChatGPT, de Claude y de otros.
+
+| Quién | Cómo | Qué tomamos |
+|---|---|---|
+| **ChatGPT** | [OpenAI cuenta](https://openai.com/index/how-the-voices-for-chatgpt-were-chosen/) que hizo un casting de cinco meses: más de 400 actores, 14 finalistas, 5 voces. Buscaban una voz «sin época» y que diera confianza | El criterio: escoger por confianza y calidez, no por efecto |
+| **Claude** | Según [Simon Willison](https://simonwillison.net/2025/May/31/using-voice-mode-on-claude-mobile-apps) y [The Decoder](https://the-decoder.com/anthropics-claude-uses-elevenlabs-technology-for-speech-features-rather-than-an-in-house-model/), usa la tecnología de ElevenLabs, un servicio por internet | Voces fijas y propias, para no imitar a nadie |
+| **Abiertos** | Se midieron aquí Supertonic 3 (398 MB), Kitten TTS 2 Mini (83 MB) y Nano en español (17 MB) | El Nano: pesa como el anterior y se queda en el equipo |
+
+ChatGPT y Claude generan la voz en servidores grandes. Aquí cabe en 19 MB, sin internet: no va a sonar idéntica, pero ya no se parece a la de antes.
+
 ## Lo que se escogió
 | Camino | Por qué sí o por qué no |
 |---|---|
@@ -25,31 +36,45 @@ El autor pidió (27-dic-2026) voces más originales, fieles y reales: un hombre 
 | La voz del celular | Se queda de respaldo. Cambia en cada aparato |
 | **Un modelo abierto dentro del equipo** | ✅ Gratis, sin internet y privado |
 
-**La base:** el modelo Piper (VITS) en español, entrenado con el Sharvard Corpus (Universidad de Edimburgo, CC BY 3.0) a partir de una base hecha con Hi-Fi TTS (CC BY 4.0). Corre con ONNX Runtime (MIT). Los créditos salen en la app.
+**La base (desde la 3.9.0):** Kitten TTS 2 Nano en español, de KittenML (Apache 2.0), con ONNX Runtime (MIT). La anterior era Piper con el Sharvard Corpus.
 
 **Lo que se le hizo:**
-- se cambió la entrada para poder **mezclar** las dos voces del corpus en cualquier proporción, incluso más allá de cada una;
-- los pesos se pasaron a enteros de 8 bits: 17 MB, más 2,8 del motor;
-- `fonemas.js` lee el español de Colombia: números, siglas, horas y nombres de canciones en inglés;
-- `garganta.js` le pone cuerpo al sonido: grave, cercanía, aire y pausas.
+- **timbre y melodía por separado:** el modelo trae cuatro identidades y cada una son 256 números; los primeros 128 son el timbre y los otros la manera de entonar. Cada voz nuestra toma el timbre de unas y la melodía de otras: por eso no es de nadie;
+- **frases que se hablan juntas:** las cortas ya no se generan una por una, que era lo que hacía sonar a lista;
+- **siente la canción** (`animada`): encendida, más viva; triste, más despacio;
+- **la palabra exacta:** el modelo dice cuánto dura cada sonido, y así se marca la palabra que va;
+- `fonemas.js` lee el español de Colombia; `garganta.js` pone cuerpo, nivel parejo y pausas que no son todas iguales.
+
+**Medido con las mismas cinco frases** (UTMOS, un programa que imita la nota de naturalidad que pondría una persona, de 1 a 5; las de antes, con una frase):
+
+| Voz | Antes | Ahora | Melodía antes → ahora (semitonos) |
+|---|---|---|---|
+| Roble | 2,7 | 3,8 | 2,6 → 3,3 |
+| Media Luz | 3,6 | 4,1 | 2,4 → 4,2 |
+| Faro | 2,7 | 3,8 | 2,0 → 3,4 |
+| Marea | 3,5 | 4,1 | 2,6 → 3,3 |
+
+La nota no reemplaza al oído: el autor prefería a Roble, que era de los peores según el programa.
 
 ## Agregar una voz
 Una línea en `RECETAS` (`garganta.js`):
 
 | Letra | Qué mueve |
 |---|---|
-| `m` | la mezcla: 0 es una de las voces, 1 la otra; se puede pasar un poco |
+| `ti` | de quién es el timbre: cuánto de cada identidad (clara, viva, honda, firme); suma 1 |
+| `me` | de quién es la melodía, igual; suma 1. «Viva» es la que más sube y baja |
 | `g` | el tamaño de la garganta: menos de 1, más grave |
-| `r` | la velocidad: más de 1, más despacio |
-| `n`, `w` | cuánto varían el tono y el ritmo |
-| `b`, `p`, `t` | graves, presencia y calidez |
+| `r` | el paso: menos de 1, más despacio |
+| `b`, `p`, `t` | graves, presencia y aire |
 | `s` | los silencios |
 
 Los archivos de `voces/` van partidos y con número en el nombre. Si cambian, se sube el número: así nadie se queda con mitad vieja y mitad nueva.
 
+`voces-1.bin` se queda publicado mientras haya gente con Like Music 3.8 o Like Book 1.6: lo bajan de ahí. Después se borra.
+
 ## Comprobado y por comprobar
-- ✅ Un programa que transcribe voz entendió casi todo lo dicho: entre 0 y 18 % de errores según la frase.
-- ✅ En un computador tarda cerca de un tercio de lo que dura el audio.
-- ⏳ Que le gusten a una persona: nadie las ha juzgado con el oído todavía.
-- ⏳ La rapidez en un celular. Si no alcanza en seis segundos, habla la voz del sistema.
-- ⏳ Más colecciones (acento colombiano, voces de otras edades): fase 5. Solo con grabaciones de licencia abierta y consentidas.
+- ✅ Un programa que transcribe voz entendió todas las palabras de las cinco voces en las cinco frases.
+- ✅ En un computador tarda la mitad de lo que dura el audio, con un solo hilo. La anterior tardaba un tercio.
+- ⏳ Que le gusten al autor.
+- ⏳ La rapidez en un celular. Si no alcanza, habla la voz del sistema.
+- ⏳ Más voces y otros idiomas: fase 5. El mismo modelo existe en inglés, portugués, francés, italiano y alemán.
