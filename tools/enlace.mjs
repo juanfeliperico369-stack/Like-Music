@@ -1,7 +1,7 @@
 // Versión de muestra para publicar como página suelta en claude.ai: sin política propia, manifiesto ni salida a internet.
 // Uso: node tools/construir.mjs && node tools/enlace.mjs  →  dist-enlace/index.html
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
-const raiz = new URL('../', import.meta.url); let h = readFileSync(new URL('dist/index.html', raiz), 'utf8');
+const raiz = new URL('../', import.meta.url); let h = readFileSync(new URL('android/app/src/main/assets/index.html', raiz), 'utf8');
 const cambiar = (a, b) => { if (!a.test(h)) throw new Error(`No se encontró ${a}`); h = h.replace(a, () => b); };
 cambiar(/<meta http-equiv="Content-Security-Policy"[^>]*>\n/, '');
 cambiar(/<link rel="manifest"[^\n]*\n/, '');

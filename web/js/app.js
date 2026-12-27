@@ -6,7 +6,7 @@ import { analizar, describir, llave, olvidarAnalisis } from './identidad.js';
 import { PERIODOS, porEscuchas } from './metricas.js';
 import { identificar, buscarEnCatalogo, wikiAlDia } from './catalogo.js';
 import { leerEtiquetas } from './etiquetas.js';
-import { VIDEOS_LEIDOS, escribirM3u, leerHistorial, listaAjena } from './importar.js';
+import { enZip, VIDEOS_LEIDOS, escribirM3u, leerHistorial, listaAjena } from './importar.js';
 import { accionesMano, escogerVarias, hojaListas, iniciarMano, ordenando, sacarDe, soltarMano } from './mano.js';
 import { R, actual, agachar, alCambiar, tocar, alternar, avanzar, buscar, irA, oirEmisora, ponerDespues, cambiarRepetir, cambiarAzar, dormirEn, crearReloj, ritmoAhora, agregarPistas, quitarDeCola, subirEnCola, vaciarCola, refrescarSonido } from './reproductor.js';
 import { entrarInmersion, salirInmersion, mostrarMandos, alternarMandos } from './inmersion.js';
@@ -42,7 +42,7 @@ import { mezcla, MEZCLAS, ROCAS } from './historia.js';
 import { ACTOS, actoDe, claveDe } from './actos.js';
 import { pulsoDe, ponerVivo, vivoAhora } from './pulso.js';
 import { limpiarVivo, ponerLuego, vivoVa } from './vivo.js';
-import { hayLente } from './lente.js';
+import { AHORRO, tocaAhorrar, hayLente } from './lente.js';
 import { ESCENAS, abrirEscena, cartelEscena, cerrarEscena, escenaActiva, fotoEscena } from './escenas.js';
 import { iniciarVoz, accionesVoz, ordenEscrita, hablarle, llegoVoz, terminoVoz, cerrarVoz, decirVoz, sinSobras } from './voz.js';
 import { manerasFuera, ponerManera, sinAfan, ponerAcceso, aplicarAcceso, rige } from './acceso.js';
@@ -344,6 +344,7 @@ async function abrirCopia(c) {
   for (const l of Array.isArray(a.listas) ? a.listas : []) if (!Array.isArray(l.ks)) continue; else { const ya = m.listas.find((x) => x.id === l.id); if (ya) ya.ks = [...new Set([...ya.ks, ...l.ks])]; else m.listas.push({ id: String(l.id), n: String(l.n), ks: l.ks }); }
   await guardarAjustes(); return agregarEscuchas(validas);
 }
+function ponerAhorro(si) { if (AHORRO.si === si) return; AHORRO.si = si; moverAmbiente(document.documentElement.dataset.v); dispatchEvent(new Event('resize')); }
 async function entregar(blob, nombre, texto = '', guardar = false) {
   if (ES_ANDROID && /^(video|audio)\//.test(blob.type)) { await pasarArchivo(blob, nombre); return window.LMAndroid.compartirArchivo(nombre, blob.type.split(';')[0], texto); }
   if (ES_ANDROID) { const b = await new Promise((ok) => { const l = new FileReader(); l.onload = () => ok(l.result.split(',')[1]); l.readAsDataURL(blob); }); return window.LMAndroid.compartir(b, nombre, blob.type.split(';')[0], texto); }
@@ -445,7 +446,7 @@ const ACCIONES = {
   },
   'ver-tienda': (d) => { const x = S.tienda.get(d.k); S.vistaSuelta = { k: d.k, ti: x.ti, ar: x.ar }; location.hash = `${ruta('cancion', d.k)}?info`; },
   
-  exportar: async () => { const letras = await cargarLetras(); entregar(new Blob([JSON.stringify({ app: 'Like Music', formato: 1, cuando: new Date().toISOString(), escuchas: S.escuchas, ajustes: S.ajustes, letras })], { type: 'application/json' }), `like-music-${new Date().toISOString().slice(0, 10)}.json`); },
+  exportar: async () => { const letras = await cargarLetras(); const n = `like-music-${new Date().toISOString().slice(0, 10)}`; const t = JSON.stringify({ app: 'Like Music', formato: 1, cuando: new Date().toISOString(), escuchas: S.escuchas, ajustes: S.ajustes, letras }); const z = await enZip(`${n}.json`, t); entregar(z || new Blob([t], { type: 'application/json' }), `${n}.${z ? 'zip' : 'json'}`); },
   'borrar-todo': () => abrirHoja('¿Borrar todas tus escuchas?', `<p>Se borran ${plural(S.escuchas.length, 'escucha', 'escuchas')} de este dispositivo. ${cuentaActiva() ? 'También se desconecta de tu cuenta, para que la copia de allá quede intacta.' : 'No se puede deshacer si no tienes una copia.'}</p><p class="acciones"><button type="button" data-a="exportar">Guardar copia primero</button><button type="button" class="peligro" data-a="borrar-seguro">Borrar escuchas</button></p>`),
   manera: async (d) => { const si = await ponerManera(d.k); moverTacto(false); pintar(); $(`[data-a=manera][data-k=${d.k}]`)?.focus({ preventScroll: true }); avisar(si ? 'Listo, así quedó.' : 'Volvió a como estaba.'); }, 'manera-fuera': async () => { await manerasFuera(); moverTacto(false); pintar(); $('h1')?.focus({ preventScroll: true }); avisar('Todo quedó como venía.'); },
   'poner-marco': async (d) => { S.ajustes.marco = d.id; document.querySelectorAll('[data-a=poner-marco]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === d.id)); await guardarAjustes(); },
@@ -618,6 +619,7 @@ async function arrancar() {
   Object.assign(ACCIONES, ACCIONES_CUENTA, iniciarSalida({ avisar, abrirHoja, pintar }));
   OYENTES.pistas = () => { letrasLlegadas(); ponerNombres().then((n) => n && repintar()).catch(() => {}); clearTimeout(relojNombres); relojNombres = setTimeout(arreglarNombres, 5000); }; if (!ES_ANDROID) relojNombres = setTimeout(arreglarNombres, 5000);
   OYENTES.salida = (e) => llegoSalida(e, () => { if (['sonido', 'mando', 'facil'].includes(leerRuta().tipo)) repintar(); }); OYENTES.apps = (e) => { S.apps = e.apps; S.fm = e.fm; if (['mando', 'radio'].includes(leerRuta().tipo)) repintar(); };
+  OYENTES.energia = (e) => ponerAhorro(!!e.ahorra); if (!ES_ANDROID) navigator.getBattery?.().then((b) => { const mira = () => ponerAhorro(tocaAhorrar(b.level, b.charging)); b.onlevelchange = b.onchargingchange = mira; mira(); }).catch(() => {});
   OYENTES.vista = (e) => { if (e.l) { const d = Date.now() - performance.now(); for (const [t, ...b] of e.l) ponerLuego(t - d, b); return; } ponerVivo(e.b); if (!e.b) { vivos = false; limpiarVivo(); } }; OYENTES.voz = llegoVoz; OYENTES['voz-fin'] = terminoVoz; OYENTES.acceso = (e) => { Object.assign(APARATO, { lector: !!e.lector, vibra: !!e.vibra }); if (e.lector && !rige('vioLector')) { ponerAcceso('vioLector', true); if (rige('anuncia') === 'no') ponerAcceso('anuncia', 'lector').then(() => avisar('Veo que usas lector de pantalla: te digo cada canción que empieza.', () => ponerAcceso('anuncia', 'no'))); } if (leerRuta().tipo === 'accesible') repintar(); }; OYENTES.muesca = (e) => document.body.style.setProperty('--muesca', `${e.px}px`); OYENTES.ir = (e) => { if (e.a === 'hablar') return hablarle(); andarA(`#/${e.a}`); if (e.a.startsWith('leer/')) empezarLeer(e.a.slice(5), { vuelve: true }); return undefined; }; OYENTES['sonido-apagado'] = () => { S.ajustes.sonido.todas = false; guardarAjustes(); if (leerRuta().tipo === 'sonido') repintar(); };
   OYENTES.compartido = (e) => compartieron(e.texto, e.asunto); OYENTES.retrato = (e) => { S.retrato = e.llave ? e : null; refrescarRetrato(); }; OYENTES.despertar = (e) => llegoAlarma(e).then(() => { if (leerRuta().tipo === 'despertar') repintar(); }); setTimeout(() => { mandarNativo(); alistarBase().then(mandarFamilias); }, 1500); iniciarDespertar();
   iniciarTele({ andarA, avisar, abrirHoja, cerrarHoja, tocar, ponerRadio, ponerAlgo, volver, donde: leerRuta }); enfocarPrimero(); OYENTES.puerta = llegoPuerta; OYENTES.medio = (e) => botonMedio(e.t); OYENTES.cancion = llegoCancion; OYENTES.entrada = (e) => { filaEntrada = filaEntrada.then(() => llegoArchivo(e)).catch((x) => { console.error(x); avisar('No se pudo abrir lo que llegó.'); }); };
@@ -631,7 +633,7 @@ async function arrancar() {
   const ocioso = globalThis.requestIdleCallback || ((f) => setTimeout(f, 400)); setTimeout(() => ocioso(() => guardarAnalisis()), 15000); addEventListener('visibilitychange', () => { if (document.hidden) guardarAnalisis(120); });
   navigator.storage?.persist?.(); reconocerFondo(); renovarBase().catch(() => {});
   iniciarCuenta({ avisar, abrirHoja, cerrarHoja, pintar: (soloCuenta) => { if (!soloCuenta || leerRuta().tipo === 'cuenta') repintar(); } }, regreso).catch(() => {});
-  if ('serviceWorker' in navigator && location.protocol === 'https:' && !ES_ANDROID) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && !ES_ANDROID) { navigator.serviceWorker.oncontrollerchange = () => { if (window.LM_IDIOMA) fetch(window.LM_IDIOMA).catch(() => {}); }; navigator.serviceWorker.register('sw.js').catch(() => {}); }
 }
 /** Lo que manda otro equipo por el wifi: las canciones las guarda Android; aquí llegan las letras, las copias y los historiales. */
 let filaEntrada = Promise.resolve(); async function llegoArchivo(e) { const b = await (await fetch(`/entrada/${e.id}`)).blob(); if (/\.(lrc|txt)$/i.test(e.n)) { esperarLetra(e.n, await b.text()); return letrasLlegadas(); } await importarHistorial([new File([b], e.n)]); avisar(S.importe); }

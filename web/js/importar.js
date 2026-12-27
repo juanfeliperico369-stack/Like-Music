@@ -79,6 +79,14 @@ export function leerLastfm(texto) {
   return r;
 }
 
+/** Guarda un texto comprimido en un ZIP que abre cualquier equipo: una copia queda como en la sexta parte. Devuelve null si el navegador no sabe comprimir. */
+export async function enZip(nombre, texto) {
+  if (typeof CompressionStream === 'undefined') return null; const b = new TextEncoder().encode(texto); let d; try { d = new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer()); } catch { return null; }
+  const T = new Int32Array(256).map((_, i) => { let c = i; for (let k = 0; k < 8; k++) c = c & 1 ? (c >>> 1) ^ 0xedb88320 : c >>> 1; return c; }); let c = -1; for (let i = 0; i < b.length; i++) c = (c >>> 8) ^ T[(c ^ b[i]) & 255];
+  const n = new TextEncoder().encode(nombre); const h = new Date(); const pieza = (l) => { const v = new DataView(new ArrayBuffer(l.reduce((s, [k]) => s + k, 0))); let i = 0; for (const [k, x] of l) { if (k === 2) v.setUint16(i, x, true); else v.setUint32(i, x >>> 0, true); i += k; } return v; };
+  const suyo = [[2, 20], [2, 0x800], [2, 8], [2, (h.getHours() << 11) | (h.getMinutes() << 5) | (h.getSeconds() >> 1)], [2, ((h.getFullYear() - 1980) << 9) | ((h.getMonth() + 1) << 5) | h.getDate()], [4, ~c], [4, d.length], [4, b.length], [2, n.length], [2, 0]];
+  return new Blob([pieza([[4, 0x04034b50], ...suyo]), n, d, pieza([[4, 0x02014b50], [2, 20], ...suyo, [2, 0], [2, 0], [2, 0], [4, 0], [4, 0]]), n, pieza([[4, 0x06054b50], [2, 0], [2, 0], [2, 1], [2, 1], [4, 46 + n.length], [4, 30 + n.length + d.length], [2, 0]])], { type: 'application/zip' });
+}
 /** Lector de ZIP: índice central + DecompressionStream. No carga el archivo entero en memoria. */
 export async function abrirZip(f) {
   const cola = new DataView(await f.slice(Math.max(0, f.size - 65558)).arrayBuffer());
@@ -113,7 +121,7 @@ export function listaAjena(texto, archivo = '') {
 /** Una lista como M3U: la abre casi cualquier reproductor. Pura. */
 export const escribirM3u = (n, l) => ['#EXTM3U', `#PLAYLIST:${n.replace(/\s+/g, ' ')}`, ...l.flatMap((x) => { const t = `${x.ar ? `${x.ar} - ` : ''}${x.ti}`.replace(/\s+/g, ' '); return [`#EXTINF:${x.dur ? Math.round(x.dur / 1000) : -1},${t}`, x.archivo || `${t.replace(/[\\/:*?"<>|]/g, '')}.mp3`]; })].join('\n') + '\n';
 
-const INTERESA = /(streaming_?history.*(audio|music).*\.json|streaminghistory\d+\.json|endsong.*\.json|watch-history\.(json|html)|historial[ _de]*(reproducciones|visualizaciones).*\.(json|html)|\.csv)$/i;
+const INTERESA = /(like-music.*\.json|streaming_?history.*(audio|music).*\.json|streaminghistory\d+\.json|endsong.*\.json|watch-history\.(json|html)|historial[ _de]*(reproducciones|visualizaciones).*\.(json|html)|\.csv)$/i;
 export async function leerHistorial(archivos, soloMusica) {
   const r = { escuchas: [], copia: null, leidos: [], ignorados: [] };
   const uno = async (nombre, texto) => {

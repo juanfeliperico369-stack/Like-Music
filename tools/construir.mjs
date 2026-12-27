@@ -6,12 +6,14 @@ const { version } = JSON.parse(lee('package.json'));
 // El orden importa: cada archivo solo usa al cargar lo que ya está arriba.
 import { hacerZip } from './zip.mjs';
 const ORDEN = ['base', 'hermana', 'fonemas', 'garganta', 'identidad', 'perfiles', 'retrato', 'capas', 'altura', 'metricas', 'historia', 'actos', 'saber', 'cultura', 'rastro', 'almacen', 'estado', 'acceso', 'sentimiento', 'nube', 'catalogo', 'etiquetas', 'importar', 'trazos', 'marca', 'compania', 'obertura', 'esteticas', 'arte', 'sonido', 'reproductor', 'golpe', 'medida', 'pulso', 'vivo', 'director', 'cuerpo', 'boca', 'fusion', 'taller', 'versus', 'inmersion', 'lente', 'velo', 'dedos', 'escenas', 'escenas2', 'escenas3', 'elenco', 'tinta', 'viaje', 'mesa', 'cinta', 'ejemplo', 'puentes', 'tacto', 'reconocer', 'privacidad', 'acogida', 'camino', 'larga', 'temas', 'vistas', 'relatos', 'galeria', 'letra', 'partitura', 'escoger', 'sala', 'cantar', 'karaoke', 'mundo', 'antena', 'dial', 'radio', 'mapa', 'amigos', 'trivia', 'disquera', 'toca', 'generos', 'dinamico', 'despertar', 'deseos', 'oido', 'espejo', 'buscador', 'fila', 'mano', 'alcance', 'video', 'aqui', 'mando', 'prestada', 'atiempo', 'emocion', 'leer', 'cine', 'tarima', 'dj', 'estudio', 'voz', 'corrido', 'cuadros', 'canal', 'jam', 'juntos', 'carretera', 'carro', 'tele', 'guia', 'locutor', 'calma', 'desarme', 'juegos', 'ambiente', 'bola', 'accesible', 'cuenta', 'salida', 'app'];
+// Los comentarios de línea entera se quedan en el repositorio: a la app no le sirven y pesan 140 KB.
+const SOLO_NOTA = /^[ \t]*(?:\/\/.*|\/\*\*(?:(?!\*\/).)*\*\/[ \t]*)\n/gm;
 const vistos = new Map(); let js = ''; let plantilla = ''; const paquete = empacar(); const cerrar = (s) => s.replaceAll('</script', '<\\/script');
 for (const n of ORDEN) {
   let t = lee(`web/js/${n}.js`);
   for (const m of t.matchAll(/^import \{([^}]+)\} from '\.\/(\w+)\.js';$/gm)) for (const x of m[1].split(',').map((s) => s.trim())) if (vistos.get(x) !== m[2]) throw new Error(`${n}.js importa «${x}» de ${m[2]}.js, pero ahí no existe o va después`);
   for (const m of t.matchAll(/^(export )?(?:async )?(?:const|let|function\*?|class) ([\w$]+)/gm)) { if (vistos.has(m[2])) throw new Error(`«${m[2]}» está repetido en ${n}.js`); vistos.set(m[2], m[1] ? n : `${n} (privado)`); }
-  t = t.replace(/^import .*$/gm, '').replace(/^export /gm, '');
+  t = t.replace(/^import .*$/gm, '').replace(/^export /gm, '').replace(SOLO_NOTA, '');
   js += `\n// ---- ${n}.js ----\n${t}`; plantilla += `\n// ---- ${n}.js ----\n${paquete.archivo(n, t)}`;
 }
 const { malos, faltan } = revisar(); if (malos.length) throw new Error(`Traducciones dañadas:\n${malos.join('\n')}`); for (const i of IDIOMAS) if (faltan[i].length) console.warn(`Aviso: ${i} sin traducir ${faltan[i].length} textos (salen en español). Lista: node tools/idiomas.mjs faltan ${i}`);
@@ -24,13 +26,14 @@ const base = lee('web/base.json'); // las canciones de la trivia, dentro del mis
 // Las sombras (GLSL) van sin comentarios ni sangría.
 const sombras = Object.fromEntries(readdirSync(new URL('web/sombras/', raiz)).filter((f) => f.endsWith('.glsl')).sort().map((f) => [f.slice(0, -5), lee(`web/sombras/${f}`).replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s+/gm, '').trim()]));
 // El hilo que mide el sonido lleva solo lo suyo: cálculo puro, sin pantalla.
-const obrero = `${['perfiles', 'retrato', 'rastro', 'golpe', 'medida'].map((n) => lee(`web/js/${n}.js`).replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n')}\nonmessage = async ({ data: { n, que, l, hz } }) => { try { postMessage({ n, r: await MEDIDAS[que](l, hz) }); } catch (e) { postMessage({ n, mal: String(e.message || e) }); } };`; new Function(obrero);
-const html = lee('web/index.html')
+const obrero = `${['perfiles', 'retrato', 'rastro', 'golpe', 'medida'].map((n) => lee(`web/js/${n}.js`).replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n').replace(SOLO_NOTA, '')}\nonmessage = async ({ data: { n, que, l, hz } }) => { try { postMessage({ n, r: await MEDIDAS[que](l, hz) }); } catch (e) { postMessage({ n, mal: String(e.message || e) }); } };`; new Function(obrero);
+// Completa, para la app y la página suelta: los nueve idiomas adentro. En la web va solo el español; otro idioma se pide aparte y queda guardado. Así la primera visita baja un tercio menos.
+const pagina = (completa) => lee('web/index.html')
   .replace('<!--CABEZA-->', () => `<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icono/icono-192.png"><link rel="apple-touch-icon" href="icono/icono-192.png">\n<style>${lee('web/letras.css')}${lee('web/estilos.css')}</style>`)
   .replace('<!--NAV-->', () => nav).replace('<!--MARCA-->', () => marcaChica())
-  .replace('<!--CODIGO-->', () => `<script type="application/json" id="base" data-fecha="${JSON.parse(base).fecha}">${base.replaceAll('</', '<\\/')}</script>\n<script type="application/json" id="emisoras">${lee('web/emisoras.json').trim()}</script>\n<script type="text/plain" id="codigo">const __VERSION__='${version}';\nconst SOMBRAS=${cerrar(JSON.stringify(sombras))};\nconst OBRERO=${cerrar(JSON.stringify(obrero))};\n${cerrar(plantilla)}\n</script>\n${Object.entries(idiomas).map(([i, x]) => `<script type="application/json" data-idioma="${i}">${JSON.stringify(x).replaceAll('</', '<\\/')}</script>\n`).join('')}<script>${CARGADOR}</script>`);
+  .replace('<!--CODIGO-->', () => `<script type="application/json" id="base" data-fecha="${JSON.parse(base).fecha}">${base.replaceAll('</', '<\\/')}</script>\n<script type="application/json" id="emisoras">${lee('web/emisoras.json').trim()}</script>\n<script type="text/plain" id="codigo" data-v="${version}" data-lejos="${completa ? '' : IDIOMAS.join(' ')}">const __VERSION__='${version}';\nconst SOMBRAS=${cerrar(JSON.stringify(sombras))};\nconst OBRERO=${cerrar(JSON.stringify(obrero))};\n${cerrar(plantilla)}\n</script>\n${Object.entries(idiomas).filter(([i]) => completa || i === 'es').map(([i, x]) => `<script type="application/json" data-idioma="${i}">${JSON.stringify(x).replaceAll('</', '<\\/')}</script>\n`).join('')}<script>${CARGADOR}</script>`);
 rmSync(new URL('dist/', raiz), { recursive: true, force: true }); mkdirSync(new URL('dist/', raiz));
-writeFileSync(new URL('dist/index.html', raiz), html);
+const html = pagina(true); const ligera = pagina(false); writeFileSync(new URL('dist/index.html', raiz), ligera); mkdirSync(new URL('dist/idiomas/', raiz)); for (const i of IDIOMAS) writeFileSync(new URL(`dist/idiomas/${i}-${version}.json`, raiz), JSON.stringify(idiomas[i]));
 // Página pública de privacidad en cada idioma: el mismo texto de la app, sin código ni nada de afuera.
 for (const i of ['es', ...IDIOMAS]) {
   const c = empacar(); const { PRIVACIDAD, VIGENTE } = await import(`data:text/javascript,${encodeURIComponent(armar(c.archivo('privacidad', lee('web/js/privacidad.js')), c.t[i], c.t.es))}`);
@@ -45,5 +48,5 @@ writeFileSync(new URL('dist/sw.js', raiz), lee('web/sw.js').replace('__VERSION__
 cpSync(new URL('web/manifest.webmanifest', raiz), new URL('dist/manifest.webmanifest', raiz)); cpSync(new URL('web/icono/', raiz), new URL('dist/icono/', raiz), { recursive: true });
 // La extensión que cuenta lo que suena en otras pestañas, en un ZIP que se baja de la misma página.
 const piezas = readdirSync(new URL('extension/', raiz)).filter((f) => /\.(js|json)$/.test(f)).sort().map((f) => [f, readFileSync(new URL(`extension/${f}`, raiz))]); writeFileSync(new URL('dist/extension.zip', raiz), hacerZip([...piezas, ['icono.png', readFileSync(new URL('web/icono/icono-192.png', raiz))]].map(([n, b]) => [`Like-Music-extension/${n}`, b])));
-const act = new URL('android/app/src/main/assets/', raiz); mkdirSync(act, { recursive: true }); cpSync(new URL('dist/index.html', raiz), new URL('index.html', act)); cpSync(new URL('web/recibir.html', raiz), new URL('recibir.html', act));
-console.log(`Like Music ${version}: dist/index.html, ${(html.length / 1024).toFixed(0)} KB`);
+const act = new URL('android/app/src/main/assets/', raiz); mkdirSync(act, { recursive: true }); writeFileSync(new URL('index.html', act), html); cpSync(new URL('web/recibir.html', raiz), new URL('recibir.html', act));
+console.log(`Like Music ${version}: la app ${(html.length / 1024).toFixed(0)} KB, la web ${(ligera.length / 1024).toFixed(0)} KB`);

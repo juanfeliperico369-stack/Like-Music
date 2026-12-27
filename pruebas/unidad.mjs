@@ -676,6 +676,12 @@ await prueba('no poner un género entero: la canción de ese género queda por f
 await prueba('ningún comentario a mitad de renglón se traga código', () => {
   for (const d of ['../web/js/', '../extension/']) for (const f of readdirSync(new URL(d, import.meta.url)).filter((x) => x.endsWith('.js'))) for (const [i, l] of readFileSync(new URL(d + f, import.meta.url), 'utf8').split('\n').entries()) { const m = /\S.*?\s\/\/\s(.*)$/.exec(l); assert.ok(!m || !/;\s*(?:const|let|if|return|for)\b|=>|\b(?:const|let) [\w$]+ =|\s=\s[{[\w$]|\w\([^)]*\);/.test(m[1]), `${f}:${i + 1}`); }
 });
+await prueba('livianas: la copia va en ZIP y vuelve entera, y el ahorro solo entra con poca batería', async () => {
+  const { enZip, leerHistorial } = await import('../web/js/importar.js'); const { tocaAhorrar } = await import('../web/js/lente.js');
+  const j = JSON.stringify({ app: 'Like Music', formato: 1, escuchas: Array.from({ length: 900 }, (_, i) => ({ t: 1.7e12 + i * 2e5, ti: `Canción ñ ${i % 40}`, ar: 'Ana' })), ajustes: {}, letras: [] }); const z = await enZip('like-music-2026-12-27.json', j); assert.ok(z.size < Buffer.byteLength(j) / 5, `${z.size}`);
+  const r = await leerHistorial([Object.assign(new Blob([z]), { name: 'copia (1).zip' })]); assert.deepEqual(r.copia, JSON.parse(j)); assert.deepEqual((await leerHistorial([Object.assign(new Blob([j]), { name: 'like-music-2025-01-01.json' })])).copia, JSON.parse(j), 'las copias viejas siguen sirviendo');
+  assert.equal(tocaAhorrar(0.5, false), false); assert.equal(tocaAhorrar(0.2, false), true); assert.equal(tocaAhorrar(0.1, true), false); assert.equal(tocaAhorrar(0.9, false, true), true); assert.equal(tocaAhorrar(undefined, false), false);
+});
 await prueba('idiomas: nada sin traducir, nada dañado y el código se vuelve a armar igual', () => {
   const { faltan, malos, sobran } = revisar(); for (const i of IDIOMAS) assert.deepEqual(faltan[i], [], `${i}: textos sin traducir`); assert.deepEqual(malos, []); assert.deepEqual(sobran, [], 'traducciones que ya nadie usa');
   const d = new URL('../web/js/', import.meta.url); for (const f of readdirSync(d)) assert.ok(igual(readFileSync(new URL(f, d), 'utf8')), f);
