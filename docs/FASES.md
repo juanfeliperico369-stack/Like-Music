@@ -15,9 +15,12 @@ Pedido del autor (27-dic-2026): retomar en serio, por fases, hasta que todo cone
 | **3 · Radio** | La radio con todo lo que ya tienen las canciones: sentimiento, escenas, juegos, letra, locutor, guardar lo que sonó | ⏳ |
 | **4 · Las otras apps, desde aquí** | Lo mismo con YouTube, Spotify y las demás: que la experiencia esté en Like Music y dé gusto quedarse. Solo reproductores oficiales | ⏳ |
 | **5 · Voces, DJ, mezclas y karaoke** | Dos voces propias en cada app (un hombre de voz gruesa y tranquila; una mujer serena y cálida), la colección de voces, el lector con actuación y lo que le falta al DJ, las mezclas y el karaoke | 🔄 voces propias en Like Music 3.7.0 y en Like Book 1.6.0; falta oírlas en equipos reales, guardar varias voces propias, DJ, mezclas y karaoke |
-| **6 · Todo con todo, y menos** | Unir lo repetido, quitar pasos y nombres raros. Las dos apps se sienten hermanas: mismos gestos, mismos lugares, se pasan música y lectura | ⏳ |
-| **7 · Para todas las personas** | Terminar la inclusión: ver, oír, moverse y entender. Pruebas con lector de pantalla, una sola mano, sin sonido y sin color | ⏳ |
-| **8 · Livianas** | Menos batería, menos peso instalado, y copias y exportaciones más rápidas y pequeñas | ⏳ · se mide desde ya |
+| **6 · Sonido** | *Like Music:* que todo suene mejor sin tocar nada (volumen parejo, cuidado de los picos, ajuste a cada audífono y a la hora) y más para escoger: ecualizador a oído, bajos y espacio, silencios y mezclas entre canciones, perfiles por género. *Like Book:* narrador más limpio y cálido, ambientes por lugar que se apartan cuando la voz habla, música que sigue la escena, sonido de hoja y ajustes por audífono | ⏳ pedida por el autor el 27-dic |
+| **7 · Funciones y mecánicas** | Repasar cada función de las dos apps: qué hace, en cuántos toques, qué responde y qué pasa si algo falla. Completar las que quedaron a medias, agregar las que pide la gente (`LO-QUE-PIDE-LA-GENTE.md`) y afinar cómo se siente cada gesto, juego y control | ⏳ pedida por el autor el 27-dic |
+| **8 · Todo con todo, y menos** | Unir lo repetido, quitar pasos y nombres raros. Las dos apps se sienten hermanas: mismos gestos, mismos lugares, se pasan música y lectura | ⏳ |
+| **9 · Diseño e interfaces** | Pulir pantalla por pantalla en las siete estéticas y en los papeles de Like Book: jerarquía, espacios, letra, íconos, movimientos y estados (vacío, cargando, error). Celular, tablet, computador, tele y carro. La compañía aparece donde ayuda, y nada parece hecho en serie | ⏳ pedida por el autor el 27-dic |
+| **10 · Para todas las personas** | Terminar la inclusión: ver, oír, moverse y entender. Pruebas con lector de pantalla, una sola mano, sin sonido y sin color | ⏳ |
+| **11 · Livianas** | Menos batería, menos peso instalado, y copias y exportaciones más rápidas y pequeñas | ⏳ · se mide desde ya |
 
 ## Lo que se midió antes de empezar (línea de partida)
 Procesador seis veces más lento que un computador, 2.500 canciones y 25.000 escuchas:

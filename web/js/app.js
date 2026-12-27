@@ -61,6 +61,7 @@ import { accionesFila, alAcabar, anotarOida, buscarFila, cambioFila, encolar, ga
 import { vMando, refrescarMando, accionesMando, vMiniExterna } from './mando.js';
 import { loDelVideo, accionesVideo, anotarVideos, cerrarVideo, iniciarVideo, pintarVideo, videoPedido } from './video.js';
 import { accionesATiempo } from './atiempo.js';
+import { encenderCarretera } from './carretera.js';
 import { accionesCarro, avisoCarro, enRuta, iniciarCarro, mandarCarro, salirCarro, vCarro } from './carro.js';
 import { accionesTele, botonMedio, enfocarPrimero, esperarLetra, iniciarTele, letrasListas, llegoCancion, llegoPuerta, refrescarFiesta, refrescarTele, vFiesta, vLlevar, vTele } from './tele.js';
 import { conMomentos, partesDe } from './viaje.js';
@@ -211,7 +212,7 @@ function pintar() {
   else if (tipo === 'mezcla') h = vMezcla(k);
   else if (['lista', 'artista-bib', 'album-bib'].includes(tipo)) h = vGrupo(tipo, k);
   else h = PRINCIPALES.inicio();
-  if (tipo !== 'carro') salirCarro(); vista.innerHTML = h; document.documentElement.dataset.v = tipo === 'carro' && enRuta() ? 'ruta' : entera() && vista.querySelector('.tablas') ? 'escena' : tipo; if (entera()) { entrarInmersion(); entrarCalma(); }
+  if (tipo !== 'carro') salirCarro(); vista.innerHTML = h; if (tipo === 'carro') encenderCarretera(); document.documentElement.dataset.v = tipo === 'carro' && enRuta() ? 'ruta' : entera() && vista.querySelector('.tablas') ? 'escena' : tipo; if (entera()) { entrarInmersion(); entrarCalma(); }
   marcarPestana(); ponerHilo(tipo);
   foco();
   montarLargas(vista); irAltura(y); pintarMini(); if (tipo === 'radio') montarGlobo(); if (tipo === 'karaoke') entrarKaraoke(); if (tipo === 'sentir') entrarSentir(); if (tipo === 'dj') entrarDj(); if (tipo === 'estudio') entrarEstudio(); centrarMapa(); if (tipo === 'galeria') pintarGaleria(vista); if (tipo === 'inicio') guardarEntrada();

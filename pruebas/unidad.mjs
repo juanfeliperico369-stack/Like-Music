@@ -571,6 +571,15 @@ await prueba('voces propias: los números, las siglas y los nombres en inglés s
   const f = await import('../web/js/fonemas.js'); assert.equal(f.numeroDicho(1994), 'mil novecientos noventa y cuatro'); assert.equal(f.numeroDicho(21), 'veintiuno'); assert.equal(f.deRomano('XIV'), 14);
   assert.match(f.enPalabras('Son las 3:00 y sube 20 %'), /veinte por ciento/); const a = f.fonemasDe('hola, canción'); assert.ok(JSON.stringify(a).includes('θ') || JSON.stringify(a).includes('s'), 'suena a algo'); assert.notDeepEqual(f.fonemasDe('gato'), f.fonemasDe('gata'));
 });
+await prueba('la garganta: cada voz reparte bien sus identidades, actúa, siente y respira', async () => {
+  const g = await import('../web/js/garganta.js'); const uno = (l) => Math.abs(l.reduce((a, b) => a + b, 0) - 1) < 1e-6 && l.every((x) => x >= -1e-9); const todas = [...Object.values(g.RECETAS), g.recetaDe(), g.recetaDe({ quien: 0, viva: 0 }), g.recetaDe({ quien: 100, viva: 100 })];
+  for (const r of todas) for (const x of [r, g.haciendoDe(r, 0.2), g.haciendoDe(r, 1.2), g.animada(r, { v: -0.8, e: 0.1 }), g.animada(r, { v: 0.8, e: 1 })]) { assert.ok(uno(x.ti) && uno(x.me), JSON.stringify(x)); assert.ok(x.g > 0.7 && x.g < 1.3 && x.r > 0.7 && x.r < 1.3); }
+  const { roble } = g.RECETAS; assert.ok(g.animada(roble, { v: 0.8, e: 0.9 }).r > g.animada(roble, { v: -0.8, e: 0.1 }).r, 'con la triste, más despacio'); const l = g.alientos('Baja la lámpara. Respira. Yo te acompaño.'); assert.equal(l.length, 1, 'las frases cortas van juntas'); assert.ok(g.alientos('palabra larga, '.repeat(60)).every((x) => x.s.length < 175)); assert.ok(!JSON.stringify(g.alientos('muchacho')).includes('tʃ'));
+});
+await prueba('cine de carretera: la luz nunca salta, el camino es el mismo y de noche no encandila', async () => {
+  const c = await import('../web/js/carretera.js'); let v = 0; for (let i = 0; i < 300; i++) { const a = v; v = c.luzSuave(v, i % 2, 0.033); assert.ok(Math.abs(v - a) < 0.03); } assert.equal(c.filoEn(3.7, 2), c.filoEn(3.7, 2)); for (let x = 0; x < 50; x += 0.37) { const y = c.filoEn(x, 1); assert.ok(y >= 0 && y <= 1); }
+  const brillo = (l) => (0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]) / 255; for (const s of ['alegria', 'tristeza', 'euforia', 'calma', 'nada']) { assert.ok(brillo(c.paletaViaje(s, 23).cielo) < 0.16, s); assert.ok(brillo(c.paletaViaje(s, 12).cielo) >= brillo(c.paletaViaje(s, 23).cielo)); }
+});
 await prueba('ningún comentario a mitad de renglón se traga código', () => {
   for (const d of ['../web/js/', '../extension/']) for (const f of readdirSync(new URL(d, import.meta.url)).filter((x) => x.endsWith('.js'))) for (const [i, l] of readFileSync(new URL(d + f, import.meta.url), 'utf8').split('\n').entries()) { const m = /\S.*?\s\/\/\s(.*)$/.exec(l); assert.ok(!m || !/;\s*(?:const|let|if|return|for)\b|=>|\b(?:const|let) [\w$]+ =|\s=\s[{[\w$]|\w\([^)]*\);/.test(m[1]), `${f}:${i + 1}`); }
 });
