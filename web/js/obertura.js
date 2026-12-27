@@ -1,5 +1,6 @@
 // La obertura: dos segundos al abrir la app, distintos en cada estética y con los colores de lo último que oíste o leíste. No detiene nada: la app carga por debajo y un toque la quita.
 import { sinMover } from './base.js';
+import { pintarRetrato, tieneCara } from './compania.js';
 
 const VUELTA_O = Math.PI * 2; const frena = (x) => 1 - (1 - Math.max(0, Math.min(1, x))) ** 3; const parejo_ = (x) => { const y = Math.max(0, Math.min(1, x)); return y * y * (3 - 2 * y); };
 const azO = (n) => { const x = Math.sin(n * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); };
@@ -40,11 +41,13 @@ const MODOS_O = {
   },
 };
 /** Empieza la obertura. e: la estética; col: [oscuro, vivo]; piezas y tintas: la marca de cada app. Devuelve verdad si se mostró. */
-export function abrirObertura({ e = 'cosmos', col, piezas, tintas, dura = 1500, sale = 620 }) {
+export function abrirObertura({ e = 'cosmos', col, piezas, tintas, dura = 1500, sale = 620, quien = '' }) {
+  // Sale quien toque según lo último que oíste o leíste; sin nadie, sale la marca.
+  const claro_ = ['cartel', 'onda', 'vineta'].includes(e); const pinta_ = (g, x, y, lado, q) => { if (!tieneCara(quien)) return marcaEn(g, x, y, lado, q, piezas, tintas, col[1]); g.save(); g.translate(x - lado / 2, y - lado / 2); pintarRetrato(g, quien, lado, { linea: claro_ ? '#14101E' : col[1], rasgo: claro_ ? '#14101E' : '#FFF6E4', claro: '#FFF6E4', fondo: claro_ ? col[1] : '#0B0A18', traje: claro_ ? col[0] : '#0B0A18', W: 0.09, q: Math.min(1, q * 1.5), t: q * 3, b: 0.3 }); g.restore(); };
   if (sinMover() || document.hidden || !MODOS_O[e]) return false; const l = document.createElement('canvas'); l.className = 'obertura'; l.setAttribute('aria-hidden', 'true'); const w = innerWidth; const h = innerHeight; const z = Math.min(1.5, devicePixelRatio || 1); l.width = w * z; l.height = h * z; document.body.append(l); const c = l.getContext('2d'); let t0 = 0; let corta = 0; let viejo = 0;
   const fin = () => { l.remove(); removeEventListener('pointerdown', ya, true); removeEventListener('keydown', ya, true); }; const ya = () => { corta ||= performance.now(); }; addEventListener('pointerdown', ya, true); addEventListener('keydown', ya, true);
   const cuadro_o = (t) => {
     if (!l.isConnected) return; t0 ||= t; if (viejo && t - viejo > 160) t0 += t - viejo - 33; viejo = t; // Si la app se demora cargando, la obertura espera en vez de saltarse pedazos.
-    const q = Math.min(1, (t - t0) / dura); const s = corta ? Math.max(0, (t - corta) / 260) : Math.max(0, (t - t0 - dura) / sale); if (s >= 1 || t - t0 > 6000) return fin(); requestAnimationFrame(cuadro_o); c.setTransform(z, 0, 0, z, 0, 0); c.clearRect(0, 0, w, h); c.globalAlpha = 1; const tapa_ = MODOS_O[e](c, w, h, q, s, col); const m = Math.min(w, h) * (0.4 + 0.03 * q + s * 0.25); c.save(); c.globalAlpha = 1; const f = 1 - parejo_(s * 1.6); if (f > 0) { if (s > 0) { const o = document.createElement('canvas'); o.width = o.height = Math.ceil(m * z); const g = o.getContext('2d'); g.scale(z, z); marcaEn(g, m / 2, m / 2, m, 1, piezas, tintas, col[1]); c.globalAlpha = f; c.drawImage(o, w / 2 - m / 2, h * 0.47 - m / 2, m, m); } else marcaEn(c, w / 2, h * 0.47, m, q, piezas, tintas, col[1]); } c.restore(); tapa_();
+    const q = Math.min(1, (t - t0) / dura); const s = corta ? Math.max(0, (t - corta) / 260) : Math.max(0, (t - t0 - dura) / sale); if (s >= 1 || t - t0 > 6000) return fin(); requestAnimationFrame(cuadro_o); c.setTransform(z, 0, 0, z, 0, 0); c.clearRect(0, 0, w, h); c.globalAlpha = 1; const tapa_ = MODOS_O[e](c, w, h, q, s, col); const m = Math.min(w, h) * (0.4 + 0.03 * q + s * 0.25); c.save(); c.globalAlpha = 1; const f = 1 - parejo_(s * 1.6); if (f > 0) { if (s > 0) { const o = document.createElement('canvas'); o.width = o.height = Math.ceil(m * z); const g = o.getContext('2d'); g.scale(z, z); pinta_(g, m / 2, m / 2, m, 1); c.globalAlpha = f; c.drawImage(o, w / 2 - m / 2, h * 0.47 - m / 2, m, m); } else pinta_(c, w / 2, h * 0.47, m, q); } c.restore(); tapa_();
   }; requestAnimationFrame(cuadro_o); return true;
 }

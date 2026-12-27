@@ -7,7 +7,6 @@ import { boton, soloIcono } from './vistas.js';
 import { enFoco } from './puentes.js';
 import { vivoAhora } from './pulso.js';
 import { nombreNota } from './golpe.js';
-import { marcaChica } from './marca.js';
 
 export const CALMAS = {
   foco: { n: 'Concentrarme', d: 'Música sin sobresaltos, un reloj callado y una pausa al final.', min: [25, 45, 60], ic: 'espejo' },
@@ -78,4 +77,4 @@ export const accionesColores = ({ pintar }) => {
   const sigue_ = () => { NT.va = otraNota(S.ajustes.colores, Math.random, NT.antes); NT.antes.unshift(NT.va); NT.antes.length = Math.min(NT.antes.length, 9); NT.dijo = -1; pintar(); sonarNota(NT.va); };
   return { 'color-oir': () => { if (NT.va < 0) { if (R.sonando) { NT.pausa = true; alternar(); } return sigue_(); } sonarNota(NT.va); }, 'color-sig': sigue_, 'color-es': ({ n }) => { if (NT.dijo >= 0) return sonarNota(+n); NT.dijo = +n; const c = (S.ajustes.colores ||= { n: 3 }); const abre = anotarNota(c, NT.va, +n === NT.va); guardarAjustes().catch(() => {}); if (+n !== NT.va) { sonarNota(+n); sonarNota(NT.va, 1.1); } pintar(); if (abre) $('#color-dice').textContent = `Sí. Se abre una nota nueva: ${COLOR_NOTA[abiertasDe(c).at(-1)].toLowerCase()}.`; $('[data-a=color-sig]')?.focus({ preventScroll: true }); } };
 };
-export const selloCalma = () => (S.ajustes.ratos?.n ? `<p class="nota sello">${marcaChica()}${esc(plural(S.ajustes.ratos.min, 'minuto', 'minutos'))} de calma</p>` : '');
+export const selloCalma = () => (S.ajustes.ratos?.n ? `<p class="nota sello"><cara-de quien="medialuz"></cara-de>${esc(plural(S.ajustes.ratos.min, 'minuto', 'minutos'))} de calma</p>` : '');

@@ -1,6 +1,7 @@
 // Tinta: una caricatura de 1930 con la impresión corrida. Todo se dibuja tres veces, en amarillo, magenta y cian: donde coinciden sale negro, y donde el movimiento las separa quedan las estelas de color.
 import { ESCENAS, HACER, TAU, semilla } from './escenas.js';
 import { crearVida, pintarCuerpo } from './cuerpo.js';
+import { quienSale } from './compania.js';
 import { CON_ELENCO, conGente, coreografo } from './elenco.js';
 
 const { sin: sT, cos: cT, PI: pT, min: nT, max: xT, floor: fT, abs: aT } = Math;
@@ -33,7 +34,7 @@ function hacerTinta(o) {
     if (cierra < 1) { const r = Math.hypot(w, h) * 0.62 * cierra * cierra; c.fillStyle = '#07070B'; c.beginPath(); c.rect(0, 0, w, h); c.arc(w * 0.5, h * 0.5, xT(0.01, r), 0, TAU, true); c.fill(); }
   });
   function dibujar(c, w, h, M, t, toques, z) {
-    const osc = noche > 0.5; const az2 = semilla(`t${tic}`); const B = M.B; c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.fillStyle = osc ? '#08080D' : '#F8F4EA'; c.fillRect(0, 0, w, h); const u = nT(w, h); const cosas = CUADROS_T[((cuadro % CUADROS_T.length) + CUADROS_T.length) % CUADROS_T.length]; const cerca = !cosas.length;
+    const osc = noche > 0.5; const lleva_ = quienSale('tinta', o.vibra); const az2 = semilla(`t${tic}`); const B = M.B; c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1; c.fillStyle = osc ? '#08080D' : '#F8F4EA'; c.fillRect(0, 0, w, h); const u = nT(w, h); const cosas = CUADROS_T[((cuadro % CUADROS_T.length) + CUADROS_T.length) % CUADROS_T.length]; const cerca = !cosas.length;
     // Tres tintas puras: multiplicadas dan negro sobre el papel; sumadas dan blanco sobre la noche.
     const TINTAS = osc ? ['#FF0000', '#00FF00', '#0000FF'] : ['#FFFF00', '#FF00FF', '#00FFFF']; const suma = osc ? 'lighter' : 'multiply'; const piso_ = h * 0.8; const corre = M.liso ? 0 : u * (0.004 + M.b * 0.014 + M.E * 0.012); const tiembla = M.liso ? 0 : u * 0.0014; const cierraOjo = az2() < 0.06 ? 1 : 0;
     const Bs = [B - 0.16, B - 0.08, B]; c.save(); c.translate((az2() - 0.5) * tiembla * 2, (az2() - 0.5) * tiembla * 2);
@@ -44,10 +45,10 @@ function hacerTinta(o) {
       // Las notas que le salen de la boca cuando canta.
       for (const s of suben) { const e = (t.ahora - s.t) / 1900; if (e < 0 || e > 1) continue; const eT = xT(0, e - (2 - i) * 0.035); const x = s.x * z + (s.d * eT + 0.05 * sT(eT * 9 + s.d * 9)) * w; const y = s.y * z - eT * h * 0.34; const g = u * 0.045 * nT(1, eT * 6) * (1 - xT(0, e - 0.75) * 4); if (g <= 0) continue; c.save(); c.translate(x, y); c.rotate(0.35 * sT(eT * 12)); c.lineWidth = g * 0.22; c.beginPath(); c.ellipse(0, 0, g * 0.55, g * 0.4, -0.35, 0, TAU); c.fill(); c.beginPath(); c.moveTo(g * 0.48, -g * 0.1); c.lineTo(g * 0.55, -g * 1.8); c.quadraticCurveTo(g * 0.8, -g * 1.2, g * 1.2, -g); c.stroke(); c.restore(); }
       for (const k of toques) { const g = semilla(String(k.t)); c.globalAlpha = 1; for (let j = 0; j < 12; j++) { const a = g() * TAU; const r = u * 0.2 * g() * nT(1, k.q * 5); c.beginPath(); c.arc(k.x * z + cT(a) * r + d * 2, k.y * z + sT(a) * r, u * 0.022 * g() * (1 - k.q), 0, TAU); c.fill(); } } c.restore(); });
-    // El Alma: tres figuras de hace un instante, cada una en su tinta, y encima la de ahora.
+    // Quien sale: tres figuras de hace un instante, cada una en su tinta, y encima la de ahora.
     const { p, va } = baila(M); if (M.z.m > 0.45) p.o = xT(p.o, M.z.m); const vida = yo(t.ahora, M.b, M.liso); const alto = cerca ? nT(h * 1.02, w * 1.75) : nT(h * 0.52, w * 0.92); const y = cerca ? h * 0.62 + alto * 0.5 : piso_ + h * 0.045; const x = w * 0.5; const viva = vida.mover(p); atras.unshift(viva); if (atras.length > 9) atras.pop(); const sep = u * (0.008 + 0.03 * M.b + 0.03 * M.E + 0.012 * M.g);
-    c.globalCompositeOperation = suma; if (!M.liso) TINTAS.forEach((col, i) => { const q = atras[nT(atras.length - 1, (2 - i) * 2 + 1)]; const d = (2 - i) * sep + sep * 0.4; const a = M.T * 0.9 + i * 2.1; pintarCuerpo(c, q, { x: x + cT(a) * d, y: y + sT(a) * d * 0.4, alto, linea: col, estilo: 'plano' }); });
-    c.globalCompositeOperation = 'source-over'; const hu = pintarCuerpo(c, viva, { x, y, alto, linea: osc ? '#F8F4EA' : '#0A0A10', claro: osc ? '#0A0A10' : '#FBF8F0', estilo: 'goma', quieta: vida });
+    c.globalCompositeOperation = suma; if (!M.liso) TINTAS.forEach((col, i) => { const q = atras[nT(atras.length - 1, (2 - i) * 2 + 1)]; const d = (2 - i) * sep + sep * 0.4; const a = M.T * 0.9 + i * 2.1; pintarCuerpo(c, q, { x: x + cT(a) * d, y: y + sT(a) * d * 0.4, alto, quien: lleva_, linea: col, estilo: 'plano' }); });
+    c.globalCompositeOperation = 'source-over'; const hu = pintarCuerpo(c, viva, { x, y, alto, quien: lleva_, linea: osc ? '#F8F4EA' : '#0A0A10', claro: osc ? '#0A0A10' : '#FBF8F0', estilo: 'goma', quieta: vida });
     if (M.z.m > 0.4 && M.suena && (!suben.length || t.ahora - suben.at(-1).t > 210)) { suben.push({ x: (x + (hu.cabeza[0] + 0.02) * alto) / z, y: (y + (hu.cabeza[1] + 0.03) * alto) / z, d: 0.14 + 0.2 * az2(), t: t.ahora }); if (suben.length > 9) suben.shift(); } if (va === 'canta' && !suben.length) suben.push({ x: (x + hu.cabeza[0] * alto) / z, y: (y + hu.cabeza[1] * alto) / z, d: 0.2, t: t.ahora });
     // La película gastada: motas, pelos y un rayón que se corre.
     c.restore(); c.fillStyle = c.strokeStyle = osc ? '#ffffff' : '#1a1712'; for (let i = 0; i < 26; i++) { c.globalAlpha = 0.12 + az2() * 0.4; const r = az2() ** 4 * u * 0.006 + 0.6; c.beginPath(); c.arc(az2() * w, az2() * h, r, 0, TAU); c.fill(); } c.globalAlpha = 0.28; c.lineWidth = 1; if (az2() < 0.35) { const X = az2() * w; const Y = az2() * h; c.beginPath(); c.moveTo(X, Y); c.quadraticCurveTo(X + (az2() - 0.5) * u * 0.2, Y + az2() * u * 0.1, X + (az2() - 0.5) * u * 0.1, Y + az2() * u * 0.2); c.stroke(); } const rx = ((fT(tic / 9) * 0.37) % 1) * w; c.globalAlpha = 0.1; c.beginPath(); c.moveTo(rx, 0); c.lineTo(rx + 2, h); c.stroke(); c.globalAlpha = 1;
