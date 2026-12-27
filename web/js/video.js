@@ -95,7 +95,7 @@ function ponerMarco() {
 }
 function pie() {
   if (V.estado === 'fin') return `<p class="entrada">Se acabó la lista. Agrega canciones abajo, o deja que siga sola.</p>`;
-  if (V.estado === 'buscando') return '<p class="nota" role="status">Buscando el video…</p>'; const enYT = (t, clase = '') => boton('video-buscar', t, { ic: 'afuera', clase });
+  if (V.estado === 'buscando') return '<p class="nota busca" role="status">Buscando el video…</p>'; const enYT = (t, clase = '') => boton('video-buscar', t, { ic: 'afuera', clase });
   const vuelve = V.de && V.de !== 'nada' ? boton('video-seguir', V.de === 'ext' ? `Seguir en ${esc(V.nombreApp)}` : 'Seguir con la canción', { ic: 'play', clase: V.estado === 'listo' ? 'principal' : '' }) : '';
   if (V.estado === 'listo') return `${mandosV()}<p class="acciones centro"><button type="button" data-a="video-luces" aria-pressed="${!!S.ajustes.oscuras}">${icono('escena')}<span>Apagar las luces</span></button>${vuelve}${boton('video-otro', 'No es este', { clase: 'leve' })}</p>`;
   if (V.estado === 'falla') return `<p class="entrada">${V.dice}</p><p class="acciones">${boton('video-abrir', 'Verlo en YouTube', { ic: 'afuera', clase: 'principal' })}${vuelve}${boton('video-otro', 'Poner otro', { clase: 'leve' })}</p>`;
@@ -106,7 +106,7 @@ function pintarPie() { const n = $('#pie-video'); if (n) n.innerHTML = pie(); $(
 /** El video no se vuelve a armar cada vez que la pantalla se refresca: solo si cambió la canción. */
 export async function pintarVideo(vista, k, nombres) {
   if (V && V.k === k && $('#caja-video')) return; cerrarVideo(); const f = enFoco(); if (!k) k = f && f.tipo !== 'radio' || f?.cancion ? f.k : ''; const suyo = f?.k === k;
-  if (!k) { vista.innerHTML = `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Video</h1></header><section class="vacio"><h2>No hay nada sonando</h2><p>${ES_ANDROID ? 'Pon una canción en cualquier app y aquí ves su video.' : 'Pon una canción y aquí ves su video.'}</p></section>`; return; }
+  if (!k) { vista.innerHTML = `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Video</h1></header><section class="vacio"><cara-de quien="rebobina"></cara-de><h2>No hay nada sonando</h2><p>${ES_ANDROID ? 'Pon una canción en cualquier app y aquí ves su video.' : 'Pon una canción y aquí ves su video.'}</p><a class="btn" href="#/biblioteca">Ir a la biblioteca</a></section>`; return; }
   const { ti, ar } = suyo && f.tipo !== 'local' ? f.p : nombres(k);
   V = { k, ti, ar, id: '', estado: 'buscando', dice: '', salto: 0, vistas: [], de: !suyo ? 'nada' : f.tipo, app: f?.app || '', nombreApp: f?.nombre || '', desde: 0, parado: 0, durCancion: suyo ? f.dur : 0, pos: 0, dur: 0, va: false, empezo: false, cuenta: null, marco: null, nombre: '', habla: false }; const mio = V; if (suyo && f.tipo !== 'radio' && f.suena) V.desde = V.parado = Math.max(0, posFoco()); if (!pistasDe(k).length && V.de === 'local') V.de = 'nada';
   vista.innerHTML = `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Video</h1></header><div class="sala-v" style="${tonoDe(k)}"${S.ajustes.oscuras ? ' data-oscura' : ''}><div class="halo" aria-hidden="true"></div><div id="caja-video" class="sin"></div></div><div class="junto-v"><div><section class="titulos-v">${titulosV()}</section><div id="pie-video">${pie()}</div></div>${vFila('video')}</div>

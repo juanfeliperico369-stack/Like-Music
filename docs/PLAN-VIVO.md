@@ -296,5 +296,9 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 | El Mando se llama «Tus apps»; «Diseños» sigue en Inicio | ✅ 3.15.0 | `mando.js`, `vInicio` |
 | Música para leer, pedida desde un libro o desde «Calma y sueño» | ✅ 3.15.0; falta oírla en un celular | `leer.js`, `hermana.js` |
 | Un libro que se siente como la canción | ✅ 3.15.0; solo con la app en español, porque los libros lo están | `vLibroAsi`, `LIBROS_S` |
+| Fase 9: Mr Music se asoma por el borde cuando tapa algo | ✅ 3.16.0 | `acomodarBola` en `bola.js` |
+| Pantallas vacías con personaje y un botón que sirve; espera animada | ✅ 3.16.0 | `.vacio` y `.busca` en `estilos.css` |
+| Un solo reproductor a la vez en Inicio | ✅ 3.16.0 | `vigilarSigue` en `app.js` |
+| Siete estéticas, de día y de noche, de 360 px a la tele | ✅ 3.16.0 en Chromium; faltan aparatos reales | bloque «3.16» de `estilos.css` |
 | Fases nuevas: sonido, funciones y mecánicas, y diseño e interfaces, para las dos apps (27-dic) | ✅ en el plan | `docs/FASES.md`, fases 6, 7 y 9 |
 | Neurociencia y psicología para concentrarse y estar tranquilo | ✅ el puente, con fuentes · 🔄 sigue en Like Book 1.6.0 | Calma y el mismo documento |

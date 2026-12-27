@@ -6,7 +6,7 @@ import { porEscuchas } from './metricas.js';
 import { analizar } from './identidad.js';
 import { cifraCapas, icono } from './arte.js';
 import { R, alternar, audioDe } from './reproductor.js';
-import { SERVICIOS } from './puentes.js';
+import { SERVICIOS, enFoco } from './puentes.js';
 import { ruta, gruposBib, boton, soloIcono } from './vistas.js';
 import { hoyClave } from './galeria.js';
 import { abrirBase, armarRonda, pasosBase, azarDe, datosDe, fichaDe, gusta, preguntaCultura, preguntaSaber, preguntaTuya, preguntasDe } from './cultura.js';
@@ -101,7 +101,7 @@ export function tarjetaReto() {
 function vPortada() {
   const c = cuenta1(); const b = laBase(); const n = conArchivo().length; const k = loQueSuena(); const falta = { tuya: mias().filter((o) => o.n >= 2).length < 6 && 'Se abre cuando tengas seis canciones con dos escuchas o más.', oido: n < 4 && `Se abre con cuatro canciones en tu biblioteca. ${n ? `Van ${n}.` : ''}` };
   return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Trivia</h1></header>${tarjetaReto()}
-  ${k ? `<section><a class="al-corte" href="#/trivia/suena"><span aria-hidden="true">${FAMILIA.slice(0, 5).map((f) => `<i class="f-${f}"></i>`).join('')}</span><b>Lo que suena</b><small>${esc(todasLasObras().get(k)?.titulo || S.externa?.ti || k.split('|')[1])}</small></a></section>` : ''}
+  ${k ? `<section><a class="al-corte" href="#/trivia/suena"><span aria-hidden="true">${FAMILIA.slice(0, 5).map((f) => `<i class="f-${f}"></i>`).join('')}</span><b>Lo que suena</b><small>${esc(todasLasObras().get(k)?.titulo || enFoco()?.p.ti || k.split('|')[1])}</small></a></section>` : ''}
   <section><h2>Rondas de siete</h2><ul class="modos-t">${Object.entries(MODOS_TRIVIA).map(([m, [t, d]]) => `<li>${falta[m] ? `<div><strong>${t}</strong><small>${falta[m]}</small></div>` : `<a href="#/trivia/${m}"><strong>${t}</strong><small>${d}</small></a>`}</li>`).join('')}</ul></section>
   ${c.n ? `<section><h2>Cómo vas</h2><dl class="cifras"><div><dt>Aciertos</dt><dd>${num((c.bien / c.n) * 100)} %</dd></div><div><dt>Respondidas</dt><dd>${num(c.n)}</dd></div><div><dt>Mejor racha</dt><dd>${num(c.mejor)}</dd></div><div><dt>Nivel de cultura</dt><dd>${num(c.nivel)}</dd></div></dl>${c.repaso.length ? `<p class="nota">${plural(c.repaso.length, 'pregunta que fallaste vuelve', 'preguntas que fallaste vuelven')} en las rondas de Cultura hasta que ${c.repaso.length === 1 ? 'la aciertes' : 'las aciertes'}.</p>` : ''}</section>` : ''}
   <p class="nota">${b ? `La base tiene ${num(b.canciones.length)} canciones y ${num(b.arts.length)} artistas, al ${new Date(`${b.fecha}T12:00`).toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' })}. Sale de <a href="https://www.wikidata.org" target="_blank" rel="noopener">Wikidata</a>, que es de dominio público.` : 'La base no se pudo abrir: por ahora salen solo las preguntas escritas a mano.'}</p>`;
@@ -122,7 +122,7 @@ function vFinal() {
 export function vTrivia(k) {
   if (!k) return vPortada();
   if (J?.modo !== k) empezarRonda(k);
-  if (!J.lista.length) return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Trivia</h1></header><section class="vacio"><h2>${k === 'suena' ? 'Todavía no hay preguntas de esta canción' : 'Todavía no hay preguntas para esta ronda'}</h2><p>${k === 'suena' ? 'Aparecen cuando la base la conoce o cuando la hayas oído unas cuantas veces.' : 'Escucha un poco más y vuelve.'}</p><a class="btn" href="#/trivia/cultura">Jugar Cultura</a></section>`;
+  if (!J.lista.length) return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Trivia</h1></header><section class="vacio"><cara-de quien="mr"></cara-de><h2>${k === 'suena' ? 'Todavía no hay preguntas de esta canción' : 'Todavía no hay preguntas para esta ronda'}</h2><p>${k === 'suena' ? 'Aparecen cuando la base la conoce o cuando la hayas oído unas cuantas veces.' : 'Escucha un poco más y vuelve.'}</p><a class="btn" href="#/trivia/cultura">Jugar Cultura</a></section>`;
   return J.i < J.lista.length ? vPregunta() : vFinal();
 }
 /** Lo que la base sabe de una canción, para su ficha. */

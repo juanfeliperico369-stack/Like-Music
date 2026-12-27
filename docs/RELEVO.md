@@ -1,4 +1,4 @@
-# Relevo · Like Music (27-dic-2026, versión 3.15.0)
+# Relevo · Like Music (27-dic-2026, versión 3.16.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -16,7 +16,11 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 
 ## Estado
 - **El plan por fases: `docs/FASES.md`.** Manda sobre el orden de lo que sigue.
-- **3.15.0 (27-dic):** fase 8, todo con todo y menos, junto con Like Book 1.11.0. Sigue la fase 9, diseño e interfaces.
+- **3.16.0 (27-dic):** fase 9, diseño e interfaces, junto con Like Book 1.12.0. Sigue la fase 10, para todas las personas.
+  - **Vacíos:** toda pantalla sin contenido lleva `<cara-de quien="…">`, una frase y un botón. La que cargue usa `class="nota busca"`.
+  - **Mr Music:** `acomodarBola()` lo recoge al borde si tapa texto o botones. Se vuelve a mirar al desplazar, al girar y al pintar.
+  - **Sin probar:** un celular, una tablet, una tele y un carro de verdad.
+- **3.15.0 (27-dic):** fase 8, todo con todo y menos, junto con Like Book 1.11.0.
   - **Pestañas:** Inicio, Biblioteca, Buscar, Radio y Tú. Lo demás cuelga de una de ellas en `MADRES` (`camino.js`). Una pantalla nueva necesita madre ahí y una línea en `FUNCIONES`; el sexto dato en 1 la deja buscable sin ponerla en el mapa.
   - **Donde suena la canción** solo van seis botones (`cabos`). Lo demás entra en «Más» (`vMasCancion`).
   - **`hermana.js` es igual en las dos apps:** en la web se hablan por un canal del navegador; en Android, con `likemusic://` y `likebook://`, que solo aceptan las rutas escritas en `MainActivity`.

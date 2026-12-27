@@ -56,7 +56,7 @@ const DICEN = { g: 'mucho grave', a: 'mucho agudo', pocos: 'casi sin golpes', mu
 const andar = (bpm) => (bpm < 90 ? 'con calma' : bpm < 116 ? 'como al caminar' : bpm < 140 ? 'como al trotar' : 'muy rápido');
 const filaParte = (x) => `<li data-de="${x.de}"><b>${reloj(x.de)}</b><span><strong>${NIVELES[x.nivel]}</strong>${x.dice.length ? `<small>${x.dice.map((y) => DICEN[y]).join(' · ')}</small>` : ''}</span></li>`;
 export function vSentir() {
-  const f = enFoco(); const cab = `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Ver y sentir</h1></header>`; if (!f) return `${cab}<div class="vacio"><h2>Falta la música</h2><p>${ES_ANDROID ? 'Pon una canción aquí o en cualquier app y vuelve.' : 'Pon una canción y vuelve.'}</p></div>`;
+  const f = enFoco(); const cab = `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Ver y sentir</h1></header>`; if (!f) return `${cab}<div class="vacio"><cara-de quien="medialuz"></cara-de><h2>Falta la música</h2><p>${ES_ANDROID ? 'Pon una canción aquí o en cualquier app y vuelve.' : 'Pon una canción y vuelve.'}</p></div>`;
   return `${cab}<div class="versentir"><p class="quien-suena"><strong>${esc(f.p.ti)}</strong> ${esc(f.p.ar || '')}</p><p id="linea-viva" class="linea-viva"></p>
   <canvas id="cinta-viva" role="img" aria-label="${f.tipo === 'local' ? 'Graves abajo y agudos arriba; la raya es el momento de ahora y a la derecha está lo que viene' : 'Graves abajo y agudos arriba, según van sonando'}"></canvas><p id="parte-viva" class="parte-viva"></p>
   <div class="mandos grandes">${soloIcono('foco-ant', 'ant', 'Anterior')}${soloIcono('foco-alternar', f.suena ? 'pausa' : 'play', f.suena ? 'Pausar' : 'Reproducir', {}, 'central')}${soloIcono('foco-sig', 'sig', 'Siguiente')}</div>

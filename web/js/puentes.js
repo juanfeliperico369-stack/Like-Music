@@ -94,10 +94,12 @@ export function mandoExterno(orden, app = '', x = {}) { if (ES_ANDROID) window.L
 
 // ---- Lo que está sonando, venga de donde venga ----
 /** Una sola respuesta para la letra, el karaoke, las escenas y el mando: { tipo, k, p, dur, suena, mueve }. */
+/** El archivo con su título y su artista limpios: «Beto - Otra» se muestra como Otra, de Beto. */
+const limpios = new WeakMap(); const limpio = (p) => { let x = limpios.get(p); if (!x || x.de !== `${p.ti}|${p.ar}`) { const a = analizar({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' }); limpios.set(p, x = { de: `${p.ti}|${p.ar}`, p: { ...p, ti: a.titulo || p.ti, ar: a.artista || p.ar } }); } return x.p; };
 export function enFoco() {
   const p = actual(); const e = S.externa;
   if (e && (!p || (e.sonando && !R.sonando))) { const f = fuenteDe(e.app); const q = { id: `ext:${e.app}:${e.ti}`, ti: e.ti, ar: e.ar, al: e.al, dur: e.dur, ajena: true }; return { tipo: 'ext', app: e.app, nombre: e.nombre, p: q, k: obraDe({ ti: e.ti, ar: e.ar, al: e.al, f: f === 'youtube' ? f : 'ext' }), dur: e.dur, suena: e.sonando, mueve: e.mueve }; }
-  if (!p) return null; if (!p.url) return { tipo: 'local', p, k: obraDe({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' }), dur: R.dur, suena: R.sonando, mueve: true };
+  if (!p) return null; if (!p.url) return { tipo: 'local', p: limpio(p), k: obraDe({ ti: p.ti, ar: p.ar, al: p.al, f: 'local' }), dur: R.dur, suena: R.sonando, mueve: true };
   const c = R.radio?.ti ? R.radio : null; return { tipo: 'radio', emisora: p, nombre: p.ti, p: { id: `radio:${p.id}:${c?.ti || ''}`, ti: c?.ti || p.ti, ar: c?.ar || p.ar, al: '', dur: c?.dur || 0, ajena: true }, k: c ? obraDe({ ti: c.ti, ar: c.ar, al: '', f: 'radio' }) : `radio|${p.id}`, dur: c?.dur || 0, desde: !!c?.vio, suena: R.sonando, mueve: false, cancion: !!c };
 }
 export function posFoco() { const f = enFoco(); if (!f) return 0; if (f.tipo === 'radio') return R.radio?.t0 ? Math.max(0, performance.now() - R.radio.t0) : 0; if (f.tipo !== 'ext') return posAhora(); const e = S.externa; return e.pos + (e.sonando ? (performance.now() - e.visto) * (e.vel > 0 ? e.vel : 1) : 0); }

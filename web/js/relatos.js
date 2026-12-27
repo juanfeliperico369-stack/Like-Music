@@ -16,7 +16,7 @@ export function datosCorte() { const { resumen: r } = datos(); return { r, c: ca
 export function vCorte() {
   const cab = `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>El Corte</h1></header>${periodo()}`;
   const { r, c } = datosCorte();
-  if (r.n < 10) return `${cab}<section class="vacio"><h2>Falta roca para cortar</h2><p>Con diez escuchas en este periodo ya se puede ver cómo se formó tu música.</p></section>`;
+  if (r.n < 10) return `${cab}<section class="vacio"><cara-de quien="surco"></cara-de><h2>Falta roca para cortar</h2><p>Con diez escuchas en este periodo ya se puede ver cómo se formó tu música.</p></section>`;
   const o = r.lista[0]; const fam = familiasDe(r); const art = r.artistas.slice(0, 5); const capas = [];
   const capa = (color, sobre, cuerpo) => capas.push({ color, sobre, cuerpo });
   capa('original', 'Superficie', `<p class="numeral">${cifraCapas(r.n, estratosDe(r.lista.flatMap((x) => x.versiones)))}</p><p class="bajada">escuchas en ${nombrePeriodo()}${r.ms ? `: ${duracionLarga(r.ms)} de música` : ''}. Baja para ver de qué están hechas.</p>`);
@@ -54,12 +54,12 @@ export function vDia(k) {
   const [top, n] = [...cuenta].sort((a, b) => b[1] - a[1])[0] || []; const ms = suyas.reduce((s, e) => s + (e.d || 0), 0);
   const otro = (d) => ruta('dia', claveDia(new Date(f.getFullYear(), f.getMonth(), f.getDate() + d)));
   return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1 class="mes">${f.toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</h1>${pasos(otro, 'día')}</header>
-  ${sonaron.length ? `<p class="entrada">${plural(sonaron.length, 'escucha', 'escuchas')} de ${plural(cuenta.size, 'canción', 'canciones')}${ms ? `, ${duracionLarga(ms)}` : ''}.${n > 1 ? ` La del día: <strong>${esc(todasLasObras().get(top)?.titulo || '')}</strong>, ${veces(n)}.` : ''}</p>` : '<section class="vacio"><h2>Un día en silencio</h2><p>No hay escuchas guardadas de este día.</p></section>'}
+  ${sonaron.length ? `<p class="entrada">${plural(sonaron.length, 'escucha', 'escuchas')} de ${plural(cuenta.size, 'canción', 'canciones')}${ms ? `, ${duracionLarga(ms)}` : ''}.${n > 1 ? ` La del día: <strong>${esc(todasLasObras().get(top)?.titulo || '')}</strong>, ${veces(n)}.` : ''}</p>` : '<section class="vacio"><cara-de quien="surco"></cara-de><h2>Un día en silencio</h2><p>No hay escuchas guardadas de este día.</p></section>'}
   <ol class="lista simple diario">${suyas.map((e) => { const a = analizar(e); const x = obraDe(e); return `<li class="fila"><a href="${ruta('cancion', x)}"><time>${new Date(e.t).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit' })}</time><i class="punto f-${familiaDe(a.tipo)}"></i><span class="txt"><strong>${esc(a.titulo)}</strong><small>${esc(a.artista)} · ${TIPOS[a.tipo].nombre} · ${esc(nombreFuente(e.f))}${e.s ? ' · saltada' : ''}</small></span></a></li>`; }).join('')}</ol>`;
 }
 
 export function vMezcla(id) {
-  const m = MEZCLAS[id]; if (!m) return '<section class="vacio"><h1>Esta mezcla no existe</h1></section>';
+  const m = MEZCLAS[id]; if (!m) return '<section class="vacio"><cara-de quien="surco"></cara-de><h1>Esta mezcla no existe</h1></section>';
   const { mapa, lista } = gruposBib(); const obras = todasLasObras();
   const filas = mezcla(id, obras, lista.map((g) => g.k)).map((k) => mapa.get(k) || { k, titulo: obras.get(k)?.titulo || '', artista: obras.get(k)?.artista || '', pistas: [] });
   const con = filas.filter((g) => g.pistas.length).length;
