@@ -36,7 +36,9 @@ export function nivelEn(p, ms) {
 /** Lo que Android ve en el sonido de cualquier app (Vista.java): 16 niveles, unas veinte veces por segundo. */
 const VIVO = { t: -1e9, b: null };
 export function ponerVivo(b) { VIVO.t = b ? performance.now() : -1e9; VIVO.b = b && b.map((x, i) => { const v = x / 100; const a = VIVO.b?.[i] || 0; return v > a ? v : a * 0.72 + v * 0.28; }); }
-export function vivoAhora() { if (performance.now() - VIVO.t > 700 || !VIVO.b) return null; const { b } = VIVO; const m = (i, j) => { let s = 0; for (let k = i; k < j; k++) s += b[k]; return s / (j - i); }; return { b, g: Math.min(1, m(0, 4) * 1.2), a: Math.min(1, m(9, 15) * 1.4), m: Math.min(1, m(4, 9) * 1.3), nota: 255 }; }
+/** Quien guarda lo que está por sonar lo entrega aquí, justo cuando se va a usar. */
+export const ANTESALA = { pasar: null };
+export function vivoAhora() { ANTESALA.pasar?.(); if (performance.now() - VIVO.t > 700 || !VIVO.b) return null; const { b } = VIVO; const m = (i, j) => { let s = 0; for (let k = i; k < j; k++) s += b[k]; return s / (j - i); }; return { b, g: Math.min(1, m(0, 4) * 1.2), a: Math.min(1, m(9, 15) * 1.4), m: Math.min(1, m(4, 9) * 1.3), nota: 255 }; }
 /** Avisa cada golpe una sola vez: con los medidos del archivo o, si suena en otra app, cuando el grave salta. */
 export const golpeador = () => { let antes = 0; let base = 0; let ultimo = 0; return (t) => { if (t.liso) return false; let si = false; if (t.pulso && !t.b && t.suena) { const { finos } = t.pulso; if (t.ms > antes && t.ms - antes < 600) si = finos ? finos.some((x) => x > antes && x <= t.ms) : t.pulso.golpes.some((i) => i * PASO > antes && i * PASO <= t.ms); } else if (t.suena && t.g > base * 1.35 + 0.12 && t.ahora - ultimo > 170) si = true; base += (t.g - base) * 0.08; antes = t.ms; if (si) ultimo = t.ahora; return si; }; };
 /** Cada sonidito por separado: la caja o las palmas (saltan los medios y los agudos), el platillo (solo los agudos) y la nota que manda. Sirve igual con un archivo y con lo que se oye de otra app. */

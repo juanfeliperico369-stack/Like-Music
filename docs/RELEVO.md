@@ -1,4 +1,4 @@
-# Relevo · Like Music (27-dic-2026, versión 3.9.0)
+# Relevo · Like Music (27-dic-2026, versión 3.10.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -16,6 +16,13 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 
 ## Estado
 - **El plan por fases: `docs/FASES.md`.** Manda sobre el orden de lo que sigue.
+- **3.10.0 (27-dic):** termina la fase 1 (el dedo en las escenas) y la fase 3 (la radio). Sigue la fase 4, las otras apps.
+  - **Oír antes:** la app oye la emisora unos 2,4 segundos antes que la persona. En la web, al empezar un juego la emisora se devuelve ese rato (`devolverEmisora()`, un retraso con fundido); en Android, `Sintonia` guarda hasta 3 segundos en la salida y manda cada medida con la hora en que se va a oír. `vivo.js` saca de ahí el paso, las notas y si están hablando.
+  - **Un toque:** «Una para mí» sale de los géneros de quien oye; los demás botones, de los doce sentimientos. Si la emisora no contesta, sigue la otra, hasta cuatro veces.
+  - **Dial y lista:** `dial.js`. La lista de lo que ha sonado sale de las escuchas; no guarda nada nuevo.
+  - **Dedos:** `dedos.js`, en todas las escenas menos las que ya usan el arrastre (y Luz).
+  - **Comprobado:** 99 pruebas; nueve idiomas sin faltantes; el oído, con 14 grabaciones reales distintas de 40 segundos y las dos fórmulas (web y Android): con ritmo claro la seguridad del paso va de 0,28 a 0,75 y en charla de 0,02 a 0,14; la música muy suave o sin batería (ambiente, y una de reguetón con mucha voz) queda en 0,12 a 0,20 y a ratos se toma por charla; en Chromium con una emisora simulada, 77 notas cayeron a 0 ms del sonido; dial, lista y juego con teclado.
+  - **Sin probar:** celular real (la salida de 3 segundos cambia según el equipo), audífonos sin cable, y emisoras que no dejan oír su sonido en la web: ahí el juego va con un compás parejo y lo dice.
 - **3.9.0 (27-dic):** voces nuevas (`docs/VOCES.md`) y cine de carretera (`carretera.js`). El plan tiene ahora once fases: se agregaron sonido (6), funciones y mecánicas (7) y diseño e interfaces (9).
 - **3.8.0 (27-dic):** la compañía y los juegos dentro de la escena (fase 2).
   - **La compañía:** `compania.js`, igual en Like Book. Diez personajes nuevos dibujados con trazos (Mr Music, Media Luz, Roble, Compás, Rebobina, Candela, Onda, Surco, Faro y Marea) y el Alma, que queda para el cosmos y el teatro. `quienSale(escena, vibra)` reparte; `<cara-de quien="mr">` pone un retrato en cualquier parte.

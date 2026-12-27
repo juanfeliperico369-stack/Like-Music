@@ -12,7 +12,7 @@ import { SENTIRES } from './sentimiento.js';
 import { sentirAhora } from './emocion.js';
 import { VIBRAS, otraToma, ponerVibra, vibraAhora } from './director.js';
 import { SIGUE, ideas } from './fila.js';
-import { R } from './reproductor.js';
+import { R, actual } from './reproductor.js';
 import { ruta, soloIcono, boton } from './vistas.js';
 
 /** Maneras de contarla. Cada una cambia letras, planos y ritmo de los textos. */
@@ -36,7 +36,7 @@ const ROMANOS = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X'
 let K = null;
 export const enCine = () => !!K;
 const direccionAhora = (k) => (DIRECCIONES[S.ajustes.direcciones?.[k]] ? S.ajustes.direcciones[k] : 'medida');
-export const generoCine = (k) => fichaDe(laBase(), k)?.genero || '';
+export const generoCine = (k) => (k.startsWith('radio|') && actual()?.tags) || fichaDe(laBase(), k)?.genero || '';
 /** Los textos se visten como la vibra de la canción. */
 const letraCine = (k, x) => { const d = direccionAhora(k); return d === 'medida' ? VIBRAS[vibraAhora(k, x, generoCine(k))].letra : d; };
 /** Cuando la app termina de aprender la canción, los textos cambian con ella. */

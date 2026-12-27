@@ -1,12 +1,14 @@
 // Radio del mundo: un globo propio con las emisoras que transmiten por internet. El directorio es Radio Browser, abierto y hecho por voluntarios.
 import { tapa, temaR } from './temas.js';
 import { $, ES_ANDROID, IDIOMA, esc, duracionLarga, num, sinMover } from './base.js';
-import { S, guardarAjustes, obraDe } from './estado.js';
+import { S, guardarAjustes, obraDe, todasLasObras } from './estado.js';
+import { LISTA_S, SENTIRES } from './sentimiento.js';
+import { filaSono, montarDial, sonadas, vDial, vSono } from './dial.js';
 import { llave } from './identidad.js';
 import { COSTAS } from './mundo.js';
 import { mineralDe, icono, portada } from './arte.js';
 import { portadaDe } from './catalogo.js';
-import { R, actual, alternar, irA, tocar } from './reproductor.js';
+import { R, actual, agachar, alternar, irA, tocar } from './reproductor.js';
 import { larga, montarLargas } from './larga.js';
 import { boton, soloIcono, ruta } from './vistas.js';
 
@@ -46,16 +48,40 @@ const GENEROS_R = [['salsa', 'Salsa'], ['vallenato', 'Vallenato'], ['reggaeton',
 export const sitiosRadio = () => [...GENEROS_R.map(([t, n]) => [`#/emisoras/${encodeURIComponent(`t:${t}`)}`, n, 'Radio por género']), ...Object.entries(directorio().paises).map(([c, n]) => [`#/emisoras/${c}`, pais(c), `${num(n)} emisoras`])];
 const generosR = () => `<nav class="corrida" aria-label="Géneros de radio">${GENEROS_R.map(([t, n]) => `<a class="btn" href="#/emisoras/${encodeURIComponent(`t:${t}`)}">${n}</a>`).join('')}</nav>`;
 
+// ---- Prenderla de un toque ----
+/** Qué géneros piden los sentimientos. Los primeros son los más seguros. */
+const RADIO_S = { alegria: ['salsa', 'merengue', 'tropical'], euforia: ['reggaeton', 'edm', 'house'], ternura: ['love songs', 'romantica', 'ballads'], deseo: ['bachata', 'soul', 'rnb'], nostalgia: ['oldies', 'boleros', 'vallenato'], tristeza: ['blues', 'ballads', 'sad'], rabia: ['metal', 'punk'], miedo: ['darkwave', 'gothic', 'dark ambient'], esperanza: ['gospel', 'indie'], orgullo: ['hip hop', 'rap', 'corridos'], calma: ['ambient', 'chillout', 'lounge'], libertad: ['classic rock', 'reggae', 'country'], foco: ['lofi', 'classical', 'piano', 'instrumental'] };
+const VECINOS_R = new Set('CO MX AR CL PE VE EC BO PY UY PA CR GT SV HN NI DO CU PR ES'.split(' '));
+/** Reparte las emisoras para que salgan primero las que más se oyen, las del país y las del mismo idioma, sin que sea siempre la misma. l: emisoras; mio: el país; az: el azar. Pura. */
+export function barajarR(l, mio, az = Math.random) { return unicas(l).map((e) => { const p = Math.sqrt(e.n + 1) * (e.c === mio ? 3 : VECINOS_R.has(mio) && VECINOS_R.has(e.c) ? 1.7 : 1); return [az() ** (1 / p), e]; }).sort((a, b) => b[0] - a[0]).map((x) => x[1]).slice(0, 40); }
+/** Los géneros de lo que más oyes, como los llama la radio. */
+function misTags() { const m = new Map(); const l = [...todasLasObras().values()].sort((a, b) => b.n - a.n).slice(0, 150); for (const o of l) for (const g of S.catalogo[o.k]?.generos || []) { const q = llave(g); const t = GENEROS_R.find(([x, n]) => q.includes(llave(x)) || q.includes(llave(n)))?.[0]; if (t) m.set(t, (m.get(t) || 0) + o.n); } return [...m].sort((a, b) => b[1] - a[1]).slice(0, 3).map((x) => x[0]); }
+const SINT = { va: '', quedan: 0 };
+/** Si la primera no contesta, sigue la otra sin que haya que hacer nada. Solo cuando la escogió la app. */
+export function otraEmisora() { if (!SINT.quedan || !actual()?.url || !R.cola[R.i + 1]) return false; SINT.quedan--; setTimeout(() => irA(R.i + 1), 300); return true; }
+async function prenderPor(que, avisar, pintar) {
+  if (SINT.va) return; SINT.va = que; pintar(); const mio = miPais(); const tags = que === 'mia' ? misTags() : RADIO_S[que]; const pide = tags?.length ? tags.map((tag) => ({ tag, limit: 120 })) : [mio ? { countrycode: mio, limit: 80 } : { limit: 80 }]; if (que === 'mia' && tags.length && mio) pide.push({ tag: tags[0], countrycode: mio, limit: 60 });
+  const l = barajarR((await Promise.all(pide.map((x) => pedirEmisoras(x).catch(() => [])))).flat(), mio); SINT.va = ''; if (!l.length) { avisar('El directorio de emisoras no respondió. Revisa tu conexión.'); return pintar(); } ponerEmisora(l, 0); SINT.quedan = 4; avisar(`${l[0].ti}${l[0].ar ? `, ${l[0].ar}` : ''}`); pintar();
+}
+const prende = (que, n, col) => `<button type="button" data-a="${que === 'mia' ? 'radio-para-mi' : 'radio-sentir'}" data-s="${que}" aria-busy="${SINT.va === que}"${col ? ` style="--c:${col[1]};--d:${col[0]}"` : ''}>${col ? '<i></i>' : icono('radio')}<span>${SINT.va === que ? 'Buscando…' : n}</span></button>`;
+/** La fila de un toque: una para ti, o la que le queda a como te sientes. */
+export const vPrender = () => `<nav class="prende-r corrida" aria-label="Prender la radio">${prende('mia', 'Una para mí')}${prende('foco', 'Concentrarme', ['#2A3F5F', '#A9D3E8'])}${LISTA_S.map((k) => prende(k, SENTIRES[k].n, SENTIRES[k].luz)).join('')}</nav>`;
+const diaR = (t) => { const d = new Date(); const e = new Date(t); const n = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(e.getFullYear(), e.getMonth(), e.getDate())) / 864e5); return n === 0 ? 'Hoy' : n === 1 ? 'Ayer' : e.toLocaleDateString(IDIOMA, { weekday: 'long', day: 'numeric', month: 'long' }); };
+export const vHaSonado = () => vSono(diaR, `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Lo que ha sonado</h1></header>`);
+export function montarRadio() { const l = R.cola; if (actual()?.url) montarDial({ l, i: R.i, ir: (i) => { SINT.quedan = 0; irA(i); }, bajito: agachar }); else montarDial({ l: [], i: 0 }); }
+
 export function vRadio() {
   if (!S.ajustes.enLinea) return apagada();
   const r = S.ajustes.radio; const top = Object.values(r.tiempo).sort((a, b) => b.ms - a.ms).slice(0, 5).filter((x) => x.ms > 60000); const d = directorio(); const mio = miPais();
   return `<div class="radio"><header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Radio</h1>${boton('radio-azar', 'Sorpréndeme', { ic: 'azar' })}</header>
   <form data-f="radio" class="enlinea"><label class="oculto" for="rq">Buscar emisora</label><input id="rq" name="q" type="search" placeholder="Emisora, ciudad, país o género" value="${esc(G.busca)}" autocomplete="off" enterkeyhint="search"><button>Buscar</button></form>
+  ${vPrender()}
   <div class="mundo"><canvas id="globo" tabindex="0" role="application" aria-label="Globo con emisoras. Arrastra para girar; con el teclado, las flechas."></canvas><div class="acerca">${soloIcono('radio-zoom', 'mas', 'Acercar', { z: 1.5 })}<button type="button" class="ic" data-a="radio-zoom" data-z=".667" aria-label="Alejar"><b>−</b></button></div></div>
   <div id="cerca">${panelRadio()}</div>
   <section><h2>Todas las emisoras</h2><p class="nota">${num(d.total)} emisoras de ${num(Object.keys(d.paises).length)} países.</p><p class="acciones">${mio ? `<a class="btn principal" href="#/emisoras/${mio}">${esc(pais(mio))} · ${num(d.paises[mio])}</a>` : ''}<a class="btn" href="#/emisoras">Todos los países</a></p>${generosR()}</section>
   <div class="dos"><section><h2>Tus emisoras</h2><ul class="lista simple">${r.favs.map((e, i) => filaEm(e, i, 'f')).join('') || '<li class="nota">Guarda las que te gusten con el corazón.</li>'}</ul><details class="propia"><summary>Agregar una que no aparece</summary><form data-f="radio-propia" class="apilado"><label>Nombre<input name="ti" required maxlength="70" autocomplete="off"></label><label>Dirección del sonido<input name="url" type="url" required placeholder="https://" autocomplete="off" inputmode="url"></label><p class="nota">Es el enlace que termina en .mp3, .aac, .m3u o parecido. Suele estar en la página de la emisora.</p><button>Agregar</button></form></details></section>
   <section>${r.recientes.length ? `<h2>Las últimas que oíste</h2><ul class="lista simple">${r.recientes.slice(0, 6).map((e, i) => filaEm(e, i, 'r')).join('')}</ul>` : ''}${top.length ? `<h2>Tu tiempo de radio</h2><ul class="lista simple">${top.map((x) => `<li class="fila"><span class="quieta"><span class="txt"><strong>${esc(x.n)}</strong></span><small class="cuando">${duracionLarga(x.ms)}</small></span></li>`).join('')}</ul>` : ''}</section></div>
+  ${(() => { const l = sonadas(S.escuchas, '', 4); return l.length ? `<section><h2>Lo que ha sonado</h2><ul class="lista simple">${l.map((e) => filaSono(e)).join('')}</ul><p class="acciones"><a class="btn" href="#/sono">Ver todo</a></p></section>` : ''; })()}
   ${ES_ANDROID ? `<section class="bloque"><h2>Antena FM</h2><p>${S.fm ? 'Tu celular trae radio FM. Conecta unos audífonos de cable: el cable es la antena.' : 'Este celular no muestra una app de radio FM. Android no deja que otras apps usen esa antena.'}</p>${S.fm ? boton('abrir-app', 'Abrir la radio FM', { d: { app: S.fm } }) : ''}</section>` : ''}
   <p class="nota">Emisoras de <a href="https://www.radio-browser.info/" target="_blank" rel="noopener">Radio Browser</a>. Mapa de Natural Earth. ${ES_ANDROID ? 'Cuando la emisora dice qué canción pone, se suma a tus escuchas.' : 'La app de Android abre más emisoras y suma las canciones que anuncian.'}</p></div>`;
 }
@@ -122,7 +148,8 @@ let paraTodo = [];
 export const ponerHalladas = (l) => { paraTodo = l; };
 const listaDe = (de) => ({ f: S.ajustes.radio.favs, r: S.ajustes.radio.recientes, b: G.hallados || [], c: G.elegido?.l || [], e: filtradas(), t: paraTodo, q: R.cola })[de] || [];
 export const accionesRadio = ({ pintar, avisar }) => ({
-  'radio-tocar': (d) => { ponerEmisora(listaDe(d.de), +d.i); pintar(); },
+  'radio-para-mi': () => prenderPor('mia', avisar, pintar), 'radio-sentir': (d) => RADIO_S[d.s] && prenderPor(d.s, avisar, pintar),
+  'radio-tocar': (d) => { SINT.quedan = 0; ponerEmisora(listaDe(d.de), +d.i); pintar(); },
   'radio-fav': (d) => { const e = d.de === 'x' ? actual() : listaDe(d.de)[+d.i]; if (!e?.url) return; const r = S.ajustes.radio; if (esFav(e)) r.favs = r.favs.filter((x) => x.id !== e.id); else r.favs.unshift(e); guardarAjustes(); pintar(); },
   'radio-zoom': (d) => { G.z = Math.max(0.8, Math.min(14, G.z * +d.z)); G.sacudir?.(); }, 'radio-limpiar': () => { G.hallados = null; G.busca = ''; pintar(); },
   'radio-otra-vez': () => { if ($('#emis')) { traerLista(EM.k); return pintar(); } const g = G.elegido; if (g) { g.mal = false; pintarPanel(); verLugar(g); } },
@@ -152,6 +179,7 @@ export function vEmisora() {
   const e = actual(); const c = R.radio?.ti ? R.radio : null; const k = c ? obraDe({ ti: c.ti, ar: c.ar, al: '', f: 'radio' }) : ''; const g = k && S.ajustes.gustan[k];
   return `<div class="sonido"><a class="caratula a-tema" href="#/temas" aria-label="Cambiar el tema del reproductor">${tapa(temaR(), k || e.ti, k ? portadaDe(S.catalogo[k], 1200) : '', e.ti)}</a><p class="sobre">${R.cargando ? 'Sintonizando…' : R.sonando ? 'En vivo' : 'En pausa'}${e.ar ? ` · ${esc(e.ar)}` : ''}</p><div class="titulos"><div><h1>${esc(c ? c.ti : e.ti)}</h1><p>${esc(c ? c.ar : e.tags || '')}</p></div>${c ? soloIcono('gusta', g ? 'gustado' : 'gusta', 'Me gusta', { k }, g ? 'activo' : '') : ''}</div>${c ? `<p class="nota">${esc(e.ti)}</p>` : ''}<p class="error" id="error">${esc(R.error)}</p>
   <div class="mandos grandes">${soloIcono('radio-fav', esFav(e) ? 'gustado' : 'gusta', 'Guardar emisora', { de: 'x', i: 0 }, esFav(e) ? 'activo' : '')}${soloIcono('anterior', 'ant', 'Emisora anterior')}${soloIcono('alternar', R.sonando ? 'pausa' : 'play', R.sonando ? 'Pausar' : 'Reproducir', {}, 'central')}${soloIcono('siguiente', 'sig', 'Emisora siguiente')}<a class="ic" href="#/radio" aria-label="Volver al globo">${icono('radio')}</a></div>
-  <nav class="cabos" aria-label="De esta emisora"><a href="#/escena/${S.ajustes.escena || 'carretera'}">${icono('escena')}<b>Escenas</b></a><a href="#/cine">${icono('video')}<b>Cine</b></a><a href="#/sonido">${icono('sonido')}<b>Sonido</b></a>${c ? `<a href="#/letra">${icono('letra')}<b>Letra</b></a><a href="#/karaoke">${icono('voz')}<b>Karaoke</b></a><a href="${ruta('video', k)}">${icono('play')}<b>Video</b></a>` : `<a href="#/que-suena">${icono('oido')}<b>¿Qué suena?</b></a>`}<button type="button" data-a="locutor" aria-pressed="${!!S.ajustes.locutor?.si}">${icono('voz')}<b>Locutor</b></button></nav>
-  ${c ? `<p class="acciones centro">${boton('deseo-de', S.ajustes.deseos[k] ? 'Ya está en Por oír' : 'Guardar en Por oír', { d: { ti: c.ti, ar: c.ar } })}<a class="btn" href="${ruta('cancion', k)}?info">Información</a><a class="btn" href="#/que-suena">¿Qué suena?</a>${boton('antena-corrige', '¿No es esa?', { clase: 'leve' })}</p>` : ''}</div>${R.cola.length > 1 ? `<section><h2>Más emisoras</h2><ul class="lista simple">${R.cola.map((x, i) => [x, i]).slice(R.i + 1).concat(R.cola.map((x, i) => [x, i]).slice(0, R.i)).slice(0, 8).map(([x, i]) => filaEm(x, i, 'q')).join('')}</ul></section>` : ''}`;
+  ${vDial(R.cola, R.i)}
+  <nav class="cabos" aria-label="De esta emisora"><a href="#/escena/${S.ajustes.escena || 'carretera'}">${icono('escena')}<b>Escenas</b></a><a href="#/cine">${icono('video')}<b>Cine</b></a><button type="button" data-a="jugar">${icono('jugar')}<b>Jugar</b></button><a href="#/siente">${icono('gusta')}<b>Sentimiento</b></a><a href="#/sonido">${icono('sonido')}<b>Sonido</b></a>${c ? `<a href="#/letra">${icono('letra')}<b>Letra</b></a><a href="#/karaoke">${icono('voz')}<b>Karaoke</b></a><a href="${ruta('video', k)}">${icono('play')}<b>Video</b></a>` : `<a href="#/que-suena">${icono('oido')}<b>¿Qué suena?</b></a>`}<button type="button" data-a="locutor" aria-pressed="${!!S.ajustes.locutor?.si}">${icono('voz')}<b>Locutor</b></button></nav>
+  ${c ? `<p class="acciones centro">${boton('deseo-de', S.ajustes.deseos[k] ? 'Ya está en Por oír' : 'Guardar en Por oír', { d: { ti: c.ti, ar: c.ar } })}<a class="btn" href="${ruta('cancion', k)}?info">Información</a><a class="btn" href="#/que-suena">¿Qué suena?</a>${boton('antena-corrige', '¿No es esa?', { clase: 'leve' })}</p>` : ''}</div>${(() => { const l = sonadas(S.escuchas, e.ti, 5); return l.length ? `<section><h2>Lo que ha sonado aquí</h2><ul class="lista simple">${l.map((x) => filaSono(x, false)).join('')}</ul><p class="acciones"><a class="btn" href="#/sono">Ver todo</a></p></section>` : ''; })()}${R.cola.length > 1 ? `<section><h2>Más emisoras</h2><ul class="lista simple">${R.cola.map((x, i) => [x, i]).slice(R.i + 1).concat(R.cola.map((x, i) => [x, i]).slice(0, R.i)).slice(0, 8).map(([x, i]) => filaEm(x, i, 'q')).join('')}</ul></section>` : ''}`;
 }
