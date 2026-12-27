@@ -3,8 +3,9 @@ import { decodificar } from './pulso.js';
 import { medirAparte } from './medida.js';
 import { partesDe } from './viaje.js';
 import { bpmEn, casan, encaje, golpeEn, pulsoEn } from './golpe.js';
+import { TARDA_TONO, nodoHilo, tardaCapas } from './altura.js';
 
-export const MESA = { c: null, lados: [null, null], cruce: 0, sola: false, mezclando: null, graba: null, caja: [], aviso() {}, cambio() {} };
+export const MESA = { c: null, lados: [null, null], cruce: 0, sola: false, mezclando: null, graba: null, caja: [], hilos: null, con: false, fijo: false, relevo: false, aviso() {}, cambio() {} };
 const HZ_MESA = 44100; const APAGA = -42; let latido_ = 0;
 const ahoraM = () => MESA.c.currentTime; const suaveM = (p, v, s = 0.015) => { const t = ahoraM(); p.cancelScheduledValues(t); p.setTargetAtTime(v, t, s); };
 
@@ -14,10 +15,31 @@ export function abrirMesa() {
   const suma = c.createGain(); suma.gain.value = 0.85; const tope = c.createDynamicsCompressor(); tope.threshold.value = -5; tope.knee.value = 4; tope.ratio.value = 14; tope.attack.value = 0.003; tope.release.value = 0.12; suma.connect(tope); tope.connect(c.destination); MESA.suma = suma; MESA.tope = tope; MESA.vias = [viaDe(c, suma), viaDe(c, suma)]; ponerCruce(MESA.cruce); latido_ = setInterval(latidoMesa, 100); return c;
 }
 function viaDe(c, suma) {
-  const f = (tipo, hz, q = 0.7) => { const x = c.createBiquadFilter(); x.type = tipo; x.frequency.value = hz; x.Q.value = q; return x; }; const v = { entra: c.createGain(), bajos: f('lowshelf', 220), medios: f('peaking', 1100, 0.75), agudos: f('highshelf', 3600), lp: f('lowpass', 20000, 0.9), hp: f('highpass', 12, 0.9), corta: c.createGain(), fade: c.createGain(), manda: c.createGain(), eco: c.createDelay(3), vuelve: c.createGain(), eq: [0, 0, 0], filtro: 0 };
+  const f = (tipo, hz, q = 0.7) => { const x = c.createBiquadFilter(); x.type = tipo; x.frequency.value = hz; x.Q.value = q; return x; }; const v = { entra: c.createGain(), bajos: f('lowshelf', 220), medios: f('peaking', 1100, 0.75), agudos: f('highshelf', 3600), lp: f('lowpass', 20000, 0.9), hp: f('highpass', 12, 0.9), corta: c.createGain(), fade: c.createGain(), manda: c.createGain(), eco: c.createDelay(3), vuelve: c.createGain(), eq: [0, 0, 0], filtro: 0, g: [1, 1, 1, 1], t: 0 };
   let u = v.entra; for (const k of ['bajos', 'medios', 'agudos', 'lp', 'hp', 'corta', 'fade']) { u.connect(v[k]); u = v[k]; } v.fade.connect(suma); v.manda.gain.value = 0; v.vuelve.gain.value = 0.58; v.fade.connect(v.manda); v.manda.connect(v.eco); v.eco.connect(v.vuelve); v.vuelve.connect(v.eco); v.eco.connect(suma); return v;
 }
-export function cerrarMesa() { if (!MESA.c) return; if (MESA.graba) pararGrabar(); clearInterval(latido_); for (const l of MESA.lados) if (l) pararLado(l); MESA.c.close().catch(() => {}); Object.assign(MESA, { c: null, lados: [null, null], cruce: 0, sola: false, mezclando: null, vias: null }); }
+export function cerrarMesa() { if (!MESA.c) return; if (MESA.graba) pararGrabar(); clearInterval(latido_); for (const l of MESA.lados) if (l) pararLado(l); MESA.c.close().catch(() => {}); Object.assign(MESA, { c: null, lados: [null, null], cruce: 0, sola: false, mezclando: null, vias: null, hilos: null, con: false }); }
+
+// ---- El tono y las capas de cada plato ----
+/** Los dos platos pasan por un hilo igual, para que se demoren lo mismo. Solo se arma si alguien lo pide. */
+async function abrirHilos() { const c = abrirMesa(); MESA.hilos ||= (async () => { const l = [await nodoHilo(c), await nodoHilo(c)]; if (MESA.c !== c) return false; l.forEach((n, i) => { const v = MESA.vias[i]; v.hilo = n; v.entra.disconnect(); v.entra.connect(n); n.connect(v.bajos); }); return true; })().catch(() => { MESA.hilos = null; return false; }); return MESA.hilos; }
+const semitonosDe = (i) => { const l = MESA.lados[i]; return MESA.vias[i].t + (MESA.fijo && l ? -12 * Math.log2(l.rate) : 0); };
+function mandarHilo(i, suave = true) { const v = MESA.vias?.[i]; if (!v?.hilo) return; const t = semitonosDe(i); if (!suave || Math.abs(t - (v.mandado ?? 9)) > 0.02) { v.mandado = t; v.hilo.port.postMessage({ t }); } }
+/** Cuánto se demora el sonido en pasar por el hilo, en segundos: con eso las ondas se dibujan donde se oyen. */
+export const tardaMesa = () => (MESA.vias?.[0].hilo ? TARDA_TONO + (MESA.con ? tardaCapas(MESA.c.sampleRate) : 0) : 0);
+/** Prende o calla capas de un plato: [voz, batería, bajo, lo demás], de 0 a 1. */
+export async function ponerCapas(i, g) { if (!(await abrirHilos())) return false; MESA.vias[i].g = g; MESA.con = true; for (const k of [0, 1]) MESA.vias[k].hilo.port.postMessage({ g: MESA.vias[k].g, con: true }); return true; }
+/** Sube o baja el tono de un plato, en semitonos, sin cambiarle la velocidad. */
+export async function ponerTono(i, t) { if (!(await abrirHilos())) return false; MESA.vias[i].t = t; mandarHilo(i, false); return true; }
+export async function fijarTono(si) { if (si && !(await abrirHilos())) return false; MESA.fijo = si; mandarHilo(0, false); mandarHilo(1, false); return true; }
+/** El tono con que suena de verdad. */
+export const tonoAhora = (l) => (l?.tono ? { ...l.tono, i: (((l.tono.i + Math.round(MESA.vias?.[l.i]?.t || 0)) % 12) + 12) % 12 } : null);
+/** Los semitonos que hay que mover b para que case con a: el camino más corto. Si con tres no casa del todo, lo que más se acerque. Pura. */
+export function semitonosPara(a, b) { if (!a || !b) return 0; const c = (s) => casan(a, { ...b, i: (((b.i + s) % 12) + 12) % 12 }); const l = [0, -1, 1, -2, 2, -3, 3]; return l.find((s) => c(s) === 2) ?? l.find((s) => c(s) === 1) ?? 0; }
+/** La voz de un plato sobre la música del otro, a la misma velocidad y en tonos que casan. Devuelve qué faltó, o ''. */
+export async function cruzarVoces(i) {
+  const l = MESA.lados[i]; const o = MESA.lados[1 - i]; if (!l?.listo || !o?.listo) return 'falta'; if (!puedenIr(l, o)) return 'golpe'; if (!(await ponerCapas(i, [1, 0, 0, 0]))) return 'hilo'; await ponerCapas(1 - i, [0, 1, 1, 1]); await ponerTono(i, MESA.vias[i].t + semitonosPara(tonoAhora(o), tonoAhora(l))); for (const k of [0, 1]) { ponerFiltro(k, 0); for (const b of [0, 1, 2]) ponerEq(k, b, 0); } if (!o.suena) sonarLado(o, posLado(o)); igualar(l, true); if (!l.suena) tocarLado(l); ponerCruce(0); return '';
+}
 
 /** Mide un sonido ya abierto: golpes, tono, fuerza y los momentos que valen la pena. */
 export async function estudiar(b, conocido = null) {
@@ -31,11 +53,12 @@ export function momentosDe(r, partes, dura) {
 const sabidas = new Map();
 export const sabido = (id) => sabidas.get(id);
 export const recordarSabido = (id, x) => sabidas.set(id, x);
+export const recordarMarcas = (l) => sabidas.set(l.que.id, { ...sabidas.get(l.que.id), marcas: [...l.marcas] });
 /** Pone un sonido en un plato. que: { id, ti, ar, k, pista } o { …, hacer(): AudioBuffer, conocido }. */
 export async function cargarLado(i, que) {
   abrirMesa(); const viejo = MESA.lados[i]; if (viejo) { pararLado(viejo); viejo.b = null; } const l = MESA.lados[i] = { i, que, listo: false, suena: false, pos0: 0, t0: 0, rate: 1, pegado: false, lazo: null, marcas: [null, null, null, null], fuerza: 1, efectos: {}, mano: null }; soltarEfectos(i); MESA.cambio();
   const b = que.pista ? await decodificar(que.pista, HZ_MESA) : await que.hacer(); if (MESA.lados[i] !== l) return null; const x = await estudiar(b, que.conocido); if (MESA.lados[i] !== l) return null;
-  Object.assign(l, { b, r: x.r, tono: x.tono, nivel: Math.min(2.5, 0.16 / x.rms), marcas: [0, 1, 2, 3].map((k) => x.momentos[k] ?? null), pos0: x.momentos[0] || 0, listo: true }); sabidas.set(que.id, { bpm: x.r.bpm, tono: x.tono }); MESA.vias[i].entra.gain.value = l.nivel * l.fuerza; const o = otroDe(l); if (o?.listo && o.r.bpm && l.r.bpm) igualar(l, true); MESA.cambio(); return l;
+  Object.assign(l, { b, r: x.r, tono: x.tono, nivel: Math.min(2.5, 0.16 / x.rms), marcas: [0, 1, 2, 3].map((k) => x.momentos[k] ?? null), pos0: x.momentos[0] || 0, listo: true }); const antes = sabidas.get(que.id); if (antes?.marcas) l.marcas = [...antes.marcas]; sabidas.set(que.id, { ...antes, bpm: x.r.bpm, tono: x.tono }); MESA.vias[i].entra.gain.value = l.nivel * l.fuerza; const o = otroDe(l); if (o?.listo && o.r.bpm && l.r.bpm) igualar(l, true); MESA.cambio(); return l;
 }
 const otroDe = (l) => MESA.lados[1 - l.i];
 /** Dónde va la aguja, en segundos de la canción. */
@@ -45,7 +68,7 @@ function sonarLado(l, pos, cuando = 0) {
   const estaba = l.suena; pararLado(l); const c = MESA.c; const t = Math.max(c.currentTime + (estaba ? 0 : 0.01), cuando); const s = c.createBufferSource(); const g = c.createGain(); s.buffer = l.b; s.playbackRate.value = l.rate; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.006); s.connect(g); g.connect(MESA.vias[l.i].entra); const p = Math.max(0, Math.min(pos, l.b.duration - 0.02)); if (l.lazo) { if (p < l.lazo.a) Object.assign(s, { loop: true, loopStart: l.lazo.de, loopEnd: l.lazo.a }); else l.lazo = null; }
   s.start(t, p); l.src = { s, g }; l.pos0 = p; l.t0 = t; l.suena = true; s.onended = () => { if (l.src?.s === s) { l.src = null; l.suena = false; l.pos0 = l.marcas[0] || 0; MESA.cambio(); } };
 }
-function ponerRitmo(l, rate) { if (Math.abs(rate - l.rate) < 1e-6) return; const p = posLado(l); l.pos0 = p; l.t0 = Math.max(l.t0, ahoraM()); l.rate = rate; if (l.src) { l.src.s.playbackRate.cancelScheduledValues(ahoraM()); l.src.s.playbackRate.setValueAtTime(rate, ahoraM()); } }
+function ponerRitmo(l, rate) { if (Math.abs(rate - l.rate) < 1e-6) return; const p = posLado(l); l.pos0 = p; l.t0 = Math.max(l.t0, ahoraM()); l.rate = rate; if (l.src) { l.src.s.playbackRate.cancelScheduledValues(ahoraM()); l.src.s.playbackRate.setValueAtTime(rate, ahoraM()); } if (MESA.fijo) mandarHilo(l.i); }
 /** La velocidad a mano, en porcentaje sobre la original. Al moverla, el plato deja de seguir al otro. */
 export function velocidad(l, por) { l.pegado = false; ponerRitmo(l, 1 + por / 100); const o = otroDe(l); if (o?.pegado) seguir(o, true); }
 export const bpmAhora = (l) => (l?.r?.bpm ? bpmEn(l.r, posLado(l)) * l.rate : 0);
@@ -86,7 +109,7 @@ export function efecto(i, cual, si) {
   if (cual === 'corte') { l.efectos.corte = si ? { hasta: 0 } : null; if (!si) { v.corta.gain.cancelScheduledValues(t); v.corta.gain.setTargetAtTime(1, t, 0.005); } }
   if (cual === 'freno' && si && l.suena) { const d = 0.9; const p = posLado(l); const s = l.src; s.s.playbackRate.cancelScheduledValues(t); s.s.playbackRate.setValueAtTime(l.rate, t); s.s.playbackRate.linearRampToValueAtTime(0.01, t + d); l.src = null; l.suena = false; l.pegado = false; l.lazo = null; l.pos0 = Math.min(l.b.duration - 0.05, p + (l.rate * d) / 2); s.s.onended = null; s.g.gain.setTargetAtTime(0, t + d * 0.85, 0.04); s.s.stop(t + d + 0.1); }
 }
-function soltarEfectos(i) { const v = MESA.vias?.[i]; if (!v) return; const t = ahoraM(); v.manda.gain.setTargetAtTime(0, t, 0.02); v.corta.gain.cancelScheduledValues(t); v.corta.gain.setTargetAtTime(1, t, 0.005); for (const b of [0, 1, 2]) ponerEq(i, b, 0); ponerFiltro(i, 0); }
+function soltarEfectos(i) { const v = MESA.vias?.[i]; if (!v) return; const t = ahoraM(); v.manda.gain.setTargetAtTime(0, t, 0.02); v.corta.gain.cancelScheduledValues(t); v.corta.gain.setTargetAtTime(1, t, 0.005); for (const b of [0, 1, 2]) ponerEq(i, b, 0); ponerFiltro(i, 0); if (v.hilo) { v.g = [1, 1, 1, 1]; v.t = 0; v.hilo.port.postMessage({ g: v.g }); mandarHilo(i, false); } }
 
 // ---- La mano sobre el disco ----
 const VUELTA_S = 1.8; // un disco de 33⅓ tarda 1,8 segundos en dar una vuelta
@@ -109,10 +132,10 @@ export function mezclarYa(golpes = 16) {
   if (!e || Math.abs(Math.log(e)) > 0.13) { // muy distintas: una se va con eco y la otra entra a su propio paso
     efecto(a.i, 'eco', true); o.pegado = false; ponerRitmo(o, 1); const t = ahoraM() + 1.4; o.pos0 = pos; sonarLado(o, pos, t); MESA.mezclando = { a, o, t0: ahoraM(), dura: 1.5, desde, hasta, corte: true }; return 'corte';
   }
-  o.pegado = true; o.pos0 = pos; const t0 = entrarA(o, pos, 4); ponerEq(o.i, 0, -24); MESA.mezclando = { a, o, t0, dura: (golpes * 60) / bpmAhora(a), desde, hasta, bajos: false }; return 'va';
+  o.pegado = true; o.pos0 = pos; const t0 = entrarA(o, pos, 4); ponerEq(o.i, 0, -24); if (MESA.relevo && MESA.con) ponerCapas(o.i, [0, 1, 1, 1]); MESA.mezclando = { a, o, t0, dura: (golpes * 60) / bpmAhora(a), desde, hasta, bajos: false }; return 'va';
 }
 function pasoMezcla(m, t) {
-  const q = Math.max(0, Math.min(1, (t - m.t0) / m.dura)); const s = m.corte ? (q > 0.9 ? 1 : 0) : q; ponerCruce(m.desde + (m.hasta - m.desde) * s); if (!m.corte && q >= 0.5 && !m.bajos) { m.bajos = true; ponerEq(m.o.i, 0, 0); ponerEq(m.a.i, 0, -24); }
+  const q = Math.max(0, Math.min(1, (t - m.t0) / m.dura)); const s = m.corte ? (q > 0.9 ? 1 : 0) : q; ponerCruce(m.desde + (m.hasta - m.desde) * s); if (!m.corte && q >= 0.5 && !m.bajos) { m.bajos = true; ponerEq(m.o.i, 0, 0); ponerEq(m.a.i, 0, -24); if (MESA.relevo && MESA.con) { ponerCapas(m.o.i, [1, 1, 1, 1]); ponerCapas(m.a.i, [0, 1, 1, 1]); } }
   if (q < 1) return; MESA.mezclando = null; m.a.lazo = null; if (m.a.suena) { m.a.pos0 = 0; pararLado(m.a); } setTimeout(() => { if (MESA.c && !m.a.suena) soltarEfectos(m.a.i); }, m.corte ? 1800 : 60); m.o.pegado = false; m.o.vuelve = !m.corte; MESA.cambio(); MESA.alPasar?.(m.a.i);
 }
 /** Cada décima de segundo: los platos igualados se corrigen, el corte marca su ritmo y la mezcla sola mira cuánto falta. */
@@ -127,7 +150,25 @@ function latidoMesa() {
 export function ordenarParaSeguir(lista, bpm, tono, sabe) { const n = (x) => { const s = sabe(x.id); if (!s?.bpm || !bpm) return 0.6; const e = Math.abs(Math.log(encaje(bpm, s.bpm))); return Math.min(1.5, e * 8) + (2 - casan(tono, s.tono)) * 0.35; }; return lista.map((x) => [n(x), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1]); }
 
 /** Corrige los golpes con los toques de la persona: seis o más, siguiendo el ritmo. toques en segundos de la canción. */
-export function golpesAMano(l, toques) { const n = toques.length; const pasos = toques.slice(1).map((t, i) => t - toques[i]).sort((a, b) => a - b); const p = (toques[n - 1] - toques[0]) / (n - 1); if (!(p > 0.25 && p < 1.4) || pasos.at(-1) > p * 1.6) return false; const fase = toques.reduce((s, t, i) => s + (t - i * p), 0) / n; let a = fase; while (a - p >= 0) a -= p; const g = []; for (let t = a; t < l.b.duration; t += p) if (t >= 0) g.push(t); Object.assign(l.r, { bpm: 60 / p, firme: true, golpes: g, uno: ((Math.round((toques[0] - g[0]) / p) % 4) + 4) % 4 }); sabidas.set(l.que.id, { bpm: l.r.bpm, tono: l.tono }); return true; }
+export function golpesAMano(l, toques) { const n = toques.length; const pasos = toques.slice(1).map((t, i) => t - toques[i]).sort((a, b) => a - b); const p = (toques[n - 1] - toques[0]) / (n - 1); if (!(p > 0.25 && p < 1.4) || pasos.at(-1) > p * 1.6) return false; const fase = toques.reduce((s, t, i) => s + (t - i * p), 0) / n; let a = fase; while (a - p >= 0) a -= p; const g = []; for (let t = a; t < l.b.duration; t += p) if (t >= 0) g.push(t); Object.assign(l.r, { bpm: 60 / p, firme: true, golpes: g, uno: ((Math.round((toques[0] - g[0]) / p) % 4) + 4) % 4 }); sabidas.set(l.que.id, { ...sabidas.get(l.que.id), bpm: l.r.bpm, tono: l.tono }); return true; }
+
+// ---- La caja de golpes: sonidos hechos aquí mismo, que caen en el golpe de lo que suena ----
+const ruidoM = (c, s) => { const b = c.createBuffer(1, Math.round(c.sampleRate * s), c.sampleRate); const x = b.getChannelData(0); for (let i = 0; i < x.length; i++) x[i] = Math.random() * 2 - 1; return b; };
+const sopla = (c, t, s, v, tipo, hz, q = 1) => { const n = c.createBufferSource(); n.buffer = ruidoM(c, s); const f = c.createBiquadFilter(); f.type = tipo; f.frequency.value = hz; f.Q.value = q; const g = c.createGain(); g.gain.setValueAtTime(0, 0); n.connect(f); f.connect(g); g.connect(MESA.suma); n.start(t); return { f: f.frequency, g: g.gain, v }; };
+const silba = (c, t, s, tipo, hz) => { const o = c.createOscillator(); o.type = tipo; o.frequency.setValueAtTime(hz, t); const g = c.createGain(); g.gain.setValueAtTime(0, 0); o.connect(g); g.connect(MESA.suma); o.start(t); o.stop(t + s); return { f: o.frequency, g: g.gain }; };
+const pega = (g, t, v, s) => { g.setValueAtTime(v, t); g.exponentialRampToValueAtTime(0.0008, t + s); };
+const hondo = (c, t, v, s) => { const x = silba(c, t, s, 'sine', 150); x.f.exponentialRampToValueAtTime(42, t + s * 0.4); pega(x.g, t, v, s); };
+/** Cada sonido: nombre, a qué parte del golpe se pega y cómo se hace. p es lo que dura un golpe. */
+export const CAJA_M = {
+  palmas: ['Palmas', 0.5, (c, t) => { for (const [d, v] of [[0, 0.5], [0.011, 0.4], [0.024, 0.7]]) pega(sopla(c, t + d, 0.25, 1, 'bandpass', 1400, 1.1).g, t + d, v, 0.16); }], bombo: ['Bombo', 0.5, (c, t) => hondo(c, t, 0.95, 0.42)],
+  cencerro: ['Cencerro', 0.5, (c, t) => { for (const hz of [562, 845]) pega(silba(c, t, 0.4, 'square', hz).g, t, 0.13, 0.32); }], redoble: ['Redoble', 1, (c, t, p) => { for (let i = 0; i < 16; i++) { const u = t + (i * p) / 4; pega(sopla(c, u, 0.12, 1, 'highpass', 1500).g, u, 0.12 + (i / 16) * 0.34, 0.09); } }],
+  subida: ['Subida', 1, (c, t, p) => { const s = p * 8; const x = sopla(c, t, s, 1, 'bandpass', 300, 2.2); x.f.setValueAtTime(300, t); x.f.exponentialRampToValueAtTime(7500, t + s); x.g.setValueAtTime(0.01, t); x.g.exponentialRampToValueAtTime(0.6, t + s * 0.98); x.g.linearRampToValueAtTime(0, t + s); }], caida: ['Caída', 1, (c, t) => { hondo(c, t, 1, 1.4); const x = sopla(c, t, 2.4, 1, 'lowpass', 6000); x.f.setValueAtTime(6000, t); x.f.exponentialRampToValueAtTime(120, t + 2.2); pega(x.g, t, 0.55, 2.3); }],
+  sirena: ['Sirena', 1, (c, t, p) => { const s = p * 4; const x = silba(c, t, s, 'triangle', 480); for (let i = 0; i < 8; i++) x.f.exponentialRampToValueAtTime(i % 2 ? 480 : 1150, t + ((i + 1) * s) / 8); x.g.setValueAtTime(0, t); x.g.linearRampToValueAtTime(0.24, t + 0.05); x.g.setValueAtTime(0.24, t + s * 0.8); x.g.linearRampToValueAtTime(0, t + s); }], platillo: ['Platillo al revés', 1, (c, t, p) => { const s = p * 2; const x = sopla(c, t, s, 1, 'highpass', 4200); x.g.setValueAtTime(0.004, t); x.g.exponentialRampToValueAtTime(0.42, t + s * 0.99); x.g.linearRampToValueAtTime(0, t + s); }],
+};
+/** Suena un golpe de la caja en el próximo golpe de lo que va, o ya mismo si no suena nada. */
+export function golpeCaja(k) { const x = CAJA_M[k]; if (!x) return; const c = abrirMesa(); const l = ladoVivo(); let t = c.currentTime + 0.01; let p = 0.5; if (l?.r.bpm) { p = 60 / bpmAhora(l); const { f } = pulsoEn(l.r, posLado(l) - tardaMesa() * l.rate); const falta = ((x[1] - (f % x[1])) % x[1]) * p; t = c.currentTime + (falta < 0.012 ? 0.012 : falta); } x[2](c, t, p); }
+/** Baja la mezcla mientras alguien habla y la devuelve. */
+export function agacharMesa(si) { if (MESA.c) suaveM(MESA.suma.gain, si ? 0.24 : 0.85, 0.12); }
 
 // ---- Grabar la mezcla ----
 const FORMAS_G = ['audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'];

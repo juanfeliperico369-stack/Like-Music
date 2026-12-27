@@ -278,6 +278,10 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 | Fase 4: YouTube, Spotify y las demás se disfrutan desde aquí (27-dic) | ✅ 3.11.0; falta un celular real | `prestada.js`, `partitura.js`, `aqui.js` |
 | Una canción que la app no puede oír también lleva sus golpes | ✅ 3.11.0: 9 de 10 canciones de prueba tenían medida su misma grabación | `partitura.js`, con AcousticBrainz |
 | Listas de Spotify | ✅ 3.11.0 suenan en su reproductor y cada canción se cuenta aparte · ⏳ probarlas con una sesión abierta | `aqui.js`, `otraPieza()` |
+| Fase 5: karaoke que graba, afina y se canta a dúo (27-dic) | ✅ 3.12.0; falta un celular real con micrófono | `cantar.js`, `karaoke.js`, `altura.js` |
+| Tu tono: la app aprende hasta dónde llega tu voz y propone el tono de cada canción | ✅ 3.12.0 | `rangoDe`, `tonoPara` |
+| Mesa DJ: capas, voz de una con música de la otra, tonos que casan, caja de golpes | ✅ 3.12.0; la separación es aproximada | `mesa.js`, `dj.js` |
+| Varias voces propias y su código para la app hermana | ✅ 3.12.0 · ⏳ Like Book 1.8.0 | `codigoVoz`, `leerCodigoVoz` en `garganta.js` |
 | Idea: «Menos charla», que la radio baje sola cuando dejan de poner música | ⏳ el oído ya distingue música de charla (`vivoVa().hablan`) | `vivo.js` |
 | Fases nuevas: sonido, funciones y mecánicas, y diseño e interfaces, para las dos apps (27-dic) | ✅ en el plan | `docs/FASES.md`, fases 6, 7 y 9 |
 | Neurociencia y psicología para concentrarse y estar tranquilo | ✅ el puente, con fuentes · 🔄 sigue en Like Book 1.6.0 | Calma y el mismo documento |

@@ -14,6 +14,11 @@ export const RECETAS = {
 };
 /** Una voz a la medida: cinco perillas de 0 a 100. Pura. */
 export function recetaDe({ quien = 50, grave = 50, calma = 50, cerca = 50, viva = 50 } = {}) { const f = quien / 100; const h = 1 - f; const a = 0.2 + (viva / 100) * 0.8; return { ti: [0.45 * f, 0.55 * f, 0.5 * h, 0.5 * h], me: [f * (1 - a), f * a, h * (1 - a), h * a], g: 1.1 - (grave / 100) * 0.24, r: 1.14 - (calma / 100) * 0.3, b: (cerca / 100) * 4, p: 1.5 - (cerca / 100) * 1.5, t: (cerca / 100) * 1.5 - 0.5, s: 0.8 + (calma / 100) * 0.7 }; }
+const PERILLAS_V = ['quien', 'grave', 'calma', 'cerca', 'viva']; const LETRAS_V = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+/** Una voz a la medida en un código corto, para pasarla a otro equipo o a la app hermana. La última letra comprueba que se copió bien. Pura. */
+export function codigoVoz(m = {}) { let n = PERILLAS_V.reduce((s, k) => s * 21 + Math.round(Math.max(0, Math.min(100, m[k] ?? 50)) / 5), 0); const suma = n % 31; let t = ''; for (let i = 0; i < 5; i++) { t = LETRAS_V[n % 32] + t; n = Math.floor(n / 32); } return `VOZ-${t}${LETRAS_V[suma]}`; }
+/** Lee un código de voz. Null si está mal copiado. Pura. */
+export function leerCodigoVoz(t) { const x = String(t || '').toUpperCase().replace(/^\s*VOZ/, '').replace(/[^A-Z0-9]/g, ''); if (x.length !== 6) return null; let n = 0; for (const c of x.slice(0, 5)) { const i = LETRAS_V.indexOf(c); if (i < 0) return null; n = n * 32 + i; } if (n >= 21 ** 5 || LETRAS_V[n % 31] !== x[5]) return null; const m = {}; for (const k of [...PERILLAS_V].reverse()) { m[k] = (n % 21) * 5; n = Math.floor(n / 21); } return m; }
 const cede = (l, q) => { const f = l[0] + l[1]; const n = Math.max(0, Math.min(1, f + q)); const rep = (a, b, t, d) => (a + b > 0.001 ? [(a / (a + b)) * t, (b / (a + b)) * t] : [t * d, t * (1 - d)]); return [...rep(l[0], l[1], n, 0.45), ...rep(l[2], l[3], 1 - n, 0.4)]; };
 /** El mismo narrador haciendo de otro: t mayor que 1, más aguda; menor, más gruesa. Pura. */
 export function haciendoDe(r, t) { const x = Math.max(0.78, Math.min(1.3, t)); return x === 1 ? r : { ...r, g: r.g * x ** 0.5, ti: cede(r.ti, (x - 1) * 1.1), me: cede(r.me, (x - 1) * 0.9) }; }
