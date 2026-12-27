@@ -341,6 +341,8 @@ public final class MainActivity extends Activity {
             revisar(k); runOnUiThread(() -> {
                 // Sin texto se abre la app a secas; si no está instalada, su página.
                 if (texto.isEmpty()) { Intent a = getPackageManager().getLaunchIntentForPackage(app); if (a == null || !abrir(a)) abrir(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); return; }
+                // «@»: es un enlace justo de esa canción o esa lista; se abre en su app.
+                if (texto.equals("@")) { if (!abrir(new Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(app))) abrir(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); return; }
                 boolean yt = app.equals("com.google.android.youtube");
                 Intent directo = new Intent(yt ? Intent.ACTION_SEARCH : MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH).setPackage(app).putExtra(SearchManager.QUERY, texto);
                 if (!yt && ti.isEmpty()) directo.putExtra(MediaStore.EXTRA_MEDIA_FOCUS, "vnd.android.cursor.item/*");

@@ -1,4 +1,4 @@
-# Relevo · Like Music (27-dic-2026, versión 3.10.0)
+# Relevo · Like Music (27-dic-2026, versión 3.11.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -16,7 +16,14 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 
 ## Estado
 - **El plan por fases: `docs/FASES.md`.** Manda sobre el orden de lo que sigue.
-- **3.10.0 (27-dic):** termina la fase 1 (el dedo en las escenas) y la fase 3 (la radio). Sigue la fase 4, las otras apps.
+- **3.11.0 (27-dic):** termina la fase 4, las otras apps desde aquí. Sigue la fase 5: voces, DJ, mezclas y karaoke.
+  - **El reproductor propio para lo ajeno:** `prestada.js`. `#/sonando` sirve igual para un archivo, la radio o lo de otra app. En la web, la ventanita oficial (`#aqui`) se acomoda encima de `#aqui-sitio`: **nunca se cambia de padre**, porque el navegador la recargaría y la canción empezaría de nuevo.
+  - **Los golpes sin oír:** `partitura.js`. La web no puede oír a YouTube ni a Spotify; AcousticBrainz guarda el momento de cada golpe de millones de grabaciones. Orden: tu archivo de la misma canción, la grabación que dura lo mismo (1,6 s de tolerancia), lo aprendido la vez pasada y, si no hay nada, la velocidad y la letra. Con lo armado (`hecha`) no se calcula cuánta fuerza tiene la canción: `perfilDe()` devuelve null.
+  - **Pegar un enlace:** en el buscador, en «Buscar» del reproductor o con «Pegar un enlace». Canciones de cinco páginas; listas de YouTube (se vuelven la fila) y de Spotify (suenan en su reproductor). En Android, lo de YouTube se ve aquí y lo demás se abre en su app.
+  - **La página de cada app:** `#/app/<servicio>`, desde el Mando. Solo en la web; en Android se abre la app.
+  - **Comprobado:** 101 pruebas; nueve idiomas sin faltantes; los golpes contra el sonido real de «Discipline» (disco de licencia libre): 20 ms de diferencia en toda la canción; con otra versión, 5 s más larga, se corren, por eso la tolerancia. En Chromium, Spotify de verdad (fragmento de 30 s) y YouTube simulado con su mismo protocolo, en celular y computador.
+  - **Sin probar:** celular real; YouTube de verdad (desde aquí no deja reproducir); Spotify y Deezer con sesión abierta; las listas de Spotify sonando.
+- **3.10.0 (27-dic):** termina la fase 1 (el dedo en las escenas) y la fase 3 (la radio).
   - **Oír antes:** la app oye la emisora unos 2,4 segundos antes que la persona. En la web, al empezar un juego la emisora se devuelve ese rato (`devolverEmisora()`, un retraso con fundido); en Android, `Sintonia` guarda hasta 3 segundos en la salida y manda cada medida con la hora en que se va a oír. `vivo.js` saca de ahí el paso, las notas y si están hablando.
   - **Un toque:** «Una para mí» sale de los géneros de quien oye; los demás botones, de los doce sentimientos. Si la emisora no contesta, sigue la otra, hasta cuatro veces.
   - **Dial y lista:** `dial.js`. La lista de lo que ha sonado sale de las escuchas; no guarda nada nuevo.

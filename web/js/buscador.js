@@ -15,8 +15,11 @@ import { puedeAqui } from './puentes.js';
 import { vToca } from './toca.js';
 import { filaEm, hallarRadio, ponerHalladas, sitiosRadio } from './radio.js';
 
+/** Si lo escrito es un enlace, otro archivo dice qué mostrar. */
+export const PEGADO = { mira: () => '' };
 /** Lo que la app sabe hacer: grupo, nombre, qué es, a dónde lleva y otras palabras con las que alguien lo buscaría. «@» es una acción; «=», un título o un ajuste dentro de Ajustes. */
 export const FUNCIONES = [
+  ['Oír', 'Tus apps, aquí', 'YouTube, Spotify y las demás, con letra, escenas y juegos', '#/mando', 'youtube spotify deezer apple soundcloud pegar enlace link url lista playlist página otra app'],
   ['Oír', 'Juegos', 'La canción que suena es el nivel: salta o rueda en cada golpe', '#/juegos', 'jugar minijuego salto rueda bola geometría ritmo puntos arcade'],
   ['Oír', 'Calma', 'Concentrarte, bajar el ritmo u oír por capas', '#/calma', 'relajar respirar estudiar meditar dormir estrés ansiedad foco concentración bienestar'],
   ['Oír', 'Qué siente la canción', 'Su sentimiento, parte por parte, y por qué', '#/siente', 'emoción sentimiento ánimo triste alegre romántica significado qué dice'],
@@ -144,12 +147,12 @@ function radioHallada() {
   return `<h2>Emisoras</h2>${larga(todas ? l : l.slice(0, 5), (e, i) => filaEm(e, i, 't'), { clase: 'lista simple' })}${l.length > 5 && !todas ? boton('buscar-mas', `Ver ${num(l.length)}`, { clase: 'leve', d: { id: 'radio' } }) : ''}`;
 }
 function cuerpoTodo() {
-  const q = TODO.q.trim() && llave(TODO.q); if (!q) return mapaApp(); TODO.tolera = false; let s = secciones(q); if (!s.length) { TODO.tolera = true; s = secciones(q); } // solo si nada coincide se perdonan errores al escribir
+  const q = TODO.q.trim() && llave(TODO.q); if (!q) return mapaApp(); const pegado = PEGADO.mira(TODO.q.trim(), pintarTodo); if (pegado) return pegado; TODO.tolera = false; let s = secciones(q); if (!s.length) { TODO.tolera = true; s = secciones(q); } // solo si nada coincide se perdonan errores al escribir
  
   return `${s.map((x) => x[1]).join('') || '<p class="nota">Nada con ese nombre en tu música ni en la app.</p>'}<section id="radio-todo">${radioHallada()}</section>${S.ajustes.enLinea ? `<section class="catalogo"><h2>En el catálogo mundial</h2><div id="tienda">${boton('buscar-tienda', `Buscar «${esc(TODO.q.trim())}»`, { ic: 'lupa', d: { q: TODO.q.trim() } })}</div></section>` : ''}`;
 }
 export function vBuscar() {
-  return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Buscar</h1></header><label class="buscar">${icono('lupa')}<input id="busca-todo" type="search" placeholder="Canción, emisora, función…" value="${esc(TODO.q)}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><span class="oculto">Buscar en todo</span></label><div id="todo">${cuerpoTodo()}</div>`;
+  return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Buscar</h1></header><label class="buscar">${icono('lupa')}<input id="busca-todo" type="search" placeholder="Canción, emisora o enlace" value="${esc(TODO.q)}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><span class="oculto">Buscar en todo</span></label><div id="todo">${cuerpoTodo()}</div>`;
 }
 const pintarTodo = () => { const n = $('#todo'); if (n) { n.innerHTML = cuerpoTodo(); montarLargas(n); } };
 const pintarRadioTodo = () => { const n = $('#radio-todo'); if (n) { n.innerHTML = radioHallada(); montarLargas(n); } };
@@ -157,7 +160,7 @@ let relojTodo = 0;
 /** Lo propio sale con cada letra; las emisoras, cuando se deja de escribir. */
 export function buscarEnTodo(q) {
   if (q.trim().length > 1 && puedeAqui('youtube') && hayDisquera() && !losCanales()) cargarCanales().then((m) => m && pintarTodo()).catch(() => {});
-  TODO.q = q; TODO.abierta = ''; const mio = ++TODO.turno; clearTimeout(relojTodo); const pide = S.ajustes.enLinea && q.trim().length > 2; TODO.radio = null; TODO.buscando = pide; pintarTodo(); if (!pide) return;
+  TODO.q = q; TODO.abierta = ''; const mio = ++TODO.turno; clearTimeout(relojTodo); const pide = S.ajustes.enLinea && q.trim().length > 2 && !/^(https?:|spotify:|www\.)/i.test(q.trim()); TODO.radio = null; TODO.buscando = pide; pintarTodo(); if (!pide) return;
   relojTodo = setTimeout(async () => { const { l } = await hallarRadio(q.trim(), 60).catch(() => ({ l: [] })); if (mio !== TODO.turno) return; TODO.radio = l.slice(0, 200); ponerHalladas(TODO.radio); TODO.buscando = false; pintarRadioTodo(); }, 550);
 }
 /** La entrada a la búsqueda, en el comienzo de cada pestaña. */

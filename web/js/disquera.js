@@ -46,7 +46,7 @@ async function enMusicBrainz(n, k) {
   return ((await pide(`/${a.id}?fmt=json&inc=url-rels`)).relations || []).map((x) => x.url?.resource.match(/youtube\.com\/channel\/UC([\w-]{22})/)?.[1]).filter(Boolean).slice(0, 3);
 }
 /** Los códigos de una lista, contados por el reproductor oficial. UULP: lo más visto del canal; UU: lo más reciente. */
-function codigosDe(lista) {
+export function codigosDe(lista) {
   return new Promise((listo) => {
     const m = document.createElement('iframe'); let caja = $('#aqui .aq-caja:empty'); const mia = !caja; if (mia) { caja = document.createElement('div'); caja.className = 'dq-caja'; document.body.append(caja); } m.title = 'Buscando en YouTube'; m.width = 300; m.height = 200; m.referrerPolicy = 'strict-origin-when-cross-origin'; m.src = `${CASA_D}/embed/${PUENTE}?${new URLSearchParams({ enablejsapi: 1, playsinline: 1, hl: IDIOMA, origin: location.origin, widget_referrer: location.origin })}`; let reloj = 0; let n = 0; const dileD = (x) => m.contentWindow?.postMessage(JSON.stringify({ id: 1, channel: 'widget', ...x }), CASA_D);
     const fin = (l) => { clearInterval(reloj); clearTimeout(tope); removeEventListener('message', oye); if (mia) caja.remove(); else m.remove(); listo(l.filter((x) => /^[\w-]{11}$/.test(x))); }; const tope = setTimeout(() => fin([]), 5500); let fallas = 0;

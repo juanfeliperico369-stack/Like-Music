@@ -1,27 +1,29 @@
 // Las otras páginas de música, aquí adentro. Cada servicio ofrece un reproductor oficial para otras páginas: Like Music lo abre en una ventanita, le habla con mensajes y cuenta lo que suena, igual que Android con las apps.
 // Lo que suena en una pestaña aparte lo cuenta la extensión del navegador (carpeta extension/), que llega por el mismo canal.
 import { $, ES_ANDROID, IDIOMA, esc, plural } from './base.js';
-import { S, agregarEscuchas, guardarAjustes, obraDe } from './estado.js';
+import { S, agregarEscuchas, guardarAjustes, obraDe, todasLasObras } from './estado.js';
 import { db } from './almacen.js';
-import { analizar, limpiar, llaveArtista } from './identidad.js';
+import { analizar, limpiar, llave, llaveArtista } from './identidad.js';
 import { cuenta } from './metricas.js';
 import { Contador, R, pausar } from './reproductor.js';
 import { NAVEGADOR, SERVICIOS, fuenteDe, mandoExterno, ponerExternas, puedeAqui } from './puentes.js';
 import { boton, ruta, soloIcono } from './vistas.js';
 import { icono } from './arte.js';
-import { loDeArtista, vetarVideo } from './disquera.js';
-import { buscarEnWikidata, hallarVideo, idYouTube, recordarVideos } from './video.js';
-import { encolar, sacarSiguiente } from './fila.js';
+import { codigosDe, loDeArtista, vetarVideo } from './disquera.js';
+import { laBase } from './trivia.js';
+import { buscarEnWikidata, deWikidata, hallarVideo, idYouTube, recordarVideos } from './video.js';
+import { alFondo, encolar, sacarSiguiente } from './fila.js';
 
 const texto_ = (d) => { try { return typeof d === 'string' ? JSON.parse(d) : d || {}; } catch { return {}; } };
+const rutaSp = (id) => (id.includes('/') ? id : ['track', id].join('/'));
 /** Cómo se habla con cada uno. url: la del reproductor oficial; lee: convierte su mensaje en { va, pos, dur, fin, ti, ar }; orden: lo que entiende. avisa: false si no cuenta nada de lo que hace. */
 const CAJAS = {
   youtube: { casa: 'https://www.youtube-nocookie.com', alto: 214, url: (id) => `/embed/${id}?${new URLSearchParams({ enablejsapi: 1, playsinline: 1, rel: 0, autoplay: 1, hl: IDIOMA, origin: location.origin, widget_referrer: location.origin })}`,
     hola: (dile) => { dile(JSON.stringify({ event: 'listening', id: 1, channel: 'widget' })); for (const f of ['onStateChange', 'onError']) dile(JSON.stringify({ event: 'command', func: 'addEventListener', args: [f], id: 1, channel: 'widget' })); },
     lee: (d) => { if (d.event === 'onError') return { falla: +d.info || 1 }; const i = d.info && typeof d.info === 'object' ? d.info : {}; if (i.videoData?.errorCode === 'auth') return { falla: 1 }; const n = d.event === 'onStateChange' ? +d.info : i.playerState; return { ...(n === undefined || n === 3 ? {} : { va: n === 1, fin: n === 0 }), ...(Number.isFinite(i.currentTime) ? { pos: i.currentTime * 1000 } : {}), ...(i.duration ? { dur: i.duration * 1000 } : {}) }; },
     orden: (o, x) => JSON.stringify({ event: 'command', func: { seguir: 'playVideo', pausar: 'pauseVideo', buscar: 'seekTo', volumen: 'setVolume' }[o], args: o === 'buscar' ? [x / 1000, true] : o === 'volumen' ? [Math.round(x * 100)] : [], id: 1, channel: 'widget' }) },
-  spotify: { casa: 'https://open.spotify.com', alto: 152, url: (id) => `/embed/track/${id}?utm_source=iframe-api`,
-    lee: (d, dile) => { if (d.type === 'ready') { dile({ command: 'load_complete_ack' }); dile({ command: 'play' }); return {}; } if (d.type !== 'playback_update' || !d.payload) return {}; const p = d.payload; return { ...(p.isBuffering ? {} : { va: !p.isPaused }), pos: p.position, dur: p.duration, fin: p.isPaused && p.duration > 0 && p.position >= p.duration - 900 }; },
+  spotify: { casa: 'https://open.spotify.com', alto: 152, url: (id) => `/embed/${rutaSp(id)}?utm_source=iframe-api`,
+    lee: (d, dile) => { if (d.type === 'ready') { dile({ command: 'load_complete_ack' }); dile({ command: 'play' }); return {}; } if (d.type !== 'playback_update' || !d.payload) return {}; const p = d.payload; return { ...(p.isBuffering ? {} : { va: !p.isPaused }), pos: p.position, dur: p.duration, uri: p.playingURI, fin: p.isPaused && p.duration > 0 && p.position >= p.duration - 900 }; },
     orden: (o, x) => (o === 'buscar' ? { command: 'seek', timestamp: x / 1000 } : { command: o === 'seguir' ? 'resume' : 'pause' }) },
   soundcloud: { casa: 'https://w.soundcloud.com', alto: 166, url: (id) => `/player/?url=${encodeURIComponent(`https://soundcloud.com/${id}`)}&auto_play=true&hide_related=true&show_comments=false`,
     lee: (d, dile) => { if (d.method === 'ready') { for (const v of ['play', 'pause', 'finish', 'playProgress']) dile(JSON.stringify({ method: 'addEventListener', value: v })); for (const v of ['getDuration', 'play']) dile(JSON.stringify({ method: v })); return {}; } if (d.method === 'getDuration') return { dur: +d.value || 0 }; const pos = d.value?.currentPosition; const p = Number.isFinite(pos) ? { pos } : {}; return d.method === 'play' || d.method === 'playProgress' ? { va: true, ...p } : d.method === 'pause' ? { va: false, ...p } : d.method === 'finish' ? { va: false, fin: true } : {}; },
@@ -36,6 +38,11 @@ export function enlaceDe(t) {
   if ((m = x.match(/open\.spotify\.com\/(?:intl-[\w-]+\/)?(?:embed\/)?track\/(\w{22})/) || x.match(/^spotify:track:(\w{22})$/))) return ['spotify', m[1]]; if ((m = x.match(/deezer\.com\/(?:[\w-]{2,5}\/)?track\/(\d+)/))) return ['deezer', m[1]];
   if ((m = x.match(/music\.apple\.com\/(\w\w)\/(?:album|song)\/(?:[^/?#]+\/)?(\d+)(?:\?(?:[^#]*&)?i=(\d+))?/))) return ['apple', m[3] ? `${m[1]}/album/${m[2]}?i=${m[3]}` : `${m[1]}/${/\/song\//.test(x) ? 'song' : 'album'}/${m[2]}`];
   if ((m = x.match(/(?:^|\/\/|\bon\.|m\.)soundcloud\.com\/([\w-]+\/(?!sets\/?$)[\w-]+)(?:[?#/]|$)/))) return ['soundcloud', m[1]]; return null;
+}
+/** De un enlace de una lista: el servicio, el código y, si trae una canción de primera, cuál. Puro. */
+export function enlaceLista(t) {
+  const x = String(t || '').trim(); let m; if (/(?:^|\/\/|\.)(?:youtube\.com|youtu\.be)\//.test(x) && (m = x.match(/[?&]list=([\w-]{12,64})/)) && !/^(WL|LL|LM)/.test(m[1])) return ['youtube', m[1], idYouTube(x)];
+  if ((m = x.match(/open\.spotify\.com\/(?:intl-[\w-]+\/)?(?:embed\/)?(playlist|album|artist)\/(\w{22})/) || x.match(/^spotify:(playlist|album|artist):(\w{22})$/))) return ['spotify', `${m[1]}/${m[2]}`]; return null;
 }
 const pedir_ = async (u) => { const r = await fetch(u, { signal: AbortSignal.timeout(9000) }); if (!r.ok) throw new Error('red'); return r.json(); };
 /** Dónde está la canción en ese servicio. Pregunta solo con el título y el artista, y recuerda la respuesta. */
@@ -53,19 +60,20 @@ const dile = (m) => m && VT?.marco?.contentWindow?.postMessage(m, CAJAS[VT.s].ca
 /** Le cuenta al resto de la app qué suena: de aquí sale lo que mueve la letra, las escenas y el mando. */
 function avisarA() { if (!VT?.id || !VT.empezo) return ponerExternas('aqui', []); ponerExternas('aqui', [{ app: SERVICIOS[VT.s].pkg, nombre: SERVICIOS[VT.s].n, ti: VT.ti, ar: VT.ar, al: '', pos: VT.pos, dur: VT.dur, sonando: VT.va, vel: 1, mueve: !CAJAS[VT.s].ciego, pide: true, baja: VT.s === 'spotify' ? 'espera' : '' }], ordenA); }
 function ordenA(o, x) { if (!VT) return; const c = CAJAS[VT.s]; if (o === 'volumen') { if (!c.ciego && VT.s !== 'spotify') dile(c.orden(o, x?.v)); return; } if (o === 'mostrar') { VT.chica = false; return pintarA(); } if (o === 'siguiente') return seguirA(); if (o === 'poner') return abrirAqui(VT.s, { k: obraDe({ ti: x.ti, ar: x.ar, f: 'ext' }), ti: x.ti, ar: x.ar }); if (o === 'anterior') o = 'buscar', x = { ms: 0 }; if (o === 'alternar') o = VT.va ? 'pausar' : 'seguir'; if (o === 'pausar' && c.ciego) { if (VT.va || c.avisa === false) { VT.marco.src = 'about:blank'; estadoA({ va: false }); cerrarAqui(); } return; } if (c.orden) dile(c.orden(o, x?.ms)); if (o === 'buscar') { VT.pos = x.ms; avisarA(); } }
-function estadoA({ va, pos, dur, fin, falla }) {
+function estadoA({ va, pos, dur, fin, falla, uri }) {
+  if (uri && VT.coleccion) { const id = String(uri).split(':').pop(); if (/^\w{22}$/.test(id) && id !== VT.pieza) otraPieza(id); if (VT.pieza !== VT.lista) return; }
   if (falla) { if (falla === 1) VT.niega = true; fallaA(falla); return; } // 1: YouTube no quiso con nadie ahora mismo; el video puede estar bien
   const era = VT.va; const ya = performance.now(); if (pos === undefined && era) pos = VT.pos + ya - VT.vio; if (pos !== undefined) VT.pos = pos; VT.vio = ya; if (dur) VT.dur = dur;
   if (va !== undefined && va !== era) { VT.va = va; if (va) { if (R.sonando) pausar(); const e = S.externas.find((x) => x.sonando && x.de !== 'aqui'); if (e) mandoExterno('pausar', e.app); VT.cuenta ||= new Contador({ ti: VT.ti, ar: VT.ar, f: VT.s }); VT.empezo = true; perdidas = 0; } VT.cuenta?.suena(va); }
   // Sin la sesión abierta, Spotify solo entrega un fragmento: se dice, y no pasa por una canción entera.
-  const previa = VT.s === 'spotify' && VT.dur > 0 && VT.dur < 31000; if (previa !== VT.previa) { VT.previa = previa; pintarA(); if (previa && !VT.fija) enteraEnOtra(); } if (va !== undefined && va !== era || pos !== undefined && ya - VT.dicho > 900) { VT.dicho = ya; avisarA(); } if (fin && VT.empezo && !VT.acabo) { VT.acabo = true; if (!VT.previa || VT.deLista) seguirA(); }
+  const previa = VT.s === 'spotify' && VT.dur > 0 && VT.dur < 31000; if (previa !== VT.previa) { VT.previa = previa; pintarA(); if (previa && !VT.fija) enteraEnOtra(); } if (va !== undefined && va !== era || pos !== undefined && ya - VT.dicho > 900) { VT.dicho = ya; avisarA(); } if (fin && VT.empezo && !VT.acabo && !VT.coleccion) { VT.acabo = true; if (!VT.previa || VT.deLista) seguirA(); }
 }
 if (typeof window !== 'undefined' && !ES_ANDROID) addEventListener('message', (e) => { if (!VT?.marco || e.source !== VT.marco.contentWindow || e.origin !== CAJAS[VT.s].casa) return; VT.habla = true; estadoA(CAJAS[VT.s].lee(texto_(e.data), dile)); });
 const sinYT = new Set(); // canciones que YouTube no quiso poner en esta visita: no se vuelve a intentar
 /** Si Spotify solo da el fragmento y la canción está completa en YouTube, se pasa sola. */
 async function enteraEnOtra() { const mio = VT; if (sinYT.has(mio.k)) return; const id = await hallarEn('youtube', mio.k, mio.ti, mio.ar).catch(() => ''); if (VT === mio && id) abrirAqui('youtube', mio); }
 const cerrarCuenta = () => { if (!VT?.cuenta) return; VT.cuenta.cerrar(VT.previa ? 0 : VT.dur); VT.cuenta = null; };
-export function cerrarAqui() { if (!VT) return; cerrarCuenta(); VT = null; $('#aqui')?.remove(); document.documentElement.classList.remove('con-aqui'); ponerExternas('aqui', []); }
+export function cerrarAqui() { if (!VT) return; cerrarCuenta(); VT = null; mira_?.disconnect(); mira_ = null; $('#aqui')?.remove(); document.documentElement.classList.remove('con-aqui'); ponerExternas('aqui', []); if ($('#aqui-sitio')) AQ.pintar(true); }
 /** La próxima de la fila. */
 async function seguirA() {
   for (let i = 0; i < 6; i++) { const x = sacarSiguiente(); if (!x) return AQ.avisar('Se acabó la lista.'); await abrirAqui(VT?.s || 'youtube', x); if (!VT || VT.k !== x.k) return; VT.deLista = true; if (VT.estado !== 'no') return; AQ.avisar(`${x.ti} no apareció. Sigue la próxima.`); }
@@ -76,8 +84,34 @@ async function fallaA(n) { const mio = VT; if (mio.cae) return; mio.cae = true; 
 /** Las demás páginas, todas a la vez; gana la primera en el orden de siempre. */
 async function enOtra(mio) { const otras = ['youtube', 'spotify', 'deezer', 'apple'].filter((x) => !mio.malas.includes(x) && !(x === 'youtube' && mio.malas.includes('ytmusic'))); const l = await Promise.all(otras.map((x) => hallarEn(x, mio.k, mio.ti, mio.ar).catch(() => ''))); const i = l.findIndex(Boolean); if (i < 0) return ''; if (VT === mio) mio.s = otras[i]; return l[i]; }
 function ponerA(id) { VT.id = id; VT.estado = id ? 'listo' : 'no'; pintarA(); if (id) marcoA(); }
+/** Una lista de Spotify suena en su propio reproductor, que cuenta en qué canción va: cada una se anota aparte. */
+async function otraPieza(id) {
+  const mio = VT; cerrarCuenta(); mio.pieza = id; mio.empezo = false; mio.va = false; mio.pos = mio.dur = 0; const x = await datosEnlace('spotify', id).catch(() => null); if (VT !== mio || mio.pieza !== id) return; const { ti, ar } = x || { ti: '', ar: '' }; if (!ti) return; mio.lista = id; Object.assign(mio, { ti, ar, k: obraDe({ ti, ar, al: '', f: 'ext' }), acabo: false }); pintarA();
+}
+/** De quién es un enlace: el título y el artista, preguntados a la misma página. */
+export async function datosEnlace(s, id) {
+  if (CAJAS[s] === CAJAS.youtube) { const x = await pedir_(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent(`https://www.youtube.com/watch?v=${id}`)}`); return deTituloYT(x.title, x.author_name); }
+  if (s === 'spotify') { const x = await pedir_(`https://open.spotify.com/oembed?url=${encodeURIComponent(`https://open.spotify.com/${rutaSp(id)}`)}`); const ti = x.title || ''; if (id.includes('/')) return { ti, ar: '' }; const w = await deWikidata('P2207', id).catch(() => null); return { ti, ar: w?.ar || quienLaCanta(ti) }; }
+  if (s === 'soundcloud') { const x = await pedir_(`https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(`https://soundcloud.com/${id}`)}`); const ar = x.author_name || ''; return deTituloYT(String(x.title || '').split(['', 'by', ar].join(' '))[0], ar); }
+  if (s === 'apple') { const n = id.match(/i=(\d+)|song\/(\d+)/); if (!n) return { ti: '', ar: '' }; const [x] = (await pedir_(`https://itunes.apple.com/lookup?${new URLSearchParams({ id: n[1] || n[2], country: id.slice(0, 2).toUpperCase() })}`)).results || []; return { ti: x?.trackName || '', ar: x?.artistName || '' }; }
+  if (s === 'deezer') return await deWikidata('P2724', id).catch(() => null) || { ti: '', ar: '' }; return { ti: '', ar: '' };
+}
+/** «Artista - Canción (Official Video)» y el canal, convertidos en título y artista. Puro. */
+export function deTituloYT(titulo, canal) { const a = analizar({ ti: titulo || '', ar: String(canal || '').replace(/ - Topic$|VEVO$/i, ''), f: 'youtube' }); return { ti: a.titulo || titulo || '', ar: a.artista || '' }; }
+/** Si entre lo tuyo o en la base hay una sola con ese título, es de esa persona o grupo; si hay varias, no se adivina. */
+function quienLaCanta(ti) { const t = llave(ti); const mias = new Set([...todasLasObras().values()].filter((o) => o.artista && llave(o.titulo) === t).map((o) => o.artista)); if (mias.size === 1) return [...mias][0]; const l = new Set((laBase()?.canciones || []).filter((x) => x.kt === t).map((x) => x.ar[0].n)); return l.size === 1 ? [...l][0] : ''; }
+/** Pone justo lo que se pegó. */
+export async function ponerEnlace(s, id, { ti, ar }) { const k = obraDe({ ti, ar, al: '', f: 'ext' }); if (id.includes('/') && s === 'spotify') { cerrarCuenta(); VT = { s, k, ti, ar, id: '', estado: 'busca', pos: 0, dur: 0, va: false, vio: 0, dicho: 0, previa: false, empezo: false, cuenta: null, marco: null, malas: [], fija: true, chica: false, coleccion: true, pieza: '', lista: '' }; pintarA(true); return ponerA(id); } (S.ajustes.enlaces ||= {})[k] = { ...S.ajustes.enlaces[k], [s]: id }; guardarAjustes().catch(() => {}); await abrirAqui(s, { k, ti, ar }, true); }
+/** Una lista de YouTube, vuelta fila: suena la primera de una vez y las demás entran a medida que se sabe cómo se llaman. */
+export async function ponerListaYT(lista, primera = '') {
+  AQ.avisar('Leyendo la lista…'); let ids = await codigosDe(lista); if (!ids.length) return AQ.avisar('YouTube no entregó esa lista. Puede ser privada.'); const d = ids.indexOf(primera); if (d > 0) ids = ids.slice(d); ids = [...new Set(primera ? [primera, ...ids] : ids)].slice(0, 120); const mio = { k: '' }; let n = 0;
+  for (let i = 0; i < ids.length; i += 12) {
+    const l = (await Promise.all(ids.slice(i, i + 12).map((id) => datosEnlace('youtube', id).then((x) => ({ ...x, id }), () => null)))).filter((x) => x?.ti).map((x) => ({ ...x, k: obraDe({ ti: x.ti, ar: x.ar, al: '', f: 'youtube' }) })); if (!l.length) continue; await recordarVideos(l); n += l.length;
+    if (!mio.k) { mio.k = l[0].k; await ponerMezcla(l); if (VT) VT.tanda = lista; } else { if (VT?.tanda !== lista && !VT?.deLista) return; alFondo(l); }
+  } if (n) AQ.avisar(`${plural(n, 'canción', 'canciones')} en la fila.`); return n;
+}
 /** Un artista entero: lo más visto de su canal, una tras otra y cada una contada aparte. */
-export async function ponerMezcla(l) { perdidas = 0; encolar(l.slice(1)); await abrirAqui('youtube', l[0]); if (VT?.k === l[0].k) VT.deLista = true; }
+export async function ponerMezcla(l, s = 'youtube') { perdidas = 0; encolar(l.slice(1)); await abrirAqui(s, l[0]); if (VT?.k === l[0].k) VT.deLista = true; }
 export async function ponerArtista(ar) { AQ.avisar(`Buscando lo de ${ar}…`); const l = (await loDeArtista(ar).catch(() => [])).slice(0, 40); if (!l.length) return AQ.avisar(`No encontramos el canal de ${ar}.`); await recordarVideos(l); await ponerMezcla(l); }
 /** Un toque y suena: si la canción no está en la página de siempre, se prueba sola con las demás. fija: la persona escogió esa página a mano. */
 export async function abrirAqui(s, { k, ti, ar }, fija = false) {
@@ -88,14 +122,21 @@ function marcoA() {
   const c = CAJAS[VT.s]; const m = document.createElement('iframe'); m.title = `${VT.ti}, en ${SERVICIOS[VT.s].n}`; m.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; m.referrerPolicy = 'strict-origin-when-cross-origin'; m.height = c.alto; m.src = c.casa + c.url(VT.id); VT.marco = m; const mio = VT; $('#aqui .aq-caja').replaceChildren(m);
   if (c.hola) m.onload = () => { let n = 0; const r = setInterval(() => { if (VT !== mio || mio.habla || ++n > 25) { clearInterval(r); if (VT === mio && !mio.habla) estadoA({ falla: true }); return; } c.hola(dile); }, 300); };
 }
+/** Lo que hay en la ventanita, aunque todavía no suene. */
+export const enCaja = () => (VT ? { tipo: 'ext', app: SERVICIOS[VT.s].pkg, nombre: SERVICIOS[VT.s].n, s: VT.s, p: { id: `aqui:${VT.k}`, ti: VT.ti, ar: VT.ar, al: '', ajena: true }, k: VT.k, dur: VT.dur, suena: VT.va, mueve: false } : null);
+let mira_ = null;
+/** En la pantalla «Sonando», la ventanita se acomoda en su sitio dentro de la página. Nunca se cambia de padre: el navegador la volvería a cargar y la canción empezaría de nuevo. */
+export function acomodarAqui() {
+  const n = $('#aqui'); if (!n) return; const sitio = $('#aqui-sitio'); const era = n.classList.toggle('en-casa', !!sitio); if (!era) { n.style.cssText = ''; mira_?.disconnect(); mira_ = null; return; } const r = sitio.getBoundingClientRect(); const c = `left: ${Math.round(r.left + scrollX)}px; top: ${Math.round(r.top + scrollY)}px; width: ${Math.round(r.width)}px;`; if (n.dataset.c !== c || !n.style.cssText) { n.style.cssText = c; n.dataset.c = c; } const h = `${n.offsetHeight}px`; if (sitio.style.height !== h) sitio.style.height = h; if (!mira_ || mira_.de !== sitio) { mira_?.disconnect(); mira_ = new ResizeObserver(() => acomodarAqui()); mira_.de = sitio; mira_.observe(n); mira_.observe(sitio.closest('.sonando') || sitio); }
+}
 function pintarA(nueva) {
   let n = $('#aqui'); if (!n) { n = document.createElement('aside'); n.id = 'aqui'; n.setAttribute('aria-label', 'Reproductor de otra página'); document.body.append(n); nueva = true; } document.documentElement.classList.add('con-aqui'); const { s } = VT; const nombre = SERVICIOS[s].n;
   if (nueva) n.innerHTML = '<header></header><div class="aq-caja"></div><div class="aq-pie"></div>'; n.classList.toggle('chica', VT.chica); n.dataset.s = s;
-  n.firstChild.innerHTML = `<span class="txt"><strong>${esc(VT.ti)}</strong><small>${esc(VT.ar)}</small></span>${soloIcono('aqui-chica', VT.chica ? 'mas' : 'menos', VT.chica ? 'Agrandar' : 'Achicar')}${soloIcono('aqui-cerrar', 'cerrar', 'Cerrar')}`;
+  n.firstChild.innerHTML = `<a class="txt" href="#/sonando"><strong>${esc(VT.ti)}</strong><small>${esc(VT.ar || nombre)}</small></a>${soloIcono('aqui-chica', VT.chica ? 'mas' : 'menos', VT.chica ? 'Agrandar' : 'Achicar')}${soloIcono('aqui-cerrar', 'cerrar', 'Cerrar')}`;
   const pestanas = `<details class="aq-mas"><summary>Cambiar de página</summary><div class="aq-donde" role="group" aria-label="Dónde suena">${ORDEN_A.map((x) => `<button type="button" class="leve" data-a="aqui-en" data-s="${x}" aria-pressed="${x === s || (x === 'youtube' && s === 'ytmusic')}">${SERVICIOS[x].n}</button>`).join('')}</div>${boton('aqui-fuera', `Abrir en ${nombre}`, { ic: 'afuera', clase: 'leve' })}</details>`;
   const cuerpo = VT.estado === 'busca' ? '<p class="nota" role="status">Buscando…</p>' : VT.estado === 'no' ? `<p>No la encontramos. Pega su enlace y queda guardada.</p><form data-f="aqui" class="enlinea"><label class="oculto" for="enlace-aqui">Enlace de la canción</label><input id="enlace-aqui" name="url" inputmode="url" placeholder="Enlace de la canción" required autocomplete="off"><button>Poner</button></form>`
     : VT.previa ? `<p class="nota">Sin tu sesión abierta, Spotify solo entrega 30 segundos, y eso no se cuenta. Ábrela en este navegador o escoge otra página.</p>` : CAJAS[s].avisa === false ? `<p class="nota">${esc(nombre)} no avisa cuándo suena. Si la oíste, súmala.</p>${boton('aqui-sumar', 'Sumarla')}` : '';
-  n.lastChild.innerHTML = `${cuerpo}${VT.estado === 'listo' && CAJAS[s].avisa !== false ? `<p class="acciones"><a class="btn leve" href="${ruta('escena')}">${icono('escena')}Escenas</a><a class="btn leve" href="${ruta('letra')}">${icono('letra')}Letra</a><button type="button" data-a="locutor" aria-pressed="${!!S.ajustes.locutor?.si}">${icono('voz')}Locutor</button></p>` : ''}${VT.estado === 'busca' ? '' : pestanas}`;
+  n.lastChild.innerHTML = `${cuerpo}${VT.estado === 'listo' && CAJAS[s].avisa !== false ? `<p class="acciones"><a class="btn leve" href="${ruta('escena')}">${icono('escena')}Escenas</a><a class="btn leve" href="${ruta('letra')}">${icono('letra')}Letra</a><button type="button" data-a="locutor" aria-pressed="${!!S.ajustes.locutor?.si}">${icono('voz')}Locutor</button></p>` : ''}${VT.estado === 'busca' ? '' : pestanas}`; acomodarAqui();
 }
 export const accionesAqui = {
   'aqui-cerrar': cerrarAqui, 'aqui-chica': () => { VT.chica = !VT.chica; pintarA(); }, 'aqui-en': ({ s }) => { S.ajustes.casa = s; guardarAjustes().catch(() => {}); abrirAqui(s, VT, true); },
