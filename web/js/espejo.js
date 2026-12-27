@@ -86,7 +86,7 @@ function vPreguntasE() {
 }
 export function vEspejo() {
   const cab = `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>El espejo</h1></header>`; if (!Y) { cargarEspejo().then(() => { if (location.hash.startsWith('#/espejo')) P_E.pintar(); }); return `${cab}<p class="nota">Abriendo…</p>`; }
-  if (S.escuchas.length < 60) return `${cab}<section class="vacio"><h2>Falta un poco</h2><p>Con ${plural(60 - S.escuchas.length, 'escucha más', 'escuchas más')} ya hay algo que mostrar.</p><a class="btn" href="#/puentes">Traer mi historial</a></section>${vPreguntasE()}`;
+  if (S.escuchas.length < 60) return `${cab}<section class="vacio"><cara-de quien="compas"></cara-de><h2>Falta un poco</h2><p>Con ${plural(60 - S.escuchas.length, 'escucha más', 'escuchas más')} ya hay algo que mostrar.</p><a class="btn" href="#/puentes">Traer mi historial</a></section>${vPreguntasE()}`;
   const { l, ritmo: r, leal: q, etapas, astros: a } = cuentas(); const pico = r.partes.indexOf(Math.max(...r.partes)); const mas = r.porDia[1] > r.porDia[0]; const razon = Math.max(...r.porDia) / (Math.min(...r.porDia) || 1);
   const idea = IDEAS[huella(String(claveDia(Date.now()))) % IDEAS.length]; const ed = Y.nacio ? edadesDe(todasLasObras(), S.catalogo, Y.nacio) : null; const joven = ed && ed.tramos.filter(([e]) => e >= 10 && e < 25).reduce((s, [, n]) => s + n, 0); const antes = ed && ed.tramos.filter(([e]) => e < 0).reduce((s, [, n]) => s + n, 0);
   const lunaMax = a.porDia.indexOf(Math.max(...a.porDia)); const media = a.porDia.reduce((s, x) => s + x, 0) / 4 || 1; const difiere = Math.round((a.porDia[lunaMax] / media - 1) * 100);

@@ -19,15 +19,30 @@ export const iniciarBola = (x) => Object.assign(BO, x);
 const SIN_BOLA = ['bienvenida', 'juegos', 'mr-music', 'facil', 'carro', 'karaoke'];
 /** Pone o quita la bolita. En las escenas se esconde con los demás botones. */
 export function ponerBola(tipo, k) {
-  BO.tipo = tipo; let b = $('#mr-bola'); if (!conBola() || SIN_BOLA.includes(tipo) || (tipo === 'calma' && k)) return void b?.remove(); if (!b) { b = document.createElement('button'); b.id = 'mr-bola'; b.type = 'button'; b.setAttribute('aria-label', 'Preguntarle a Mr Music'); b.innerHTML = mrMusic('quieto'); document.body.append(b); arrastrable(b); } colocar(b);
+  BO.tipo = tipo; let b = $('#mr-bola'); if (!conBola() || SIN_BOLA.includes(tipo) || (tipo === 'calma' && k)) return void b?.remove(); if (!b) { b = document.createElement('button'); b.id = 'mr-bola'; b.type = 'button'; b.setAttribute('aria-label', 'Preguntarle a Mr Music'); b.innerHTML = mrMusic('quieto'); document.body.append(b); arrastrable(b); } colocar(b); acomodarBola();
 }
+/** ¿Hay letra o un botón debajo de este cuadro? Mira lo que se ve, no las cajas vacías. */
+function tapa_(b, r) {
+  const toca = (q) => q.width && q.right > r.left && q.left < r.right && q.bottom > r.top && q.top < r.bottom; const vistos = new Set();
+  for (const x of [r.left + 3, (r.left + r.right) / 2, r.right - 3]) for (let y = r.top + 2; y < r.bottom; y += 12) for (const n of document.elementsFromPoint(x, y)) {
+    if (n === b || b.contains(n) || vistos.has(n)) continue; vistos.add(n); if (n.matches('main,body,html,nav')) break; if (n.closest('a,button,input,select,summary,label,img')) return true;
+    for (const h of n.childNodes) if (h.nodeType === 3 && h.data.trim()) { const g = document.createRange(); g.selectNodeContents(h); for (const q of g.getClientRects()) if (toca(q)) return true; }
+  }
+  return false;
+}
+/** Si estorba, se arrima al borde y solo asoma el sombrero. Cuando queda libre, sale. Mira una vez, con la pantalla ya quieta. */
+let relojAcomoda = 0;
+export function acomodarBola(espera = 260) {
+  clearTimeout(relojAcomoda); relojAcomoda = setTimeout(() => { const b = $('#mr-bola'); if (!b || document.hidden || b.matches('.lleva,:focus-visible')) return; const w = b.offsetWidth; if (!w) return; const y = b.offsetTop; const x = b.offsetLeft; b.classList.toggle('asoma', tapa_(b, { left: x, right: Math.min(innerWidth, x + w), top: y, bottom: y + w })); }, espera);
+}
+if (typeof document !== 'undefined') { addEventListener('scroll', () => acomodarBola(), { passive: true }); addEventListener('resize', () => acomodarBola(), { passive: true }); }
 const alto_ = () => innerHeight - 64; function colocar(b) { const p = S.ajustes.bolaP || { l: 'd', y: innerWidth > 899 ? 0.8 : 0.4 }; b.dataset.l = p.l === 'i' ? 'i' : 'd'; b.style.top = `${Math.round(Math.max(0.09, Math.min(0.94, +p.y || 0.62)) * alto_())}px`; b.style.translate = ''; }
 function arrastrable(b) {
   let d = null; b.addEventListener('pointerdown', (e) => { d = { x: e.clientX, y: e.clientY, movio: false }; b.setPointerCapture(e.pointerId); });
   b.addEventListener('pointermove', (e) => { if (!d) return; const x = e.clientX - d.x; const y = e.clientY - d.y; if (!d.movio && Math.hypot(x, y) < 9) return; d.movio = true; b.classList.add('lleva'); b.style.translate = `${x}px ${y}px`; });
-  const suelta_ = (e) => { if (!d) return; const m = d.movio; d = null; b.classList.remove('lleva'); if (!m) return; const r = b.getBoundingClientRect(); S.ajustes.bolaP = { l: r.left + r.width / 2 < innerWidth / 2 ? 'i' : 'd', y: Math.round((r.top / alto_()) * 1000) / 1000 }; colocar(b); guardarAjustes().catch(() => {}); b.no = true; setTimeout(() => { b.no = false; }, 60); e.preventDefault(); };
+  const suelta_ = (e) => { if (!d) return; const m = d.movio; d = null; b.classList.remove('lleva'); if (!m) return; const r = b.getBoundingClientRect(); S.ajustes.bolaP = { l: r.left + r.width / 2 < innerWidth / 2 ? 'i' : 'd', y: Math.round((r.top / alto_()) * 1000) / 1000 }; colocar(b); guardarAjustes().catch(() => {}); b.no = true; acomodarBola(900); setTimeout(() => { b.no = false; }, 60); e.preventDefault(); };
   b.addEventListener('pointerup', suelta_); b.addEventListener('pointercancel', suelta_); b.addEventListener('click', () => { if (!b.no) abrirBola(); });
-  b.addEventListener('keydown', (e) => { const p = S.ajustes.bolaP ||= { l: 'd', y: 0.62 }; if (e.key === 'ArrowUp' || e.key === 'ArrowDown') p.y = Math.max(0.09, Math.min(0.94, p.y + (e.key === 'ArrowUp' ? -0.06 : 0.06))); else if (e.key === 'ArrowLeft') p.l = 'i'; else if (e.key === 'ArrowRight') p.l = 'd'; else return; e.preventDefault(); colocar(b); guardarAjustes().catch(() => {}); });
+  b.addEventListener('keydown', (e) => { const p = S.ajustes.bolaP ||= { l: 'd', y: 0.62 }; if (e.key === 'ArrowUp' || e.key === 'ArrowDown') p.y = Math.max(0.09, Math.min(0.94, p.y + (e.key === 'ArrowUp' ? -0.06 : 0.06))); else if (e.key === 'ArrowLeft') p.l = 'i'; else if (e.key === 'ArrowRight') p.l = 'd'; else return; e.preventDefault(); colocar(b); b.classList.remove('asoma'); guardarAjustes().catch(() => {}); });
 }
 /** Palabras con las que se pregunta por la canción, y no por la app. */
 const DE_CANCION = 'esta canción, la canción, quién canta, de quién es, de qué año, qué género, qué ritmo, cuántos golpes, qué velocidad, qué tono, en qué tono, háblame de, cuéntame de, qué estoy oyendo, qué suena, artista'; const PREGUNTA = 'cómo, qué, quién, cuál, cuándo, dónde, por qué, para qué, cuánto, cuántas, puedo, se puede';

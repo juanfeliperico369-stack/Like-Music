@@ -27,7 +27,7 @@ export function vCalma(k) {
   <li class="bloque"><h2>Oír colores</h2><p>Cada nota tiene un color en todas las escenas. Aquí aprendes a reconocerlo de oído.</p><p class="acciones"><a class="btn" href="#/colores">Entrenar</a></p></li>
   <li class="bloque"><h2>Dejarme llevar</h2><p>Un viaje lento: agua, seda, una estrella y nada más.</p><p class="acciones"><a class="btn" href="#/escena/seda">Seda</a><a class="btn" href="#/escena/nada">Nada</a><a class="btn" href="#/escena/orbita">Órbita</a></p></li></ul>
   ${CM.puente?.() || ''}${S.pistas.length > 5 ? `<p class="acciones">${boton('calma-musica', 'Escoge tú la música', { ic: 'azar', clase: 'principal' })}</p>` : ''}${FUENTES}`; }
-  if (CM.que !== k) return '<section class="vacio"><h1>Calma</h1><p>Escoge cuánto tiempo tienes.</p><a class="btn" href="#/calma">Ver los ratos</a></section>';
+  if (CM.que !== k) return '<section class="vacio"><cara-de quien="medialuz"></cara-de><h1>Calma</h1><p>Escoge cuánto tiempo tienes.</p><a class="btn" href="#/calma">Ver los ratos</a></section>';
   return `<div class="tablas calma"><canvas id="lienzo-c" aria-hidden="true"></canvas><header>${soloIcono('volver', 'atras', 'Terminar')}<span class="aire"></span><time id="c-reloj"></time></header><p id="c-dice" role="status"></p><footer>${soloIcono('foco-alternar', enFoco()?.suena ? 'pausa' : 'play', enFoco()?.suena ? 'Pausar' : 'Reproducir')}</footer></div>`;
 }
 const dosC = (n) => String(n).padStart(2, '0');

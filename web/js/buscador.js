@@ -143,10 +143,10 @@ export const olvidarBusquedas = () => { try { localStorage.removeItem(BUSCADOS);
 
 function mapaApp() {
   const ya = recientes(); const grupos = [...new Set(FUNCIONES.map((f) => f[0]))];
-  return `${ya.length ? `<section><div class="cab chica"><h2>Lo último que buscaste</h2>${boton('olvidar-busquedas', 'Borrar', { clase: 'leve' })}</div><p class="fichas">${ya.map((x) => boton('buscar-esto', esc(x), { d: { q: x } })).join('')}</p></section>` : ''}${vToca()}<h2>Todo lo que puedes hacer</h2>${grupos.map((g) => `<details class="grupo-m" name="mapa"${abre(`mapa-${g}`)}><summary>${icono(CAJON[g])}<b>${g}</b><small>${FUNCIONES.filter((f) => f[0] === g && !f[5]).slice(0, 4).map((f) => f[1]).join(', ')}</small></summary><nav class="explora" aria-label="${g}">${FUNCIONES.filter((f) => f[0] === g && !f[5]).map((f) => `${irA_(f)}<b>${f[1]}</b><small>${f[2]}</small></${f[3][0] === '#' ? 'a' : 'button'}>`).join('')}</nav></details>`).join('')}`;
+  return `${ya.length ? `<section><div class="cab chica"><h2>Lo último que buscaste</h2>${boton('olvidar-busquedas', 'Borrar', { clase: 'leve' })}</div><p class="fichas">${ya.map((x) => boton('buscar-esto', esc(x), { d: { q: x } })).join('')}</p></section>` : ''}${vToca()}<h2>Todo lo que puedes hacer</h2>${grupos.map((g) => `<details class="grupo-m" name="mapa"${abre(`mapa-${g}`)}><summary>${icono(CAJON[g])}<b>${g}</b><small>${FUNCIONES.filter((f) => f[0] === g && !f[5]).slice(0, 3).map((f) => f[1]).join(', ')}</small></summary><nav class="explora" aria-label="${g}">${FUNCIONES.filter((f) => f[0] === g && !f[5]).map((f) => `${irA_(f)}<b>${f[1]}</b><small>${f[2]}</small></${f[3][0] === '#' ? 'a' : 'button'}>`).join('')}</nav></details>`).join('')}`;
 }
 function radioHallada() {
-  if (!S.ajustes.enLinea) return ''; if (TODO.buscando) return '<h2>Emisoras</h2><p class="nota" role="status">Buscando…</p>'; const l = TODO.radio; if (!l?.length) return ''; const todas = TODO.abierta === 'radio';
+  if (!S.ajustes.enLinea) return ''; if (TODO.buscando) return '<h2>Emisoras</h2><p class="nota busca" role="status">Buscando…</p>'; const l = TODO.radio; if (!l?.length) return ''; const todas = TODO.abierta === 'radio';
   return `<h2>Emisoras</h2>${larga(todas ? l : l.slice(0, 5), (e, i) => filaEm(e, i, 't'), { clase: 'lista simple' })}${l.length > 5 && !todas ? boton('buscar-mas', `Ver ${num(l.length)}`, { clase: 'leve', d: { id: 'radio' } }) : ''}`;
 }
 function cuerpoTodo() {

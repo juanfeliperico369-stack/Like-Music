@@ -59,7 +59,7 @@ export async function cartelObra(obra) {
 
 export function vGaleria() {
   const { resumen: r } = datos(); const cab = `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Galería</h1></header>${periodo()}`;
-  if (r.n < 10) return `${cab}<section class="vacio"><h2>Todavía no hay obra</h2><p>Con diez escuchas en este periodo se dibujan solas.</p></section>`;
+  if (r.n < 10) return `${cab}<section class="vacio"><cara-de quien="surco"></cara-de><h2>Todavía no hay obra</h2><p>Con diez escuchas en este periodo se dibujan solas.</p><a class="btn" href="#/biblioteca">Ir a la biblioteca</a></section>`;
   const k = claveDe(r.horas); const fam = [...r.familias].sort((a, b) => b[1] - a[1]);
   return `${cab}<div class="dos galeria"><section><h2>Tu partitura</h2><p class="entrada">Cada signo es una escucha. A lo ancho pasa el tiempo; a lo alto, la hora del día. La forma dice qué versión era.</p><canvas data-obra="tiempo" role="img" aria-label="Partitura de ${plural(r.n, 'escucha', 'escuchas')} en ${nombrePeriodo()}"></canvas>
   <ul class="leyenda signos">${fam.map(([f, n]) => `<li><i class="f-${f} s-${f}"></i>${FAMILIAS[f]} <b>${num(n)}</b></li>`).join('')}</ul><p class="acciones">${boton('compartir-obra', 'Compartir', { ic: 'compartir', d: { o: 'tiempo' } })}</p></section>
@@ -85,7 +85,7 @@ export function vActos() {
 const ordenEscenas = () => { const l = Object.entries(ESCENAS); const d = (x) => CON_LENTE.includes(x[0]) && x[0] !== 'viaje'; const g = (x) => CON_ELENCO.includes(x[0]); return [...l.filter((x) => x[0] === 'viaje'), ...l.filter(g), ...(hayLente() ? l.filter(d) : []), ...l.filter((x) => x[0] !== 'viaje' && !g(x) && !d(x))]; };
 /** Escenario a pantalla completa. */
 export function vEscena(id) {
-  const p = enFoco(); const e = ESCENAS[id]; if (!p || !e) return '<section class="vacio"><h1>No hay nada sonando</h1><p>Pon una canción aquí o en otra app y vuelve a la escena.</p><a class="btn" href="#/biblioteca">Ir a la biblioteca</a></section>';
+  const p = enFoco(); const e = ESCENAS[id]; if (!p || !e) return '<section class="vacio"><cara-de quien="surco"></cara-de><h1>No hay nada sonando</h1><p>Pon una canción aquí o en otra app y vuelve a la escena.</p><a class="btn" href="#/biblioteca">Ir a la biblioteca</a></section>';
   return `<div class="tablas" data-escena="${id}"><canvas id="lienzo" role="img" aria-label="${e.n}: ${e.d}"></canvas><header>${soloIcono('volver', 'atras', 'Volver')}<span class="aire"></span>${id === 'luz' ? boton('borrar-luz', 'Borrar mi luz', { clase: 'leve' }) : soloIcono('jugar', 'jugar', 'Jugar con esta canción')}${soloIcono('alcance', 'lupa', 'Buscar en tu música')}${navigator.vibrate ? `<button type="button" class="ic" data-a="sentir" aria-pressed="${!!S.ajustes.sentir}" aria-label="Sentir los golpes" title="Sentir los golpes">${icono('sentir')}</button>` : ''}${soloIcono('sobre-escena', 'info', 'Qué es esta escena', { id })}${soloIcono('video-escena', 'video', 'Crear un video')}${soloIcono('compartir-escena', 'compartir', 'Compartir una imagen')}</header>
   <p id="pie-escena" class="pie"></p><footer><div class="corrida" role="group" aria-label="Escenas">${ordenEscenas().map(([k, x]) => `<a href="${ruta('escena', k)}" class="btn"${k === id ? ' aria-current="true"' : ''}>${x.n}</a>`).join('')}</div>${mandoEscena()}</footer></div>`;
 }
@@ -105,7 +105,7 @@ export function vMuseo(k) {
   const anio = anioMuseo(k); const salas = salasDe(anio); const hay = salas.filter(Boolean); const primero = new Date(S.escuchas[0]?.t || Date.now()).getFullYear();
   const paso = (d, t, c) => `<a class="ic paso ${c}" href="${ruta('museo', String(anio + d))}" aria-label="${t}">${icono('atras')}</a>`;
   return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Museo de ${anio}</h1>${anio > primero ? paso(-1, 'Año anterior', '') : ''}${anio < new Date().getFullYear() ? paso(1, 'Año siguiente', 'sigue') : ''}</header>
-  ${hay.length ? `<p class="entrada">Cada mes pinta un cuadro con la canción que más sonó. Toca uno para llevártelo.</p><ol class="museo">${hay.map((s) => `<li><button type="button" data-a="compartir-sala" data-anio="${anio}" data-m="${s.i}" aria-label="${s.mes}: ${esc(s.titulo)}, ${plural(s.n, 'vez', 'veces')}. Compartir"><span class="cuadro">${caratula(s.semilla)}</span><small>${s.mes}</small><strong>${esc(s.titulo)}</strong>${cifraCapas(s.n, estratosDe(s.versiones))}</button></li>`).join('')}</ol><p class="acciones">${boton('compartir-museo', 'Compartir el año entero', { ic: 'compartir', clase: 'principal', d: { anio } })}</p>` : '<section class="vacio"><h2>Salas vacías</h2><p>No hay escuchas guardadas de este año.</p></section>'}`;
+  ${hay.length ? `<p class="entrada">Cada mes pinta un cuadro con la canción que más sonó. Toca uno para llevártelo.</p><ol class="museo">${hay.map((s) => `<li><button type="button" data-a="compartir-sala" data-anio="${anio}" data-m="${s.i}" aria-label="${s.mes}: ${esc(s.titulo)}, ${plural(s.n, 'vez', 'veces')}. Compartir"><span class="cuadro">${caratula(s.semilla)}</span><small>${s.mes}</small><strong>${esc(s.titulo)}</strong>${cifraCapas(s.n, estratosDe(s.versiones))}</button></li>`).join('')}</ol><p class="acciones">${boton('compartir-museo', 'Compartir el año entero', { ic: 'compartir', clase: 'principal', d: { anio } })}</p>` : '<section class="vacio"><cara-de quien="surco"></cara-de><h2>Salas vacías</h2><p>No hay escuchas guardadas de este año.</p></section>'}`;
 }
 /** Cartel 1080×1350 con los doce cuadros. */
 export async function cartelMuseo(anio) {
@@ -121,7 +121,7 @@ export const caraDe = (p) => { const a = analizar({ ti: p.ti, ar: p.ar, al: p.al
 /** estado: { ciego, orden:[0,1], error, revelado } */
 export function vVersus(k, pistas, e) {
   const titulo = gruposBib().mapa.get(k)?.titulo || ''; const d = dueloActivo(); const listo = d?.listo; const oculto = e.ciego && !e.revelado;
-  if (pistas.length < 2) return `<section class="vacio"><h1>Falta una versión</h1><p>El cara a cara necesita dos archivos de la misma canción en tu biblioteca.</p><a class="btn" href="${ruta('cancion', k)}">Volver a la canción</a></section>`;
+  if (pistas.length < 2) return `<section class="vacio"><cara-de quien="surco"></cara-de><h1>Falta una versión</h1><p>El cara a cara necesita dos archivos de la misma canción en tu biblioteca.</p><a class="btn" href="${ruta('cancion', k)}">Volver a la canción</a></section>`;
   const lado = (pos) => { const i = e.orden[pos]; const c = caraDe(e.par[i]); const sale = listo && d.cual === i; return `<button type="button" class="lado l${pos}" data-a="versus-pasar" data-i="${i}" aria-pressed="${!!sale}" ${listo ? '' : 'disabled'}><strong>${oculto ? (pos ? 'B' : 'A') : esc(c.t)}</strong><small>${sale ? (d.suena ? 'Sonando' : 'Lista') : 'Toca para pasar aquí'}</small></button>`; };
   return `<div class="tablas versus"><header>${soloIcono('volver', 'atras', 'Volver')}<b>${esc(titulo)}</b>${pistas.length > 2 ? boton('versus-elegir', 'Versiones', { clase: 'leve' }) : ''}<button type="button" data-a="versus-ciego" aria-pressed="${e.ciego}">A ciegas</button></header>
   <div class="lados">${lado(0)}${lado(1)}</div>
