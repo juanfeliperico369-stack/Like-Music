@@ -36,6 +36,11 @@ export async function buscarEnWikidata(ti, ar, dato = 'P1651') {
   }
   return '';
 }
+/** Al revés: de un código de otra página, qué canción es y quién la canta. */
+export async function deWikidata(dato, id) {
+  const [x] = (await pedirWd({ action: 'query', list: 'search', srsearch: `haswbstatement:"${dato}=${id}"`, srlimit: 1, srprop: '' })).query?.search || []; if (!x) return null; const { entities: e } = await pedirWd({ action: 'wbgetentities', ids: x.title, props: 'claims|labels', languages: 'mul|en|es' }); const [quien] = cualesDe(e[x.title], 'P175').map((v) => v.id); const nombre = (y) => (y?.labels?.mul || y?.labels?.en || y?.labels?.es)?.value || ''; const ti = nombre(e[x.title]); if (!quien) return { ti, ar: '' };
+  const { entities: q } = await pedirWd({ action: 'wbgetentities', ids: quien, props: 'labels', languages: 'mul|en|es' }); return { ti, ar: nombre(q[quien]) };
+}
 /** Dónde está el video, de lo más seguro a lo más lejano: el que escogiste, el que ya viste, la base propia y Wikidata. */
 export async function hallarVideo(k, ti, ar) {
   const mio = S.ajustes.videos[k]; if (mio) return [mio, 'tuyo']; const m = await losVistos(); if (m[k] && !(await vetado(m[k]))) return [m[k], 'visto']; const b = fichaDe(laBase(), k)?.video; if (b && !(await vetado(b))) return [b, 'base'];

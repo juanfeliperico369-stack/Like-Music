@@ -22,7 +22,7 @@ const DE_GENERO = [[/metal|punk|hardcore|industrial|grunge/i, 'furia'], [/new wa
 const media_ = (l, de = 0, a = l.length) => { let s = 0; for (let i = de; i < a; i++) s += l[i]; return a > de ? s / (a - de) : 0; };
 /** El perfil de una canción medida. Todo de 0 a 1, menos bpm. Puro. */
 export function perfilDe(p, partes = []) {
-  if (!p?.n) return null; const seg = p.n / 20; const bpm = p.rej?.bpm || p.bpm || 0; const pega = Math.min(1, p.golpes.length / seg / 2.2); const lleno = media_(p.g) / 255; const agudo = media_(p.a) / 255; const fuerza = p.vol === undefined ? lleno : Math.max(0, Math.min(1, 1 + (20 * Math.log10(p.vol + 1e-6) + 9) / 22)); const paso = bpm ? Math.max(0, Math.min(1, (bpm - 62) / 88)) : pega;
+  if (!p?.n || p.hecha) return null; const seg = p.n / 20; const bpm = p.rej?.bpm || p.bpm || 0; const pega = Math.min(1, p.golpes.length / seg / 2.2); const lleno = media_(p.g) / 255; const agudo = media_(p.a) / 255; const fuerza = p.vol === undefined ? lleno : Math.max(0, Math.min(1, 1 + (20 * Math.log10(p.vol + 1e-6) + 9) / 22)); const paso = bpm ? Math.max(0, Math.min(1, (bpm - 62) / 88)) : pega;
   const energia = Math.max(0, Math.min(1, fuerza * 0.34 + pega * 0.24 + paso * 0.22 + (lleno * 0.5 + agudo * 0.5) * 0.34 - 0.04)); const f = partes.map((x) => x.f); return { bpm, energia, fuerza, agudo, menor: !!p.tono?.menor, tono: p.tono || null, firme: !!p.rej?.firme, contraste: f.length ? Math.max(...f) - Math.min(...f) : 0 };
 }
 /** La vibra que le queda: el género manda, el sonido corrige. Pura. */

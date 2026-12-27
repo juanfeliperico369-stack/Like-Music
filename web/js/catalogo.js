@@ -1,5 +1,5 @@
 // Reconocimiento a partir del título: MusicBrainz (ediciones y años), Wikipedia (datos).
-import { S } from './estado.js';
+import { S, obraDe } from './estado.js';
 import { db } from './almacen.js';
 import { IDIOMA, espera } from './base.js';
 import { llave, llaveArtista, tipoAlbum, analizar } from './identidad.js';
@@ -188,10 +188,17 @@ export function leerMedidas(r) {
   const q = { h: 0, s: 0, g: 0, r: 0, p: 0, n: 0 }; const de = { h: ['mood_happy', 'happy'], s: ['mood_sad', 'sad'], g: ['mood_aggressive', 'aggressive'], r: ['mood_relaxed', 'relaxed'], p: ['mood_party', 'party'] };
   for (const x of Object.values(r || {})) { const a = (x?.['0'] || x)?.highlevel; if (!a?.mood_sad?.all) continue; q.n++; for (const [k, [m, c]] of Object.entries(de)) q[k] += +a[m]?.all?.[c] || 0; } if (!q.n) return null; for (const k of Object.keys(de)) q[k] = Math.round((q[k] / q.n) * 100) / 100; return q;
 }
+const grabacionesEn = (titulo, artista, k, limite) => `https://musicbrainz.org/ws/2/recording?fmt=json&limit=${limite}&query=${encodeURIComponent(`recording:${comillas(titulo)}${artista && k[0] !== '?' ? ` AND artist:${comillas(artista.split(/\s*(?:,|;|\sfeat)/i)[0])}` : ''}`)}`;
+/** Los códigos de las grabaciones de una canción, o null si no se pudo saber. */
+export async function grabacionesDe(k, titulo, artista) { const cat = await identificar(k, titulo, artista); if (!cat || cat.falta) return cat ? [] : null; if (!cat.mb) { cat.mb = leerMusicBrainz([await enFila(() => pedir(grabacionesEn(titulo, artista, k, 50)))], k).mb || []; await db.guardar('catalogo', cat); } return cat.mb; }
+/** Lo mismo con una sola pregunta y de la que dura más parecido a la que menos, para no esperar la ficha completa. */
+export async function grabacionesComo(k, titulo, artista, dur) { const l = await enFila(() => pedir(grabacionesEn(titulo, artista, k, 100))); const lejos = (x) => (x.length ? Math.abs(x.length - dur) : 9000); return leerMusicBrainz([{ ...l, recordings: [...(l.recordings || [])].sort((a, b) => lejos(a) - lejos(b)) }], k).mb || []; }
+/** Las que conoce ListenBrainz: responde rápido y sin fila, con la grabación más usada de cada canción. */
+export async function grabacionesRapido(k, titulo, artista) { const l = await pedir(`https://labs.api.listenbrainz.org/recording-search/json?${new URLSearchParams({ query: `${titulo} ${artista}` })}`, 1); return [...new Set((Array.isArray(l) ? l : []).filter((x) => x.recording_mbid && obraDe({ ti: x.recording_name, ar: x.artist_credit_name, al: '', f: 'ext' }) === k).map((x) => x.recording_mbid))]; }
 const midiendo_ = new Map();
 /** Las medidas de una canción, guardadas o recién pedidas. Solo viajan los códigos de MusicBrainz: ni quién eres ni qué oyes. */
 export function medidasDe(k, titulo, artista) {
   const ya = S.catalogo[k]; if (ya?.an !== undefined) return Promise.resolve(ya.an || null); if (!S.ajustes.enLinea || !S.ajustes.reconocer || S.ajustes.ejemplo || !navigator.onLine || !titulo) return Promise.resolve(null); if (midiendo_.has(k)) return midiendo_.get(k);
-  const p = (async () => { const cat = await identificar(k, titulo, artista); if (!cat || cat.falta) return null; let ids = cat.mb; if (!ids) { const l = await enFila(() => pedir(`https://musicbrainz.org/ws/2/recording?fmt=json&limit=50&query=${encodeURIComponent(`recording:${comillas(titulo)}${artista && k[0] !== '?' ? ` AND artist:${comillas(artista.split(/\s*(?:,|;|\sfeat)/i)[0])}` : ''}`)}`)); ids = leerMusicBrainz([l], k).mb || []; } const an = ids.length ? leerMedidas(await pedir(`https://acousticbrainz.org/api/v1/high-level?map_classes=true&recording_ids=${ids.slice(0, 25).join(';')}`, 2)) : null; cat.mb = ids; cat.an = an || 0; await db.guardar('catalogo', cat); return an; })().catch(() => null).finally(() => setTimeout(() => midiendo_.delete(k), 60000)); midiendo_.set(k, p); return p;
+  const p = (async () => { const ids = await grabacionesDe(k, titulo, artista); const cat = S.catalogo[k]; if (!ids || !cat) return null; const an = ids.length ? leerMedidas(await pedir(`https://acousticbrainz.org/api/v1/high-level?map_classes=true&recording_ids=${ids.slice(0, 25).join(';')}`, 2)) : null; cat.an = an || 0; await db.guardar('catalogo', cat); return an; })().catch(() => null).finally(() => setTimeout(() => midiendo_.delete(k), 60000)); midiendo_.set(k, p); return p;
 }
 export const portadaDe = (cat, t = 250) => (cat?.original?.id ? `https://coverartarchive.org/release-group/${cat.original.id}/front-${t}` : '');

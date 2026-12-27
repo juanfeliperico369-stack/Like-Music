@@ -2,7 +2,7 @@
 import { $ } from './base.js';
 import { S } from './estado.js';
 import { enFoco, posFoco } from './puentes.js';
-import { pulsoDe } from './pulso.js';
+import { sabida } from './partitura.js';
 import { vibrarYa } from './tacto.js';
 import { boton } from './vistas.js';
 import { corrimiento, ponerCorrimiento } from './letra.js';
@@ -30,6 +30,6 @@ function tocarTambor() {
 if (typeof document !== 'undefined') document.addEventListener?.('pointerdown', (e) => { if (e.target.closest?.('#tambor')) { TQ.dedo = performance.now(); tocarTambor(); } });
 const moverT = (n) => { ponerCorrimiento(corrimiento() + n); TQ.dice = ''; otraVez_(); };
 export const accionesATiempo = ({ abrirHoja }) => ({
-  'a-tiempo': async () => { Object.assign(TQ, { l: [], golpes: null, dice: '' }); abrirHoja('Cuadrar luces y letra', vATiempo()); const f = enFoco(); const p = f?.tipo === 'local' ? await pulsoDe(f.p) : null; TQ.golpes = p?.rej ? p.rej.golpes.map((x) => x * 1000) : []; otraVez_(); if (!TQ.golpes.length) { TQ.dice = 'El tambor funciona con tus archivos. Aquí usa los botones de abajo.'; otraVez_(); } },
+  'a-tiempo': async () => { Object.assign(TQ, { l: [], golpes: null, dice: '' }); abrirHoja('Cuadrar luces y letra', vATiempo()); const f = enFoco(); const p = f && f.tipo !== 'radio' ? await sabida(f).catch(() => null) : null; TQ.golpes = p?.rej && p.de !== 'tempo' ? p.rej.golpes.map((x) => x * 1000) : []; otraVez_(); if (!TQ.golpes.length) { TQ.dice = 'De esta grabación no se saben los golpes. Usa los botones de abajo.'; otraVez_(); } },
   tambor: () => { if (performance.now() - TQ.dedo > 900) tocarTambor(); }, 'luz-tarde': () => moverT(-40), 'luz-pronto': () => moverT(40), 'luz-cero': () => { ponerCorrimiento(null); TQ.dice = ''; otraVez_(); },
 });

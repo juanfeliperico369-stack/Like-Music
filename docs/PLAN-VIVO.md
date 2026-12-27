@@ -275,6 +275,9 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 | El Cine mientras se conduce: nadie quiere oír música estando quieto (27-dic) | ✅ 3.9.0; falta en un carro | `carretera.js`: quien maneja tiene un paisaje que rueda con la canción (sierra, mar, bosque o ciudad según el sentimiento), sin caras, letra ni destellos; los pasajeros, el Cine completo. Se quitó «Estamos quietos» |
 | Terminar la fase 1: las escenas responden al dedo (27-dic) | ✅ 3.10.0; falta el dedo en un celular real | `dedos.js` |
 | Fase 3: la radio con todo lo que ya tienen las canciones (27-dic) | ✅ 3.10.0; falta oírla en un celular real | `vivo.js`, `dial.js`, `radio.js`, `juegos.js`, `Sintonia.java` |
+| Fase 4: YouTube, Spotify y las demás se disfrutan desde aquí (27-dic) | ✅ 3.11.0; falta un celular real | `prestada.js`, `partitura.js`, `aqui.js` |
+| Una canción que la app no puede oír también lleva sus golpes | ✅ 3.11.0: 9 de 10 canciones de prueba tenían medida su misma grabación | `partitura.js`, con AcousticBrainz |
+| Listas de Spotify | ✅ 3.11.0 suenan en su reproductor y cada canción se cuenta aparte · ⏳ probarlas con una sesión abierta | `aqui.js`, `otraPieza()` |
 | Idea: «Menos charla», que la radio baje sola cuando dejan de poner música | ⏳ el oído ya distingue música de charla (`vivoVa().hablan`) | `vivo.js` |
 | Fases nuevas: sonido, funciones y mecánicas, y diseño e interfaces, para las dos apps (27-dic) | ✅ en el plan | `docs/FASES.md`, fases 6, 7 y 9 |
 | Neurociencia y psicología para concentrarse y estar tranquilo | ✅ el puente, con fuentes · 🔄 sigue en Like Book 1.6.0 | Calma y el mismo documento |
