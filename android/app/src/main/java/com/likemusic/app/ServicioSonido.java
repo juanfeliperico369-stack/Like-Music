@@ -38,7 +38,7 @@ public final class ServicioSonido extends Service {
         if (Build.VERSION.SDK_INT >= 34) startForeground(AVISO, notificacion(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE); else startForeground(AVISO, notificacion());
         Sonido s = Sonido.de(this); if (x != null && "apagar".equals(x.getAction())) { s.apagarTodas(); return START_NOT_STICKY; }
         if (!s.todas()) { stopSelf(); return START_NOT_STICKY; }
-        s.crudo(false); return START_STICKY;
+        s.crudo(false, null); return START_STICKY;
     }
     private Notification notificacion() {
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CANAL) : new Notification.Builder(this); String n = Sonido.de(this).nombreSalida();

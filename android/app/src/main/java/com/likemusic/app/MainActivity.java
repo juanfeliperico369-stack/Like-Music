@@ -304,7 +304,7 @@ public final class MainActivity extends Activity {
                     case "retrato": s.afinar(); return;
                     case "despertadores": Despertador.poner(MainActivity.this, o.optJSONArray("l") == null ? new JSONArray() : o.optJSONArray("l")); return;
                     case "despierta": if (o.optBoolean("si")) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); return;
-                    case "crudo": s.crudo(o.optBoolean("si")); return;
+                    case "crudo": s.crudo(o.optBoolean("si"), o.optJSONObject("p")); return;
                     case "volumen": s.volumen(o.optInt("v")); return;
                     case "inmersa": inmersa = o.optBoolean("si"); barras(); marco.requestApplyInsets(); return;
                     case "vibra": Tacto.dar(MainActivity.this, o.optInt("ms"), o.optInt("f")); return;

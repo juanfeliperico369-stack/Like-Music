@@ -6,9 +6,11 @@ import { decodificar } from './pulso.js';
 import { casan, encaje } from './golpe.js';
 import { VERSION_F, medirAparte } from './medida.js';
 import { FUNDE, R, actual } from './reproductor.js';
+import { MIDE } from './sonido.js';
 
 const HZ_F = 11025;
-export const FUNDE_BASE = { si: false, s: 8, golpe: true, voz: false };
+export const FUNDE_BASE = { si: false, s: 8, golpe: true, voz: false, seca: false };
+MIDE.retrato = (l, hz) => medirAparte('retrato', { numberOfChannels: l.length, sampleRate: hz, getChannelData: (i) => l[i] });
 export const ajusteFusion = () => ({ ...FUNDE_BASE, ...(S.ajustes.funde || {}) });
 
 // ---- Estudiar una canción ----
@@ -29,6 +31,8 @@ export function planFusion(a, b, { s = 8, golpe = true, seguida = false } = {}) 
   const desde = b.sube - dura > b.ini + 1500 && b.sube - dura - b.ini < 14000 ? b.sube - dura : b.ini; const entra = b.abre.find((t) => t >= desde - 80) ?? b.abre[0]; if (entra > b.dur * 0.3) return suave(pide);
   return { tipo: 'golpe', sale, entra, dura, ritmo: Math.round(e * 10000) / 10000, casa };
 }
+/** Sin mezclar, pero sin el silencio de las puntas. Null si no hay nada que quitar: menos de seis décimas no estorban, y dentro de un disco la pausa la puso quien lo hizo. Pura. */
+export function planSeco(a, b, seguida = false) { const hueco = a.dur - a.fin + b.ini; if (hueco < (seguida ? 2500 : 600) || a.fin < a.dur * 0.5) return null; return { tipo: 'seca', sale: Math.min(a.dur, a.fin + 80), entra: Math.max(0, b.ini - 40), dura: 400, ritmo: 1, casa: 1, seca: true }; }
 /** Volumen de la que se va y de la que entra, de 0 a 1. Juntas suman siempre la misma fuerza. Pura. */
 export const cruceEn = (q) => { const x = Math.max(0, Math.min(1, q)) * (Math.PI / 2); return [Math.cos(x), Math.sin(x)]; };
 
@@ -65,17 +69,17 @@ export async function estudiarPista(p) {
 const seguidas = (a, b) => !!a.al && a.al === b.al && R.cola.indexOf(b) - R.cola.indexOf(a) === 1 && !S.ajustes.azar;
 /** El plan entre dos pistas; sin estudio, un cruce sencillo al final. */
 export function planDe(a, b, dur = 0) {
-  if (!a || !b || a.url || b.url || a === b) return null; const [x, y] = [sabeDe(a.id), sabeDe(b.id)]; const c = ajusteFusion(); if (x && y) return planFusion(x, y, { s: c.s, golpe: c.golpe, seguida: seguidas(a, b) });
+  if (!a || !b || a.url || b.url || a === b) return null; const [x, y] = [sabeDe(a.id), sabeDe(b.id)]; const c = ajusteFusion(); if (!c.si) return c.seca && x && y ? planSeco(x, y, seguidas(a, b)) : null; if (x && y) return planFusion(x, y, { s: c.s, golpe: c.golpe, seguida: seguidas(a, b) });
   const d = x?.dur || dur || a.dur || 0; if (d < 60000) return null; const dura = Math.min(c.s, 5) * 1000; return { tipo: 'suave', sale: (x?.fin || d) - dura, entra: y ? Math.max(0, y.ini - 60) : 0, dura, ritmo: 1, casa: 1 };
 }
 const llaveNat = (a, b) => `${a.nid}|${b.nid}`;
 function mandarFusion() {
-  if (!ES_ANDROID) return; const c = ajusteFusion(); const planes = {}; if (c.si) for (let i = Math.max(0, R.i); i < Math.min(R.cola.length - 1, R.i + 6); i++) { const [a, b] = [R.cola[i], R.cola[i + 1]]; const p = planDe(a, b); if (p) planes[llaveNat(a, b)] = { sale: p.sale, entra: p.entra, dura: p.dura, ritmo: p.ritmo, ...(p.tipo === 'pegada' ? { pegada: true } : {}) }; }
-  const t = JSON.stringify({ o: 'fusion', si: c.si, s: c.s, planes }); if (t !== FS.mandado) { FS.mandado = t; window.LMAndroid.orden(t); }
+  if (!ES_ANDROID) return; const c = ajusteFusion(); const planes = {}; const pasa = c.si || c.seca; if (pasa) for (let i = Math.max(0, R.i); i < Math.min(R.cola.length - 1, R.i + 6); i++) { const [a, b] = [R.cola[i], R.cola[i + 1]]; const p = planDe(a, b); if (p) planes[llaveNat(a, b)] = { sale: p.sale, entra: p.entra, dura: p.dura, ritmo: p.ritmo, ...(p.seca ? { seca: true } : {}), ...(p.tipo === 'pegada' ? { pegada: true } : {}) }; }
+  const t = JSON.stringify({ o: 'fusion', si: pasa, seca: !c.si, s: c.s, planes }); if (t !== FS.mandado) { FS.mandado = t; window.LMAndroid.orden(t); }
 }
 /** Se llama cuando cambia la canción, la cola o el ajuste. Estudia de a una, primero lo que está por sonar. */
 export async function prepararFusion() {
-  const c = ajusteFusion(); FUNDE.si = c.si; if (!c.si) { mandarFusion(); return; } if (FS.corre) { FS.otra = true; return; } FS.corre = true;
+  const c = ajusteFusion(); FUNDE.si = c.si || c.seca; if (!FUNDE.si) { mandarFusion(); return; } if (FS.corre) { FS.otra = true; return; } FS.corre = true;
   try { do { FS.otra = false; mandarFusion(); for (const p of R.cola.slice(Math.max(0, R.i), R.i + 5)) { if (FS.otra) break; if (p.url || sabeDe(p.id) || FS.malas.has(p.id)) continue; await estudiarPista(p); mandarFusion(); FS.cambio(); } } while (FS.otra); } finally { FS.corre = false; FS.cambio(); }
 }
 FUNDE.plan = planDe;

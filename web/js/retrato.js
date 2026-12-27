@@ -66,6 +66,8 @@ export class Medidor {
 /** Cinco trozos de cinco segundos repartidos: bastan para el retrato y no gastan batería. */
 export const TROZOS = [0.12, 0.3, 0.48, 0.66, 0.84];
 export const DURA_TROZO = 5;
+/** Solo los trozos que se miden, pegados: así se le entregan a otro hilo sin copiarle la canción entera. */
+export function pegarTrozos(canales, hz) { const n = canales[0].length; const largo = Math.round(hz * DURA_TROZO); if (n <= largo * TROZOS.length) return canales; return canales.slice(0, 2).map((c) => { const r = new Float32Array(largo * TROZOS.length); TROZOS.forEach((q, i) => { const de = Math.floor(n * q); r.set(c.subarray(de, Math.min(n, de + largo)), i * largo); }); return r; }); }
 export function medirRetrato(canales, hz) {
   const n = canales[0].length; const [a, b] = [canales[0], canales[1] || canales[0]]; const m = new Medidor(hz); const largo = Math.round(hz * DURA_TROZO);
   if (n <= largo * TROZOS.length) for (let i = 0; i < n; i++) m.meter(a[i], b[i]); else for (const q of TROZOS) { const de = Math.floor(n * q); for (let i = de; i < Math.min(n, de + largo); i++) m.meter(a[i], b[i]); }
@@ -89,6 +91,10 @@ export function correccion(b, familia, { cuanto = 5, viejo = false, vivo = false
 /** A bajo volumen el oído pierde primero los graves y un poco los agudos. Se devuelven según lo abajo que esté el volumen (de 0 a 1). */
 const SUAVE = [5, 4.5, 3, 1, 0, 0, 0, 0, 1.5, 2.5];
 export const compensar = (vol) => { const k = Math.max(0, Math.min(1, (0.6 - vol) / 0.5)); return SUAVE.map((v) => cerca(v * k)); };
+/** El volumen al que se llevan todas: el mismo que usan las plataformas grandes. */
+export const REFERENCIA = -14;
+/** Una grabación suave se puede subir un poco, menos si tiene mucho contraste: ahí los picos no dejan campo. Android hace la misma cuenta en Retrato.java. */
+export const alzaDe = (v, d) => (Number.isFinite(v) ? cerca(Math.max(0, Math.min(REFERENCIA - v, d > 8 ? 3 : 6))) : 0);
 /** Lo de la persona más lo de la canción. */
 export function sumarPerfil(p, c, extra = null) { return { ...p, g: p.g.map((v, i) => tope(v + c.g[i] + (extra?.[i] || 0), 14)), golpe: Math.min(10, p.golpe + c.golpe), voz: tope(p.voz + c.voz, 6), claridad: Math.min(10, p.claridad + c.claridad), espacio: Math.min(10, p.espacio + c.espacio), nivelar: Math.min(10, p.nivelar + c.nivelar) }; }
 /** Qué quieren decir los números, en palabras. */

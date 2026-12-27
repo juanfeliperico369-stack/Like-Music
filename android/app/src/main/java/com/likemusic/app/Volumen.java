@@ -38,7 +38,9 @@ final class Volumen {
         return null;
     }
     /** Decibeles (cero o menos) para dejarla pareja con las demás. */
-    static float de(Context c, long id, Runnable listo) { double[] v = retrato(c, id, listo); return v == null ? 0 : (float) v[0]; }
+    static float de(Context c, long id, Runnable listo) { double[] v = retrato(c, id, listo); return v == null ? 0 : (float) baja(v); }
+    /** Con lo medido manda el volumen al que van todas; sin medida, lo que traiga anotado el archivo. */
+    static double baja(double[] v) { return ajuste(Double.isNaN(v[1]) ? v[0] + Retrato.REFERENCIA - REFERENCIA : Retrato.REFERENCIA - v[1]); }
     static String escribir(double[] l) { StringBuilder s = new StringBuilder(); for (double v : l) s.append(s.length() > 0 ? ";" : "").append(Double.isNaN(v) ? "" : String.valueOf(v)); return s.toString(); }
     static double[] leer(String s) {
         if (s == null) return null; String[] x = s.split(";", -1); double[] r = new double[13]; if (x.length != 13) return null;

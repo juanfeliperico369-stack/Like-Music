@@ -20,6 +20,7 @@ export function vCorrido() {
   const c = ajusteFusion(); const x = CO.arma; const propias = S.pistas.length;
   return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>DJ automático</h1></header><p class="entrada">Une una canción con la otra, golpe con golpe, sin que toques nada.</p>
   <label class="casilla encender"><span><strong>Mezclar solo</strong><small>${c.si ? 'Encendido' : 'Apagado'}</small></span><input type="checkbox" data-fu="si" ${c.si ? 'checked' : ''}></label>
+  ${c.si ? '' : `<label class="casilla"><span><strong>Sin silencios</strong><small>Sin mezclar nada: solo se salta el silencio del final y el del comienzo. Las pausas de un mismo disco se respetan.</small></span><input type="checkbox" data-fu="seca" ${c.seca ? 'checked' : ''}></label>`}
   <div class="dos"><div>${c.si ? `<section><h2>Lo que viene</h2><div class="proxima" id="proxima">${proxima_()}</div></section>` : ''}
   <section class="bloque"><h2>A tu gusto</h2><label class="dial"><span>Cuánto dura la mezcla</span><input type="range" min="2" max="14" step="1" value="${c.s}" data-fu="s" aria-valuetext="${c.s} segundos"><output>${c.s} s</output></label>
   <label class="casilla"><span><strong>Golpe con golpe</strong><small>Ajusta la velocidad si las dos canciones se parecen</small></span><input type="checkbox" data-fu="golpe" ${c.golpe ? 'checked' : ''}></label>

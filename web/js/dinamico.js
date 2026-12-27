@@ -2,9 +2,9 @@
 import { $, ES_ANDROID, esc, enLista, num } from './base.js';
 import { S, guardarAjustes, obraDe } from './estado.js';
 import { analizar } from './identidad.js';
-import { BANDAS } from './perfiles.js';
+import { BANDAS, CURVAS } from './perfiles.js';
 import { ESTILOS_F, EXTRAS, claveArtista, contrasteEnPalabras, estiloDe, fuerzaEnPalabras, metaDe } from './retrato.js';
-import { GENERO, SUENA, decidir } from './sonido.js';
+import { GENERO, SUENA, bajaDe, decidir } from './sonido.js';
 import { actual, refrescarSonido } from './reproductor.js';
 import { enFoco } from './puentes.js';
 import { laBase } from './trivia.js';
@@ -40,7 +40,7 @@ export function mandarFamilias() {
 function retratoAhora() {
   const f = enFoco(); if (!f || f.tipo === 'radio' && !f.cancion) return null; const p = f.p;
   if (ES_ANDROID) { const r = S.retrato; if (!r) return { p, midiendo: true }; return { p, v: r.v, d: r.d, b: r.b, baja: r.baja, midiendo: r.midiendo, fam: r.fam || '', c: r.c ? { g: r.c.slice(0, 10), ...Object.fromEntries(EXTRAS.map((e, i) => [e, r.c[10 + i]])) } : null }; }
-  const r = SUENA.retrato; return SUENA.p?.id === p.id ? { p, v: r?.v, d: r?.d, b: r?.b, baja: r?.a, fam: SUENA.familia, c: SUENA.cambio, midiendo: !r && !actual()?.url && !!SUENA.p } : { p, fam: GENERO.de(p).familia };
+  const r = SUENA.retrato; return SUENA.p?.id === p.id ? { p, v: r?.v, d: r?.d, b: r?.b, baja: r ? bajaDe(r) : 0, fam: SUENA.familia, c: SUENA.cambio, midiendo: !r && !actual()?.url && !!SUENA.p } : { p, fam: GENERO.de(p).familia };
 }
 const medio = (l) => { const x = l.filter((v, i) => i > 0 && i < 9 && Number.isFinite(v)); return x.length ? x.reduce((a, v) => a + v, 0) / x.length : 0; };
 /** La franja es como suele sonar el género; la línea, la canción; los puntos, como queda. */
@@ -64,6 +64,7 @@ function cuerpoRetrato() {
   ${mide ? `<dl class="cifras-r"><div><dt>Volumen real</dt><dd>${fuerzaEnPalabras(r.v)}<small>${num(Math.round(r.v * 10) / 10)} LUFS</small></dd></div><div><dt>Contraste</dt><dd>${contrasteEnPalabras(r.d)}<small>${num(Math.round(r.d))} dB</small></dd></div></dl>` : `<p class="nota" role="status">${ajena && ES_ANDROID && !S.permisos.microfono ? 'Esta app no entrega el sonido. Con el permiso de micrófono, Android deja medir los niveles; no se graba nada.' : ajena && !ES_ANDROID ? 'De una emisora solo se usa el género.' : r.midiendo ? 'Midiendo la canción…' : 'No se pudo medir: se usa solo el género.'}</p>${ajena && ES_ANDROID && !S.permisos.microfono ? boton('medir-ajenas', 'Permitir') : ''}`}
   ${dibujoRetrato(r)}<p class="nota">${mide ? 'La franja es lo usual en el género; la línea, esta canción; los puntos, como queda.' : 'La franja es lo usual en el género.'}</p>
   <label class="casilla"><span><strong>Género</strong><small>${intencion}</small></span><select data-familia="${esc(deQuienEs(r.p))}" aria-label="Género de este artista">${Object.entries(ESTILOS_F).map(([k, [n]]) => `<option value="${k === 'otra' ? '' : k}" ${(r.fam || 'otra') === k ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+  ${ESTILOS_F[r.fam] && r.fam !== 'otra' ? `<label class="casilla"><span><strong>Tu gusto en este género</strong><small>Vale para todo lo que suene de este género.</small></span><select data-gusto="${r.fam}" aria-label="Tu gusto en este género">${Object.entries(CURVAS).map(([k, [n]]) => `<option value="${k}" ${(s.gusto[r.fam] || 'plana') === k ? 'selected' : ''}>${k === 'plana' ? 'Como viene' : n}</option>`).join('')}</select></label>` : ''}
   ${ajena && ES_ANDROID && r.p.id.startsWith('ext:') && !s.todas ? '<p class="nota">Para que también ajuste esta app, enciende «En todas las apps».</p>' : r.c ? `<p><strong>Qué hace</strong> ${enFrases(r.c, r.baja)}</p>` : ''}</div>`;
 }
 export function vDinamico() {
@@ -72,7 +73,7 @@ export function vDinamico() {
   <div id="retrato">${cuerpoRetrato()}</div>
   ${si ? `<label class="dial"><span>Cuánto<small>En 0 no toca nada. En 10 se nota mucho.</small></span><input type="range" min="0" max="10" step="1" value="${s.cuanto}" data-cuanto aria-label="Cuánto"><output>${s.cuanto}</output></label>` : ''}
   ${ES_ANDROID ? `<label class="casilla"><span><strong>Cuerpo a bajo volumen</strong><small>Con el volumen bajo el oído pierde los graves primero. Aquí se devuelven, y se van solos al subir.</small></span><input type="checkbox" data-sonido="suave" ${s.si && s.suave ? 'checked' : ''}></label>` : ''}
-  <details><summary>Cómo decide</summary><p>Mide el volumen con la norma que usan la televisión y las plataformas (ITU-R BS.1770). Luego compara diez zonas del sonido con lo usual en ese género, perdona diferencias pequeñas y corrige menos de la mitad, nunca más de 4 dB por zona.</p><p>A las grabaciones de antes de 1970 no les sube los extremos, porque ahí solo hay ruido. En las que son en vivo toca la mitad.</p><p>Lo poco conocido: el oído casi siempre prefiere lo que suena más fuerte, aunque no suene mejor. Por eso conviene comparar con «Oír sin cambios» al mismo volumen.</p></details></section>`;
+  <details><summary>Cómo decide</summary><p>Mide el volumen con la norma que usan la televisión y las plataformas (ITU-R BS.1770). Luego compara diez zonas del sonido con lo usual en ese género, perdona diferencias pequeñas y corrige menos de la mitad, nunca más de 4 dB por zona.</p><p>A las grabaciones de antes de 1970 no les sube los extremos, porque ahí solo hay ruido. En las que son en vivo toca la mitad.</p><p>Lo poco conocido: el oído casi siempre prefiere lo que suena más fuerte, aunque no suene mejor. Por eso «Oír sin cambios» compara las dos al mismo volumen.</p></details></section>`;
 }
 /** Cambia solo el retrato, sin mover la pantalla ni cerrar la lista de géneros que estés usando. */
 export function refrescarRetrato() { const n = $('#retrato'); if (n && !n.contains(document.activeElement)) n.innerHTML = cuerpoRetrato(); }
@@ -81,6 +82,8 @@ let turnoDin = 0;
 export function moverDinamico(t) { if (!('cuanto' in t.dataset)) return false; S.ajustes.sonido.cuanto = +t.value; t.nextElementSibling.textContent = t.value; turnoDin ||= setTimeout(() => { turnoDin = 0; if (ES_ANDROID) refrescarSonido(); else decidir(); refrescarRetrato(); }, 90); return true; }
 /** Devuelve true si el cambio era de aquí. */
 export async function soltarDinamico(t) {
-  if ('cuanto' in t.dataset) { await guardarAjustes(); return true; } if (!('familia' in t.dataset)) return false; const { mias } = S.ajustes.sonido; const k = t.dataset.familia; if (!k) return true;
+  if ('cuanto' in t.dataset) { await guardarAjustes(); return true; }
+  if (t.dataset.gusto) { const { gusto } = S.ajustes.sonido; if (t.value === 'plana') delete gusto[t.dataset.gusto]; else gusto[t.dataset.gusto] = t.value; await guardarAjustes(); t.blur(); if (ES_ANDROID) refrescarSonido(); else decidir(); refrescarRetrato(); return true; }
+  if (!('familia' in t.dataset)) return false; const { mias } = S.ajustes.sonido; const k = t.dataset.familia; if (!k) return true;
   mias[k] = t.value || 'otra'; await guardarAjustes(); t.blur(); mandarFamilias(); if (!ES_ANDROID) decidir(); refrescarRetrato(); return true;
 }

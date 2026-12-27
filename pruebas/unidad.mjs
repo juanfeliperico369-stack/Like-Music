@@ -9,7 +9,7 @@ import { estudioDe, medir, vozEn } from '../web/js/medida.js';
 import { momentoEn } from '../web/js/escenas3.js';
 import { medirToques } from '../web/js/atiempo.js';
 import { barajarBien, crearReloj } from '../web/js/reproductor.js';
-import { ANIMOS, armarSesion, cruceEn, planFusion } from '../web/js/fusion.js';
+import { ANIMOS, armarSesion, cruceEn, planFusion, planSeco } from '../web/js/fusion.js';
 import { cuadrosDe } from '../web/js/cuadros.js';
 import { cifrar, codigoBonito, codigoNuevo, descifrar, leerCodigo, lectorM, llavesDe, mqttPublicar } from '../web/js/canal.js';
 import { desfaseReloj, mezclaGrupo, nuevaJam, posCasa, recibirEn, recuerdoDe, repartirVoces, sonarEn, vistaJam } from '../web/js/jam.js';
@@ -50,7 +50,7 @@ import { leerEtiquetas } from '../web/js/etiquetas.js';
 import { deflateRawSync } from 'node:zlib';
 import { readdirSync, readFileSync } from 'node:fs';
 import { Capas } from '../web/js/capas.js';
-import { claseDe, colchon, curvaDeOido, curvaEn, perfilNuevo, sonidoAlDia, RECOMENDADOS } from '../web/js/perfiles.js';
+import { EJES_, RONDAS, cambioDeFuerza, claseDe, colchon, curvaDeOido, curvaEn, deFabrica, deNoche, elegirGusto, empezarGusto, perfilNuevo, resultadoGusto, rondaGusto, sonidoAlDia, RECOMENDADOS } from '../web/js/perfiles.js';
 import { dudosa, elegirLetra, elegirNombre } from '../web/js/reconocer.js';
 import { distancia, tonoEn } from '../web/js/karaoke.js';
 import { codificarGusto, cotejar, leerGusto } from '../web/js/amigos.js';
@@ -337,6 +337,19 @@ await prueba('perfiles: aparato por su nombre, ajuste viejo al día y sin revent
   assert.equal(claseDe('bluetooth', 'JBL Flip 6'), 'parlante'); assert.equal(claseDe('bluetooth', 'Mazda'), 'carro'); assert.equal(claseDe('bluetooth', 'WH-1000XM5'), 'audifonos'); assert.equal(claseDe('auditivo', 'x'), 'auditivo'); assert.equal(claseDe('parlante'), 'celular');
   const p = perfilNuevo(); assert.equal(curvaEn(p, 1000), 0); assert.equal(colchon(p), 0); for (const [q] of Object.values(RECOMENDADOS)) { const c = colchon(q); assert.ok(c >= 0 && c < 15); for (let hz = 31; hz < 16001; hz *= 1.26) assert.ok(curvaEn(q, hz) - c < 1e-9); }
   assert.ok(RECOMENDADOS.auditivo[0].g.every((x) => x === 0) && RECOMENDADOS.auditivo[0].fuerza === 0, 'a un audífono médico no se le sube nada'); assert.ok(curvaDeOido([0, 0, 0, 0, 30]).every((x) => x >= -6 && x <= 8)); assert.ok(sonidoAlDia({}));
+});
+await prueba('sonido que se pone solo: respeta a quien ya escogió, cuida la noche y compara sin trampa', () => {
+  const a = {}; assert.ok(sonidoAlDia(a).si && a.parejo, 'a quien nunca tocó nada se le enciende'); const web = {}; assert.equal(sonidoAlDia(web, false).si, false); const apagado = { sonido: { si: false, perfiles: { cable: perfilNuevo() } } }; assert.equal(sonidoAlDia(apagado).si, false, 'quien lo apagó lo encuentra apagado'); const s = sonidoAlDia({}); s.si = false; assert.equal(sonidoAlDia({ sonido: s }).si, false, 'y no se le vuelve a encender');
+  assert.ok(deFabrica('auditivo').g.every((x) => x === 0) && deFabrica('celular').fuerza < RECOMENDADOS.celular[0].fuerza); assert.equal(deNoche(15, 'celular'), null); assert.equal(deNoche(23.5, 'carro'), null); assert.equal(deNoche(2, 'auditivo'), null); assert.ok(deNoche(22, 'parlante').g[0] > deNoche(23, 'parlante').g[0] && deNoche(23, 'parlante').g[0] < deNoche(23, 'audifonos').g[0]);
+  assert.equal(cambioDeFuerza(perfilNuevo()), 0); assert.ok(cambioDeFuerza({ ...perfilNuevo(), fuerza: 6 }) === 6 && cambioDeFuerza({ ...perfilNuevo(), g: [-12, -12, -12, -12, -12, -12, -12, -12, -12, -12] }) === -12);
+});
+await prueba('escoger con tu canción: encuentra el gusto de quien oye y a quien le da igual no le cambia nada', () => {
+  // Alguien que quiere los bajos en +5 y el brillo en -5: siempre escoge la versión más cerca de eso.
+  for (let semilla = 1; semilla < 20; semilla++) { let q = semilla; const az = () => (q = (q * 16807) % 2147483647) / 2147483647; const e = empezarGusto(perfilNuevo(), az); const lejos = (p) => Math.abs(p.g[1] - 5) + Math.abs(p.g[8] + 5); let n = 0; for (;;) { n++; const [x, y] = rondaGusto(e); if (elegirGusto(e, lejos(x) === lejos(y) ? null : lejos(x) < lejos(y) ? 0 : 1)) break; } assert.equal(n, RONDAS); assert.ok(e.queda); const g = resultadoGusto(e).g; assert.ok(g[1] >= 4 && g[8] <= -4 && Math.abs(g[5]) < 2, String(g)); }
+  const e = empezarGusto(deFabrica('audifonos')); while (!elegirGusto(e, null)) assert.equal(rondaGusto(e).length, 2); assert.equal(e.queda, false); assert.deepEqual(resultadoGusto(e).g, deFabrica('audifonos').g); assert.equal(EJES_.length, 4);
+});
+await prueba('sin silencios: salta las puntas, respeta el disco y no toca lo que ya va pegado', () => {
+  const a = { dur: 200000, fin: 196000, ini: 0 }; const b = { dur: 180000, fin: 179000, ini: 1500 }; const p = planSeco(a, b); assert.ok(p.sale >= a.fin && p.sale < a.fin + 200 && p.entra < b.ini && p.entra > b.ini - 100 && p.seca); assert.equal(planSeco({ ...a, fin: 199900 }, { ...b, ini: 100 }), null); assert.equal(planSeco({ ...a, fin: 199000 }, { ...b, ini: 900 }, true), null); assert.equal(planSeco({ ...a, fin: 60000 }, b), null, 'una pista escondida no se corta');
 });
 await prueba('reconocer: pone nombre solo con seguridad y elige la letra de esa grabación', () => {
   const r = [{ trackName: 'Bohemian Rhapsody', artistName: 'Queen', duration: 354, albumName: 'A Night at the Opera' }, { trackName: 'Rhapsody', artistName: 'Otra', duration: 100 }];

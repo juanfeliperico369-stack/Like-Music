@@ -26,7 +26,8 @@ export async function cargarEstado() {
   // La cara de la app cambió en la 3.0. Quien seguía con la de fábrica pasa a la nueva, una sola vez; quien había escogido otra se queda con la suya.
   if (ajustes && ajustes.cara !== 3) { ajustes.cara = 3; if (!ajustes.estetica || ajustes.estetica === 'vineta') { ajustes.estetica = 'cosmos'; S.estrena = true; } }
   S.ajustes = limpiarAjustes({ ...AJUSTES_BASE, ...(ajustes || {}) });
-  S.ajustes.duelos = votosAlDia(S.ajustes.duelos); S.ajustes.sonido = sonidoAlDia(S.ajustes); S.ajustes.karaoke = { voz: -24, ...(S.ajustes.karaoke || {}) }; S.ajustes.amigos ||= []; S.ajustes.radio = radioAlDia(S.ajustes.radio);
+  // En el iPhone, un sonido retocado se calla al bloquear la pantalla: allá se enciende a mano.
+  S.ajustes.duelos = votosAlDia(S.ajustes.duelos); S.ajustes.sonido = sonidoAlDia(S.ajustes, !/iPhone|iPad|iPod/.test(navigator.userAgent) && !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)); S.ajustes.karaoke = { voz: -24, ...(S.ajustes.karaoke || {}) }; S.ajustes.amigos ||= []; S.ajustes.radio = radioAlDia(S.ajustes.radio);
   if (window.LM_ENLACE) S.ajustes.enLinea = false;
   // Desde la 1.6 la luz la pone la estética. «Oscuro» era lo que venía puesto; quien escogió claro o el sistema lo conserva.
   if (ajustes && !(ajustes.estilo >= 3)) { if (S.ajustes.tema === 'oscuro' || !ajustes.estilo) S.ajustes.tema = 'propia'; S.ajustes.estilo = 3; await guardarAjustes(); }

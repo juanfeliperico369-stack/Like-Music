@@ -60,6 +60,17 @@ final class Retrato {
         if (viejo) for (int i : new int[]{0, 8, 9}) g[i] = Math.min(0, g[i]);
         for (int i = 0; i < 10; i++) g[i] = cerca(vivo ? g[i] / 2 : g[i]); for (int i = 0; i < 5; i++) g[10 + i] = cerca(x[i] * k * (vivo ? .5 : 1)); return g;
     }
+    /** El volumen al que se llevan todas, en LUFS. */
+    static final double REFERENCIA = -14;
+    /** Cuánto se sube una grabación suave: menos si tiene mucho contraste. */
+    static double alza(double v, double d) { return Double.isNaN(v) ? 0 : cerca(Math.max(0, Math.min(REFERENCIA - v, d > 8 ? 3 : 6))); }
+    private static final double[] NOCHE_AIRE = {-5, -4, -2, 0, 0, 0, 0, 0, -1, -2}, NOCHE_OIDO = {-1, -1, 0, 0, 0, 0, 0, -1, -2, -2};
+    static double cuantaNoche(double h) { return h >= 23 || h < 6 ? 1 : h >= 21 ? (h - 21) / 2 : h < 7 ? 7 - h : 0; }
+    /** De noche, por aparato: diez bandas y cuánto nivelar. Ceros si no toca nada. */
+    static double[] deNoche(double h, String clase) {
+        double[] r = new double[11]; double k = cuantaNoche(h); if (k == 0 || clase.equals("carro") || clase.equals("auditivo")) return r; boolean oido = clase.equals("audifonos");
+        for (int i = 0; i < 10; i++) r[i] = cerca((oido ? NOCHE_OIDO : NOCHE_AIRE)[i] * k); r[10] = cerca((oido ? 2 : 3) * k); return r;
+    }
     /** Lo que se devuelve a bajo volumen, banda por banda. */
     static double[] compensar(double vol) { double k = Math.max(0, Math.min(1, (.6 - vol) / .5)); double[] r = new double[10]; for (int i = 0; i < 10; i++) r[i] = cerca(SUAVE[i] * k); return r; }
 }
