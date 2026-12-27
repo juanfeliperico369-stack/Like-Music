@@ -12,7 +12,7 @@ El autor, 27-dic-2026: «por ahora la semilla está en estas dos apps, hay que d
 | Like Music ↔ Like Book | `hermana.js`: música para leer, libros que se sienten como la canción, voces compartidas | ✅ |
 | Industry Art → Like Book | El Word de «Desarrolla tu idea» se abre como un libro; en la fase 16 cada parte cae en su lugar | ✅ se abre · ⏳ se reparte |
 | Like Book → Industry Art | Una historia como paquete del juego (`paquete_industry_art.json`) | ⏳ |
-| Letra de canción ↔ Like Music | Se escribe en el taller, se canta en el Estudio | ⏳ fase 18 |
+| Letra de canción ↔ Like Music | Se escribe en el taller; Like Music la muestra como karaoke sobre un ritmo, una mezcla o a capela, la graba y le pone los tiempos. Diseño: `TALLER-DEL-ESCRITOR.md` | ⏳ fases 16 y 18 |
 | Obras → página de historias | La obra viaja en un archivo abierto y firmado: el día que haya página, se sube tal cual | ⏳ fase 17 |
 | «Versiones» → Estrella | Cada afirmación con su prueba y su estado: comprobado, discutido o creído | ⏳ fase 15 |
 | La mesa → notas y editor de imagen | Una ficha acepta texto, imagen, sonido o enlace desde el primer día | ⏳ fase 15 |
