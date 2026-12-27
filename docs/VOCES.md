@@ -49,7 +49,7 @@ ChatGPT y Claude generan la voz en servidores grandes. Aquí cabe en 19 MB, sin 
 
 | Voz | Antes | Ahora | Melodía antes → ahora (semitonos) |
 |---|---|---|---|
-| Roble | 2,7 | 3,8 | 2,6 → 3,3 |
+| Roble | 2,7 | 3,8 | 2,6 → 3,2 |
 | Media Luz | 3,6 | 4,1 | 2,4 → 4,2 |
 | Faro | 2,7 | 3,8 | 2,0 → 3,4 |
 | Marea | 3,5 | 4,1 | 2,6 → 3,3 |
