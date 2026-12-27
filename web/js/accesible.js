@@ -14,7 +14,7 @@ import { guiaVoz } from './voz.js';
 
 const tilde_ = (k, t, d = '', si = rige(k)) => `<label class="casilla"><span><strong>${t}</strong>${d ? `<small>${d}</small>` : ''}</span><input type="checkbox" data-ac="${k}" ${si ? 'checked' : ''}></label>`;
 const escogerUno = (k, t, l) => `<label class="casilla"><span><strong>${t}</strong></span><select data-ac="${k}">${l.map(([v, n]) => `<option value="${v}" ${rige(k) === v ? 'selected' : ''}>${n}</option>`).join('')}</select></label>`;
-export const ATAJOS = [['Espacio', 'Reproducir o pausar'], ['N', 'La que sigue'], ['P', 'La anterior'], ['/', 'Buscar en todo'], ['V', 'Hablarle a la app'], ['?', 'Ver esta lista']];
+export const ATAJOS = [['Espacio', 'Reproducir o pausar'], ['N', 'La que sigue'], ['P', 'La anterior'], ['/', 'Buscar en todo'], ['V', 'Hablarle a la app'], ['U', 'Deshacer lo último que quitaste'], ['?', 'Ver esta lista']];
 export const tablaAtajos = () => `<dl class="historia teclas">${ATAJOS.map(([k, t]) => `<div><dt><kbd>${k}</kbd></dt><dd>${t}</dd></div>`).join('')}</dl>`;
 export function vAcceso() {
   const letra = rige('letra'); const vibra = S.ajustes.sentir;

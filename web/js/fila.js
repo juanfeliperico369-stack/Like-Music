@@ -5,7 +5,7 @@ import { db } from './almacen.js';
 import { analizar, llave } from './identidad.js';
 import { azarDe, fichaDe } from './cultura.js';
 import { laBase } from './trivia.js';
-import { R, actual, paraNativo, pausar, ponerAlFinal, ponerDespues, tocar } from './reproductor.js';
+import { R, actual, fijarCola, paraNativo, pausar, ponerAlFinal, ponerDespues, tocar } from './reproductor.js';
 import { OYENTES, enFoco, mandoExterno } from './puentes.js';
 import { icono, portada } from './arte.js';
 import { arteObra, boton, soloIcono } from './vistas.js';
@@ -84,7 +84,7 @@ export const buscarFila = (t) => { if (t.dataset.fila !== 'busca') return false;
 export const cambioFila = (t) => { if (t.dataset.fila === 'busca') return true; if (t.dataset.fila !== 'sola') return false; SIGUE.sola = t.checked; guardarFila(false); return true; };
 const mover_ = (d, f) => { f(+d.i); guardarFila(); };
 export const accionesFila = {
-  'fila-editar': () => { SIGUE.edita = !SIGUE.edita; refrescarFila(); }, 'fila-vaciar': () => { SIGUE.l = []; SIGUE.edita = false; if ($('#siguen')?.dataset.donde === 'local' && R.cola.length > R.i + 1) PF.vaciarCola(); guardarFila(); }, 'fila-quitar': (d) => mover_(d, (i) => SIGUE.l.splice(i, 1)), 'fila-subir': (d) => mover_(d, (i) => { [SIGUE.l[i - 1], SIGUE.l[i]] = [SIGUE.l[i], SIGUE.l[i - 1]]; }),
+  'fila-editar': () => { SIGUE.edita = !SIGUE.edita; refrescarFila(); }, 'fila-vaciar': () => { const antes = SIGUE.l; const cola = R.cola.slice(R.i + 1); const local = $('#siguen')?.dataset.donde === 'local'; PF.avisar('Quedó vacía.', () => { SIGUE.l = antes; if (local) fijarCola(cola); guardarFila(); }); SIGUE.l = []; SIGUE.edita = false; if ($('#siguen')?.dataset.donde === 'local' && R.cola.length > R.i + 1) PF.vaciarCola(); guardarFila(); }, 'fila-quitar': (d) => mover_(d, (i) => SIGUE.l.splice(i, 1)), 'fila-subir': (d) => mover_(d, (i) => { [SIGUE.l[i - 1], SIGUE.l[i]] = [SIGUE.l[i], SIGUE.l[i - 1]]; }),
   'fila-agregar': () => PF.abrirHoja('Agregar canciones', `<label class="buscar">${icono('lupa')}<input type="search" data-fila="busca" placeholder="Canción o artista" aria-label="Buscar una canción para agregar"></label><ul class="lista simple" id="fila-hallados">${listaAgregar()}</ul>`),
   'fila-mas': (d) => meterEnFila(hallados[+d.i]), 'fila-primera': (d) => meterEnFila(hallados[+d.i], true), 'fila-tal': (d) => { const a = analizar({ ti: d.q, ar: '', f: 'youtube' }); meterEnFila({ k: obraDe({ ti: a.titulo || d.q, ar: a.artista || '', al: '', f: 'ext' }), ti: a.titulo || d.q, ar: a.artista || '' }); },
   'fila-idea-mas': (d) => { const x = SIGUE.ideas?.l[+d.i]; if (x) meterEnFila(x); }, 'fila-alla': (d) => mandoExterno('ir', S.externa?.app || '', { id: +d.i }),

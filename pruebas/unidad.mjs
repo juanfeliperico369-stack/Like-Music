@@ -246,7 +246,7 @@ await prueba('cuenta: empacar y desempacar devuelve lo mismo, y dos equipos lleg
   const l = [{ id: 'a:1700000000000:7', t: 1700000000000, d: 180000, dur: 200000, ti: 'My Way', ar: 'Frank Sinatra', al: '', f: 'spotify', via: 'escucha' }, { id: 'i:lastfm:1700000500000:zz', t: 1700000500000, d: 0, dur: 0, ti: 'Ojalá', ar: 'Silvio Rodríguez', al: 'X', f: 'lastfm', via: 'importe', s: 1 }, { id: 'raro~1', t: 1700000600000, d: 5, dur: 0, ti: 'a', ar: 'b', al: '', f: 'local', via: 'escucha' }];
   assert.deepEqual(desempacar(JSON.parse(JSON.stringify(empacar({ escuchas: [l[2], l[0], l[1]] })))).escuchas, l);
   assert.throws(() => desempacar({ app: 'Like Music', formato: 9, filas: [], canciones: [] }), /nueva/); assert.throws(() => desempacar({}), /dañada/);
-  const base = () => ({ gustan: { 'a|b': 1, 'c|d': 2 }, uniones: {}, actos: {}, notas: { 'a|b': [{ t: 5, x: 'hola' }] }, listas: [{ id: 'l1', n: 'Una', ks: ['z|z', 'a|b'] }], deseos: { 'x|y': [7, 'Y', 'X', 'Shazam'] }, vetos: { 'r|s': 3, 'un artista': 4 }, resumenes: { 'spotify-2025': { app: 'Spotify', anio: 2025, minutos: 9000, canciones: [['Y', 'X']], artistas: ['X'] } } });
+  const base = () => ({ gustan: { 'a|b': 1, 'c|d': 2 }, uniones: {}, actos: {}, notas: { 'a|b': [{ t: 5, x: 'hola' }] }, listas: [{ id: 'l1', n: 'Una', ks: ['z|z', 'a|b'] }], deseos: { 'x|y': [7, 'Y', 'X', 'Shazam'] }, vetos: { 'r|s': 3, 'un artista': 4 }, nombresL: { 'z|z': ['Zeta', 'Z'] }, resumenes: { 'spotify-2025': { app: 'Spotify', anio: 2025, minutos: 9000, canciones: [['Y', 'X']], artistas: ['X'] } } });
   assert.deepEqual(desplegar(aplanarYa(base())), { ...base(), letras: { q: 'la' } }); function aplanarYa(a) { return registrar(null, aplanar(a, { q: 'la' }), new Set(), [], 10); }
   const cero = aplanarYa(base()); const A = base(); const B = base(); delete A.gustan['c|d']; A.listas[0].ks.push('nueva|a'); B.gustan['e|f'] = 9; B.listas[0].ks.push('nueva|b'); B.listas[0].ks.shift(); B.notas = {};
   const ra = registrar(cero, aplanar(A, { q: 'la' }, cero), new Set(['e1']), ['e1', 'e2'], 100); const rb = registrar(cero, aplanar(B, {}, cero), new Set(['e1', 'e2']), ['e1', 'e2'], 90);
@@ -642,6 +642,23 @@ await prueba('cantar: dúo por estrofas, tu tono, y la voz en su sitio', () => {
 await prueba('voces y mesa: el código de una voz va y vuelve, y los tonos que chocan se arreglan con poco', () => {
   for (const m of [{ quien: 0, grave: 0, calma: 0, cerca: 0, viva: 0 }, { quien: 100, grave: 100, calma: 100, cerca: 100, viva: 100 }, { quien: 25, grave: 80, calma: 45, cerca: 5, viva: 95 }]) { const c = codigoVoz(m); assert.match(c, /^VOZ-[2-9A-Z]{6}$/); assert.deepEqual(leerCodigoVoz(c.toLowerCase()), m); const x = c.at(-1) === 'A' ? 'B' : 'A'; assert.equal(leerCodigoVoz(c.slice(0, -1) + x), null); } assert.equal(leerCodigoVoz('hola'), null);
   for (let a = 0; a < 12; a++) for (let b = 0; b < 12; b++) for (const x of [true, false]) for (const y of [true, false]) { const s = semitonosPara({ i: a, menor: x }, { i: b, menor: y }); assert.ok(Math.abs(s) <= 3); const c = casan({ i: a, menor: x }, { i: (b + s + 12) % 12, menor: y }); assert.ok(x === y ? c === 2 : c > 0, `${a} ${b} ${x} ${y}: ${c}`); }
+});
+await prueba('la mano: el gesto se entiende, la fila resiste y ordenar no pierde canciones', async () => {
+  const { rumbo, resiste, mudar } = await import('../web/js/mano.js');
+  assert.equal(rumbo(5, 3), ''); assert.equal(rumbo(30, 8), 'lado'); assert.equal(rumbo(-30, 8), 'lado'); assert.equal(rumbo(14, 40), 'pasa'); assert.equal(resiste(-60, 76), -60); assert.equal(resiste(116, 76), 86);
+  assert.deepEqual(mudar(['a', 'b', 'c', 'd'], 0, 2), ['b', 'c', 'a', 'd']); assert.deepEqual(mudar(['a', 'b', 'c'], 2, -5), ['c', 'a', 'b']); assert.deepEqual(mudar(['a', 'b'], 9, 0), ['a', 'b']);
+});
+await prueba('listas de otras apps: CSV, M3U y texto entran; lo que sale vuelve a entrar igual', async () => {
+  const { escribirM3u, listaAjena } = await import('../web/js/importar.js');
+  assert.deepEqual(listaAjena('\ufeffTrack URI,Track Name,Album Name,Artist Name(s)\nspotify:1,"La Tierra, el Olvido",X,"Carlos Vives;Otro"\nspotify:2,Eres,Y,Café Tacvba\n', 'Para_el_viaje.csv'), { n: 'Para el viaje', l: [{ ti: 'La Tierra, el Olvido', ar: 'Carlos Vives' }, { ti: 'Eres', ar: 'Café Tacvba' }] });
+  assert.deepEqual(listaAjena('Título;Artista;Playlist\nEres;Café Tacvba;Mías').l, [{ ti: 'Eres', ar: 'Café Tacvba' }]);
+  assert.deepEqual(listaAjena('#EXTM3U\n#PLAYLIST:Mía\n#EXTINF:210,Juanes - La camisa negra\n/x/01.mp3\nMusica%20buena/02 - Shakira - Inevitable.mp3\n', 'a.m3u8'), { n: 'Mía', l: [{ ti: 'La camisa negra', ar: 'Juanes' }, { ti: 'Inevitable', ar: 'Shakira' }] });
+  assert.deepEqual(listaAjena('1. Juanes - A Dios le pido\n2) Juanes – Fotografía\nJuanes - A Dios le pido\nhttps://ejemplo.com/x\n').l.map((x) => x.ti), ['A Dios le pido', 'Fotografía']); assert.deepEqual(listaAjena('').l, []);
+  const l = [{ ti: 'Eres', ar: 'Café Tacvba', dur: 200000 }, { ti: 'Uno: dos?', ar: '' }]; const v = listaAjena(escribirM3u('Mi lista', l), 'x.m3u8'); assert.equal(v.n, 'Mi lista'); assert.deepEqual(v.l, l.map(({ ti, ar }) => ({ ti, ar })));
+});
+await prueba('no poner un género entero: la canción de ese género queda por fuera y las demás no', async () => {
+  const { GENERO_DE, S, vetada } = await import('../web/js/estado.js'); const antes = [S.ajustes, GENERO_DE.de]; S.ajustes = { vetos: { 'g:trap': 1 } }; GENERO_DE.de = (k) => (k === 'a|b' ? 'trap' : k === 'c|d' ? 'salsa' : ''); assert.ok(vetada('a|b')); assert.ok(!vetada('c|d')); assert.ok(!vetada('x|y')); [S.ajustes, GENERO_DE.de] = antes;
+  const { aplanar, desplegar } = await import('../web/js/nube.js'); const p = aplanar({ nombresL: { 'juanes|eres': ['Eres', 'Juanes'] }, vetos: { 'g:trap': 1 } }); const v = desplegar(Object.fromEntries(Object.entries(p).map(([k, x]) => [k, [1, x]]))); assert.deepEqual(v.nombresL, { 'juanes|eres': ['Eres', 'Juanes'] }); assert.deepEqual(v.vetos, { 'g:trap': 1 });
 });
 await prueba('ningún comentario a mitad de renglón se traga código', () => {
   for (const d of ['../web/js/', '../extension/']) for (const f of readdirSync(new URL(d, import.meta.url)).filter((x) => x.endsWith('.js'))) for (const [i, l] of readFileSync(new URL(d + f, import.meta.url), 'utf8').split('\n').entries()) { const m = /\S.*?\s\/\/\s(.*)$/.exec(l); assert.ok(!m || !/;\s*(?:const|let|if|return|for)\b|=>|\b(?:const|let) [\w$]+ =|\s=\s[{[\w$]|\w\([^)]*\);/.test(m[1]), `${f}:${i + 1}`); }

@@ -65,7 +65,7 @@ export const accionesDespertar = ({ pintar, avisar, abrirHoja, cerrarHoja }) => 
   const queda = async () => { await guardarAjustes(); mandarAlarmas(); if (!ES_ANDROID) mirarWeb(); pintar(); }; addEventListener('lm-despertar', pintar);
   return { acciones: {
     alarma: (d) => { const a = laLista().find((x) => x.id === d.id) || { id: Date.now().toString(36), h: 7, m: 0, d: '1111100', que: opcionesDe()[0]?.[1][0][0] || '', sube: 3, nueva: true }; abrirHoja(a.nueva ? 'Nueva alarma' : 'Cambiar la alarma', formaAlarma(a)); },
-    'alarma-quitar': async (d) => { S.ajustes.despertar = laLista().filter((a) => a.id !== d.id); cerrarHoja(); await queda(); avisar('Alarma borrada.'); }, 'despertar-permiso': () => window.LMAndroid.pedir('alarma'),
+    'alarma-quitar': async (d) => { const antes = laLista(); S.ajustes.despertar = antes.filter((a) => a.id !== d.id); cerrarHoja(); await queda(); avisar('Alarma borrada.', async () => { S.ajustes.despertar = antes; await queda(); }); }, 'despertar-permiso': () => window.LMAndroid.pedir('alarma'),
   }, formas: { alarma: async (f, d) => {
     const [h, m] = f.t.split(':').map(Number); if (!Number.isFinite(h) || !Number.isFinite(m)) return; const a = { id: d.id, h, m, d: [...Array(7)].map((_, i) => (f[`d${i}`] ? '1' : '0')).join(''), que: f.que || '', sube: +f.sube, si: true };
     S.ajustes.despertar = [...laLista().filter((x) => x.id !== a.id), a]; cerrarHoja(); if (ES_ANDROID) window.LMAndroid.pedir('avisos'); await queda(); avisar(`Te despierta en ${faltaPara(proximaAlarma(a))}.`);

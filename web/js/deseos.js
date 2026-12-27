@@ -81,11 +81,11 @@ export function accionesDeseos({ pintar, avisar, abrirHoja, cerrarHoja }) {
     formaDeseo(x, /shazam/i.test(`${texto}`) ? 'Shazam' : Object.values(SERVICIOS).find((s) => s.url && x.url && new URL(s.url('x')).hostname.split('.').slice(-2)[0] === new URL(x.url).hostname.split('.').slice(-2)[0])?.n || '');
   };
   return { recibir, acciones: {
-    'deseo-quitar': async (d) => { const v = S.ajustes.deseos[d.k]; delete S.ajustes.deseos[d.k]; await guardarAjustes(); pintar(); avisar(v ? `${v[1]} salió de la lista.` : ''); },
+    'deseo-quitar': async (d) => { const v = S.ajustes.deseos[d.k]; delete S.ajustes.deseos[d.k]; await guardarAjustes(); pintar(); if (v) avisar(`${v[1]} salió de la lista.`, async () => { S.ajustes.deseos[d.k] = v; await guardarAjustes(); pintar(); }); },
     'deseo-orden': () => { const f = document.querySelector('#hoja form'); [f.ti.value, f.ar.value] = [f.ar.value, f.ti.value]; },
     'deseo-de': async (d) => { const ya = await guardarDeseo(d.ti, d.ar, d.de || ''); if (document.querySelector('#hoja').open) cerrarHoja(); pintar(); avisar(ya ? 'Ya estaba en Por oír.' : 'Guardada en Por oír.'); },
     'pegar-compartido': async () => { let t = ''; try { t = await navigator.clipboard.readText(); } catch { return abrirHoja('Pegar', '<form data-f="pegado" class="apilado"><label>Pega aquí lo que copiaste<textarea name="x" rows="5" required></textarea></label><button class="principal">Leerlo</button></form>'); } if (!t.trim()) return avisar('No hay nada copiado.'); recibir(t); },
-    'resumen-quitar': async (d) => { delete S.ajustes.resumenes[d.id]; await guardarAjustes(); pintar(); },
+    'resumen-quitar': async (d) => { const v = S.ajustes.resumenes[d.id]; delete S.ajustes.resumenes[d.id]; await guardarAjustes(); pintar(); avisar('Resumen quitado.', async () => { S.ajustes.resumenes[d.id] = v; await guardarAjustes(); pintar(); }); },
   }, formas: {
     deseo: async (f, d) => { const ya = await guardarDeseo(f.ti.trim(), (f.ar || '').trim(), d.de || ''); if (document.querySelector('#hoja').open) cerrarHoja(); pintar(); avisar(ya ? 'Ya estaba en Por oír.' : 'Guardada en Por oír.'); },
     pegado: (f) => { cerrarHoja(); recibir(f.x); },
