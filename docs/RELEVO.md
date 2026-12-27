@@ -1,4 +1,4 @@
-# Relevo · Like Music (27-dic-2026, versión 3.11.0)
+# Relevo · Like Music (27-dic-2026, versión 3.12.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -16,7 +16,13 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 
 ## Estado
 - **El plan por fases: `docs/FASES.md`.** Manda sobre el orden de lo que sigue.
-- **3.11.0 (27-dic):** termina la fase 4, las otras apps desde aquí. Sigue la fase 5: voces, DJ, mezclas y karaoke.
+- **3.12.0 (27-dic):** fase 5 en Like Music: karaoke que graba, tu tono, dúo, capas en la mesa y voces guardadas. Sigue su parte en Like Book (1.8.0) y después la fase 6, el sonido.
+  - **El tono:** `altura.js` (`Altura`, puro) corre dentro de un hilo de sonido (`nodoHilo`) en la web y en la mesa, y en un obrero (`tratar`) para archivos completos. En Android el tono lo mueve el sistema.
+  - **Grabarse:** `cantar.js`. Cada pedazo de voz guarda la hora del micrófono y la posición de la canción; la mediana de esa diferencia dice dónde va. Si se repite un verso, queda el último. «A tiempo» corrige la demora del aparato y se recuerda.
+  - **Al probar el ritmo en la web** hay que llamar `refrescarSonido()` después de `aplicarMezcla()`, que solo le habla a Android.
+  - **Comprobado:** 104 pruebas; nueve idiomas; en Chromium, a 393 y 1280, con una voz sintética que canta la canción de prueba: queda a menos de 15 ms, también con el tono en +2 y el ritmo al 90 %. En la mesa, al callar la voz bajó 42 dB en una canción sintética; en música real el resultado es menor.
+  - **Sin probar:** un micrófono de verdad, un celular modesto con canciones largas y la demora real de cada aparato con audífonos inalámbricos.
+- **3.11.0 (27-dic):** termina la fase 4, las otras apps desde aquí.
   - **El reproductor propio para lo ajeno:** `prestada.js`. `#/sonando` sirve igual para un archivo, la radio o lo de otra app. En la web, la ventanita oficial (`#aqui`) se acomoda encima de `#aqui-sitio`: **nunca se cambia de padre**, porque el navegador la recargaría y la canción empezaría de nuevo.
   - **Los golpes sin oír:** `partitura.js`. La web no puede oír a YouTube ni a Spotify; AcousticBrainz guarda el momento de cada golpe de millones de grabaciones. Orden: tu archivo de la misma canción, la grabación que dura lo mismo (1,6 s de tolerancia), lo aprendido la vez pasada y, si no hay nada, la velocidad y la letra. Con lo armado (`hecha`) no se calcula cuánta fuerza tiene la canción: `perfilDe()` devuelve null.
   - **Pegar un enlace:** en el buscador, en «Buscar» del reproductor o con «Pegar un enlace». Canciones de cinco páginas; listas de YouTube (se vuelven la fila) y de Spotify (suenan en su reproductor). En Android, lo de YouTube se ve aquí y lo demás se abre en su app.

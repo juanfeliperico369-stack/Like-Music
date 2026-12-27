@@ -16,7 +16,7 @@ function ruidoD(x) {
   const t = RU.ctx.currentTime; RU.g.gain.setTargetAtTime(n * 0.16, t, 0.03); RU.q.frequency.setTargetAtTime(900 + 1800 * Math.abs(Math.sin(x * 9)), t, 0.05); RU.s.frequency.setTargetAtTime(180 + Math.abs(x - Math.round(x)) * 2600, t, 0.04); RU.gs.gain.setTargetAtTime(n > 0 ? 0.05 : 0, t, 0.04);
 }
 function callarD() { const r = RU; if (!r) return; RU = null; r.g.gain.setTargetAtTime(0, r.ctx.currentTime, 0.05); setTimeout(() => r.ctx.close().catch(() => {}), 400); }
-export const vDial = (l, i) => (l.length < 2 ? '' : `<div class="dial"><canvas id="dial" tabindex="0" role="slider" aria-label="Dial de emisoras" aria-valuemin="1" aria-valuemax="${l.length}" aria-valuenow="${i + 1}" aria-valuetext="${esc(l[i]?.ti || '')}"></canvas></div>`);
+export const vDial = (l, i) => (l.length < 2 ? '' : `<div class="dial aguja"><canvas id="dial" tabindex="0" role="slider" aria-label="Dial de emisoras" aria-valuemin="1" aria-valuemax="${l.length}" aria-valuenow="${i + 1}" aria-valuetext="${esc(l[i]?.ti || '')}"></canvas></div>`);
 const DI = { x: 0, nodo: null, raf: 0 };
 /** l: las emisoras; i: la que suena; ir: qué hacer al soltar; bajito: baja la emisora mientras se busca. */
 export function montarDial({ l, i, ir, bajito }) {

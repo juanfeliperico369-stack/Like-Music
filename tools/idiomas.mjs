@@ -39,8 +39,8 @@ const parece = (t) => PALABRAS.has(t) || (LETRA.test(t) && (t === 'es-CO' || /^\
 const EN_PLURAL = /(?:\b(?:tras: |unidad = )|=== 1 \? (?:\u0000 : )?|\bplural\((?:[^()]|\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*\))*,\s*(?:\u0000,\s*)?)$/;
 const PALABRAS = new Set(['ahora', 'ayer', 'lunes', 'martes', 'jueves', 'viernes', 'domingo', 'dispositivo', 'mes', ' (aprox.)', ' (saltada)', 'a. m.', 'p. m.']);
 // Código que se parece a un texto: selectores, direcciones, atributos, medidas y nombres de error.
-const CODIGO = /:\/\/|rgba\(|registerProcessor|^[\w -]{400,}$|^[[#]|^\.[\w-]|\{\d\}px|hsla?\(|xmlns|viewBox|data-|\b(?:style|class|stroke|transform|lang)=|aria-current|^[\w-]+:\{\d\}|\w\(\{|=\{|^\/|Error$|^[\w-]+-\{0\}|\{0\}\.\w+$|\bAND\b|prefers-|image\/|^Content-Type|Bearer|\{0\}(?:&|#|\?\w)/;
-const CODIGO_2 = /^(?:[MLQH]|c[ft])(?:[MLQHVAZzlqhTtSs]|\{\d+\}|[\d\s.,-])+$|^\d{3} \d+px |^HTTP |^rgid:|^\{\d\}(?::00Z|T1| UTC)|^<svg$|^(?:reto|trivia|a)\{0\}$|^(?:width=device|strict-origin|body\{)|^\{0\}\/(?:files|about|\{1\}\?)/;
+const CODIGO = /:\/\/|rgba\(|registerProcessor|onmessage=\(|^[\w -]{400,}$|^[[#]|^\.[\w-]|\{\d\}px|hsla?\(|xmlns|viewBox|data-|\b(?:style|class|stroke|transform|lang)=|aria-current|^[\w-]+:\{\d\}|\w\(\{|=\{|^\/|Error$|^[\w-]+-\{0\}|\{0\}\.\w+$|\bAND\b|prefers-|image\/|^Content-Type|Bearer|\{0\}(?:&|#|\?\w)/;
+const CODIGO_2 = /^(?:[MLQH]|c[ft])(?:[MLQHVAZzlqhTtSs]|\{\d+\}|[\d\s.,-])+$|^\d{3} \d+px |^HTTP |^rgid:|^\{\d\}(?::00Z|T1| UTC)|^<svg$|^(?:reto|trivia|a|q|n)\{0\}$|^(?:width=device|strict-origin|body\{)|^\{0\}\/(?:files|about|\{1\}\?)/;
 const IGUAL = new Set(readFileSync(new URL('web/idiomas/igual.txt', raiz), 'utf8').split('\n').filter(Boolean));
 const ATRIBUTO = /\b(aria-label|placeholder|title|alt|content|label)="([^"]*)"/g;
 const JUNTAS = /^<\/?(?:b|strong|em|q)>$/;
