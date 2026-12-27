@@ -313,3 +313,5 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 | Prueba con personas con discapacidad y con TalkBack | ⏳ | `docs/PARA-TODAS-LAS-PERSONAS.md` |
 | Fases nuevas: sonido, funciones y mecánicas, y diseño e interfaces, para las dos apps (27-dic) | ✅ en el plan | `docs/FASES.md`, fases 6, 7 y 9 |
 | Neurociencia y psicología para concentrarse y estar tranquilo | ✅ el puente, con fuentes · 🔄 sigue en Like Book 1.6.0 | Calma y el mismo documento |
+| La semilla son Like Music y Like Book, con los puentes a la vista (27-dic) | ✅ en el plan | `docs/ECOSISTEMA.md` |
+| Fases 12 a 19: idiomas, traductor, taller de investigar y de escribir, publicar y otra vuelta de rendimiento (27-dic) | ✅ en el plan · ⏳ de la 13 en adelante | `docs/FASES.md` |
