@@ -1,10 +1,11 @@
 // La sala de sonido: qué aparato suena, cómo se ajusta, qué partes de la canción se oyen y qué tanto llega a las otras apps.
 import { $, ES_ANDROID, IDIOMA, enMedio, esc } from './base.js';
 import { S, guardarAjustes, pistasDe } from './estado.js';
-import { BANDAS, CURVAS, CLASES, MANDOS, RECOMENDADOS, curvaDeOido, curvaEn } from './perfiles.js';
-import { AJENA, MEZCLA, textoAjena, vozAjena, salidaAhora, perfilActivo, moverPerfil, curvaActual, guardarSonido, oirCrudo, aplicarMezcla, mezclaMovida, tonoOido, callarTono } from './sonido.js';
+import { BANDAS, CURVAS, CLASES, MANDOS, RECOMENDADOS, RONDAS, curvaDeOido, curvaEn } from './perfiles.js';
+import { AJENA, MEZCLA, textoAjena, vozAjena, salidaAhora, perfilActivo, moverPerfil, curvaActual, deSerie, guardarSonido, oirCrudo, aplicarMezcla, mezclaMovida, tonoOido, callarTono } from './sonido.js';
 import { actual, refrescarSonido } from './reproductor.js';
 import { boton, soloIcono } from './vistas.js';
+import { accionesEscoger, cerrarEscoger } from './escoger.js';
 import { enFoco } from './puentes.js';
 
 export const signo = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v)} dB`;
@@ -29,13 +30,20 @@ function alcance() {
   const s = S.ajustes.sonido; const x = S.salida; if (!ES_ANDROID) return ''; const falla = s.si && s.todas && x?.mezclaFalla && !s.metodo;
   return `<label class="casilla"><span><strong>En todas las apps</strong><small>${s.todas && s.si ? (s.metodo ? (x?.apps?.length ? 'Suena así en las apps que comparten su sonido.' : 'Dale reproducir a otra app para engancharla.') : x?.mezcla ? 'Spotify, YouTube, TikTok y lo demás suenan con tus ajustes, aunque cierres Like Music.' : 'Spotify, YouTube, TikTok y lo demás suenan con tus ajustes.') : 'Spotify, YouTube, TikTok y lo demás suenan con tus ajustes.'}</small></span><input type="checkbox" data-sonido="todas" ${s.todas ? 'checked' : ''}></label>${falla ? `<p class="prueba">Este celular no deja ajustar todo a la vez. ${boton('sonido-metodo', 'Probar app por app', { d: { m: 1 } })}</p>` : s.metodo ? `<p class="nota">Va app por app: sirve con las que comparten su sonido, como Spotify o YouTube Music. ${boton('sonido-metodo', 'Volver a todo a la vez', { clase: 'leve', d: { m: 0 } })}</p>` : ''}`;
 }
+/** Lo que el ecualizador no puede: fabricar lo que un parlante chico no alcanza y juntar los dos lados como en un cuarto. */
+function bajosYEspacio(p, clase, si) {
+  const l = [clase !== 'audifonos' || !ES_ANDROID ? ['hondo', 'Bajos en parlantes pequeños', 'Un parlante chico no alcanza las notas más hondas. Aquí se le dan sus armónicos, que sí alcanza, y el oído completa la nota que falta.'] : null, clase === 'audifonos' ? ['cuarto', 'Como en un cuarto', 'Con audífonos cada oído oye solo su lado. Aquí le llega un poco del otro, como con dos parlantes: descansa, sobre todo en grabaciones viejas.'] : null].filter(Boolean);
+  return clase === 'auditivo' ? '' : `<section class="${si ? '' : 'quietas'}"><h2>Bajos y espacio</h2>${l.map(([k, n, d]) => `<label class="casilla"><span><strong>${n}</strong><small>${d}</small></span><input type="checkbox" data-pc="${k}" ${p[k] ? 'checked' : ''}></label>`).join('')}<p class="nota">${ES_ANDROID ? 'Solo con tus archivos. Gasta un poco más de batería, por eso no viene encendido.' : 'Solo con tus archivos.'}</p></section>`;
+}
 export function vSonido(dinamico = '') {
   const s = S.ajustes.sonido; const p = perfilActivo(); const cual = curvaActual(); const sale = salidaAhora(); const [rec, razon] = RECOMENDADOS[sale.clase]; const ya = Object.keys(rec).every((k) => JSON.stringify(rec[k]) === JSON.stringify(p[k])); const local = !!actual() && !actual().url;
   return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Sonido</h1><button type="button" id="comparar" ${s.si ? '' : 'disabled'}>Oír sin cambios</button></header><div class="dos"><div>
   ${aparato()}
   <section><label class="casilla"><span><strong>Ajustar el sonido</strong><small>${sale.id ? 'Cada aparato guarda lo suyo y vuelve solo al conectarlo.' : 'Se guarda para la próxima vez.'}</small></span><input type="checkbox" data-sonido="si" ${s.si ? 'checked' : ''}></label>${alcance()}
-  <div class="recomienda"><h3>Para ${enMedio(CLASES[sale.clase])}</h3><p>${razon}</p>${boton('sonido-recomendado', ya ? 'Puesto' : 'Usar este ajuste', { clase: ya && s.si ? '' : 'principal' })}</div></section>
-  <section class="${s.si ? '' : 'quietas'}">${sale.max ? `<label class="dial"><span>Volumen</span><input type="range" min="0" max="${sale.max}" value="${sale.vol}" data-vol aria-label="Volumen"><output>${Math.round((sale.vol / sale.max) * 100)} %</output></label>` : ''}${Object.entries(DIALES).map(([k, [n, d]]) => dial('data-pf', k, n, d, MANDOS[k], p[k], valorDial(k, p[k]))).join('')}<p class="nota">Más volumen cansa el oído sin que se note. Si al apagar la música te zumban los oídos, estaba muy alta.</p>${casilla_('parejo', S.ajustes.parejo, 'Volumen parejo', 'Tus archivos que suenan más fuerte se bajan para no estar cuadrando el volumen.')}</section></div>
+  <label class="casilla"><span><strong>De noche, más suave</strong><small>Desde las 9 baja los graves que atraviesan las paredes y empareja los saltos de volumen. Se quita solo por la mañana.</small></span><input type="checkbox" data-sonido="noche" ${s.si && s.noche ? 'checked' : ''}></label>
+  <div class="recomienda"><h3>Escoge con tu canción</h3><p>Oyes dos versiones de lo que está sonando y te quedas con la que más te guste. Son ${RONDAS} toques.</p>${boton('escoger', 'Empezar', { clase: 'principal', ic: 'oido' })}</div>
+  <div class="recomienda"><h3>Para ${enMedio(CLASES[sale.clase])}</h3><p>${razon}</p>${s.si && deSerie() && !ya ? '<p class="nota">Ya suena así, a poco más de la mitad: se puso solo.</p>' : ''}${boton('sonido-recomendado', ya ? 'Puesto' : s.si && deSerie() ? 'Ponerlo completo' : 'Usar este ajuste')}</div></section>
+  <section class="${s.si ? '' : 'quietas'}">${sale.max ? `<label class="dial"><span>Volumen</span><input type="range" min="0" max="${sale.max}" value="${sale.vol}" data-vol aria-label="Volumen"><output>${Math.round((sale.vol / sale.max) * 100)} %</output></label>` : ''}${Object.entries(DIALES).map(([k, [n, d]]) => dial('data-pf', k, n, d, MANDOS[k], p[k], valorDial(k, p[k]))).join('')}<p class="nota">Más volumen cansa el oído sin que se note. Si al apagar la música te zumban los oídos, estaba muy alta.</p>${casilla_('parejo', S.ajustes.parejo, 'Volumen parejo', 'Lo que suena muy fuerte se baja y las grabaciones suaves se suben un poco, para no estar cuadrando el volumen.')}</section>${bajosYEspacio(p, sale.clase, s.si)}</div>
   <div>${dinamico}<section><h2>Ecualizador</h2><div id="curva-viva">${curvaSvg(p)}</div><div class="curvas" role="group" aria-label="Curvas">${Object.entries(CURVAS).map(([k, [n]]) => `<button type="button" data-a="curva" data-k="${k}" aria-pressed="${s.si && cual === k}">${n}</button>`).join('')}</div>
   <div class="faders${s.si ? '' : ' quietas'}">${BANDAS.map((hz, i) => `<label><output>${signo(p.g[i]).replace(' dB', '')}</output><input type="range" min="-12" max="12" step="1" value="${p.g[i]}" data-pg="${i}" aria-label="${hzTexto(hz)}" orient="vertical"><span>${hz < 1000 ? hz : `${hz / 1000}k`}</span></label>`).join('')}</div><p class="acciones">${boton('oido-prueba', 'Ajustarlo a mi oído', { ic: 'oido' })}</p></section>
   <section><h2>Capas de la canción</h2><p class="nota">${local || !actual() ? 'Baja la voz para cantar tú, o deja solo el bajo para aprenderlo. Es una separación aproximada y solo sirve con tus archivos.' : 'Las apps no entregan la canción por partes, pero la voz sí se puede alejar o acercar.'}</p>${!local && enFoco() ? vVozAjena(enFoco().k) : ''}${Object.entries(CAPAS_T).map(([k, n]) => dial('data-mz', k, n, '', [-24, 6, 1], MEZCLA[k], nivelCapa(MEZCLA[k]))).join('')}<p class="acciones">${boton('capas-solo', 'Sin voz', { d: { m: '-24,0,0,0' } })}${boton('capas-solo', 'Solo voz', { d: { m: '0,-24,-24,-24' } })}${boton('capas-solo', 'Solo batería', { d: { m: '-24,0,-24,-24' } })}${boton('capas-solo', 'Solo bajo', { d: { m: '-24,-24,0,-24' } })}${mezclaMovida() || MEZCLA.tono || MEZCLA.ritmo !== 100 ? boton('capas-solo', 'Volver a la mezcla', { clase: 'leve', d: { m: '0,0,0,0' } }) : ''}</p>
@@ -54,6 +62,7 @@ export function moverSala(t) {
 /** Devuelve true si el cambio era de esta pantalla. */
 export async function soltarSala(t, pintar) {
   const d = t.dataset; if (d.pf || d.pg) { await guardarSonido(); pintar(); return true; } if (d.mz) { pintar(); return true; } if ('vol' in d) return true;
+  if (d.pc) { moverPerfil({ [d.pc]: t.checked ? 1 : 0 }); await guardarSonido(); refrescarSonido(); pintar(); return true; }
   if (d.sonido && d.sonido !== 'si') t.blur(); if (d.sonido) { const s = S.ajustes.sonido; s[d.sonido] = t.checked; if (d.sonido !== 'si' && t.checked) s.si = true; await guardarSonido(); refrescarSonido(); pintar(); return true; }
   if ('clase' in d) { S.ajustes.sonido.vistos[S.salida.id] = { clase: t.value }; await guardarAjustes(); pintar(); return true; } return false;
 }
@@ -73,9 +82,11 @@ export function llegoSalida(e, repintar) {
 const ORDEN_OIDO = BANDAS.map((_, i) => i).filter((i) => BANDAS[i] !== 1000); let H = null;
 const hojaOido = () => { const hz = BANDAS[ORDEN_OIDO[H.i]]; return `<p>Suenan dos tonos por turnos. Mueve el control hasta oírlos igual de fuertes. Hazlo con audífonos y en silencio.</p><p class="sobre">${H.i + 1} de ${ORDEN_OIDO.length} · ${hzTexto(hz)}</p><input id="nivel-oido" type="range" min="-12" max="24" step="1" value="${H.n[ORDEN_OIDO[H.i]]}" aria-label="Volumen del segundo tono"><p class="acciones">${boton('oido-sigue', H.i + 1 < ORDEN_OIDO.length ? 'Suenan igual' : 'Terminar', { clase: 'principal' })}${boton('oido-no', 'No lo oigo', { clase: 'leve' })}</p>`; };
 const sonarOido = () => tonoOido(BANDAS[ORDEN_OIDO[H.i]], H.n[ORDEN_OIDO[H.i]]);
-export const accionesSala = ({ pintar, avisar, abrirHoja, cerrarHoja }) => {
+export const accionesSala = (x) => {
+  const { pintar, avisar, abrirHoja, cerrarHoja } = x;
   const sigue = async () => { H.i++; if (H.i < ORDEN_OIDO.length) { abrirHoja('Tu oído', hojaOido()); sonarOido(); return; } callarTono(); moverPerfil({ g: curvaDeOido(H.n) }); H = null; cerrarHoja(); await guardarSonido(); refrescarSonido(); pintar(); avisar('Listo: el ecualizador quedó a la medida de tu oído. No es un examen médico.'); };
   return {
+    ...accionesEscoger(x),
     curva: async (d) => { moverPerfil({ g: CURVAS[d.k][1].slice() }); await guardarSonido(); refrescarSonido(); pintar(); },
     'sonido-recomendado': async () => { moverPerfil(structuredClone(RECOMENDADOS[salidaAhora().clase][0])); await guardarSonido(); refrescarSonido(); pintar(); },
     'sonido-metodo': async (d) => { S.ajustes.sonido.metodo = +d.m; await guardarSonido(); refrescarSonido(); pintar(); },
@@ -84,7 +95,7 @@ export const accionesSala = ({ pintar, avisar, abrirHoja, cerrarHoja }) => {
   };
 };
 export function moverOido(v) { if (!H) return; H.n[ORDEN_OIDO[H.i]] = v; clearTimeout(H.r); H.r = setTimeout(() => H && sonarOido(), 120); }
-export function cerrarOido() { if (H) { H = null; callarTono(); } }
+export function cerrarOido() { cerrarEscoger(); if (H) { H = null; callarTono(); } }
 /** La barra de la voz para las otras apps y los videos. Con un archivo tuyo de la misma canción, ofrece la separación de verdad. */
 export function vVozAjena(k) { const [p] = pistasDe(k); return ES_ANDROID ? `<div class="voz-fuera"><label class="dial"><span>La voz</span><input type="range" min="-10" max="10" step="1" value="${AJENA.v}" data-ajena aria-label="La voz: atrás o adelante" aria-valuetext="${textoAjena(AJENA.v)}"><output>${textoAjena(AJENA.v)}</output></label>${p ? boton('voz-mia', 'Separarla en mi archivo', { d: { k } }) : ''}<details class="nota-v"><summary>Por qué no se quita del todo</summary><p>Android no le entrega a ninguna app la canción de otra. Aquí se baja o se sube la parte del sonido donde vive la voz: se aleja mucho, pero algo queda. Con un archivo tuyo sí se separa.</p></details></div>` : p ? `<p class="acciones">${boton('voz-mia', 'Separarla en mi archivo', { d: { k } })}</p>` : ''; }
 export function moverAjena(t) { if (t.dataset.ajena === undefined) return false; const v = +t.value; vozAjena(v); t.setAttribute('aria-valuetext', textoAjena(v)); for (const n of document.querySelectorAll('[data-ajena]')) { if (n !== t) n.value = v; n.nextElementSibling.textContent = textoAjena(v); } return true; }

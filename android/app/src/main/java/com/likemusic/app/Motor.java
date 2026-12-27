@@ -28,9 +28,13 @@ final class Motor extends MediaPlayer {
     private final float[] ganancias = {1, 1, 1, 1};
     private OnPreparedListener alListo; private OnCompletionListener alFin; private OnErrorListener alFallo;
     private Context c; private Uri uri; private AudioAttributes attr; private int sesion;
-    private MediaExtractor x; private MediaCodec k; private volatile AudioTrack salida; private Capas capas;
+    private MediaExtractor x; private MediaCodec k; private volatile AudioTrack salida; private Capas capas; private Fino fino; private final boolean separa; private final int retraso; private volatile int que;
     private volatile boolean vivo = true, toca, acabo; private volatile long pedido = -1, baseMs; private volatile int hz = 44100;
     private volatile float volumen = 1; private volatile PlaybackParams ritmo; private long durMs; private MediaPlayer sigue; private PowerManager.WakeLock despierto;
+
+    /** separa: si hay que separar la canción en capas. Sin eso solo pasa por Fino, que casi no gasta ni agrega retraso. */
+    Motor(boolean separa) { this.separa = separa; retraso = separa ? Capas.RETRASO : 0; }
+    void fino(int q) { que = q; Fino f = fino; if (f != null) f.poner(q); }
 
     // ---- Lo mismo que ofrece MediaPlayer ----
     @Override public void setOnPreparedListener(OnPreparedListener l) { alListo = l; }
@@ -72,20 +76,20 @@ final class Motor extends MediaPlayer {
         k = MediaCodec.createDecoderByType(mime); k.configure(f, null, null, 0); k.start();
     }
     private void armarSalida(int frecuencia) {
-        hz = frecuencia; capas = new Capas(hz); capas.poner(ganancias); int min = AudioTrack.getMinBufferSize(hz, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_FLOAT);
+        hz = frecuencia; if (separa) { capas = new Capas(hz); capas.poner(ganancias); } fino = new Fino(hz); fino.poner(que); int min = AudioTrack.getMinBufferSize(hz, AudioFormat.CHANNEL_OUT_STEREO, AudioFormat.ENCODING_PCM_FLOAT);
         AudioTrack s = new AudioTrack.Builder().setAudioAttributes(attr).setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_FLOAT).setSampleRate(hz).setChannelMask(AudioFormat.CHANNEL_OUT_STEREO).build()).setBufferSizeInBytes(Math.max(min, hz * 8 / 4)).setSessionId(sesion).setTransferMode(AudioTrack.MODE_STREAM).build();
         s.setVolume(volumen); PlaybackParams p = ritmo; if (p != null) try { s.setPlaybackParams(p); } catch (IllegalArgumentException | IllegalStateException e) { /* suena al ritmo normal */ }
         salida = s; if (toca) s.play();
     }
     private void tocar() {
-        MediaCodec.BufferInfo info = new MediaCodec.BufferInfo(); MediaFormat f = k.getOutputFormat(); boolean finEntra = false; int tirar = Capas.RETRASO; float[] lote = new float[LOTE * 2]; int van = 0;
+        MediaCodec.BufferInfo info = new MediaCodec.BufferInfo(); MediaFormat f = k.getOutputFormat(); boolean finEntra = false; int tirar = retraso; float[] lote = new float[LOTE * 2]; int van = 0;
         while (vivo) {
             synchronized (llave) { while (vivo && pedido < 0 && (!toca || acabo)) try { llave.wait(); } catch (InterruptedException e) { return; } }
             if (!vivo) return;
             long p = pedido;
             if (p >= 0) {
-                x.seekTo(p * 1000, MediaExtractor.SEEK_TO_CLOSEST_SYNC); k.flush(); finEntra = false; van = 0; tirar = Capas.RETRASO;
-                AudioTrack s = salida; if (s != null) { s.pause(); s.flush(); capas.limpiar(); }
+                x.seekTo(p * 1000, MediaExtractor.SEEK_TO_CLOSEST_SYNC); k.flush(); finEntra = false; van = 0; tirar = retraso;
+                AudioTrack s = salida; if (s != null) { s.pause(); s.flush(); if (separa) capas.limpiar(); }
                 synchronized (llave) { baseMs = Math.max(0, x.getSampleTime() / 1000); if (pedido == p) pedido = -1; }
                 if (s != null && toca) s.play(); continue;
             }
@@ -110,14 +114,14 @@ final class Motor extends MediaPlayer {
             k.releaseOutputBuffer(o, false);
             if ((info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0 && pedido < 0) {
                 // Lo que quedó adentro del separador también es música.
-                for (int falta = Capas.RETRASO + van; falta > 0 && vivo && pedido < 0; falta -= LOTE) { java.util.Arrays.fill(lote, 2 * van, lote.length, 0); tirar = escribir(lote, Math.min(LOTE, Math.max(van, falta)), tirar); van = 0; }
+                for (int falta = retraso + van; falta > 0 && vivo && pedido < 0; falta -= LOTE) { java.util.Arrays.fill(lote, 2 * van, lote.length, 0); tirar = escribir(lote, Math.min(LOTE, Math.max(van, falta)), tirar); van = 0; }
                 esperarFin();
             }
         }
     }
     /** Pasa el lote por las capas y lo entrega. Las primeras muestras son el arranque del separador y no se tocan. */
     private int escribir(float[] d, int n, int tirar) {
-        capas.pasar(d, n); int de = Math.min(tirar, n); int va = de * 2;
+        if (separa) capas.pasar(d, n); fino.pasar(d, 0, n); int de = Math.min(tirar, n); int va = de * 2;
         while (va < n * 2 && vivo && pedido < 0) {
             AudioTrack s = salida; int w = s.write(d, va, n * 2 - va, AudioTrack.WRITE_NON_BLOCKING); if (w < 0) throw new IllegalStateException("salida " + w); va += w;
             if (va < n * 2) synchronized (llave) { try { llave.wait(toca ? 12 : 400); } catch (InterruptedException e) { return 0; } }

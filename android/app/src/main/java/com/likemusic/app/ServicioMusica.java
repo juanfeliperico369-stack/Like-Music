@@ -60,7 +60,7 @@ public final class ServicioMusica extends Service {
     private int iSig = -1, sesionAudio;
     private boolean sigLista, bajito, parejo;
     /** Voz, batería, bajo y resto: ver Capas.java. */
-    private final float[] capas = {1, 1, 1, 1}; private boolean conCapas, conRitmo; private float tono = 1, ritmo = 1;
+    private final float[] capas = {1, 1, 1, 1}; private boolean conCapas, conRitmo; private int fino; private float tono = 1, ritmo = 1;
     /** Lo que la emisora dice que está sonando, y desde cuándo. */
     private String rTi = "", rAr = "", rDice = "", error = ""; private boolean delSistema, espera; private long rInicio, rAntes, rDur; private boolean rVio; private WifiManager.WifiLock wifi;
     /** La radio que ya sonó se vuelve a conectar sola; aquí va cuántas veces lo ha intentado. */
@@ -70,7 +70,7 @@ public final class ServicioMusica extends Service {
     private long dormir, guardada;
     /** La mezcla sola: `sale` es la canción que se va mientras `mp`, la que entró, va subiendo. Los planes los calcula la página. */
     private static JSONObject fusion;
-    private boolean funde; private int fundeS = 8; private JSONObject planes = new JSONObject(); private MediaPlayer sale; private long cruzaDesde, cruzaDura; private float fuerzaSale = 1, fuerzaEntra = 1, paso = 1;
+    private boolean funde, seca; private int fundeS = 8; private JSONObject planes = new JSONObject(); private MediaPlayer sale; private long cruzaDesde, cruzaDura; private float fuerzaSale = 1, fuerzaEntra = 1, paso = 1;
     private long inicio, acumulado, desde;
     private MediaSession sesion;
     private AudioManager audio;
@@ -131,7 +131,7 @@ public final class ServicioMusica extends Service {
     @Override public void onCreate() {
         super.onCreate(); vivo = this;
         audio = (AudioManager) getSystemService(AUDIO_SERVICE); sesionAudio = audio.generateAudioSessionId();
-        if (fusion != null) hacer(fusion); parejo = Sonido.de(this).parejo(); Sonido.de(this).sesionPropia(sesionAudio);
+        if (fusion != null) hacer(fusion); parejo = Sonido.de(this).parejo(); fino = Sonido.de(this).fino(); Sonido.de(this).sesionPropia(sesionAudio);
         if (Build.VERSION.SDK_INT >= 26) {
             NotificationChannel n = new NotificationChannel(CANAL, Idioma.texto(this, R.string.canal), NotificationManager.IMPORTANCE_LOW); n.setShowBadge(false);
             getSystemService(NotificationManager.class).createNotificationChannel(n);
@@ -180,9 +180,9 @@ public final class ServicioMusica extends Service {
             case "ir": error = ""; fallos = 0; poner(o.optInt("i"), 0); break;
             case "buscar": buscar(o.optLong("ms")); break;
             case "repetir": repetir = o.optString("modo", "no"); guardar(); alistar(); break;
-            case "sonido": parejo = o.optBoolean("parejo"); ponerVolumen(); break;
+            case "sonido": parejo = o.optBoolean("parejo"); ponerVolumen(); revisarFino(); break;
             case "capas": aplicarCapas(o); break;
-            case "fusion": boolean antes = funde; String iba = String.valueOf(plan()); funde = o.optBoolean("si"); fundeS = Math.max(2, Math.min(16, o.optInt("s", 8))); planes = o.optJSONObject("planes") == null ? new JSONObject() : o.optJSONObject("planes"); if (sale == null && (antes != funde || !iba.equals(String.valueOf(plan())))) alistar(); break;
+            case "fusion": boolean antes = funde; String iba = String.valueOf(plan()); funde = o.optBoolean("si"); seca = o.optBoolean("seca"); fundeS = Math.max(2, Math.min(16, o.optInt("s", 8))); planes = o.optJSONObject("planes") == null ? new JSONObject() : o.optJSONObject("planes"); if (sale == null && (antes != funde || !iba.equals(String.valueOf(plan())))) alistar(); break;
             case "reserva": reserva = o.optJSONArray("l") == null ? new JSONArray() : o.optJSONArray("l"); break;
             // La página comprobó cuál es el título y cuál el artista, o que no era una canción.
             case "radio-nombre": if (radio() && !rDice.isEmpty() && o.optString("dice").equals(rDice)) { rTi = o.optString("ti"); rAr = o.optString("ar"); rDur = o.optLong("dur"); pintar(); } break;
@@ -235,7 +235,7 @@ public final class ServicioMusica extends Service {
     }
     private static Uri archivoDe(JSONObject p) { if (p.has("url")) return Uri.parse(p.optString("url")); return ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, p.optLong("id")); }
     private MediaPlayer nuevo(boolean radio) {
-        MediaPlayer m; if (radio && !delSistema) m = new Sintonia(oidoRadio); else if (conCapas && !radio) { Motor k = new Motor(); k.poner(capas); m = k; } else m = new MediaPlayer(); m.setAudioSessionId(sesionAudio); // una sola sesión: el ecualizador vale para todas
+        MediaPlayer m; if (radio && !delSistema) m = new Sintonia(oidoRadio); else if ((conCapas || fino != 0) && !radio) { Motor k = new Motor(conCapas); k.poner(capas); k.fino(fino); m = k; } else m = new MediaPlayer(); m.setAudioSessionId(sesionAudio); // una sola sesión: el ecualizador vale para todas
         m.setAudioAttributes(new AudioAttributes.Builder().setUsage(alarma ? AudioAttributes.USAGE_ALARM : AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
         m.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK);
         if (radio && delSistema) m.setOnTimedMetaDataAvailableListener((x, d) -> { String t = d == null ? "" : Cartelera.id3(d.getMetaData()); if (x == mp && !t.isEmpty()) oidoRadio.dice(t); });
@@ -274,7 +274,7 @@ public final class ServicioMusica extends Service {
     /** Cómo se pasa de esta canción a la que sigue, o null si se pega sin mezclar. Sin estudio de la página, un cruce sencillo al final. */
     private JSONObject plan() {
         int n = proxima(); JSONObject a = pista(), b = n < 0 || n == i ? null : cola.optJSONObject(n); if (!funde || alarma || a == null || b == null || radio() || b.has("url")) return null;
-        JSONObject p = planes.optJSONObject(a.optLong("id") + "|" + b.optLong("id")); if (p != null) return p.optBoolean("pegada") ? null : p;
+        JSONObject p = planes.optJSONObject(a.optLong("id") + "|" + b.optLong("id")); if (p != null) return p.optBoolean("pegada") ? null : p; if (seca) return null; // sin estudio no se sabe dónde hay silencio
         long d = duracion(), s = Math.min(5, fundeS) * 1000L; if (d < 60_000) return null; try { return new JSONObject().put("sale", d - s).put("entra", 0).put("dura", s).put("ritmo", 1); } catch (JSONException e) { throw new IllegalStateException(e); }
     }
     /** Se cita otra vez en cada latido: así llega puntual aunque el reproductor se demore o la persona adelante la canción. */
@@ -284,15 +284,16 @@ public final class ServicioMusica extends Service {
     }
     private final Runnable fundir = () -> {
         JSONObject q = plan(); if (q == null || !quiere || !sigLista || sale != null || mp == null || !lista || iSig != proxima()) return; if (q.optLong("sale") - posicion() > 400) { citar(); return; }
-        long dura = Math.min(q.optLong("dura", 5000), (long) ((duracion() - posicion() - 150) / ritmo)); if (dura < 700) return; // queda muy poco: se pega al terminar
-        MediaPlayer vieja = mp, nueva = sig; nueva.setVolume(0, 0); try { nueva.start(); } catch (RuntimeException e) { soltarSiguiente(); return; }
+        long dura = Math.min(q.optLong("dura", 5000), (long) ((duracion() - posicion() - 150) / ritmo)); boolean corta = q.optBoolean("seca"); if (dura < (corta ? 40 : 700)) return; // queda muy poco: se pega al terminar
+        MediaPlayer vieja = mp, nueva = sig; entraYa = corta; if (!corta) nueva.setVolume(0, 0); try { nueva.start(); } catch (RuntimeException e) { soltarSiguiente(); return; }
         cerrarCuenta(); sale = vieja; fuerzaSale = volumenDe(pista()) / (bajito ? .25f : 1); mp = nueva; i = iSig; sig = null; iSig = -1; sigLista = false; fuerzaEntra = volumenDe(pista()) / (bajito ? .25f : 1); cruzaDesde = desde = SystemClock.elapsedRealtime(); cruzaDura = dura;
         fallos = 0; guardada = 0; ultimaPos = -1; quieta = 0; arte = null; inicio = System.currentTimeMillis(); paso = (float) q.optDouble("ritmo", 1); conRitmo = false; ponerRitmo(); leerArte(); guardar(); pintar(); ui.post(this.cruce);
     };
+    private boolean entraYa; // sin silencios: la que llega entra a su volumen de una vez
     private float cruza() { return Math.min(1, (SystemClock.elapsedRealtime() - cruzaDesde) / (float) Math.max(1, cruzaDura)); }
     private final Runnable cruce = new Runnable() { @Override public void run() {
         if (sale == null || mp == null) return; float q = cruza(), m = marea() * (bajito ? .25f : 1); if (q >= 1) { soltarSale(); alistar(); return; }
-        float a = (float) Math.cos(q * Math.PI / 2) * fuerzaSale * m, b = (float) Math.sin(q * Math.PI / 2) * fuerzaEntra * m; sale.setVolume(a, a); mp.setVolume(b, b); ui.postDelayed(this, 25);
+        float a = (float) Math.cos(q * Math.PI / 2) * fuerzaSale * m, b = (entraYa ? 1 : (float) Math.sin(q * Math.PI / 2)) * fuerzaEntra * m; sale.setVolume(a, a); mp.setVolume(b, b); ui.postDelayed(this, 25);
     } };
     /** Termina la mezcla: suelta la que se iba y la que entró vuelve a su velocidad de a poquito. */
     private void soltarSale() { ui.removeCallbacks(cruce); if (sale == null) return; sale.release(); sale = null; ponerVolumen(); ui.removeCallbacks(alPaso); if (paso != 1) ui.postDelayed(alPaso, 250); }
@@ -313,7 +314,12 @@ public final class ServicioMusica extends Service {
         JSONArray g = o.optJSONArray("g"); if (g != null) for (int j = 0; j < 4; j++) capas[j] = (float) g.optDouble(j, 1);
         tono = (float) Math.pow(2, o.optDouble("tono", 0) / 12); ritmo = (float) (o.optDouble("ritmo", 100) / 100); boolean si = o.optBoolean("si");
         if (si == conCapas) { if (mp instanceof Motor) ((Motor) mp).poner(capas); if (sig instanceof Motor) ((Motor) sig).poner(capas); ponerRitmo(); return; }
-        conCapas = si; if (mp == null || !lista || radio()) return;
+        conCapas = si; rearmar();
+    }
+    /** Cambió el aparato o el ajuste: ¿los archivos pasan ahora por el reproductor propio? */
+    static void revisarFino() { ServicioMusica s = vivo; if (s != null) s.ui.post(() -> { if (vivo != s) return; int q = Sonido.de(s).fino(), antes = s.fino; if (q == antes) return; s.fino = q; if (s.conCapas || (q != 0 && antes != 0)) { if (s.mp instanceof Motor) ((Motor) s.mp).fino(q); if (s.sig instanceof Motor) ((Motor) s.sig).fino(q); } else s.rearmar(); }); }
+    private void rearmar() {
+        if (mp == null || !lista || radio()) return;
         // Cambia de reproductor en el mismo punto, sin cerrar la cuenta de la canción.
         long pos = posicion(); soltarSale(); soltarSiguiente(); mp.release(); cargar(pista(), pos);
     }

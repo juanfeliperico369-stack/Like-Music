@@ -1,4 +1,4 @@
-# Relevo · Like Music (27-dic-2026, versión 3.12.0)
+# Relevo · Like Music (27-dic-2026, versión 3.13.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -16,6 +16,13 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 
 ## Estado
 - **El plan por fases: `docs/FASES.md`.** Manda sobre el orden de lo que sigue.
+- **3.13.0 (27-dic):** fase 6 en Like Music, el sonido. Sigue su parte en Like Book (1.9.0) y después la fase 7, funciones y mecánicas.
+  - **Se enciende solo** para quien nunca lo tocó (`sonidoAlDia`): cada aparato arranca con su recomendado al 60 % (`deFabrica`) hasta que la persona mueva algo. En el iPhone no, porque un sonido retocado se calla al bloquear la pantalla.
+  - **Todo pasa por `perfilTotal()`**: aparato + canción + gusto del género + noche + lo que se sube una grabación suave (`alza`). En Android hace lo mismo `Sonido.perfil()`; `pruebas/retrato.sh` compara las cuentas.
+  - **Al mismo volumen:** `cambioDeFuerza()` calcula cuánto más fuerte se siente un perfil. Lo usan «Oír sin cambios» y «Escoge con tu canción» (`escoger.js`).
+  - **`Fino.java`** fabrica bajos por armónicos y espacio de cuarto en `Motor`, solo si se encienden. `pruebas/fino.sh` lo mide.
+  - **Meta de volumen:** −14 LUFS (antes −18).
+  - **Comprobado:** 107 pruebas, nueve idiomas, los dos guiones y Chromium a 393 y 1280. **Sin probar:** un celular real, el salto de silencios en Android y cómo suenan los bajos en un parlante de verdad.
 - **3.12.0 (27-dic):** fase 5 en Like Music: karaoke que graba, tu tono, dúo, capas en la mesa y voces guardadas. Sigue su parte en Like Book (1.8.0) y después la fase 6, el sonido.
   - **El tono:** `altura.js` (`Altura`, puro) corre dentro de un hilo de sonido (`nodoHilo`) en la web y en la mesa, y en un obrero (`tratar`) para archivos completos. En Android el tono lo mueve el sistema.
   - **Grabarse:** `cantar.js`. Cada pedazo de voz guarda la hora del micrófono y la posición de la canción; la mediana de esa diferencia dice dónde va. Si se repite un verso, queda el último. «A tiempo» corrige la demora del aparato y se recuerda.

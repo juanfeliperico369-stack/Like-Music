@@ -46,6 +46,7 @@ export const FUNCIONES = [
   ['Oír', 'Letra', 'La letra de lo que suena', '#/letra', 'lyrics texto palabras verso'],
   ['Oír', 'Sonido', 'Ecualizador y volumen', '#/sonido', 'bajos graves agudos eq bass audífonos parlante parejo'],
   ['Oír', 'El ecualizador que escucha', 'Ajusta cada canción según su género', '#/sonido', 'dinámico automático volumen lufs género inteligente mejorar'],
+  ['Oír', 'Escoge con tu canción', 'Dos versiones y te quedas con la mejor', '#/sonido', 'comparar ecualizador a oído gusto prueba ab'], ['Oír', 'Sin silencios', 'Salta el silencio entre canciones', '#/auto', 'pausa espacio pegadas gapless seguido'],
   ['Oír', 'Apagar después de un rato', 'La música se detiene sola', '@dormir', 'temporizador dormir sueño noche reloj'],
   ['Oír', 'Mando', 'Maneja lo que suena en cualquier app', '#/mando', 'control remoto spotify youtube deezer apps pausar'],
   ['Oír', '¿Qué suena?', 'Reconoce la canción que se oye cerca', '#/que-suena', 'reconocer identificar shazam micrófono nombre'],

@@ -27,7 +27,7 @@ import org.json.JSONObject;
 final class Sonido {
     private static Sonido unico;
     private final Context c; private final AudioManager audio; private final Handler ui = new Handler(Looper.getMainLooper());
-    private JSONObject ajustes = new JSONObject(); private boolean crudo;
+    private JSONObject ajustes = new JSONObject(); private boolean crudo; private JSONObject asi;
     private int propia; private Efectos mezcla; private boolean mezclaFalla; private final Map<Integer, Efectos> sueltas = new HashMap<>();
     /** Las apps que avisan qué sesión de sonido usan (Spotify, YouTube Music, Deezer…): sesión → paquete. */
     private final Map<Integer, String> ajenas = new HashMap<>();
@@ -47,21 +47,33 @@ final class Sonido {
         if (Build.VERSION.SDK_INT >= 33) c.registerReceiver(v, f, Context.RECEIVER_NOT_EXPORTED); else c.registerReceiver(v, f);
     }
     private SharedPreferences datos() { return c.getSharedPreferences("ajustes", Context.MODE_PRIVATE); }
-    private void cambioSalida() { String s = salida() == null ? "" : id(salida()); if (!s.equals(ultimaSalida)) { ultimaSalida = s; repartir(); afinar(); ServicioSonido.pintar(); } avisar(); }
+    private void cambioSalida() { String s = salida() == null ? "" : id(salida()); if (!s.equals(ultimaSalida)) { ultimaSalida = s; repartir(); afinar(); ServicioSonido.pintar(); ServicioMusica.revisarFino(); } avisar(); }
 
     // ---- Órdenes ----
     void poner(JSONObject o) { ajustes = o; datos().edit().putString("sonido", o.toString()).apply(); mezclaFalla = false; if (todas()) ServicioSonido.arrancar(c); else ServicioSonido.parar(c); repartir(); afinar(); avisar(); }
     /** Acercar o alejar la voz de lo que suena en otras apps. No se guarda: al cerrar la app todo vuelve a su sitio. */
     private double fuera;
     void vozAjena(double v) { fuera = Math.max(-10, Math.min(10, v)); if (fuera != 0) mezclaFalla = false; repartir(); avisar(); }
-    void crudo(boolean si) { crudo = si; repartir(); }
+    /** Suena solo con este perfil (o sin ninguno) hasta que se llame con falso: para comparar y para escoger. */
+    void crudo(boolean si, JSONObject p) { crudo = si; asi = si ? p : null; repartir(); }
     void apagarTodas() { try { poner(ajustes.put("todas", false)); } catch (JSONException e) { throw new IllegalStateException(e); } MainActivity.emitir("sonido-apagado", null); }
     boolean todas() { return ajustes.optBoolean("si") && ajustes.optBoolean("todas"); }
     boolean parejo() { return ajustes.optBoolean("parejo"); }
     void sesionPropia(int s) { propia = s; repartir(); }
     void sesionAjena(int s, String paquete, boolean abre) { if (abre) ajenas.put(s, paquete); else ajenas.remove(s); repartir(); avisar(); }
 
-    private JSONObject perfilPuesto() { JSONObject p = ajustes.optJSONObject("perfiles"); AudioDeviceInfo d = salida(); JSONObject x = p == null || d == null ? null : p.optJSONObject(id(d)); if (x == null) x = ajustes.optJSONObject("general"); return x == null ? new JSONObject() : x; }
+    private JSONObject perfilPuesto() { JSONObject p = ajustes.optJSONObject("perfiles"); AudioDeviceInfo d = salida(); JSONObject x = p == null || d == null ? null : p.optJSONObject(id(d)), f = ajustes.optJSONObject("fabrica"); if (x == null && f != null && d != null) x = f.optJSONObject(clase(d)); if (x == null) x = ajustes.optJSONObject("general"); return x == null ? new JSONObject() : x; }
+
+    /** Qué clase de aparato es, con la tabla de nombres que manda la página. */
+    private String clase(AudioDeviceInfo d) {
+        if (d == null) return "audifonos"; JSONObject v = ajustes.optJSONObject("vistos"), x = v == null ? null : v.optJSONObject(id(d)); if (x != null && !x.optString("clase").isEmpty()) return x.optString("clase");
+        String t = tipo(d.getType()); switch (t) { case "parlante": return "celular"; case "cable": return "audifonos"; case "carro": case "tv": case "auditivo": return t; case "linea": return "equipo"; default: }
+        JSONArray l = ajustes.optJSONArray("clases"); String n = String.valueOf(d.getProductName());
+        for (int i = 0; l != null && i < l.length(); i++) { JSONArray k = l.optJSONArray(i); try { if (k != null && java.util.regex.Pattern.compile(k.optString(1), java.util.regex.Pattern.CASE_INSENSITIVE).matcher(n).find()) return k.optString(0); } catch (java.util.regex.PatternSyntaxException e) { /* una fila dañada no cuenta */ } }
+        return "audifonos";
+    }
+    /** Lo que pide el reproductor propio para los archivos: bajos por armónicos y espacio de cuarto. Ver Fino.java. */
+    int fino() { if (!ajustes.optBoolean("si") || auditivo()) return 0; JSONObject p = perfilPuesto(); return (p.optInt("hondo") > 0 ? Fino.HONDO : 0) | (p.optInt("cuarto") > 0 ? Fino.CUARTO : 0); }
 
     // ---- El ecualizador que escucha: lo que se le retoca a cada canción, encima del ajuste del aparato ----
     /** Lo que suena: quién lo canta, su retrato si ya se midió y lo que la página sabe de ella. */
@@ -70,8 +82,8 @@ final class Sonido {
         Suena(String llave, String ar, String familia, boolean propia, boolean viejo, boolean vivo) { this.llave = llave; this.ar = ar; this.familia = familia; this.propia = propia; this.viejo = viejo; this.vivo = vivo; }
     }
     private JSONObject familias = new JSONObject(); private Suena mia, otra; private String midiendo = ""; private double volAntes = 1;
-    private final double[] puesto = new double[15]; private double[] meta = new double[15]; private int pasos;
-    private final Runnable andar = new Runnable() { @Override public void run() { for (int i = 0; i < 15; i++) puesto[i] += (meta[i] - puesto[i]) / pasos; repartir(); if (--pasos > 0) ui.postDelayed(this, 160); } };
+    private final double[] puesto = new double[16]; private double[] meta = new double[16]; private int pasos; private double nocheAntes = -1;
+    private final Runnable andar = new Runnable() { @Override public void run() { for (int i = 0; i < 16; i++) puesto[i] += (meta[i] - puesto[i]) / pasos; repartir(); if (--pasos > 0) ui.postDelayed(this, 160); } };
 
     void familias(JSONObject o) { familias = o; datos().edit().putString("familias", o.toString()).apply(); afinar(); }
     void suenaPropia(Suena s) { if (s == null && mia == null) return; mia = s; afinar(); }
@@ -88,13 +100,15 @@ final class Sonido {
     }
     private static double[] numeros(JSONArray l, int n) { double[] r = new double[n]; if (l != null) for (int i = 0; i < n; i++) r[i] = l.optDouble(i, 0); return r; }
     void afinar() {
-        Suena s = actual(); double[] m = new double[15]; String f = s == null ? "" : familiaDe(s);
+        Suena s = actual(); double[] m = new double[16]; String f = s == null ? "" : familiaDe(s);
         if (s != null && escucha() && (s.propia || todas())) {
             JSONObject t = familias.optJSONObject("fam"), x = t == null ? null : t.optJSONObject(f.isEmpty() ? "otra" : f);
             // De una app ajena sin género y sin retrato no se sabe nada: no se toca.
-            if (s.b != null || !f.isEmpty()) m = Retrato.correccion(s.b, numeros(x == null ? null : x.optJSONArray("t"), 10), numeros(x == null ? null : x.optJSONArray("x"), 5), ajustes.optDouble("cuanto", 5), s.viejo, s.vivo);
+            if (s.b != null || !f.isEmpty()) m = java.util.Arrays.copyOf(Retrato.correccion(s.b, numeros(x == null ? null : x.optJSONArray("t"), 10), numeros(x == null ? null : x.optJSONArray("x"), 5), ajustes.optDouble("cuanto", 5), s.viejo, s.vivo), 16);
+            JSONObject q = ajustes.optJSONObject("gusto"); JSONArray g = q == null || f.isEmpty() ? null : q.optJSONArray(f); if (g != null) for (int i = 0; i < 10; i++) m[i] = Math.max(-10, Math.min(10, m[i] + g.optDouble(i, 0)));
         }
-        if (!java.util.Arrays.equals(m, meta)) { meta = m; pasos = 8; ui.removeCallbacks(andar); ui.post(andar); }
+        if (s != null && s.propia && s.medida != null && parejo() && ajustes.optBoolean("si") && !auditivo()) m[15] = Retrato.alza(s.medida[1], s.medida[2]);
+        if (!java.util.Arrays.equals(m, meta)) { meta = m; pasos = 8; ui.removeCallbacks(andar); ui.post(andar); } else if (Math.abs(noche() - nocheAntes) > .05) repartir();
         escucharAjena(s); contarRetrato(s, f);
     }
     /** Con el permiso de micrófono ya dado, el sistema deja mirar los niveles de otra app: alcanza para su retrato, que queda guardado. */
@@ -109,22 +123,25 @@ final class Sonido {
     private static JSONArray enLista(double[] l, int de, int a) { JSONArray r = new JSONArray(); for (int i = de; i < a; i++) r.put(Double.isNaN(l[i]) ? JSONObject.NULL : (Object) (Math.round(l[i] * 10) / 10.0)); return r; }
     private void contarRetrato(Suena s, String f) {
         try {
-            JSONObject o = new JSONObject(); if (s != null) { o.put("llave", s.llave).put("ar", s.ar).put("propia", s.propia).put("fam", f).put("midiendo", !midiendo.isEmpty()).put("c", enLista(meta, 0, 15)); if (s.b != null) o.put("b", enLista(s.b, 0, 10)); if (s.medida != null && !Double.isNaN(s.medida[1])) o.put("v", s.medida[1]).put("d", s.medida[2]).put("baja", s.medida[0]); }
+            JSONObject o = new JSONObject(); if (s != null) { o.put("llave", s.llave).put("ar", s.ar).put("propia", s.propia).put("fam", f).put("midiendo", !midiendo.isEmpty()).put("c", enLista(meta, 0, 15)); if (s.b != null) o.put("b", enLista(s.b, 0, 10)); if (s.medida != null && !Double.isNaN(s.medida[1])) o.put("v", s.medida[1]).put("d", s.medida[2]).put("baja", Volumen.baja(s.medida)); }
             MainActivity.emitir("retrato", o);
         } catch (JSONException e) { throw new IllegalStateException(e); }
     }
-    /** El ajuste del aparato, más lo de la canción, más lo que el oído pierde a bajo volumen. */
+    /** Cuánto de noche es, de 0 a 1. */
+    private double noche() { return ajustes.optBoolean("noche") ? Retrato.cuantaNoche(hora()) : 0; }
+    private static double hora() { java.util.Calendar h = java.util.Calendar.getInstance(); return h.get(java.util.Calendar.HOUR_OF_DAY) + h.get(java.util.Calendar.MINUTE) / 60.0; }
+    /** El ajuste del aparato, más la hora, más lo de la canción, más lo que el oído pierde a bajo volumen. */
     JSONObject perfil() {
-        JSONObject p = perfilPuesto(); volAntes = volumenAhora(); double[] v = suave() ? Retrato.compensar(volAntes) : new double[10]; boolean algo = false; for (double x : puesto) algo |= x != 0; for (double x : v) algo |= x != 0; if (!algo) return p;
+        JSONObject p = perfilPuesto(); volAntes = volumenAhora(); nocheAntes = noche(); double[] v = suave() ? Retrato.compensar(volAntes) : new double[10], z = nocheAntes > 0 ? Retrato.deNoche(hora(), clase(salida())) : new double[11]; for (int i = 0; i < 10; i++) v[i] += z[i]; boolean algo = false; for (double x : puesto) algo |= x != 0; for (double x : v) algo |= x != 0; if (!algo && z[10] == 0) return p;
         try {
             JSONObject r = new JSONObject(p.toString()); double[] g = numeros(p.optJSONArray("g"), 10); JSONArray l = new JSONArray(); for (int i = 0; i < 10; i++) l.put(Math.max(-14, Math.min(14, g[i] + puesto[i] + v[i]))); r.put("g", l);
-            for (int i = 0; i < 5; i++) r.put(Retrato.EXTRAS[i], Math.min(i == 1 ? 6 : 10, p.optDouble(Retrato.EXTRAS[i], 0) + puesto[10 + i])); return r;
+            for (int i = 0; i < 5; i++) r.put(Retrato.EXTRAS[i], Math.min(i == 1 ? 6 : 10, p.optDouble(Retrato.EXTRAS[i], 0) + puesto[10 + i] + (i == 4 ? z[10] : 0))); return r.put("alza", puesto[15]);
         } catch (JSONException e) { return p; }
     }
 
     /** Con «todas las apps» manda un solo efecto sobre la mezcla. Si el celular no lo deja, uno por cada app que avisa su sesión. */
     private void repartir() {
-        boolean con = ajustes.optBoolean("si"), si = (con || fuera != 0) && !crudo, afuera = todas() || fuera != 0; JSONObject p = con ? perfil() : new JSONObject(); boolean porMezcla = si && afuera && (ajustes.optInt("metodo") == 0 || !con) && !mezclaFalla;
+        boolean con = ajustes.optBoolean("si"), si = (con || fuera != 0) && !(crudo && asi == null), afuera = todas() || fuera != 0; JSONObject p = asi != null ? asi : con ? perfil() : new JSONObject(); boolean porMezcla = si && afuera && (ajustes.optInt("metodo") == 0 || !con) && !mezclaFalla;
         if (fuera != 0) try { p = new JSONObject(p.toString()).put("fuera", fuera); } catch (JSONException e) { throw new IllegalStateException(e); }
         if (porMezcla) { if (mezcla == null) try { mezcla = new Efectos(0, this::avisar); } catch (RuntimeException e) { mezclaFalla = true; porMezcla = false; } }
         else if (mezcla != null) { mezcla.soltar(); mezcla = null; }

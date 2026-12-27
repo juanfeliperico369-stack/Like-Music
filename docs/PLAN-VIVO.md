@@ -282,6 +282,11 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 | Tu tono: la app aprende hasta dónde llega tu voz y propone el tono de cada canción | ✅ 3.12.0 | `rangoDe`, `tonoPara` |
 | Mesa DJ: capas, voz de una con música de la otra, tonos que casan, caja de golpes | ✅ 3.12.0; la separación es aproximada | `mesa.js`, `dj.js` |
 | Varias voces propias y su código para la app hermana | ✅ 3.12.0 · ⏳ Like Book 1.8.0 | `codigoVoz`, `leerCodigoVoz` en `garganta.js` |
+| Fase 6: que suene mejor sin tocar nada: por aparato, por la hora y con todas las canciones al mismo volumen (27-dic) | ✅ 3.13.0; falta un celular real | `perfiles.js`, `sonido.js`, `Sonido.java` |
+| Ecualizador a oído: dos versiones de tu canción, a ciegas y al mismo volumen | ✅ 3.13.0 | `escoger.js` |
+| Bajos en parlantes pequeños y espacio de cuarto para audífonos | ✅ 3.13.0; en Android solo archivos propios, apagado de entrada | `Fino.java`, `ponerFino` |
+| Sin silencios entre canciones | ✅ 3.13.0; archivos propios | `planSeco` en `fusion.js` |
+| Tu gusto por género | ✅ 3.13.0 | `dinamico.js` |
 | Idea: «Menos charla», que la radio baje sola cuando dejan de poner música | ⏳ el oído ya distingue música de charla (`vivoVa().hablan`) | `vivo.js` |
 | Fases nuevas: sonido, funciones y mecánicas, y diseño e interfaces, para las dos apps (27-dic) | ✅ en el plan | `docs/FASES.md`, fases 6, 7 y 9 |
 | Neurociencia y psicología para concentrarse y estar tranquilo | ✅ el puente, con fuentes · 🔄 sigue en Like Book 1.6.0 | Calma y el mismo documento |

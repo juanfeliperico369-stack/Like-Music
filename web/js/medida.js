@@ -2,6 +2,7 @@
 /* global OBRERO */
 import { HZ_RASTRO, rastroDe } from './rastro.js';
 import { rejillaDe, tonoMusical } from './golpe.js';
+import { medirRetrato } from './retrato.js';
 
 export const PASO = 50; // milisegundos por muestra
 export const VERSION_F = 1; const TROZO = 0.1;
@@ -66,7 +67,7 @@ const fuerzaDe = (x, salto) => { let s = 0; let n = 0; for (let i = 0; i < x.len
 /** Los trabajos: cada uno recibe los canales y su frecuencia. */
 export const MEDIDAS = {
   pulso: async (l, hz) => { const x = enUno(l); const m = medir(x, hz); const r = rejillaDe(x, hz); m.rej = r.bpm ? { bpm: r.bpm, golpes: r.golpes, uno: r.uno, firme: r.firme } : null; m.notas = await notasMedidas(x, hz); m.tono = tonoMusical(x, hz); return m; },
-  estudio: (l, hz) => estudioDe(enUno(l), hz), voz: (l, hz) => vozEn(l[0], l[1] || l[0], hz), rastro: (l, hz) => rastroDe(aRastro(enUno(l), hz)),
+  retrato: (l, hz) => medirRetrato(l, hz), estudio: (l, hz) => estudioDe(enUno(l), hz), voz: (l, hz) => vozEn(l[0], l[1] || l[0], hz), rastro: (l, hz) => rastroDe(aRastro(enUno(l), hz)),
   mesa: (l, hz) => { const x = enUno(l); return { rms: fuerzaDe(x, 5), r: rejillaDe(x, hz), tono: tonoMusical(x, hz), medida: medir(x, hz) }; }, cara: (l, hz) => { const x = enUno(l); return { rms: fuerzaDe(x, 3), pulso: medir(x, hz) }; },
 };
 const AP = { hilo: undefined, turno: 0, faltan: new Map(), reloj: 0 };

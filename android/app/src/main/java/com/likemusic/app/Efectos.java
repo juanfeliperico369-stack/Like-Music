@@ -51,7 +51,7 @@ final class Efectos {
 
     void aplicar(JSONObject p) {
         double mas = 0; for (double hz = 31; hz < 16001; hz *= 1.26) mas = Math.max(mas, curva(p, hz));
-        float fuerza = (float) p.optDouble("fuerza", 0), nivel = (float) p.optDouble("nivelar", 0), lado = (float) p.optDouble("balance", 0), entra = (float) (-mas * .7) + fuerza * .5f;
+        float fuerza = (float) p.optDouble("fuerza", 0), nivel = (float) p.optDouble("nivelar", 0), lado = (float) p.optDouble("balance", 0), alza = (float) p.optDouble("alza", 0), entra = (float) (-mas * .7) + fuerza * .5f + alza;
         try {
             if (dp != null && Build.VERSION.SDK_INT >= 28) {
                 for (int c = 0; c < 2; c++) {
@@ -63,7 +63,7 @@ final class Efectos {
                 dp.setEnabled(true);
             } else {
                 if (eq != null) { short[] r = eq.getBandLevelRange(); for (short b = 0; b < eq.getNumberOfBands(); b++) eq.setBandLevel(b, (short) Math.max(r[0], Math.min(r[1], Math.round(100 * (curva(p, eq.getCenterFreq(b) / 1000.0) - mas * .5))))); eq.setEnabled(true); }
-                if (fuerte != null) { fuerte.setTargetGain(Math.round(100 * fuerza)); fuerte.setEnabled(fuerza > 0); }
+                if (fuerte != null) { float f = Math.max(0, fuerza + alza); fuerte.setTargetGain(Math.round(100 * f)); fuerte.setEnabled(f > 0); }
             }
             if (ancho != null) { int e = p.optInt("espacio"); ancho.setStrength((short) (e * 100)); ancho.setEnabled(e > 0); }
         } catch (RuntimeException e) { /* otra app tomó el mando del efecto: puesto() lo dice */ }
