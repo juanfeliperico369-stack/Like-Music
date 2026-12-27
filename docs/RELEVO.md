@@ -1,4 +1,4 @@
-# Relevo · Like Music (26-dic-2026, versión 3.7.0)
+# Relevo · Like Music (27-dic-2026, versión 3.8.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -16,6 +16,11 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 
 ## Estado
 - **El plan por fases: `docs/FASES.md`.** Manda sobre el orden de lo que sigue.
+- **3.8.0 (27-dic):** la compañía y los juegos dentro de la escena (fase 2).
+  - **La compañía:** `compania.js`, igual en Like Book. Diez personajes nuevos dibujados con trazos (Mr Music, Media Luz, Roble, Compás, Rebobina, Candela, Onda, Surco, Faro y Marea) y el Alma, que queda para el cosmos y el teatro. `quienSale(escena, vibra)` reparte; `<cara-de quien="mr">` pone un retrato en cualquier parte.
+  - **Los juegos:** una capa (`#j-capa`) encima del cine o de cualquier escena, sin parar la función. `desarme.js` (puro) vuelve notas la canción: golpes, cuándo; melodía, dónde; fuerza, cuántas. Tres grados que se acomodan solos a quien juega. Se propone un juego cuando se acerca lo más fuerte; tras cinco avisos sin tocar, no insiste. Atrás sale del juego y no de la escena.
+  - **Comprobado:** 95 pruebas; nueve idiomas sin faltantes; en Chromium los cinco juegos con un robot que toca a tiempo, en el cine y en seis escenas, a 60 cuadros; teclado, aviso, cambio de canción y salida.
+  - **Sin probar:** jugar con el dedo en un celular real y con audífonos sin cable (el corrimiento de «Cuadrar luces y letra» también vale aquí); el control de una tele real.
 - **3.7.0 (27-dic):** la app lee qué siente cada canción y las voces propias.
   - **Sentimiento:** `sentimiento.js` (puro) cruza sonido, letra, género y las medidas de AcousticBrainz, y saca doce sentimientos, uno por parte. `emocion.js` es su pantalla (`#/siente`): dice por qué y se deja corregir. `velo.js` lo pinta: la luz (en `comun.glsl`, `sentir()`), el aire y un objeto que viaja por toda la película, dibujado a la manera de cada estética. `director.js` escoge lugares vecinos y termina donde empezó.
   - **El puente (Calma):** de como estás a como quieres estar, con el principio iso.

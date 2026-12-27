@@ -274,6 +274,21 @@ await prueba('elenco: todo baile, gesto y oficio da un cuerpo entero en cualquie
   for (const n of [...Object.keys(BAILES), ...Object.keys(GESTOS), ...Object.keys(OFICIOS)]) for (const b of [0, 0.3, 1.77, 63.5]) for (const e of [0, 1]) assert.ok(!/null|NaN/.test(JSON.stringify(huesos(poseDe(n, b, e)))), `${n} ${b}`);
   for (const x of CON_ELENCO) assert.ok(HACER[x], x);
 });
+await prueba('desarme: la canción se vuelve notas que alcanzan los dedos, igual cada vez, y el juego se acomoda a quien juega', async () => {
+  const { nivelNotas, juzgar, gradoQueSigue, mejorMomento, JUEGO_DE } = await import('../web/js/desarme.js'); const { JUEGOS } = await import('../web/js/juegos.js');
+  const hacer = (bpm, q) => { const g = []; for (let t = 0.5; t < 180; t += 60 / bpm) g.push(t); const G = new Uint8Array(3600).fill(q); return { n: 3600, g: G, a: G, rej: { golpes: g, bpm, uno: 0 }, notas: new Uint8Array(1800).map((_, i) => [0, 4, 7, 5][Math.floor(i / 8) % 4]), golpes: g.map((x) => Math.round(x * 20)), finos: g.map((x) => x * 1000) }; };
+  for (const bpm of [70, 100, 128, 174]) for (const q of [60, 120, 200]) { const p = hacer(bpm, q); const { notas: l } = nivelNotas(p, 180000, 'x'); assert.deepEqual(l, nivelNotas(p, 180000, 'x').notas); assert.notDeepEqual(l, nivelNotas(p, 180000, 'y').notas);
+    l.forEach((n, i) => { assert.ok(n.c >= 0 && n.c < 4 && n.x > 0.05 && n.x < 0.95 && n.y > 0.15 && n.y < 0.85, `${bpm} ${i}`); if (i) assert.ok(n.t - l[i - 1].t - l[i - 1].l >= 120, `${bpm} ${i}: ${n.t - l[i - 1].t}`); }); const por = [0, 1, 2].map((d) => l.filter((n) => n.n <= d).length / 180); assert.ok(por[0] >= 0.45 && por[0] < 1.8 && por[2] < 4 && por[2] >= por[1] && por[1] >= por[0], `${bpm} ${q}: ${por}`); }
+  assert.ok(nivelNotas(null, 200000, 'z').notas.length > 60); assert.deepEqual([0, 30, -90, 150, -400].map(juzgar), [3, 3, 2, 1, 0]); assert.equal(gradoQueSigue(1, Array(14).fill(1)), 2); assert.equal(gradoQueSigue(1, Array(14).fill(0)), 0); assert.equal(gradoQueSigue(1, [0, 0]), 1);
+  assert.equal(mejorMomento({ momentos: [{ t: 9000, tipo: 'estallido', f: 0.4 }, { t: 60000, tipo: 'estallido', f: 1 }] }, []), 60000); assert.equal(mejorMomento({}, [{ de: 0, f: 1 }]), -1); for (const j of Object.values(JUEGO_DE)) assert.ok(JUEGOS[j], j);
+});
+await prueba('compania: cada canción llama a quien le queda, y si la persona escoge a alguien, sale siempre', async () => {
+  const { COMPANIA, MUSICOS, REPARTO, quienSale, acompanan, pintarCara, pintarRetrato, tieneCara } = await import('../web/js/compania.js'); const { VIBRAS } = await import('../web/js/director.js');
+  const van = new Set(Object.keys(VIBRAS).map((v) => quienSale('pista', v))); assert.ok(van.size >= 7, [...van].join()); assert.ok(Object.keys(VIBRAS).filter((v) => quienSale('pista', v) === 'alma').length <= 2); assert.equal(quienSale('cabina', 'calma'), 'mr');
+  for (const q of MUSICOS) { const l = acompanan(q, 4, () => 0.4); assert.equal(new Set([q, ...l]).size, 5, q); } REPARTO.fijo = 'candela'; assert.equal(quienSale('gala', 'calma'), 'candela'); REPARTO.fijo = 'nadie'; assert.equal(quienSale('gala', 'calma'), 'medialuz'); REPARTO.fijo = '';
+  globalThis.Path2D ||= class { constructor() { return new Proxy({}, { get: () => () => {} }); } }; let trazos = 0; const c = new Proxy({}, { get: (o, k) => (k in o ? o[k] : (...a) => { if (['stroke', 'fill'].includes(k)) trazos++; for (const x of a) if (typeof x === 'number') assert.ok(Number.isFinite(x), k); return { addColorStop() {} }; }), set: (o, k, v) => { o[k] = v; return true; } });
+  for (const q of Object.keys(COMPANIA)) { if (!tieneCara(q)) { assert.equal(q, 'alma'); continue; } trazos = 0; pintarCara(c, q, { t: 2, b: 0.5, m: 1, o: 0.4 }); pintarRetrato(c, q, 96, { q: 0.5 }); assert.ok(trazos > 6, q); }
+});
 await prueba('juegos: el mismo nivel siempre, nunca dos saltos encimados y ninguna puerta imposible', async () => {
   const { nivelSalto, nivelRueda } = await import('../web/js/juegos.js');
   for (const bpm of [62, 96, 128, 174]) { const golpes = Array.from({ length: Math.floor(180 * bpm / 60) }, (_, i) => (i * 60) / bpm); const p = { n: 3600, g: new Uint8Array(3600).fill(150), a: new Uint8Array(3600).fill(90), rej: { bpm, golpes, uno: 0 }, notas: null };

@@ -269,4 +269,6 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 | Voces más reales, dos por app, y cómo se hacen | ✅ Like Music 3.7.0 · 🔄 Like Book 1.6.0 (falta que el autor las oiga) | `garganta.js`, `fonemas.js`, `docs/VOCES.md` |
 | Colección de voces | 🔄 cuatro recetas y «A tu medida»; guardar varias propias, fase 5 | `RECETAS` en `garganta.js` |
 | Qué pide la gente en apps de música y de libros | ✅ | `docs/LO-QUE-PIDE-LA-GENTE.md`; lo que faltaba y cabía entró en la 3.7.0 |
+| No usar al Alma para todo: también Mr Music y otros nuevos (27-dic) | ✅ 3.8.0 y Like Book 1.6.1 | `compania.js`: once personajes. La canción llama a quien le queda; en Estética se puede escoger a alguien |
+| Juegos dentro de la escena, parecidos a los de teclas y ritmo, armados con tu música y propuestos solos | ✅ 3.8.0 (falta jugarlo en un celular) | `desarme.js` y `juegos.js`: Teclas, Destellos, Pasos, Salto y Rueda |
 | Neurociencia y psicología para concentrarse y estar tranquilo | ✅ el puente, con fuentes · 🔄 sigue en Like Book 1.6.0 | Calma y el mismo documento |

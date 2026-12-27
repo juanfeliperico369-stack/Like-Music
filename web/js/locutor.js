@@ -13,7 +13,6 @@ import { parecidasA } from './fila.js';
 import { hayToca, mezclaDe } from './toca.js';
 import { decirVoz, noVoz } from './voz.js';
 import { boton, soloIcono } from './vistas.js';
-import { mrMusic } from './guia.js';
 
 /** Quién habla: nombre, cómo es, velocidad y tono de la voz del equipo, cuántos datos cuenta como mucho y su voz propia, si ya se bajó. */
 export const LOCUTORES = {
@@ -74,8 +73,8 @@ const LO = { key: '', van: 0, previa: null, porque: new Map(), local: false, hab
 export const iniciarLocutor = (x) => { Object.assign(LX, x); iniciarGarganta(alMoverG); if (S.ajustes.funde?.voz) { S.ajustes.locutor = { ...ajusteLocutor(), si: true }; S.ajustes.funde.voz = false; guardarAjustes().catch(() => {}); } if (typeof window !== 'undefined') window.speechSynthesis?.getVoices(); };
 const recetaMia = () => recetaDe(ajusteLocutor().medida); const vozL = (quien) => { const p = LOCUTORES[quien] || LOCUTORES.mr; const receta = conG() ? (quien === 'mia' ? recetaMia() : p.receta) : null; return { vel: receta ? 1 : p.vel, tono: p.tono, otra: quien === 'noche', receta }; };
 const CALLADO = ['calma', 'trivia', 'karaoke', 'dj', 'estudio', 'que-suena', 'colores', 'versus']; const estorba = () => CALLADO.includes(LX.tipo()) || !!$('#oye');
-const DIBUJO = { roble: '<path class="lo-b" d="M20 45c1-9 0-14-3-19h14c-3 5-4 10-3 19z"/><circle class="lo-c" cx="15" cy="20" r="10"/><circle class="lo-c" cx="33" cy="20" r="10"/><circle class="lo-a" cx="24" cy="13" r="10"/>', mia: '<path class="lo-l" d="M12 6v36M24 6v36M36 6v36"/><circle class="lo-a" cx="12" cy="30" r="5"/><circle class="lo-b" cx="24" cy="15" r="5"/><circle class="lo-a" cx="36" cy="26" r="5"/>', noche: '<path class="lo-b" d="M31 5A20 20 0 1 0 43 33A17 17 0 0 1 31 5z"/><path class="lo-c" d="M10 22a14 14 0 0 1 3-9l3 3a10 10 0 0 0-2 7z"/><circle class="lo-a" cx="37" cy="12" r="2.500"/>', cabina: '<rect class="lo-b" x="15" y="4" width="18" height="26" rx="9"/><path class="lo-c" d="M15 13h18v3H15zM15 20h18v3H15z"/><path class="lo-l" d="M9 22v2a15 15 0 0 0 30 0v-2M24 39v6M16 45h16"/>' };
-export const caraLocutor = (q) => (!DIBUJO[q] ? mrMusic('lo-cara') : `<svg class="lo-cara" viewBox="0 0 48 48" aria-hidden="true">${DIBUJO[q]}</svg>`);
+const DIBUJO = { mia: '<path class="lo-l" d="M12 6v36M24 6v36M36 6v36"/><circle class="lo-a" cx="12" cy="30" r="5"/><circle class="lo-b" cx="24" cy="15" r="5"/><circle class="lo-a" cx="36" cy="26" r="5"/>', cabina: '<rect class="lo-b" x="15" y="4" width="18" height="26" rx="9"/><path class="lo-c" d="M15 13h18v3H15zM15 20h18v3H15z"/><path class="lo-l" d="M9 22v2a15 15 0 0 0 30 0v-2M24 39v6M16 45h16"/>' }; const ROSTRO = { roble: 'roble', noche: 'medialuz', mr: 'mr' };
+export const caraLocutor = (q) => (!DIBUJO[q] ? `<cara-de class="lo-cara" quien="${ROSTRO[q] || 'mr'}"></cara-de>` : `<svg class="lo-cara" viewBox="0 0 48 48" aria-hidden="true">${DIBUJO[q]}</svg>`);
 function mostrar(t, quien) { let n = $('#locutor'); if (!t) return n?.remove(); if (!n) { n = document.createElement('aside'); n.id = 'locutor'; n.setAttribute('aria-label', 'Locutor'); document.body.append(n); } n.innerHTML = `${caraLocutor(quien)}<i class="lo-ondas" aria-hidden="true"><b></b><b></b><b></b><b></b></i><p>${esc(t)}</p>${soloIcono('locutor-calla', 'cerrar', 'Callar')}`; }
 /** Baja lo que suene, venga de donde venga, y devuelve cómo dejarlo como estaba. */
 function bajarMusica(f) {

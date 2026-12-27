@@ -492,3 +492,10 @@ h{0}|{1}|{2}|{3}
  selected
 (?<![\p{L}])({0})[\p{L}]*
 AcousticBrainz
+Rebobina
+Candela
+Surco
+Faro
+Marea
+{0}notas
+{0}coro

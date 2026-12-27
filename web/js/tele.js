@@ -4,7 +4,6 @@ import { S, guardarAjustes, pistasDe, todasLasObras } from './estado.js';
 import { porEscuchas } from './metricas.js';
 import { analizar } from './identidad.js';
 import { icono, portada, tonoDe } from './arte.js';
-import { marcaEntera } from './marca.js';
 import { callarMandos, mostrarMandos } from './inmersion.js';
 import { arteObra, boton, gruposBib, ruta } from './vistas.js';
 import { alternarFoco, avanzarFoco, enFoco } from './puentes.js';
@@ -47,11 +46,10 @@ const MEDIOS_T = { MediaPlayPause: 'cambia', MediaPlay: 'suena', MediaPause: 'ca
 export function botonMedio(t) { const f = enFoco(); if (t === 'sigue' || t === 'antes') return f && avanzarFoco(t === 'sigue' ? 1 : -1); if (!f) return t !== 'calla' && TL.ponerAlgo('azar'); if (t === 'cambia' || (t === 'suena') !== !!f.suena) alternarFoco(); }
 /** Atiende una tecla del control. Devuelve si ya hizo lo suyo. */
 function teclaTele(e) {
-  const k = e.key; const a = document.activeElement; const { tipo, k: cual } = TL.donde(); const hoja = $('#hoja').open; if (MEDIOS_T[k]) { if (!e.repeat) botonMedio(MEDIOS_T[k]); return true; }
+  const k = e.key; const a = document.activeElement; const { tipo } = TL.donde(); const hoja = $('#hoja').open; if (MEDIOS_T[k]) { if (!e.repeat) botonMedio(MEDIOS_T[k]); return true; }
   const escribe = a?.matches?.('textarea,input:not([type]),input[type=search],input[type=text],input[type=number]');
   if (/^(GoBack|BrowserBack|XF86Back|Escape)$/.test(k) || [461, 10009].includes(e.keyCode)) { if (escribe) a.blur(); TL.volver(); return true; }
   const flecha = !!RUMBO[k]; if (!flecha && k !== 'Enter') return false;
-  if (!hoja && tipo === 'juegos' && cual && $('.tablas.juego')) { if (a?.closest?.('.tablas header')) { if (k === 'ArrowDown') { a.blur(); return true; } return flecha ? moverFoco(k) : false; } if (k === 'ArrowDown') return enfocar($('.tablas header [data-a=foco-alternar]')); if (k !== 'Enter') return false; if (!e.repeat) dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ' })); return true; }
   const t = !hoja && $('.tablas[data-escena]');
   if (t?.classList.contains('sola')) { const toma = tipo === 'cine' && k !== 'Enter' && RUMBO[k][0] && $('[data-a=cine-toma]', t); if (toma) { toma.click(); callarMandos(); } else { mostrarMandos(); enfocar($('.central', t)); } return true; } if (t) mostrarMandos();
   if (k === 'Enter') {
@@ -91,7 +89,7 @@ const nombresFoco = (f) => { const a = f.tipo === 'local' ? analizar({ ti: f.p.t
 function ahoraTele() {
   const f = enFoco(); const hay = S.pistas.length > 0;
   if (f) { const [ti, ar] = nombresFoco(f); return `<section class="tv-ahora" style="${tonoDe(f.k)}">${portada(f.k, arteFoco(f), 'grande')}<div><h2>${esc(ti)}</h2><p>${esc(ar)}</p><p class="acciones">${boton('ir-cine', 'Ver el Cine', { ic: 'escena', clase: 'principal' })}${boton('foco-alternar', f.suena ? 'Pausar' : 'Seguir', { ic: f.suena ? 'pausa' : 'play' })}${boton('foco-sig', 'Siguiente', { ic: 'sig' })}</p></div></section>`; }
-  return `<section class="tv-ahora vacia">${marcaEntera('cara')}<div><h2>${hay ? '¿Qué ponemos?' : 'Esta pantalla quiere música'}</h2><p>${hay ? `${plural(gruposBib().lista.length, 'canción lista', 'canciones listas')} en esta tele.` : ES_ANDROID ? 'Mándala desde el celular o sintoniza una emisora del mundo.' : 'Agrega tus canciones, sintoniza una emisora o prueba primero con una canción de muestra.'}</p><p class="acciones">${hay ? `${boton('facil-poner', 'Sorpréndeme', { ic: 'azar', clase: 'principal', d: { que: 'azar' } })}${boton('facil-poner', 'Mis favoritas', { ic: 'gusta', d: { que: 'favoritas' } })}` : `${ES_ANDROID ? boton('recibir', 'Traer mi música', { ic: 'bajar', clase: 'principal', d: { de: 'arriba' } }) : boton('elegir-audio', 'Agregar música', { ic: 'mas', clase: 'principal' })}<a class="btn" href="#/radio">${icono('radio')}<span>Radio</span></a>${ES_ANDROID ? '' : boton('poner-ejemplo', 'Canción de muestra', { ic: 'play' })}`}</p></div></section>`;
+  return `<section class="tv-ahora vacia"><cara-de quien="rebobina"></cara-de><div><h2>${hay ? '¿Qué ponemos?' : 'Esta pantalla quiere música'}</h2><p>${hay ? `${plural(gruposBib().lista.length, 'canción lista', 'canciones listas')} en esta tele.` : ES_ANDROID ? 'Mándala desde el celular o sintoniza una emisora del mundo.' : 'Agrega tus canciones, sintoniza una emisora o prueba primero con una canción de muestra.'}</p><p class="acciones">${hay ? `${boton('facil-poner', 'Sorpréndeme', { ic: 'azar', clase: 'principal', d: { que: 'azar' } })}${boton('facil-poner', 'Mis favoritas', { ic: 'gusta', d: { que: 'favoritas' } })}` : `${ES_ANDROID ? boton('recibir', 'Traer mi música', { ic: 'bajar', clase: 'principal', d: { de: 'arriba' } }) : boton('elegir-audio', 'Agregar música', { ic: 'mas', clase: 'principal' })}<a class="btn" href="#/radio">${icono('radio')}<span>Radio</span></a>${ES_ANDROID ? '' : boton('poner-ejemplo', 'Canción de muestra', { ic: 'play' })}`}</p></div></section>`;
 }
 const carril = (t, l) => (l.length ? `<section class="tv-carril"><h2>${t}</h2><ul>${l.join('')}</ul></section>` : '');
 const disco = (a, d, k, arte, t, s) => `<li><button type="button" class="toca" data-a="${a}"${Object.entries(d).map(([q, v]) => ` data-${q}="${esc(v)}"`).join('')}>${portada(k, arte)}<strong>${esc(t)}</strong><small>${esc(s)}</small></button></li>`;
