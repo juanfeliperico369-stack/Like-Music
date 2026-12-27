@@ -500,3 +500,6 @@ Marea
 {0}notas
 {0}coro
 VOZ-…
+transform .18s,opacity .18s
+Escape
+Carlos Vives - La tierra del olvido

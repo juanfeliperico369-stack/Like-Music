@@ -53,8 +53,19 @@ function obreroG() {
   const filtro = (x, b, a) => { let x1 = 0; let x2 = 0; let y1 = 0; let y2 = 0; const [b0, b1, b2] = b.map((v) => v / a[0]); const a1 = a[1] / a[0]; const a2 = a[2] / a[0]; for (let i = 0; i < x.length; i++) { const v = x[i]; const y = b0 * v + b1 * x1 + b2 * x2 - a1 * y1 - a2 * y2; x2 = x1; x1 = v; y2 = y1; y1 = y; x[i] = y; } };
   const repisa = (x, f, db, hz, s) => { const A = 10 ** (db / 40); const w = (2 * Math.PI * f) / hz; const c = Math.cos(w); const q = Math.sqrt(2 * A) * Math.sin(w); filtro(x, [A * (A + 1 - s * (A - 1) * c + q), s * 2 * A * (A - 1 - s * (A + 1) * c), A * (A + 1 - s * (A - 1) * c - q)], [A + 1 + s * (A - 1) * c + q, -s * 2 * (A - 1 + s * (A + 1) * c), A + 1 + s * (A - 1) * c - q]); };
   const monte = (x, f, db, Q, hz) => { const A = 10 ** (db / 40); const w = (2 * Math.PI * f) / hz; const al = Math.sin(w) / 2 / Q; const c = -2 * Math.cos(w); filtro(x, [1 + al * A, c, 1 - al * A], [1 + al / A, c, 1 - al / A]); };
+  /** Limpia y empareja: sin el retumbe de abajo, sin eses que piquen y con cada palabra a la misma distancia. */
+  const pulir = (x, hz) => {
+    const w = (2 * Math.PI * 62) / hz; const c = Math.cos(w); const al = Math.sin(w) / 1.4; filtro(x, [(1 + c) / 2, -(1 + c), (1 + c) / 2], [1 + al, -2 * c, 1 - al]);
+    // Las eses: la voz se parte en dos a los 4,8 kHz (juntas vuelven a dar lo mismo) y, si lo de arriba pesa demasiado, se baja solo eso y solo mientras dura.
+    const s = Float32Array.from(x); const w2 = (2 * Math.PI * 4800) / hz; const c2 = Math.cos(w2); const a2 = Math.sin(w2) / Math.SQRT2; const den = [1 + a2, -2 * c2, 1 - a2]; for (let i = 0; i < 2; i++) { filtro(s, [(1 + c2) / 2, -(1 + c2), (1 + c2) / 2], den); filtro(x, [(1 - c2) / 2, 1 - c2, (1 - c2) / 2], den); }
+    const sube = 1 - Math.exp(-1 / (hz * 0.0015)); const baja = 1 - Math.exp(-1 / (hz * 0.03)); const lento = 1 - Math.exp(-1 / (hz * 0.25)); let es = 0; let ep = 0; let m = 0; for (const v of x) m = Math.max(m, Math.abs(v)); const piso = m * 0.02; const medio = m * 0.22; let el = m * 0.14;
+    for (let i = 0; i < x.length; i++) {
+      const a = Math.abs(s[i]); es += (a - es) * (a > es ? sube : baja); const b = Math.abs(x[i]); if (b > piso && es < b) el += (b - el) * lento; const techo = Math.max(el * 0.42, piso); const v = x[i] + s[i] * (es > techo ? Math.max(0.35, techo / es) : 1);
+      const q = Math.abs(v); ep += (q - ep) * (q > ep ? sube * 0.3 : baja * 0.35); x[i] = ep > medio ? v * (medio / ep) ** 0.35 : v;
+    } return x;
+  };
   const vestir = (x, r, hz) => {
-    if (r.b) repisa(x, 190, r.b, hz, 1); if (r.p) monte(x, 2900, r.p, 0.9, hz); if (r.t) repisa(x, 6000, r.t, hz, -1);
+    pulir(x, hz); if (r.b) repisa(x, 190, r.b, hz, 1); if (r.p) monte(x, 2900, r.p, 0.9, hz); if (r.t) repisa(x, 6000, r.t, hz, -1);
     // Nivel parejo entre frases sin aplastarlas: se mide lo que habla, no los silencios, y solo se contienen los picos.
     let m = 0; for (const v of x) m = Math.max(m, Math.abs(v)); let e = 0; let n = 0; for (const v of x) if (Math.abs(v) > m * 0.05) { e += v * v; n++; } const k = 0.15 / (Math.sqrt(e / (n || 1)) || 1); const f = Math.round(hz * 0.005);
     for (let i = 0; i < x.length; i++) { const v = x[i] * k; const a = Math.abs(v); x[i] = (a < 0.6 ? v : Math.sign(v) * (0.6 + 0.35 * Math.tanh((a - 0.6) / 0.35))) * Math.min(1, i / f, (x.length - 1 - i) / f); } return x;
@@ -95,9 +106,9 @@ function hacerG(s, r, vel) {
 }
 /** Deja lista una frase antes de necesitarla, para que entre a tiempo. */
 export const adelantarG = (texto, r, vel = 1) => (GA.estado === 'lista' ? Promise.all(alientos(texto).map((f) => hacerG(f.s, r, vel))).then((l) => l.reduce((t, x) => t + x.dura, 0) * 1000, () => 0) : Promise.resolve(0));
-/** Habla. alPalabra(a, z) avisa qué pedazo del texto va, para marcarlo. Se resuelve en true si terminó y en false si la callaron; si algo falla, se rechaza y quien llama usa la voz del equipo. */
-export async function decirG(texto, r, { vel = 1, vol = 1, alPalabra = null, alEmpezar = null } = {}) {
-  const yo = ++turnoG; ctxG ||= new AudioContext(); if (ctxG.state !== 'running') await ctxG.resume().catch(() => {}); const l = alientos(texto); if (!l.length) return true; const pesos = l.map((f) => f.s.length); const total = pesos.reduce((a, b) => a + b, 0); let t = 0; let hecho = 0; const relojes = []; const sal = ctxG.createGain(); sal.gain.value = vol; sal.connect(ctxG.destination);
+/** Habla. sale(contexto) dice por dónde pasa la voz antes de salir. alPalabra(a, z) avisa qué pedazo del texto va, para marcarlo. Se resuelve en true si terminó y en false si la callaron; si algo falla, se rechaza y quien llama usa la voz del equipo. */
+export async function decirG(texto, r, { vel = 1, vol = 1, alPalabra = null, alEmpezar = null, sale = null } = {}) {
+  const yo = ++turnoG; ctxG ||= new AudioContext(); if (ctxG.state !== 'running') await ctxG.resume().catch(() => {}); const l = alientos(texto); if (!l.length) return true; const pesos = l.map((f) => f.s.length); const total = pesos.reduce((a, b) => a + b, 0); let t = 0; let hecho = 0; const relojes = []; const sal = ctxG.createGain(); sal.gain.value = vol; sal.connect(sale ? sale(ctxG) : ctxG.destination);
   const palabras = alPalabra ? [...texto.matchAll(/[\p{L}\p{N}'’-]+/gu)].map((m) => [m.index, m.index + m[0].length]) : []; const enTexto = texto.length || 1; const cuantas = l.map((f) => f.s.split(' ').length); const exacta = cuantas.reduce((a, b) => a + b, 0) === palabras.length; let vanP = 0; let fin = Promise.resolve(); const callada = () => yo !== turnoG;
   try {
     for (let i = 0; i < l.length; i++) {

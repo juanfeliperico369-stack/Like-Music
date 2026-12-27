@@ -173,6 +173,7 @@ public final class ServicioMusica extends Service {
             case "despertar": alarma = true; error = ""; cola = o.optJSONArray("cola") == null ? new JSONArray() : o.optJSONArray("cola"); repetir = "todo"; fallos = 0; sube = o.optInt("sube") * 60000L; subeDesde = SystemClock.elapsedRealtime();
                 ui.removeCallbacks(vigilar); ui.postDelayed(vigilar, 25000); ui.removeCallbacks(mover); ui.post(mover); if (cola.length() == 0) timbrar(); else poner(0, 0); guardar(); break;
             case "cola": finAlarma(); error = ""; cola = o.optJSONArray("cola"); repetir = o.optString("repetir", "no"); fallos = 0; poner(o.optInt("i"), 0); guardar(); if (o.optBoolean("carro")) avisar(true); break;
+            case "charla": charlaHasta = o.optBoolean("si") && radio() ? SystemClock.elapsedRealtime() + 6000 : 0; ui.removeCallbacks(bajar); ui.post(bajar); break;
             case "alternar": if (quiere) pausar(); else reanudar(); break;
             case "reanudar": reanudar(); break;
             case "siguiente": saltar(1, false); break;
@@ -199,8 +200,11 @@ public final class ServicioMusica extends Service {
     /** Al despertar sube de a poco; en los últimos 45 segundos antes de apagarse, baja de a poco. */
     private float marea() {
         float v = 1; if (alarma && sube > 0) v = Math.min(1, .05f + .95f * (SystemClock.elapsedRealtime() - subeDesde) / sube);
-        if (dormir > 0) v *= Math.max(0, Math.min(1, (dormir - System.currentTimeMillis()) / (float) BAJA)); return v;
+        if (dormir > 0) v *= Math.max(0, Math.min(1, (dormir - System.currentTimeMillis()) / (float) BAJA)); return v * charla;
     }
+    /** Menos charla: la página avisa cada segundo y medio mientras hablan. Si deja de avisar, el volumen vuelve solo. */
+    private float charla = 1; private long charlaHasta;
+    private final Runnable bajar = new Runnable() { @Override public void run() { float a = SystemClock.elapsedRealtime() < charlaHasta ? .22f : 1; charla += Math.max(-.08f, Math.min(.08f, a - charla)); if (Math.abs(a - charla) < .01f) charla = a; ponerVolumen(); if (charla != a) ui.postDelayed(this, 50); else if (a < 1) ui.postDelayed(this, 1000); } };
     private void timbrar() {
         if (timbre != null || !alarma || audio.getMode() != AudioManager.MODE_NORMAL) return; android.net.Uri u = android.media.RingtoneManager.getActualDefaultRingtoneUri(this, android.media.RingtoneManager.TYPE_ALARM); if (u == null) u = android.provider.Settings.System.DEFAULT_ALARM_ALERT_URI;
         MediaPlayer t = timbre = new MediaPlayer(); try { t.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()); t.setDataSource(this, u); t.setLooping(true); t.setOnPreparedListener(MediaPlayer::start); t.prepareAsync(); } catch (IOException | RuntimeException e) { t.release(); timbre = null; }

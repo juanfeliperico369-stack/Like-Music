@@ -1,7 +1,7 @@
 // Las listas por género: la app reconoce de qué es cada canción y arma las listas sola. Nadie tiene que ir una por una.
 import { esc, num, plural } from './base.js';
 import { barajar } from './reproductor.js';
-import { S, guardarAjustes, todasLasObras } from './estado.js';
+import { GENERO_DE, S, guardarAjustes, todasLasObras } from './estado.js';
 import { ESTILOS_F, claveArtista, estiloDe } from './retrato.js';
 import { APORTA_MAPA, GENEROS, generoDe } from './mapa.js';
 import { portada } from './arte.js';
@@ -40,6 +40,7 @@ export function listasGenero() {
   const { lista } = gruposBib(); const n = Object.keys(S.catalogo).length; const base = laBase(); const mias = S.ajustes.generos ||= {}; const m = Object.entries(mias).join(); if (memoG.lista === lista && memoG.n === n && memoG.m === m && memoG.base === base) return memoG.r;
   const x = repartir(lista, { mias, catalogo: S.catalogo, base, artistas: artistasDeBase() }); const obras = todasLasObras(); const r = { ...x, total: lista.length, listas: [...x.listas].map(([id, l]) => ({ id, n: nombreGenero(id), l: l.sort((a, b) => (obras.get(b.k)?.n || 0) - (obras.get(a.k)?.n || 0) || a.titulo.localeCompare(b.titulo, 'es')) })).filter((y) => y.n).sort((a, b) => b.l.length - a.l.length) }; memoG = { lista, n, m, base, r }; return r;
 }
+GENERO_DE.de = (k) => { const g = listasGenero(); let id = g.de.get(k)?.id; if (!id) { const s = fichaDe(laBase(), k); id = s?.genero ? idDe([s.genero]) : ''; } return id || ''; };
 export const gruposGenero = (id) => listasGenero().listas.find((x) => x.id === id)?.l || [];
 const tarjetaG = ({ id, n, l }) => `<li><a href="${ruta('genero', id)}"><span class="abanico">${l.slice(0, 4).map((g) => portada(g.k, arteObra(g.k))).join('')}</span><strong>${esc(n)}</strong><small>${plural(l.length, 'canción', 'canciones')}</small></a></li>`;
 const avance = ({ total, quedan }) => (quedan.length ? `<div class="reconoce"><p><b>${num(total - quedan.length)}</b> de ${num(total)} canciones ya tienen género. ${S.ajustes.enLinea ? 'Las demás se reconocen solas mientras la app está abierta.' : 'Las demás necesitan el catálogo en línea, que tienes apagado en Ajustes.'}</p><progress max="${total}" value="${total - quedan.length}"></progress>${S.ajustes.enLinea ? boton('reconocer-ya', S.prisa ? 'Reconociendo…' : 'Reconocer más rápido', { clase: 'leve' }) : ''}</div>` : '');
@@ -50,7 +51,7 @@ const PORQUE = { tuya: ['la dijiste tú', 'las dijiste tú'], catalogo: ['por el
 export function vGenero(id) {
   const x = listasGenero(); const l = gruposGenero(id); const g = GENEROS[id]; if (!l.length) return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>${esc(nombreGenero(id) || 'Género')}</h1></header><p class="nota">No tienes canciones de este género por ahora.</p><p class="acciones"><a class="btn" href="#/generos">Tus géneros</a></p>`;
   const por = {}; for (const y of l) { const q = x.de.get(y.k)?.por; por[q] = (por[q] || 0) + 1; }
-  return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>${esc(nombreGenero(id))}</h1></header><p class="acciones">${boton('tocar-grupo', 'Reproducir', { ic: 'play', clase: 'principal', d: { tipo: 'genero', k: id } })}${boton('azar-genero', 'Al azar', { ic: 'azar', d: { id } })}${boton('guardar-genero', 'Guardar como lista', { clase: 'leve', d: { id } })}<small>${plural(l.length, 'canción', 'canciones')}</small></p>
+  return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>${esc(nombreGenero(id))}</h1></header><p class="acciones">${boton('tocar-grupo', 'Reproducir', { ic: 'play', clase: 'principal', d: { tipo: 'genero', k: id } })}${boton('azar-genero', 'Al azar', { ic: 'azar', d: { id } })}${boton('guardar-genero', 'Guardar como lista', { clase: 'leve', d: { id } })}${boton('vetar', S.ajustes.vetos?.[`g:${id}`] ? 'Que vuelva a sonar' : 'No poner este género', { clase: 'leve', d: { k: `g:${id}` } })}<small>${plural(l.length, 'canción', 'canciones')}</small></p>
   ${g ? `<div class="raro"><h3>Lo poco conocido</h3><p>${g[5]}</p><p><a href="${ruta('mapa', id)}">Ver de dónde viene</a></p></div>` : ''}${larga(l, (y) => filaGrupo(y, 'genero', id, soloIcono('genero-de', 'lapiz', `Cambiar el género de ${y.titulo}`, { k: y.k })))}
   <p class="nota">Cómo lo supimos: ${Object.entries(por).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${num(n)} ${PORQUE[k][n > 1 ? 1 : 0]}`).join(', ')}. Si una está mal, toca el lápiz y la app aprende.</p>`;
 }
@@ -62,5 +63,5 @@ export const accionesGenero = ({ abrirHoja, cerrarHoja, avisar, pintar, tocarGru
   'guardar-genero': async ({ id }) => { const l = gruposGenero(id); S.ajustes.listas.push({ id: Date.now().toString(36), n: nombreGenero(id), ks: l.map((g) => g.k) }); await guardarAjustes(); avisar(`Guardada como «${nombreGenero(id)}».`); },
   'reconocer-ya': () => { S.prisa = !S.prisa; pintar(); avisar(S.prisa ? 'Reconociendo más rápido. Puedes seguir usando la app.' : 'De vuelta al paso tranquilo.'); },
   'genero-de': ({ k }) => { const mio = listasGenero().de.get(k)?.id; const usados = listasGenero().listas.map((x) => x.id); const orden = [...usados, ...Object.keys(GENEROS).filter((x) => !usados.includes(x)).sort((a, b) => GENEROS[a][0].localeCompare(GENEROS[b][0], 'es'))]; abrirHoja('¿De qué género es?', `<ul class="opciones generos">${orden.map((id) => `<li><button type="button" data-a="poner-genero" data-k="${esc(k)}" data-id="${id}" aria-pressed="${id === mio}">${esc(nombreGenero(id))}</button></li>`).join('')}</ul>`); },
-  'poner-genero': async ({ k, id }) => { (S.ajustes.generos ||= {})[k] = id; await guardarAjustes(); cerrarHoja(); pintar(); avisar(`Quedó en ${nombreGenero(id)}.`); },
+  'poner-genero': async ({ k, id }) => { for (const x of k.split('\n')) (S.ajustes.generos ||= {})[x] = id; await guardarAjustes(); cerrarHoja(); pintar(); avisar(`Quedó en ${nombreGenero(id)}.`); },
 });

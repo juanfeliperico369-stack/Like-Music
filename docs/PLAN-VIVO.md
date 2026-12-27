@@ -287,6 +287,10 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 | Bajos en parlantes pequeños y espacio de cuarto para audífonos | ✅ 3.13.0; en Android solo archivos propios, apagado de entrada | `Fino.java`, `ponerFino` |
 | Sin silencios entre canciones | ✅ 3.13.0; archivos propios | `planSeco` en `fusion.js` |
 | Tu gusto por género | ✅ 3.13.0 | `dinamico.js` |
-| Idea: «Menos charla», que la radio baje sola cuando dejan de poner música | ⏳ el oído ya distingue música de charla (`vivoVa().hablan`) | `vivo.js` |
+| «Menos charla»: la radio baja sola cuando dejan de poner música | ✅ 3.14.0; falta una emisora real en un celular | `pasoCharla` en `app.js`, `ServicioMusica.java` |
+| Fase 7: deshacer en todo lo que quita algo | ✅ 3.14.0 | `avisar(t, volver)` |
+| Deslizar, escoger varias y ordenar a mano | ✅ 3.14.0; faltan dedos reales | `mano.js` |
+| Traer y llevar listas (CSV, M3U, texto) | ✅ 3.14.0 | `listaAjena`, `escribirM3u` |
+| No poner un género entero | ✅ 3.14.0 | `vetada`, `GENERO_DE` |
 | Fases nuevas: sonido, funciones y mecánicas, y diseño e interfaces, para las dos apps (27-dic) | ✅ en el plan | `docs/FASES.md`, fases 6, 7 y 9 |
 | Neurociencia y psicología para concentrarse y estar tranquilo | ✅ el puente, con fuentes · 🔄 sigue en Like Book 1.6.0 | Calma y el mismo documento |

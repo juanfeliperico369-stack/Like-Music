@@ -10,14 +10,14 @@ const orden = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a 
 /** Los ajustes que viajan, en llaves sueltas: «tipo:clave» → valor. `reg` conserva el puesto que ya tenía cada canción en su lista. */
 export function aplanar(a, letras = {}, reg = {}) {
   const r = {};
-  for (const [tipo, o] of [['g', a.gustan], ['u', a.uniones], ['a', a.actos], ['t', letras], ['d', a.deseos], ['w', a.resumenes], ['v', a.vetos]]) for (const [k, v] of Object.entries(o || {})) r[`${tipo}:${k}`] = v;
+  for (const [tipo, o] of [['g', a.gustan], ['u', a.uniones], ['a', a.actos], ['t', letras], ['d', a.deseos], ['w', a.resumenes], ['v', a.vetos], ['k', a.nombresL]]) for (const [k, v] of Object.entries(o || {})) r[`${tipo}:${k}`] = v;
   for (const [k, l] of Object.entries(a.notas || {})) for (const x of l) r[`n:${x.t}:${k}`] = x.x;
   for (const l of a.listas || []) { r[`l:${l.id}`] = l.n; let va = 0; for (const k of l.ks) { const p = reg[`m:${l.id}:${k}`]?.[1]; va = Number.isFinite(p) && p >= va ? p : va + 1; r[`m:${l.id}:${k}`] = va; } }
   return r;
 }
 /** Lo contrario de aplanar. */
 export function desplegar(reg) {
-  const a = { gustan: {}, uniones: {}, actos: {}, notas: {}, listas: [], deseos: {}, resumenes: {}, vetos: {} }; const letras = {}; const miembros = {}; const casa = { g: a.gustan, u: a.uniones, a: a.actos, t: letras, d: a.deseos, w: a.resumenes, v: a.vetos };
+  const a = { gustan: {}, uniones: {}, actos: {}, notas: {}, listas: [], deseos: {}, resumenes: {}, vetos: {}, nombresL: {} }; const letras = {}; const miembros = {}; const casa = { g: a.gustan, u: a.uniones, a: a.actos, t: letras, d: a.deseos, w: a.resumenes, v: a.vetos, k: a.nombresL };
   for (const [ll, [, v]] of Object.entries(reg)) {
     if (v === undefined) continue; const i = ll.indexOf(':'); const tipo = ll.slice(0, i); const k = ll.slice(i + 1);
     if (casa[tipo]) casa[tipo][k] = v;

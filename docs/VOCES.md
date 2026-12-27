@@ -43,7 +43,7 @@ ChatGPT y Claude generan la voz en servidores grandes. Aquí cabe en 19 MB, sin 
 - **frases que se hablan juntas:** las cortas ya no se generan una por una, que era lo que hacía sonar a lista;
 - **siente la canción** (`animada`): encendida, más viva; triste, más despacio;
 - **la palabra exacta:** el modelo dice cuánto dura cada sonido, y así se marca la palabra que va;
-- `fonemas.js` lee el español de Colombia; `garganta.js` pone cuerpo, nivel parejo y pausas que no son todas iguales.
+- `fonemas.js` lee el español de Colombia; `garganta.js` pone cuerpo, nivel parejo y pausas que no son todas iguales. Antes la pule: quita el retumbe, contiene las eses (solo mientras duran) y acerca las palabras flojas.
 
 **Medido con las mismas cinco frases** (UTMOS, un programa que imita la nota de naturalidad que pondría una persona, de 1 a 5; las de antes, con una frase):
 

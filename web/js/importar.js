@@ -56,12 +56,12 @@ export function leerYouTubeHtml(html) {
   return filas;
 }
 
-export function leerCsv(texto) {
+export function leerCsv(texto, coma = ',') {
   const filas = []; let fila = []; let c = ''; let q = false;
   for (let i = 0; i < texto.length; i++) {
     const x = texto[i];
     if (q) { if (x === '"') { if (texto[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += x; } else if (x === '"') q = true;
-    else if (x === ',') { fila.push(c); c = ''; } else if (x === '\n' || x === '\r') { if (x === '\r' && texto[i + 1] === '\n') i++; fila.push(c); if (fila.length > 1) filas.push(fila); fila = []; c = ''; } else c += x;
+    else if (x === coma) { fila.push(c); c = ''; } else if (x === '\n' || x === '\r') { if (x === '\r' && texto[i + 1] === '\n') i++; fila.push(c); if (fila.length > 1) filas.push(fila); fila = []; c = ''; } else c += x;
   }
   if (c || fila.length) { fila.push(c); if (fila.length > 1) filas.push(fila); }
   return filas;
@@ -98,6 +98,20 @@ export async function abrirZip(f) {
   }
   return r;
 }
+
+/** Una lista de canciones que viene de otra parte: CSV (Exportify, TuneMyMusic, Soundiiz), M3U de cualquier reproductor o un texto con una canción por renglón. Devuelve { n: nombre, l: [{ ti, ar }] }. Pura. */
+export function listaAjena(texto, archivo = '') {
+  const t = String(texto || '').replace(/^\ufeff/, '').trim(); let n = archivo.replace(/\.[a-z0-9]{2,5}$/i, '').replace(/_/g, ' ').trim(); const r = []; const pon = (ti, ar) => { ti = String(ti || '').trim(); if (ti && ti.length < 300) r.push({ ti, ar: String(ar || '').trim().slice(0, 200) }); };
+  const suelta1 = (x) => { const s = x.replace(/^\s*(?:\d{1,4}[.)]\s+|[-*•]\s+)/, '').trim(); const m = s.match(/^(.+?)\s+[-–—]\s+(.+)$/); if (m) pon(m[2], m[1]); else pon(s, ''); };
+  const cab = t.split(/\r?\n/, 1)[0]; const coma = [',', ';', '\t'].map((c) => [cab.split(c).length, c]).sort((a, b) => b[0] - a[0])[0]; const cols = coma[0] > 1 ? leerCsv(cab, coma[1])[0].map((x) => x.trim().toLowerCase()) : []; const cual = (...q) => { for (const re of q) { const i = cols.findIndex((c) => re.test(c)); if (i >= 0) return i; } return -1; };
+  const iT = cual(/^(track|song|canci[oó]n|t[ií]tulo|title|nombre)( ?(name|title))?$/, /(track|song) ?(name|title)/, /t[ií]tulo|title/); const iA = cual(/^(artist|artista)( ?name)?(\(s\)|s)?$/, /^artist(?!.*(uri|url|id|genre))/, /artist/);
+  if (iT >= 0 && iA >= 0) { const iN = cual(/^playlist( ?name)?$/, /^lista$/); const f = leerCsv(t, coma[1]).slice(1); if (iN >= 0 && f[0]?.[iN]) n = f[0][iN].trim(); for (const x of f) pon(x[iT], (x[iA] || '').split(';')[0]); }
+  else if (/^#EXTM3U/i.test(t) || /\.m3u8?$/i.test(archivo)) { let dicho = ''; for (const x of t.split(/\r?\n/)) { const s = x.trim(); if (!s) continue; const p = s.match(/^#PLAYLIST:(.+)/i); if (p) { n = p[1].trim(); continue; } const e = s.match(/^#EXTINF:[^,]*,(.+)/i); if (e) { dicho = e[1]; continue; } if (s[0] === '#') continue; if (dicho) suelta1(dicho); else { let f = s.split(/[\\/]/).pop().replace(/\.[a-z0-9]{2,5}$/i, ''); try { f = decodeURIComponent(f); } catch { /* así se llama */ } suelta1(f.replace(/^\d{1,3}\s*[-._]\s*/, '')); } dicho = ''; } }
+  else for (const x of t.split(/\r?\n/)) if (x.trim() && !/^https?:\/\/\S+$/i.test(x.trim())) suelta1(x);
+  const ya = new Set(); return { n: n.slice(0, 60), l: r.filter((x) => { const k = `${x.ar}|${x.ti}`.toLowerCase(); return !ya.has(k) && ya.add(k); }).slice(0, 3000) };
+}
+/** Una lista como M3U: la abre casi cualquier reproductor. Pura. */
+export const escribirM3u = (n, l) => ['#EXTM3U', `#PLAYLIST:${n.replace(/\s+/g, ' ')}`, ...l.flatMap((x) => { const t = `${x.ar ? `${x.ar} - ` : ''}${x.ti}`.replace(/\s+/g, ' '); return [`#EXTINF:${x.dur ? Math.round(x.dur / 1000) : -1},${t}`, x.archivo || `${t.replace(/[\\/:*?"<>|]/g, '')}.mp3`]; })].join('\n') + '\n';
 
 const INTERESA = /(streaming_?history.*(audio|music).*\.json|streaminghistory\d+\.json|endsong.*\.json|watch-history\.(json|html)|historial[ _de]*(reproducciones|visualizaciones).*\.(json|html)|\.csv)$/i;
 export async function leerHistorial(archivos, soloMusica) {
