@@ -503,3 +503,19 @@ VOZ-…
 transform .18s,opacity .18s
 Escape
 Carlos Vives - La tierra del olvido
+lazarillo=Lazarillo de Tormes|entremeses=Los entremeses, de Cervantes|mendo=La venganza de don Mendo, de Muñoz Seca
+tesoro=La isla del tesoro, de Stevenson|anacronopete=El anacronópete, de Enrique Gaspar|odisea=La Odisea, de Homero
+perez=Ratón Pérez, de Luis Coloma|navidad=La Navidad en las montañas, de Altamirano|pepita=Pepita Jiménez, de Juan Valera
+primavera=Sonata de primavera, de Valle-Inclán|azul=Azul…, de Rubén Darío|amorpb=Cuentos de amor, de Emilia Pardo Bazán
+maria=María, de Jorge Isaacs|sombra=Don Segundo Sombra, de Güiraldes|castilla=Campos de Castilla, de Machado
+marianela=Marianela, de Galdós|manrique=Coplas por la muerte de su padre, de Manrique|sar=En las orillas del Sar, de Rosalía de Castro
+matadero=El matadero, de Echeverría|fierro=El gaucho Martín Fierro, de José Hernández|ovejuna=Fuente Ovejuna, de Lope de Vega
+poe=Cuentos de Poe|obrasb=Rimas y leyendas, de Bécquer|extranas=Las fuerzas extrañas, de Lugones
+edad=La Edad de Oro, de José Martí|cantos=Cantos de vida y esperanza, de Rubén Darío|zarco=El Zarco, de Altamirano
+quijote=Don Quijote de la Mancha, de Cervantes|trafalgar=Trafalgar, de Galdós|cajal=Reglas y consejos, de Ramón y Cajal
+versos=Versos sencillos, de José Martí|alhambra=Cuentos de la Alhambra, de Irving|selva=Cuentos de la selva, de Quiroga
+voragine=La vorágine, de José Eustasio Rivera|ranqueles=Una excursión a los indios ranqueles, de Mansilla|gitano=Romancero gitano, de García Lorca
+leer/{0}
+asi/{0}/{1}
+classical piano
+film music

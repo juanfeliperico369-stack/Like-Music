@@ -292,5 +292,9 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 | Deslizar, escoger varias y ordenar a mano | ✅ 3.14.0; faltan dedos reales | `mano.js` |
 | Traer y llevar listas (CSV, M3U, texto) | ✅ 3.14.0 | `listaAjena`, `escribirM3u` |
 | No poner un género entero | ✅ 3.14.0 | `vetada`, `GENERO_DE` |
+| Fase 8: menos pestañas y botones; todo sigue estando, en «Más» y en «Buscar» | ✅ 3.15.0 | `PESTANAS` en `camino.js`, `cabos` y `vMasCancion` en `vistas.js`, `FUNCIONES` en `buscador.js` |
+| El Mando se llama «Tus apps»; «Diseños» sigue en Inicio | ✅ 3.15.0 | `mando.js`, `vInicio` |
+| Música para leer, pedida desde un libro o desde «Calma y sueño» | ✅ 3.15.0; falta oírla en un celular | `leer.js`, `hermana.js` |
+| Un libro que se siente como la canción | ✅ 3.15.0; solo con la app en español, porque los libros lo están | `vLibroAsi`, `LIBROS_S` |
 | Fases nuevas: sonido, funciones y mecánicas, y diseño e interfaces, para las dos apps (27-dic) | ✅ en el plan | `docs/FASES.md`, fases 6, 7 y 9 |
 | Neurociencia y psicología para concentrarse y estar tranquilo | ✅ el puente, con fuentes · 🔄 sigue en Like Book 1.6.0 | Calma y el mismo documento |
