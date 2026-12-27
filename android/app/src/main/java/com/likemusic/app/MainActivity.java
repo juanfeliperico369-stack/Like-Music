@@ -115,6 +115,8 @@ public final class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent x) { super.onNewIntent(x); setIntent(x); recibir(x); }
     /** «Compartir» desde Shazam, Spotify, YouTube o una nota: solo texto. La página muestra lo que entendió antes de guardar. */
     private void recibir(Intent x) {
+        // Like Book abre aquí la música para leer. De afuera solo se acepta esa pantalla.
+        if (x != null && Intent.ACTION_VIEW.equals(x.getAction()) && x.getData() != null && "likemusic".equals(x.getData().getScheme()) && (x.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) { String a = x.getDataString().substring("likemusic://".length()); if (a.matches("leer(/[\\w-]{1,80}){1,2}")) { destino = a; entregarCompartido(); } return; }
         if (x != null && x.getStringExtra("ir") != null) { destino = x.getStringExtra("ir"); entregarCompartido(); }
         if (x != null && MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH.equals(x.getAction()) && (x.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) { JSONObject o = Carro.buscar(this, x.getStringExtra(SearchManager.QUERY)); if (o != null) ServicioMusica.mandar(this, o); return; }
         if (x == null || !Intent.ACTION_SEND.equals(x.getAction()) || (x.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;
@@ -298,6 +300,7 @@ public final class MainActivity extends Activity {
                     case "recibir": mano.removeCallbacks(cierre); if (o.optBoolean("si")) abrirPuerta(); else mano.postDelayed(cierre, 60000); return; // lo que venía en camino alcanza a llegar
                     case "teclado": ((InputMethodManager) getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(web, 0); return;
                     case "salir": moveTaskToBack(true); return;
+                    case "hermana": { String a = o.optString("a"); if (!a.matches("[\\w/-]{0,200}")) return; if (!abrir(new Intent(Intent.ACTION_VIEW, Uri.parse("likebook://" + a)).setPackage("com.onezero.libros"))) abrir(new Intent(Intent.ACTION_VIEW, Uri.parse("https://juanfeliperico369-stack.github.io/Libros/" + (a.isEmpty() ? "" : "#/" + a)))); return; }
                     case "carro": Carro.guardar(MainActivity.this, o); return;
                     case "sonido": s.poner(o); ServicioMusica.mandar(MainActivity.this, o); return;
                     case "familias": s.familias(o); return;

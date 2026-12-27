@@ -8,7 +8,7 @@ import { MEZCLAS } from './historia.js';
 import { icono, portada } from './arte.js';
 import { ESCENAS } from './escenas.js';
 import { larga, montarLargas } from './larga.js';
-import { arteObra, artePista, boton, filaGrupo, filaObra, gruposBib, ruta, soloIcono } from './vistas.js';
+import { abre, arteObra, artePista, boton, filaGrupo, filaObra, gruposBib, ruta, soloIcono } from './vistas.js';
 import { cargarCanales, hayDisquera, losCanales } from './disquera.js';
 import { laBase } from './trivia.js';
 import { puedeAqui } from './puentes.js';
@@ -17,63 +17,65 @@ import { filaEm, hallarRadio, ponerHalladas, sitiosRadio } from './radio.js';
 
 /** Si lo escrito es un enlace, otro archivo dice qué mostrar. */
 export const PEGADO = { mira: () => '' };
-/** Lo que la app sabe hacer: grupo, nombre, qué es, a dónde lleva y otras palabras con las que alguien lo buscaría. «@» es una acción; «=», un título o un ajuste dentro de Ajustes. */
+/** Lo que la app sabe hacer: grupo, nombre, qué es, a dónde lleva y otras palabras con las que alguien lo buscaría. Un 1 al final es otro nombre de algo que ya está: se encuentra al buscarlo, pero no repite puerta en el mapa. «@» es una acción; «=», un título o un ajuste dentro de Ajustes. */
 export const FUNCIONES = [
-  ['Oír', 'Tus apps, aquí', 'YouTube, Spotify y las demás, con letra, escenas y juegos', '#/mando', 'youtube spotify deezer apple soundcloud pegar enlace link url lista playlist página otra app'],
-  ['Oír', 'Juegos', 'La canción que suena es el nivel: salta o rueda en cada golpe', '#/juegos', 'jugar minijuego salto rueda bola geometría ritmo puntos arcade'],
-  ['Oír', 'Calma', 'Concentrarte, bajar el ritmo u oír por capas', '#/calma', 'relajar respirar estudiar meditar dormir estrés ansiedad foco concentración bienestar'],
-  ['Oír', 'Qué siente la canción', 'Su sentimiento, parte por parte, y por qué', '#/siente', 'emoción sentimiento ánimo triste alegre romántica significado qué dice'],
-  ['Oír', 'Cambiar de ánimo', 'De como estás a como quieres estar, canción por canción', '#/calma', 'ánimo humor triste rabia ansiedad animarme calmarme puente emoción'],
-  ['Oír', 'Oír colores', 'Aprende qué color tiene cada nota', '#/colores', 'sinestesia notas oído entrenar color'],
-  ['Oír', 'Vibra de una canción', 'Fiesta, calma, gala, espacio… y otra toma', '#/cine', 'escena animación personajes baile teatro cambiar'],
-  ['Oír', 'Jam', 'La misma música entre amigos: piden, votan y reaccionan', '#/jam', 'amigos fiesta grupo juntos compartir sala invitar código qr votar colaborativo reunión'],
-  ['Oír', 'En la tele', 'Cine, karaoke y fiesta en la pantalla grande', '#/tele', 'televisor tv android google smart pantalla grande hdmi control remoto fiesta transmitir'],
-  ['Oír', 'Modo carro', 'Teclas enormes para manejar y Cine para cuando estés quieto', '#/carro', 'carro auto coche manejar conducir vehículo android auto carplay viaje carretera tablero'],
-  ['Oír', 'Cuadrar luces y letra', 'Toca al ritmo y los audífonos sin cable quedan a tiempo', '#/cine', 'sincronizar sincronía desfase retraso atraso bluetooth latencia tarde'],
-  ['Oír', 'Locutor y tu programa', 'Una voz presenta lo que suena', '#/locutor', 'locutor voz radio presentador anunciar hablar programa narrador'],
+  ['Oír', 'Tus apps', 'YouTube, Spotify y las demás, con letra, escenas y juegos', '#/mando', 'youtube spotify deezer apple soundcloud pegar enlace link url lista playlist página otra app'],
   ['Oír', 'DJ automático', 'Une las canciones solo y arma sesiones', '#/auto', 'mezclar transición crossfade fundido automix sesión fiesta seguidas sin pausa'],
-  ['Oír', 'Cine', 'La canción como una película, con créditos y letra', '#/cine', 'película pantalla completa inmersión cinematográfico grande tele'],
-  ['Oír', 'Lo que sigue', 'La lista de lo que viene, para ordenar y agregar', '#/mando', 'cola fila siguiente agregar próxima editar lista spotify youtube'],
-  ['Crear', 'Modo DJ', 'Mezcla tus canciones con dos platos', '#/dj', 'mezclar scratch platos fiesta tornamesa bpm remix transición'],
-  ['Crear', 'Estudio', 'Arma un ritmo, canta encima y descarga tu canción', '#/estudio', 'producir producción beat componer batería sintetizador secuenciador grabar instrumentos crear'],
-  ['Ajustes', 'Mr Music', 'El guía que explica cada pantalla', '#/mr-music', 'ayuda tutorial guía cómo funciona personaje aprender manual'],
-  ['Oír', 'Radio', 'Emisoras de todo el mundo en un globo', '#/radio', 'emisora fm am estación globo mundo en vivo'],
-  ['Oír', 'Escenas', 'Entra a la música: concierto, mar, fogata y más', '#/escena/viaje', 'visual visualizador animación viaje carretera lluvia bosque espacio nubes inmersivo'],
-  ['Oír', 'Video de la canción', 'Un video corto de la escena para compartir', '@video', 'grabar clip estado historia reel tiktok instagram whatsapp exportar'],
-  ['Oír', 'Ver el video', 'El video de lo que suena, desde YouTube', '#/video', 'videoclip clip youtube spotify oficial mirar'],
-  ['Oír', 'Dormir y despertar', 'Una alarma con tu emisora o tu música', '#/despertar', 'alarma despertador reloj levantarse mañana siesta sueño'],
-  ['Oír', 'Karaoke', 'La letra al ritmo, con tu voz', '#/karaoke', 'cantar voz micrófono'],
-  ['Oír', 'Letra', 'La letra de lo que suena', '#/letra', 'lyrics texto palabras verso'],
-  ['Oír', 'Sonido', 'Ecualizador y volumen', '#/sonido', 'bajos graves agudos eq bass audífonos parlante parejo'],
-  ['Oír', 'El ecualizador que escucha', 'Ajusta cada canción según su género', '#/sonido', 'dinámico automático volumen lufs género inteligente mejorar'],
-  ['Oír', 'Escoge con tu canción', 'Dos versiones y te quedas con la mejor', '#/sonido', 'comparar ecualizador a oído gusto prueba ab'], ['Oír', 'Sin silencios', 'Salta el silencio entre canciones', '#/auto', 'pausa espacio pegadas gapless seguido'],
-  ['Oír', 'Apagar después de un rato', 'La música se detiene sola', '@dormir', 'temporizador dormir sueño noche reloj'],
-  ['Oír', 'Mando', 'Maneja lo que suena en cualquier app', '#/mando', 'control remoto spotify youtube deezer apps pausar'],
+  ['Oír', 'Locutor y tu programa', 'Una voz presenta lo que suena', '#/locutor', 'locutor voz radio presentador anunciar hablar programa narrador'],
+  ['Oír', 'Modo carro', 'Teclas enormes para manejar y Cine para cuando estés quieto', '#/carro', 'carro auto coche manejar conducir vehículo android auto carplay viaje carretera tablero'],
+  ['Oír', 'En la tele', 'Cine, karaoke y fiesta en la pantalla grande', '#/tele', 'televisor tv android google smart pantalla grande hdmi control remoto fiesta transmitir'],
   ['Oír', '¿Qué suena?', 'Reconoce la canción que se oye cerca', '#/que-suena', 'reconocer identificar shazam micrófono nombre'],
-  ['Oír', 'Trivia', 'Preguntas sobre tu música', '#/trivia', 'juego preguntas reto adivinar'],
+  ['Oír', 'Hablarle a la app', 'Pide música con la voz', '@hablar', 'voz micrófono comando asistente manos libres dictar'],
+  ['Oír', 'Listas por género', 'Tus canciones, ordenadas solas', '#/generos', 'género estilo salsa rock pop reguetón automático clasificar'],
   ['Oír', 'Por oír', 'Lo que quieres escuchar', '#/deseos', 'pendientes recomendadas guardar después'],
-  ['Tu historia', 'Métricas', 'Cuánto, cuándo y qué escuchas', '#/metricas', 'estadísticas números escuchas minutos horas top'],
+  ['Oír', 'Modo fácil', 'Botones enormes y nada más', '#/facil', 'mayores abuelos simple grande sencillo carro manejar'],
+  ['Oír', 'Radio', 'Emisoras de todo el mundo en un globo', '#/radio', 'emisora fm am estación globo mundo en vivo', 1],
+  ['Oír', 'Lo que sigue', 'La lista de lo que viene, para ordenar y agregar', '#/mando', 'cola fila siguiente agregar próxima editar lista spotify youtube', 1],
+  ['Oír', 'Sin silencios', 'Salta el silencio entre canciones', '#/auto', 'pausa espacio pegadas gapless seguido', 1],
+  ['Oír', 'Manejar otra app', 'Maneja lo que suena en cualquier app', '#/mando', 'control remoto spotify youtube deezer apps pausar mando', 1],
+  ...(ES_ANDROID ? [] : [['Oír', 'Contar otras pestañas', 'Opcional: lo que suena en su propia página', '#/navegador', 'extensión navegador computador pc spotify youtube deezer chrome']]),
+  ['Con la canción', 'Letra', 'La letra de lo que suena', '#/letra', 'lyrics texto palabras verso'],
+  ['Con la canción', 'Karaoke', 'La letra al ritmo, con tu voz', '#/karaoke', 'cantar voz micrófono'],
+  ['Con la canción', 'Cine', 'La canción como una película, con créditos y letra', '#/cine', 'película pantalla completa inmersión cinematográfico grande tele'],
+  ['Con la canción', 'Escenas', 'Entra a la música: concierto, mar, fogata y más', '#/escena/viaje', 'visual visualizador animación viaje carretera lluvia bosque espacio nubes inmersivo'],
+  ['Con la canción', 'Juegos', 'La canción que suena es el nivel: salta o rueda en cada golpe', '#/juegos', 'jugar minijuego salto rueda bola geometría ritmo puntos arcade'],
+  ['Con la canción', 'Qué siente la canción', 'Su sentimiento, parte por parte, y por qué', '#/siente', 'emoción sentimiento ánimo triste alegre romántica significado qué dice'],
+  ['Con la canción', 'Ver el video', 'El video de lo que suena, desde YouTube', '#/video', 'videoclip clip youtube spotify oficial mirar'],
+  ['Con la canción', 'Trivia', 'Preguntas sobre tu música', '#/trivia', 'juego preguntas reto adivinar'],
+  ['Con la canción', 'Video de la canción', 'Un video corto de la escena para compartir', '@video', 'grabar clip estado historia reel tiktok instagram whatsapp exportar'],
+  ['Con la canción', 'Vibra de una canción', 'Fiesta, calma, gala, espacio… y otra toma', '#/cine', 'escena animación personajes baile teatro cambiar', 1],
+  ['Con la canción', 'Cuadrar luces y letra', 'Toca al ritmo y los audífonos sin cable quedan a tiempo', '#/cine', 'sincronizar sincronía desfase retraso atraso bluetooth latencia tarde', 1],
+  ['Calma y sueño', 'Calma', 'Concentrarte, bajar el ritmo u oír por capas', '#/calma', 'relajar respirar estudiar meditar dormir estrés ansiedad foco concentración bienestar'],
+  ['Calma y sueño', 'Música para leer', 'Tranquila y sin letra, con un libro al lado', '#/leer/calma', 'leer libro lectura like book estudiar instrumental sin letra concentración'],
+  ['Calma y sueño', 'Dormir y despertar', 'Una alarma con tu emisora o tu música', '#/despertar', 'alarma despertador reloj levantarse mañana siesta sueño'],
+  ['Calma y sueño', 'Apagar después de un rato', 'La música se detiene sola', '@dormir', 'temporizador dormir sueño noche reloj'],
+  ['Calma y sueño', 'Oír colores', 'Aprende qué color tiene cada nota', '#/colores', 'sinestesia notas oído entrenar color'],
+  ['Calma y sueño', 'Ver y sentir', 'La música con los ojos y con la mano', '#/sentir', 'sordo sorda sordera hipoacusia vibración vibrar subtítulos visual'],
+  ['Calma y sueño', 'Cambiar de ánimo', 'De como estás a como quieres estar, canción por canción', '#/calma', 'ánimo humor triste rabia ansiedad animarme calmarme puente emoción', 1],
+  ['Crear y compartir', 'Jam', 'La misma música entre amigos: piden, votan y reaccionan', '#/jam', 'amigos fiesta grupo juntos compartir sala invitar código qr votar colaborativo reunión'],
+  ['Crear y compartir', 'Modo DJ', 'Mezcla tus canciones con dos platos', '#/dj', 'mezclar scratch platos fiesta tornamesa bpm remix transición'],
+  ['Crear y compartir', 'Estudio', 'Arma un ritmo, canta encima y descarga tu canción', '#/estudio', 'producir producción beat componer batería sintetizador secuenciador grabar instrumentos crear'],
+  ['Tu historia', 'Tu música en números', 'Cuánto, cuándo y qué escuchas', '#/metricas', 'estadísticas números escuchas minutos horas top métricas'],
   ['Tu historia', 'El Corte', 'Tu música, capa por capa', '#/corte', 'wrapped resumen año historia recap'],
   ['Tu historia', 'Calendario', 'Qué sonó cada día', '#/calendario', 'fecha mes ayer día'],
   ['Tu historia', 'Mapa de la música', 'De dónde viene lo que oyes', '#/mapa', 'mapa estilo origen salsa rock géneros explorar'],
-  ['Oír', 'Listas por género', 'Tus canciones, ordenadas solas', '#/generos', 'género estilo salsa rock pop reguetón automático clasificar'],
-  ...(ES_ANDROID ? [] : [['Oír', 'Contar otras pestañas', 'Opcional: lo que suena en su propia página', '#/navegador', 'extensión navegador computador pc spotify youtube deezer chrome']]),
   ['Tu historia', 'Galería', 'Retratos de lo que oyes', '#/galeria', 'arte cuadros imágenes museo'],
   ['Tu historia', 'El espejo', 'Tu manera de escuchar', '#/espejo', 'personalidad test perfil'],
   ['Tu historia', 'Gustos en común', 'Compárate con alguien', '#/amigos', 'amigos pareja comparar código compatibilidad'],
   ['Tu historia', 'Resúmenes', 'Los de cada app, juntos', '#/resumenes', 'wrapped replay recap spotify apple'],
-  ['Ajustes', 'Trae tu historial', 'Años de Spotify, YouTube o Last.fm', '=', 'importar zip archivo escuchas pasadas'],
-  ['Ajustes', 'Tu cuenta', 'Tu historia en otros equipos', '#/cuenta', 'google copia respaldo sincronizar computador nube'],
-  ['Ajustes', 'Luces de fondo', 'El color de la canción se mueve detrás de la app', '#/estetica', 'ambiente luz computador pantalla grande'],
-  ['Ajustes', 'Temas del reproductor', 'Vinilo, casete, cubo y once más', '#/temas', 'caratula portada forma marco disco reproductor'],
+  ['Tu historia', 'Trae tu historial', 'Años de Spotify, YouTube o Last.fm', '=', 'importar zip archivo escuchas pasadas'],
+  ['Ajustes', 'Sonido', 'Ecualizador y volumen', '#/sonido', 'bajos graves agudos eq bass audífonos parlante parejo'],
   ['Ajustes', 'Estética', 'Letras, formas y colores', '#/estetica', 'tema oscuro claro color fuente apariencia diseño'],
-  ['Oír', 'Ver y sentir', 'La música con los ojos y con la mano', '#/sentir', 'sordo sorda sordera hipoacusia vibración vibrar subtítulos visual'],
-  ['Oír', 'Hablarle a la app', 'Pide música con la voz', '@hablar', 'voz micrófono comando asistente manos libres dictar'],
-  ['Oír', 'Modo fácil', 'Botones enormes y nada más', '#/facil', 'mayores abuelos simple grande sencillo carro manejar'],
+  ['Ajustes', 'Temas del reproductor', 'Vinilo, casete, cubo y once más', '#/temas', 'caratula portada forma marco disco reproductor'],
   ['Ajustes', 'Accesibilidad', 'Ver, oír y tocar a tu manera', '#/accesible', 'discapacidad ciego baja visión texto grande contraste dislexia lector de pantalla talkback daltonismo epilepsia mono'],
   ['Ajustes', 'Idioma', 'Cambia los textos de la app', '=', 'language english português français deutsch'],
+  ['Ajustes', 'Tu cuenta', 'Tu historia en otros equipos', '#/cuenta', 'google copia respaldo sincronizar computador nube'],
+  ['Ajustes', 'Mr Music', 'El guía que explica cada pantalla', '#/mr-music', 'ayuda tutorial guía cómo funciona personaje aprender manual'],
   ['Ajustes', 'Preferencias', 'Lo que hace sola y lo que consulta en internet', '=', 'configuración opciones internet nombres'],
   ['Ajustes', 'Tus datos', 'Qué se guarda y dónde', '#/privacidad', 'privacidad permisos borrar seguridad'],
+  ['Ajustes', 'El ecualizador que escucha', 'Ajusta cada canción según su género', '#/sonido', 'dinámico automático volumen lufs género inteligente mejorar', 1],
+  ['Ajustes', 'Escoge con tu canción', 'Dos versiones y te quedas con la mejor', '#/sonido', 'comparar ecualizador a oído gusto prueba ab', 1],
+  ['Ajustes', 'Luces de fondo', 'El color de la canción se mueve detrás de la app', '#/estetica', 'ambiente luz computador pantalla grande', 1],
 ];
 const TODO = { q: '', abierta: '', tolera: false, radio: null, buscando: false, turno: 0 };
 const BUSCADOS = 'lm-buscados';
@@ -112,7 +114,7 @@ export const cancionesHalladas = () => halladas_.map((x) => x.g).filter(Boolean)
 
 const irA_ = ([, n, , r]) => (r[0] === '#' ? `<a href="${r}">` : `<button type="button" class="toca" data-a="${r === '=' ? 'ir-ajuste' : r === '@video' ? 'ir-video' : r === '@hablar' ? 'hablar' : 'dormir'}" data-t="${n}">`);
 const filaT = (abre, dibujo, n, d, extra = '') => `<li class="fila">${abre}${dibujo}<span class="txt"><strong>${esc(n)}</strong>${d ? `<small>${esc(d)}</small>` : ''}</span>${extra}</${abre.startsWith('<a') ? 'a' : 'button'}></li>`;
-const CAJON = { Oír: 'escena', Crear: 'caras', 'Tu historia': 'metricas', Ajustes: 'puentes' };
+const CAJON = { Oír: 'play', 'Con la canción': 'escena', 'Calma y sueño': 'calma', 'Crear y compartir': 'jam', 'Tu historia': 'metricas', Ajustes: 'puentes' };
 const deFuncion = (f) => filaT(irA_(f), `<i class="hace">${icono(CAJON[f[0]])}</i>`, f[1], f[2]);
 const escenasQue = (q) => mejores(Object.entries(ESCENAS), ([, e]) => llave(e.n), q).map(([[k, e], p]) => [['Oír', e.n, 'Escena', `#/escena/${k}`], p]);
 
@@ -141,7 +143,7 @@ export const olvidarBusquedas = () => { try { localStorage.removeItem(BUSCADOS);
 
 function mapaApp() {
   const ya = recientes(); const grupos = [...new Set(FUNCIONES.map((f) => f[0]))];
-  return `${ya.length ? `<section><div class="cab chica"><h2>Lo último que buscaste</h2>${boton('olvidar-busquedas', 'Borrar', { clase: 'leve' })}</div><p class="fichas">${ya.map((x) => boton('buscar-esto', esc(x), { d: { q: x } })).join('')}</p></section>` : ''}${vToca()}<h2>Todo lo que puedes hacer</h2>${grupos.map((g) => `<section><h3>${g}</h3><nav class="explora" aria-label="${g}">${FUNCIONES.filter((f) => f[0] === g).map((f) => `${irA_(f)}<b>${f[1]}</b><small>${f[2]}</small></${f[3][0] === '#' ? 'a' : 'button'}>`).join('')}</nav></section>`).join('')}`;
+  return `${ya.length ? `<section><div class="cab chica"><h2>Lo último que buscaste</h2>${boton('olvidar-busquedas', 'Borrar', { clase: 'leve' })}</div><p class="fichas">${ya.map((x) => boton('buscar-esto', esc(x), { d: { q: x } })).join('')}</p></section>` : ''}${vToca()}<h2>Todo lo que puedes hacer</h2>${grupos.map((g) => `<details class="grupo-m" name="mapa"${abre(`mapa-${g}`)}><summary>${icono(CAJON[g])}<b>${g}</b><small>${FUNCIONES.filter((f) => f[0] === g && !f[5]).slice(0, 4).map((f) => f[1]).join(', ')}</small></summary><nav class="explora" aria-label="${g}">${FUNCIONES.filter((f) => f[0] === g && !f[5]).map((f) => `${irA_(f)}<b>${f[1]}</b><small>${f[2]}</small></${f[3][0] === '#' ? 'a' : 'button'}>`).join('')}</nav></details>`).join('')}`;
 }
 function radioHallada() {
   if (!S.ajustes.enLinea) return ''; if (TODO.buscando) return '<h2>Emisoras</h2><p class="nota" role="status">Buscando…</p>'; const l = TODO.radio; if (!l?.length) return ''; const todas = TODO.abierta === 'radio';
@@ -153,7 +155,7 @@ function cuerpoTodo() {
   return `${s.map((x) => x[1]).join('') || '<p class="nota">Nada con ese nombre en tu música ni en la app.</p>'}<section id="radio-todo">${radioHallada()}</section>${S.ajustes.enLinea ? `<section class="catalogo"><h2>En el catálogo mundial</h2><div id="tienda">${boton('buscar-tienda', `Buscar «${esc(TODO.q.trim())}»`, { ic: 'lupa', d: { q: TODO.q.trim() } })}</div></section>` : ''}`;
 }
 export function vBuscar() {
-  return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Buscar</h1></header><label class="buscar">${icono('lupa')}<input id="busca-todo" type="search" placeholder="Canción, emisora o enlace" value="${esc(TODO.q)}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><span class="oculto">Buscar en todo</span></label><div id="todo">${cuerpoTodo()}</div>`;
+  return `<header class="cab"><h1>Buscar</h1>${soloIcono('hablar', 'voz', 'Hablarle a la app')}<a class="ic" href="#/que-suena" aria-label="¿Qué suena?" title="¿Qué suena?">${icono('oido')}</a></header><label class="buscar">${icono('lupa')}<input id="busca-todo" type="search" placeholder="Canción, emisora o enlace" value="${esc(TODO.q)}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><span class="oculto">Buscar en todo</span></label><div id="todo">${cuerpoTodo()}</div>`;
 }
 const pintarTodo = () => { const n = $('#todo'); if (n) { n.innerHTML = cuerpoTodo(); montarLargas(n); } };
 const pintarRadioTodo = () => { const n = $('#radio-todo'); if (n) { n.innerHTML = radioHallada(); montarLargas(n); } };
@@ -164,8 +166,6 @@ export function buscarEnTodo(q) {
   TODO.q = q; TODO.abierta = ''; const mio = ++TODO.turno; clearTimeout(relojTodo); const pide = S.ajustes.enLinea && q.trim().length > 2 && !/^(https?:|spotify:|www\.)/i.test(q.trim()); TODO.radio = null; TODO.buscando = pide; pintarTodo(); if (!pide) return;
   relojTodo = setTimeout(async () => { const { l } = await hallarRadio(q.trim(), 60).catch(() => ({ l: [] })); if (mio !== TODO.turno) return; TODO.radio = l.slice(0, 200); ponerHalladas(TODO.radio); TODO.buscando = false; pintarRadioTodo(); }, 550);
 }
-/** La entrada a la búsqueda, en el comienzo de cada pestaña. */
-export const entradaBuscar = () => `<a class="buscar al-buscador" href="#/buscar">${icono('lupa')}<span>Busca canciones, emisoras o funciones</span></a>`;
 export const accionesBuscar = () => ({
   'buscar-mas': (d) => { TODO.abierta = d.id; pintarTodo(); }, 'olvidar-busquedas': () => { olvidarBusquedas(); pintarTodo(); },
   'buscar-esto': (d) => { const n = $('#busca-todo'); if (n) n.value = d.q; buscarEnTodo(d.q); scrollTo(0, 0); },

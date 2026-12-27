@@ -166,7 +166,7 @@ async function ofrecerViejo() { const n = $('#jam-viejo'); if (!n || JM.rol) ret
 export function refrescarJam() { if (!JM.v) return; for (const [id, f] of Object.entries(PARTES_J)) { const n = document.getElementById(id); if (!n) continue; const h = f(); if (n.dataset.h === h) continue; const a = document.activeElement; const s = n.contains(a) && a.dataset ? [...a.attributes].filter((x) => x.name.startsWith('data-')).map((x) => `[${x.name}="${CSS.escape(x.value)}"]`).join('') : ''; if (s && a.matches('select,input[type=range]')) continue; n.innerHTML = h; n.dataset.h = h; if (s) $(s, n)?.focus({ preventScroll: true }); } const m = $('#jam-aviso'); if (m) m.innerHTML = textoAviso(); JM.refresca(); }
 if (typeof document !== 'undefined') setInterval(() => { const n = $('#jam-hilo'); const s = JM.v?.suena; if (n && s?.dur && !document.hidden) n.style.width = `${Math.min(100, (posCasa(s, ahoraCasa()) / s.dur) * 100)}%`; if (JM.letra || $('#jam-letra')) pintarLetraJ(); }, 300);
 const textoAviso = () => `${icono('jam')}<span><strong>${JM.rol === 'casa' ? 'Tu Jam está abierto' : `En el Jam de ${esc(gente().casa?.[0] || '…')}`}</strong><small>${plural(Object.values(gente()).filter((g) => g[2]).length, 'persona', 'personas')} · ${plural(JM.v?.cola.length || 0, 'canción', 'canciones')} en espera</small></span>`;
-/** El aviso que acompaña en Inicio y en el Mando mientras hay un Jam. */
+/** El aviso que acompaña en Inicio y en Tus apps mientras hay un Jam. */
 export const avisoJam = () => (JM.rol ? `<a class="aviso-jam" id="jam-aviso" href="#/jam">${textoAviso()}</a>` : '');
 
 // ---- La fiesta de la tele (tele.js) ----

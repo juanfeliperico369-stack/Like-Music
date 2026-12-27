@@ -1,4 +1,4 @@
-# Relevo · Like Music (27-dic-2026, versión 3.14.0)
+# Relevo · Like Music (27-dic-2026, versión 3.15.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -16,7 +16,12 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 
 ## Estado
 - **El plan por fases: `docs/FASES.md`.** Manda sobre el orden de lo que sigue.
-- **3.14.0 (27-dic):** fase 7 en Like Music, funciones y mecánicas. Sigue su parte en Like Book (1.10.0) y después la fase 8, todo con todo y menos.
+- **3.15.0 (27-dic):** fase 8, todo con todo y menos, junto con Like Book 1.11.0. Sigue la fase 9, diseño e interfaces.
+  - **Pestañas:** Inicio, Biblioteca, Buscar, Radio y Tú. Lo demás cuelga de una de ellas en `MADRES` (`camino.js`). Una pantalla nueva necesita madre ahí y una línea en `FUNCIONES`; el sexto dato en 1 la deja buscable sin ponerla en el mapa.
+  - **Donde suena la canción** solo van seis botones (`cabos`). Lo demás entra en «Más» (`vMasCancion`).
+  - **`hermana.js` es igual en las dos apps:** en la web se hablan por un canal del navegador; en Android, con `likemusic://` y `likebook://`, que solo aceptan las rutas escritas en `MainActivity`.
+  - **Cuando el narrador de Like Book habla, la música baja y no se corta:** `ServicioMusica` no vuelve a pedir el turno del sonido mientras está bajita.
+- **3.14.0 (27-dic):** fase 7 en Like Music, funciones y mecánicas.
   - **Deshacer:** `avisar(texto, volver)` pone el botón y la tecla U. Toda función nueva que quite algo debe pasar `volver`.
   - **La mano (`mano.js`):** deslizar una fila (derecha: después de esta; izquierda: a una lista, o quitar si ya estás en una), dejar el dedo quieto para escoger varias, arrastrar para ordenar. Solo reacciona a filas con `data-ob`; todo tiene su botón.
   - **Listas de otras apps:** `listaAjena()` y `escribirM3u()`. Lo que no está en los archivos guarda su nombre en `ajustes.nombresL` y suena en línea.

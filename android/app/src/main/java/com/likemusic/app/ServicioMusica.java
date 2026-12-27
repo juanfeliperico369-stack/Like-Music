@@ -83,8 +83,8 @@ public final class ServicioMusica extends Service {
 
     private final BroadcastReceiver ruido = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent x) { pausar(); } };
     private final AudioManager.OnAudioFocusChangeListener foco = f -> {
-        if (f == AudioManager.AUDIOFOCUS_LOSS) { perdioFoco = false; pausar(); }
-        else if (f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) prestar();
+        if (f == AudioManager.AUDIOFOCUS_LOSS) { bajito = false; perdioFoco = false; pausar(); }
+        else if (f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) { bajito = false; prestar(); }
         else if (f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK) { bajito = true; ponerVolumen(); }
         else if (f == AudioManager.AUDIOFOCUS_GAIN) { bajito = false; ponerVolumen(); if (perdioFoco) { perdioFoco = false; reanudar(); } }
     };
@@ -339,9 +339,10 @@ public final class ServicioMusica extends Service {
 
     @SuppressWarnings("deprecation")
     private void arrancar() {
-        if (audio.requestAudioFocus(foco, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { // hay una llamada: entra apenas termine
+        // Si otra app habla encima y solo pidió bajar el volumen, el turno sigue siendo nuestro: pedirlo otra vez la callaría a ella en cada canción.
+        if (!bajito && audio.requestAudioFocus(foco, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) { // hay una llamada: entra apenas termine
             quiere = false; perdioFoco = true; pintar(); ui.removeCallbacks(insistir); ui.postDelayed(insistir, 3000); return; }
-        adelante(); mantener(); bajito = false; error = ""; ponerVolumen(); mp.start(); if (radio() && delSistema) try { MediaPlayer.TrackInfo[] l = mp.getTrackInfo(); for (int j = 0; j < l.length; j++) if (l[j].getTrackType() == MediaPlayer.TrackInfo.MEDIA_TRACK_TYPE_METADATA) mp.selectTrack(j); } catch (RuntimeException e) { /* no trae etiquetas */ } ponerRitmo(); if (sigLista) citar(); else if (sig == null && !radio()) alistar(); if (desde == 0) desde = SystemClock.elapsedRealtime(); sintonizar(); pintar();
+        adelante(); mantener(); error = ""; ponerVolumen(); mp.start(); if (radio() && delSistema) try { MediaPlayer.TrackInfo[] l = mp.getTrackInfo(); for (int j = 0; j < l.length; j++) if (l[j].getTrackType() == MediaPlayer.TrackInfo.MEDIA_TRACK_TYPE_METADATA) mp.selectTrack(j); } catch (RuntimeException e) { /* no trae etiquetas */ } ponerRitmo(); if (sigLista) citar(); else if (sig == null && !radio()) alistar(); if (desde == 0) desde = SystemClock.elapsedRealtime(); sintonizar(); pintar();
     }
     private void reanudar() {
         if (timbre != null) finAlarma(); perdioFoco = false; quiere = true; error = ""; adelante(); mantener();

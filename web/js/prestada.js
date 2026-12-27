@@ -4,7 +4,7 @@ import { S, guardarAjustes, obraDe, pistasDe, todasLasObras } from './estado.js'
 import { icono, portada, tonoDe } from './arte.js';
 import { barraT, tapa, temaR } from './temas.js';
 import { SERVICIOS, enFoco, posFoco, puedeAqui } from './puentes.js';
-import { arteObra, boton, ruta, soloIcono } from './vistas.js';
+import { arteObra, boton, cabos, ruta, soloIcono } from './vistas.js';
 import { azarDe } from './cultura.js';
 import { vToca } from './toca.js';
 import { PEGADO } from './buscador.js';
@@ -23,7 +23,7 @@ export function vPrestada(f) {
   <div class="sonando ajena" data-p="${pantalla ? 'video' : ''}" style="--v:${v}%;--n:${v};--ini:${(pos / 1000).toFixed(1)}"><div class="sonido">${hoja}<div class="titulos"><div><h1${ti.length > 22 ? ' class="larga"' : ''}>${esc(ti)}</h1><p>${esc(ar || '')}</p></div>${soloIcono('gusta', g ? 'gustado' : 'gusta', 'Me gusta', { k }, g ? 'activo' : '')}</div>
   <p class="nota">${esc(f.nombre)}${o?.n ? ` · ${veces(o.n)}` : ''}</p>${f.dur ? `<div class="avance-t">${barraT(t, k)}<input id="avance-mando" type="range" min="0" max="${Math.round(f.dur)}" value="${Math.round(pos)}" ${f.mueve ? '' : 'disabled'} aria-label="Avance"></div><div class="tiempos"><span id="mpos">${reloj(pos)}</span><span>${reloj(f.dur)}</span></div>` : ''}
   ${f.dur || f.suena ? `<div class="mandos grandes">${soloIcono('foco-ant', 'ant', 'Anterior')}${soloIcono('foco-alternar', f.suena ? 'pausa' : 'play', f.suena ? 'Pausar' : 'Reproducir', {}, 'central')}${soloIcono('foco-sig', 'sig', 'Siguiente')}</div>` : ''}${pantalla ? '' : sitio}
-  <nav class="cabos" aria-label="De esta canción"><a href="#/letra">${icono('letra')}<b>Letra</b></a><a href="#/karaoke">${icono('voz')}<b>Karaoke</b></a><a href="#/cine">${icono('escena')}<b>Cine</b></a><button type="button" data-a="jugar">${icono('jugar')}<b>Jugar</b></button><a href="#/siente">${icono('sentir')}<b>Qué siente</b></a><a href="#/temas">${icono('caras')}<b>Temas</b></a>${pantalla ? '' : `<a href="${ruta('video', k)}">${icono('video')}<b>Video</b></a>`}<a href="#/jam">${icono('jam')}<b>Jam</b></a><button type="button" data-a="locutor" aria-pressed="${!!S.ajustes.locutor?.si}">${icono('voz')}<b>Locutor</b></button>${ES_ANDROID ? `<button type="button" data-a="abrir-app" data-app="${esc(f.app)}">${icono('afuera')}<b>${esc(f.nombre)}</b></button>` : ''}</nav>
+  ${cabos()}
   ${mio ? `<p class="acciones centro">${boton('voz-mia', 'Seguir con tu archivo', { ic: 'biblioteca', d: { k, aqui: '1' } })}</p>` : ''}</div>
   ${vFila('ext')}</div></div>`;
 }
@@ -55,7 +55,7 @@ async function pegarYOir() {
 const deApp = (s) => { const m = new Map(); for (const e of S.escuchas) if (!e.s && (e.f === s || (s === 'youtube' && e.f === 'ytmusic'))) { const k = obraDe(e); const x = m.get(k) || { k, n: 0, u: 0 }; x.n++; x.u = Math.max(x.u, e.t); m.set(k, x); } const o = todasLasObras(); return [...m.values()].flatMap((x) => { const y = o.get(x.k); return y ? [{ ...x, ti: y.titulo, ar: y.artista }] : []; }); };
 const DICE_APP = { youtube: 'El video se ve completo. Aquí le pones letra, karaoke, escenas y juegos.', ytmusic: 'Suena con el reproductor de YouTube. Aquí le pones letra, karaoke, escenas y juegos.', spotify: 'Con tu sesión de Spotify abierta en este navegador suena la canción entera; sin ella, 30 segundos.', apple: 'Apple Music no avisa cuándo suena: la canción se suma con un toque.', deezer: 'Con tu sesión de Deezer abierta en este navegador suena la canción entera.', soundcloud: 'Suena la canción entera, con letra, escenas y juegos.' };
 export function vDeApp(s) {
-  const x = SERVICIOS[s]; if (!x || !puedeAqui(s)) return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>${esc(x?.n || 'Tus apps')}</h1></header><section class="vacio"><h2>Esta se abre en su propia app</h2><a class="btn" href="#/mando">Ir al Mando</a></section>`;
+  const x = SERVICIOS[s]; if (!x || !puedeAqui(s)) return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>${esc(x?.n || 'Tus apps')}</h1></header><section class="vacio"><h2>Esta se abre en su propia app</h2><a class="btn" href="#/mando">Ver tus apps</a></section>`;
   const l = deApp(s); const mas = [...l].sort((a, b) => b.n - a.n || b.u - a.u); const fila = (y) => `<li class="fila"><button type="button" class="toca" data-a="abrir-en" data-s="${s}" data-k="${esc(y.k)}">${portada(y.k, arteObra(y.k))}<span class="txt"><strong>${esc(y.ti)}</strong><small>${esc(y.ar)}</small></span><small class="cuando">${num(y.n)}</small></button></li>`; const primera = (S.ajustes.casa || 'youtube') === s;
   return `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>${esc(x.n)}</h1></header><p class="entrada">${DICE_APP[s]}</p>
   <p class="acciones">${todasLasObras().size > 2 ? boton('app-mezcla', 'Poner lo mío', { ic: 'play', clase: 'principal', d: { s } }) : ''}${boton('pegar-oir', 'Pegar un enlace', { ic: 'enlace' })}<a class="btn" href="#/buscar">${icono('lupa')}Buscar</a></p>
