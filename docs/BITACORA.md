@@ -75,3 +75,4 @@
 - **28-dic-2026 · Claude · 3.26.0.** Fase 30, el baúl: recuerdos con cuándo, dónde, con quién, foto y voz; preguntas, entrevista, postal y puente a Like Book. 128 pruebas; en Chromium, celular y computador: guardar, cambiar, borrar y deshacer, copia con foto de un equipo a otro.
   - Los estilos de cada estética mandan sobre todo botón: uno que sea un objeto propio lleva la clase `llano-b`.
   - El video se medía durante la animación de entrada y quedaba corrido 38 px. Ahora se mide otra vez al terminar.
+- **28-dic-2026 · Claude · puente con A Long Journey.** El juego, abierto en otra pestaña del mismo sitio, puede preguntar qué suena, pausar y pasar (`hermana.js`, `de: 'viaje'`). Falta unirlo a `main`.
