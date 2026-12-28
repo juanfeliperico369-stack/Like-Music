@@ -761,4 +761,13 @@ await prueba('idiomas: nada sin traducir, nada dañado y el código se vuelve a 
   const { faltan, malos, sobran } = revisar(); for (const i of IDIOMAS) assert.deepEqual(faltan[i], [], `${i}: textos sin traducir`); assert.deepEqual(malos, []); assert.deepEqual(sobran, [], 'traducciones que ya nadie usa');
   const d = new URL('../web/js/', import.meta.url); for (const f of readdirSync(d)) assert.ok(igual(readFileSync(new URL(f, d), 'utf8')), f);
 });
+
+await prueba('baúl: el cuándo se entiende, cada recuerdo tiene su objeto y nada se pierde en la copia', async () => {
+  const { anioBa, justoBa, formaBa, limpioBa, decadasBa, deHoyBa, textoBa } = await import('../web/js/baul.js'); const y = (x, n = 1990) => anioBa(x, n, 2026);
+  assert.deepEqual(['diciembre de 2009', '2009', 'a los 15', 'hace 10 años', 'los 90', 'en los años 80', 'at 15', 'il y a 5 ans', '20 years ago', 'the 90s', 'mit 12', 'un domingo', '', '3024', 'cuando tenía 8 años', 'los 15'].map((x) => y(x)), [2009, 2009, 2005, 2016, 1990, 1980, 2005, 2021, 2006, 1990, 2002, 0, 0, 0, 1998, 0]); assert.equal(y('a los 15', 0), 0); assert.equal(y('a los 80'), 0);
+  assert.deepEqual([{ a: 1990, cu: 'los 90' }, { a: 1990 }, { a: 1990, cu: 'mayo de 1990' }, { a: 1994, cu: 'x' }, {}].map(justoBa), [false, true, true, true, false]);
+  assert.deepEqual([{ f: 1, v: 3 }, { v: 3 }, { co: 'Ana', lu: 'x' }, { lu: 'x' }, {}].map(formaBa), ['foto', 'casete', 'carta', 'postal', 'boleta']); assert.equal(limpioBa({ t: 1, x: ' ' }), null); assert.equal(limpioBa({ x: 'a' }), null); assert.deepEqual(limpioBa({ t: 1, x: ' a ', lu: 5, a: 2000, v: 9999, z: 1 }), { t: 1, x: 'a', a: 2000, v: 180 });
+  const l = [{ t: 1, k: 'a|b', x: 'uno' }, { t: 2, k: 'c|d', x: 'dos', a: 1999, co: 'Ana' }, { t: 3, k: 'e|f', x: 'tres', a: 1991, q: 1 }]; assert.deepEqual(decadasBa(l).map(([d, n]) => [d, n.map((z) => z.t)]), [[1990, [3, 2]], [0, [1]]]); for (let d = 0; d < 40; d++) assert.ok(!deHoyBa(l, d).q); assert.equal(deHoyBa([l[2]], 1), null); assert.deepEqual(textoBa(l.slice(1, 2), () => ({ ti: 'La Piragua', ar: 'X' })), [['Años 1990', ['«La Piragua», X. 1999, con Ana', 'dos']]]);
+  const { aplanar, desplegar } = await import('../web/js/nube.js'); const notas = { 'a|b': [{ t: 5, x: 'hola', cu: 'a los 15', a: 2005, co: 'Ana' }, { t: 6, x: 'sola' }] }; const p = aplanar({ notas, listas: [] }); assert.equal(p['n:5:a|b'], 'hola'); assert.ok(!('e:6:a|b' in p)); assert.deepEqual(desplegar(Object.fromEntries(Object.entries(p).map(([k, v]) => [k, [1, v]]))).notas, notas);
+});
 console.log(`${n} pruebas bien${process.exitCode ? ', con fallas' : ''}`);

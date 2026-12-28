@@ -72,3 +72,6 @@
   - Las casas se dibujan por código a partir del nombre, como en Guatapé. No hay movimiento en reposo.
   - «Tu programa» toma de la calle de hoy sus canciones nuevas.
   - Apple Music a veces contesta 403: si la casa no tiene canción ni canal, se cambia sola. `popularity` y `metadata/lookup` de ListenBrainz ahora piden cuenta y no se usan.
+- **28-dic-2026 · Claude · 3.26.0.** Fase 30, el baúl: recuerdos con cuándo, dónde, con quién, foto y voz; preguntas, entrevista, postal y puente a Like Book. 128 pruebas; en Chromium, celular y computador: guardar, cambiar, borrar y deshacer, copia con foto de un equipo a otro.
+  - Los estilos de cada estética mandan sobre todo botón: uno que sea un objeto propio lleva la clase `llano-b`.
+  - El video se medía durante la animación de entrada y quedaba corrido 38 px. Ahora se mide otra vez al terminar.

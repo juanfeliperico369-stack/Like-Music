@@ -594,3 +594,10 @@ Media Luz
 barrio{0}
 casa{0}
 M{0} {1}v12
+baul{0}
+cosa{0}
+hilo{0}{1}
+ list="gente-ba"
+ checked
+italic 500 50px "LM Rosario",Georgia,serif
+recuerdos/{0}

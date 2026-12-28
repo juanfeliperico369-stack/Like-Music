@@ -3,6 +3,20 @@ Estados: ✅ Completado · 🔄 En proceso · ⏳ No completado. El plan cambia:
 
 **Lo que sigue está en `docs/FASES.md`** (las primeras once, hechas; desde la 12, compartidas con Like Book).
 
+## Fase 30 → 3.26.0 · El baúl
+Libertad creativa sobre «Sigue»: los recuerdos salen de la página de cada canción y tienen su lugar.
+| Qué | Estado | Dónde |
+|---|---|---|
+| Un recuerdo con cuándo, dónde, con quién, foto y hasta tres minutos de voz. Cada uno es un objeto de papel: postal, carta, boleta, foto o casete | ✅ | `baul.js`, `#/baul` |
+| «¿Cuándo?» se escribe como se habla («a los 15», «los 90», «hace 10 años») y ordena la vida por décadas | ✅ con prueba | `anioBa`, `decadasBa` |
+| Tirar del hilo: 24 preguntas. Sentarse con alguien: las mismas, con su voz y en su propio lado del baúl | ✅ | `HILOS_BA`, `sentarseBa` |
+| Oír la vida en orden; el recuerdo sale bajito mientras suena y uno al día en el inicio | ✅ | `evocaBa`, `tarjetaBaul` |
+| «Guardarlo aparte»: lo que duele no sale solo | ✅ | campo `q` |
+| Mandarlo como postal; escribir unas memorias en Like Book | ✅ | `postalBa`, `escribirBa` |
+| La copia manual lleva fotos y voces; la de la cuenta, solo los textos (llave `e:`, que las versiones viejas ignoran) | ✅ | `mediosBaul`, `nube.js` |
+| Arreglado: al abrir el reproductor, el video quedaba 38 px corrido y tapaba el texto | ✅ | `moverVista` en `app.js` |
+| Arreglado: al abrir una copia se perdía el nombre bien escrito de canciones que no se han oído | ✅ | `abrirCopia` |
+
 ## Fase 22 → 3.22.0
 | Pedido | Estado | Dónde quedó |
 |---|---|---|
