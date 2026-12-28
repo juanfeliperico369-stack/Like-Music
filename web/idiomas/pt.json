@@ -1600,7 +1600,6 @@
 "La radio usa el directorio abierto {0}, que cuenta cuántas veces se sintoniza cada emisora. El sonido llega directo de la emisora, que ve tu dirección de internet como si la abrieras en su página.": "A rádio usa o diretório aberto {0}, que conta quantas vezes cada estação é sintonizada. O som chega direto da estação, que vê seu endereço de internet como se você a abrisse na página dela.",
 "El código de «Gustos en común» lleva el nombre que escribas, tus 40 artistas y tus 40 canciones más oídas. Solo sale cuando tú lo compartes.": "O código de “Gostos em comum” leva o nome que você escrever, seus 40 artistas e suas 40 músicas mais ouvidas. Só sai quando você compartilha.",
 "<strong>Acceso a notificaciones:</strong> es la única forma que da Android de saber qué canción suena en otra app y de manejarla. Like Music solo usa los controles de música; no lee, guarda ni envía tus mensajes. Es opcional y se quita cuando quieras.": "<strong>Acesso a notificações:</strong> é a única forma que o Android dá de saber que música toca em outro app e de controlá-la. O Like Music só usa os controles de música; não lê, guarda nem envia suas mensagens. É opcional e você tira quando quiser.",
-"<strong>Micrófono:</strong> solo para «¿Qué suena?» y solo mientras lo tocas. Oye nueve segundos y los compara en tu dispositivo con tus propias canciones. No guarda ni envía el sonido. También lo usa el karaoke, si pides que oiga tu voz, y las escenas cuando la música viene de otra app: Android exige este permiso para medir lo que suena. Ahí solo se miden notas y niveles.": "<strong>Microfone:</strong> só para “O que está tocando?” e só enquanto você toca nele. Ouve nove segundos e compara no seu dispositivo com suas próprias músicas. Não guarda nem envia o som. O karaokê também o usa, se você pedir que ouça sua voz, e as cenas quando a música vem de outro app: o Android exige esta permissão para medir o que toca. Aí só se medem notas e níveis.",
 "<strong>Ajustar el sonido de todas las apps:</strong> si lo enciendes, queda un aviso fijo con el botón para apagarlo. Cambia cómo suena, no lo graba.": "<strong>Ajustar o som de todos os apps:</strong> se você ligar, fica um aviso fixo com o botão para desligar. Muda como soa, não grava.",
 "<strong>Apps instaladas:</strong> el mando muestra solo las de música, video y radio que tienes. La lista no sale del celular.": "<strong>Apps instalados:</strong> o controle mostra só os de música, vídeo e rádio que você tem. A lista não sai do celular.",
 "Quitar de tus emisoras": "Remover das suas estações",
@@ -1803,8 +1802,6 @@
 "La música se detiene sola": "A música para sozinha",
 "temporizador dormir sueño noche reloj": "temporizador dormir sono noite relógio",
 "Maneja lo que suena en cualquier app": "Controle o que toca em qualquer app",
-"Reconoce la canción que se oye cerca": "Reconhece a música que toca por perto",
-"reconocer identificar shazam micrófono nombre": "reconhecer identificar shazam microfone nome",
 "Preguntas sobre tu música": "Perguntas sobre a sua música",
 "juego preguntas reto adivinar": "jogo perguntas desafio adivinhar quiz",
 "pendientes recomendadas guardar después": "pendentes recomendadas salvar depois",
@@ -4640,5 +4637,8 @@
 "Ver la traducción": "Ver a tradução",
 "La canción te espera. ¿Cuál falta?": "A música espera você. Qual falta?",
 "Sí. {0} de {1}.": "Sim. {0} de {1}.",
-"Era «{0}». Óyelo otra vez.": "Era “{0}”. Ouça de novo."
+"Era «{0}». Óyelo otra vez.": "Era “{0}”. Ouça de novo.",
+"Reconoce la canción que se oye cerca, o la que tarareas": "Reconhece a música que toca por perto, ou a que você cantarola",
+"reconocer identificar shazam micrófono nombre tararear silbar melodía": "reconhecer identificar shazam microfone nome cantarolar assobiar melodia",
+"<strong>Micrófono:</strong> solo para «¿Qué suena?» y solo mientras lo tocas. Oye hasta quince segundos y los compara en tu dispositivo con tus propias canciones, también si la tarareas o la silbas. No guarda ni envía el sonido. También lo usa el karaoke, si pides que oiga tu voz, y las escenas cuando la música viene de otra app: Android exige este permiso para medir lo que suena. Ahí solo se miden notas y niveles.": "<strong>Microfone:</strong> só para “O que está tocando?” e só enquanto você toca nele. Ouve até quinze segundos e compara no seu dispositivo com suas próprias músicas, também se você cantarolar ou assobiar. Não guarda nem envia o som. O karaokê também o usa, se você pedir que ouça sua voz, e as cenas quando a música vem de outro app: o Android exige esta permissão para medir o que toca. Aí só se medem notas e níveis."
 }

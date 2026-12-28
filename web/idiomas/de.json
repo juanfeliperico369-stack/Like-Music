@@ -1005,7 +1005,6 @@
 "<strong>Música y audio:</strong> para encontrar y reproducir tus archivos. No se suben a ninguna parte.": "<strong>Musik und Audio:</strong> um deine Dateien zu finden und abzuspielen. Sie werden nirgendwohin hochgeladen.",
 "<strong>Acceso a notificaciones:</strong> es la única forma que da Android de saber qué canción suena en otra app y de manejarla. Like Music solo usa los controles de música; no lee, guarda ni envía tus mensajes. Es opcional y se quita cuando quieras.": "<strong>Benachrichtigungszugriff:</strong> der einzige Weg, den Android bietet, um zu wissen, welcher Song in einer anderen App läuft, und ihn zu steuern. Like Music nutzt nur die Musiksteuerung; sie liest, speichert und sendet deine Nachrichten nicht. Freiwillig und jederzeit entziehbar.",
 "<strong>Notificaciones:</strong> para mostrar los controles mientras suena la música.": "<strong>Benachrichtigungen:</strong> um die Steuerung zu zeigen, während Musik läuft.",
-"<strong>Micrófono:</strong> solo para «¿Qué suena?» y solo mientras lo tocas. Oye nueve segundos y los compara en tu dispositivo con tus propias canciones. No guarda ni envía el sonido. También lo usa el karaoke, si pides que oiga tu voz, y las escenas cuando la música viene de otra app: Android exige este permiso para medir lo que suena. Ahí solo se miden notas y niveles.": "<strong>Mikrofon:</strong> nur für „Was läuft da?“ und nur, während du darauf tippst. Es hört neun Sekunden und vergleicht sie auf deinem Gerät mit deinen eigenen Songs. Der Ton wird weder gespeichert noch gesendet. Auch Karaoke nutzt es, wenn du deine Stimme hören lässt, und die Szenen, wenn die Musik aus einer anderen App kommt: Android verlangt diese Berechtigung, um zu messen, was läuft. Dort werden nur Töne und Pegel gemessen.",
 "<strong>Ajustar el sonido de todas las apps:</strong> si lo enciendes, queda un aviso fijo con el botón para apagarlo. Cambia cómo suena, no lo graba.": "<strong>Klang aller Apps anpassen:</strong> Wenn du es einschaltest, bleibt ein fester Hinweis mit der Taste zum Ausschalten. Es ändert den Klang, nimmt ihn aber nicht auf.",
 "<strong>Apps instaladas:</strong> el mando muestra solo las de música, video y radio que tienes. La lista no sale del celular.": "<strong>Installierte Apps:</strong> Die Steuerung zeigt nur deine Musik-, Video- und Radio-Apps. Die Liste verlässt das Handy nicht.",
 "Publicidad": "Werbung",
@@ -1804,8 +1803,6 @@
 "La música se detiene sola": "Die Musik hört von selbst auf",
 "temporizador dormir sueño noche reloj": "timer schlafen einschlafen nacht uhr",
 "Maneja lo que suena en cualquier app": "Steuert, was in jeder App läuft",
-"Reconoce la canción que se oye cerca": "Erkennt das Lied, das in der Nähe läuft",
-"reconocer identificar shazam micrófono nombre": "erkennen identifizieren shazam mikrofon name",
 "Preguntas sobre tu música": "Fragen zu deiner Musik",
 "juego preguntas reto adivinar": "spiel quiz fragen herausforderung raten",
 "pendientes recomendadas guardar después": "offen empfohlen später merken",
@@ -4641,5 +4638,8 @@
 "Ver la traducción": "Übersetzung ansehen",
 "La canción te espera. ¿Cuál falta?": "Der Song wartet auf dich. Welches fehlt?",
 "Sí. {0} de {1}.": "Ja. {0} von {1}.",
-"Era «{0}». Óyelo otra vez.": "Es war „{0}“. Hör noch mal hin."
+"Era «{0}». Óyelo otra vez.": "Es war „{0}“. Hör noch mal hin.",
+"Reconoce la canción que se oye cerca, o la que tarareas": "Erkennt den Song in der Nähe oder den, den du summst",
+"reconocer identificar shazam micrófono nombre tararear silbar melodía": "erkennen identifizieren shazam mikrofon name summen pfeifen melodie",
+"<strong>Micrófono:</strong> solo para «¿Qué suena?» y solo mientras lo tocas. Oye hasta quince segundos y los compara en tu dispositivo con tus propias canciones, también si la tarareas o la silbas. No guarda ni envía el sonido. También lo usa el karaoke, si pides que oiga tu voz, y las escenas cuando la música viene de otra app: Android exige este permiso para medir lo que suena. Ahí solo se miden notas y niveles.": "<strong>Mikrofon:</strong> nur für „Was läuft da?“ und nur, während du darauf tippst. Es hört bis zu fünfzehn Sekunden und vergleicht sie auf deinem Gerät mit deinen eigenen Songs, auch wenn du summst oder pfeifst. Der Ton wird weder gespeichert noch gesendet. Auch Karaoke nutzt es, wenn du deine Stimme hören lässt, und die Szenen, wenn die Musik aus einer anderen App kommt: Android verlangt diese Berechtigung, um zu messen, was läuft. Dort werden nur Töne und Pegel gemessen."
 }

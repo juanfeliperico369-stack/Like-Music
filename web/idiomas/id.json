@@ -1004,7 +1004,6 @@
 "<strong>Música y audio:</strong> para encontrar y reproducir tus archivos. No se suben a ninguna parte.": "<strong>Musik dan audio:</strong> untuk menemukan dan memutar file-mu. Tidak diunggah ke mana pun.",
 "<strong>Acceso a notificaciones:</strong> es la única forma que da Android de saber qué canción suena en otra app y de manejarla. Like Music solo usa los controles de música; no lee, guarda ni envía tus mensajes. Es opcional y se quita cuando quieras.": "<strong>Akses notifikasi:</strong> satu-satunya jalan yang diberikan Android untuk mengetahui lagu yang diputar di aplikasi lain dan mengendalikannya. Like Music hanya memakai kontrol musik; tidak membaca, menyimpan, atau mengirim pesanmu. Opsional dan bisa dicabut kapan saja.",
 "<strong>Notificaciones:</strong> para mostrar los controles mientras suena la música.": "<strong>Notifikasi:</strong> untuk menampilkan kontrol selagi musik diputar.",
-"<strong>Micrófono:</strong> solo para «¿Qué suena?» y solo mientras lo tocas. Oye nueve segundos y los compara en tu dispositivo con tus propias canciones. No guarda ni envía el sonido. También lo usa el karaoke, si pides que oiga tu voz, y las escenas cuando la música viene de otra app: Android exige este permiso para medir lo que suena. Ahí solo se miden notas y niveles.": "<strong>Mikrofon:</strong> hanya untuk “Lagu apa ini?”, dan hanya saat kamu mengetuknya. Aplikasi mendengar sembilan detik dan membandingkannya di perangkatmu dengan lagumu sendiri. Audionya tidak disimpan atau dikirim. Karaoke juga memakainya, kalau kamu minta suaramu didengar, dan adegan, saat musik datang dari aplikasi lain: Android mewajibkan izin itu untuk mengukur yang berbunyi. Di sana hanya nada dan level yang diukur.",
 "<strong>Ajustar el sonido de todas las apps:</strong> si lo enciendes, queda un aviso fijo con el botón para apagarlo. Cambia cómo suena, no lo graba.": "<strong>Mengatur suara semua aplikasimu:</strong> kalau dinyalakan, ada pemberitahuan tetap dengan tombol untuk mematikannya. Suaranya diubah, tapi tidak direkam.",
 "<strong>Apps instaladas:</strong> el mando muestra solo las de música, video y radio que tienes. La lista no sale del celular.": "<strong>Aplikasi terpasang:</strong> Kendali hanya menampilkan aplikasi musik, video, dan radiomu. Daftarnya tidak keluar dari ponsel.",
 "Publicidad": "Iklan",
@@ -1803,8 +1802,6 @@
 "La música se detiene sola": "Musik berhenti sendiri",
 "temporizador dormir sueño noche reloj": "timer tidur malam jam",
 "Maneja lo que suena en cualquier app": "Kendalikan yang diputar di aplikasi apa pun",
-"Reconoce la canción que se oye cerca": "Mengenali lagu yang terdengar di dekatmu",
-"reconocer identificar shazam micrófono nombre": "kenali identifikasi shazam mikrofon nama",
 "Preguntas sobre tu música": "Pertanyaan tentang musikmu",
 "juego preguntas reto adivinar": "permainan kuis pertanyaan tantangan tebak",
 "pendientes recomendadas guardar después": "tertunda rekomendasi simpan nanti",
@@ -4640,5 +4637,8 @@
 "Ver la traducción": "Lihat terjemahannya",
 "La canción te espera. ¿Cuál falta?": "Lagunya menunggumu. Kata mana yang hilang?",
 "Sí. {0} de {1}.": "Ya. {0} dari {1}.",
-"Era «{0}». Óyelo otra vez.": "Itu “{0}”. Dengarkan lagi."
+"Era «{0}». Óyelo otra vez.": "Itu “{0}”. Dengarkan lagi.",
+"Reconoce la canción que se oye cerca, o la que tarareas": "Mengenali lagu yang terdengar di dekatmu, atau yang kamu senandungkan",
+"reconocer identificar shazam micrófono nombre tararear silbar melodía": "mengenali identifikasi shazam mikrofon nama senandung siul melodi",
+"<strong>Micrófono:</strong> solo para «¿Qué suena?» y solo mientras lo tocas. Oye hasta quince segundos y los compara en tu dispositivo con tus propias canciones, también si la tarareas o la silbas. No guarda ni envía el sonido. También lo usa el karaoke, si pides que oiga tu voz, y las escenas cuando la música viene de otra app: Android exige este permiso para medir lo que suena. Ahí solo se miden notas y niveles.": "<strong>Mikrofon:</strong> hanya untuk “Lagu apa ini?”, dan hanya saat kamu mengetuknya. Aplikasi mendengar hingga lima belas detik dan membandingkannya di perangkatmu dengan lagumu sendiri, juga kalau kamu bersenandung atau bersiul. Audionya tidak disimpan atau dikirim. Karaoke juga memakainya, kalau kamu minta suaramu didengar, dan adegan, saat musik datang dari aplikasi lain: Android mewajibkan izin itu untuk mengukur yang berbunyi. Di sana hanya nada dan level yang diukur."
 }

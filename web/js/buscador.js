@@ -24,7 +24,7 @@ export const FUNCIONES = [
   ['Oír', 'Locutor y tu programa', 'Una voz presenta lo que suena', '#/locutor', 'locutor voz radio presentador anunciar hablar programa narrador'],
   ['Oír', 'Modo carro', 'Teclas enormes para manejar y Cine para cuando estés quieto', '#/carro', 'carro auto coche manejar conducir vehículo android auto carplay viaje carretera tablero'],
   ['Oír', 'En la tele', 'Cine, karaoke y fiesta en la pantalla grande', '#/tele', 'televisor tv android google smart pantalla grande hdmi control remoto fiesta transmitir'],
-  ['Oír', '¿Qué suena?', 'Reconoce la canción que se oye cerca', '#/que-suena', 'reconocer identificar shazam micrófono nombre'],
+  ['Oír', '¿Qué suena?', 'Reconoce la canción que se oye cerca, o la que tarareas', '#/que-suena', 'reconocer identificar shazam micrófono nombre tararear silbar melodía'],
   ['Oír', 'Hablarle a la app', 'Pide música con la voz', '@hablar', 'voz micrófono comando asistente manos libres dictar'],
   ['Oír', 'Listas por género', 'Tus canciones, ordenadas solas', '#/generos', 'género estilo salsa rock pop reguetón automático clasificar'],
   ['Oír', 'Por oír', 'Lo que quieres escuchar', '#/deseos', 'pendientes recomendadas guardar después'],

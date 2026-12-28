@@ -1004,7 +1004,6 @@
 "<strong>Música y audio:</strong> para encontrar y reproducir tus archivos. No se suben a ninguna parte.": "<strong>Muziek en audio:</strong> om je bestanden te vinden en af te spelen. Ze worden nergens geüpload.",
 "<strong>Acceso a notificaciones:</strong> es la única forma que da Android de saber qué canción suena en otra app y de manejarla. Like Music solo usa los controles de música; no lee, guarda ni envía tus mensajes. Es opcional y se quita cuando quieras.": "<strong>Toegang tot meldingen:</strong> de enige manier die Android biedt om te weten welk nummer in een andere app speelt en om dat te bedienen. Like Music gebruikt alleen de muziekbediening; je berichten worden niet gelezen, bewaard of verstuurd. Het is optioneel en je kunt het altijd intrekken.",
 "<strong>Notificaciones:</strong> para mostrar los controles mientras suena la música.": "<strong>Meldingen:</strong> om de bediening te tonen terwijl er muziek speelt.",
-"<strong>Micrófono:</strong> solo para «¿Qué suena?» y solo mientras lo tocas. Oye nueve segundos y los compara en tu dispositivo con tus propias canciones. No guarda ni envía el sonido. También lo usa el karaoke, si pides que oiga tu voz, y las escenas cuando la música viene de otra app: Android exige este permiso para medir lo que suena. Ahí solo se miden notas y niveles.": "<strong>Microfoon:</strong> alleen voor ‘Wat speelt er?’ en alleen terwijl je daarop tikt. De app luistert negen seconden en vergelijkt ze op je apparaat met je eigen nummers. De audio wordt niet bewaard of verstuurd. Ook karaoke gebruikt de microfoon, als je je stem laat horen, en de scènes, als de muziek uit een andere app komt: Android eist die toestemming om te meten wat er klinkt. Daar worden alleen tonen en niveaus gemeten.",
 "<strong>Ajustar el sonido de todas las apps:</strong> si lo enciendes, queda un aviso fijo con el botón para apagarlo. Cambia cómo suena, no lo graba.": "<strong>Het geluid van al je apps instellen:</strong> als je het aanzet, blijft er een vaste melding staan met de knop om het uit te zetten. Het verandert het geluid, maar neemt het niet op.",
 "<strong>Apps instaladas:</strong> el mando muestra solo las de música, video y radio que tienes. La lista no sale del celular.": "<strong>Geïnstalleerde apps:</strong> de Bediening toont alleen je apps voor muziek, video en radio. De lijst verlaat de telefoon niet.",
 "Publicidad": "Advertenties",
@@ -1803,8 +1802,6 @@
 "La música se detiene sola": "De muziek stopt vanzelf",
 "temporizador dormir sueño noche reloj": "timer slapen slaap nacht klok",
 "Maneja lo que suena en cualquier app": "Bedient wat er in elke app speelt",
-"Reconoce la canción que se oye cerca": "Herkent het lied dat in de buurt speelt",
-"reconocer identificar shazam micrófono nombre": "herkennen identificeren shazam microfoon naam",
 "Preguntas sobre tu música": "Vragen over jouw muziek",
 "juego preguntas reto adivinar": "spel quiz vragen uitdaging raden",
 "pendientes recomendadas guardar después": "openstaand aanbevolen later bewaren",
@@ -4640,5 +4637,8 @@
 "Ver la traducción": "Vertaling bekijken",
 "La canción te espera. ¿Cuál falta?": "Het nummer wacht op je. Welk ontbreekt?",
 "Sí. {0} de {1}.": "Ja. {0} van {1}.",
-"Era «{0}». Óyelo otra vez.": "Het was ‘{0}’. Luister nog eens."
+"Era «{0}». Óyelo otra vez.": "Het was ‘{0}’. Luister nog eens.",
+"Reconoce la canción que se oye cerca, o la que tarareas": "Herkent het nummer dat dichtbij klinkt, of dat jij neuriet",
+"reconocer identificar shazam micrófono nombre tararear silbar melodía": "herkennen identificeren shazam microfoon naam neuriën fluiten melodie",
+"<strong>Micrófono:</strong> solo para «¿Qué suena?» y solo mientras lo tocas. Oye hasta quince segundos y los compara en tu dispositivo con tus propias canciones, también si la tarareas o la silbas. No guarda ni envía el sonido. También lo usa el karaoke, si pides que oiga tu voz, y las escenas cuando la música viene de otra app: Android exige este permiso para medir lo que suena. Ahí solo se miden notas y niveles.": "<strong>Microfoon:</strong> alleen voor ‘Wat speelt er?’ en alleen terwijl je daarop tikt. De app luistert tot vijftien seconden en vergelijkt ze op je apparaat met je eigen nummers, ook als je neuriet of fluit. De audio wordt niet bewaard of verstuurd. Ook karaoke gebruikt de microfoon, als je je stem laat horen, en de scènes, als de muziek uit een andere app komt: Android eist die toestemming om te meten wat er klinkt. Daar worden alleen tonen en niveaus gemeten."
 }

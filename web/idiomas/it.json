@@ -1004,7 +1004,6 @@
 "<strong>Música y audio:</strong> para encontrar y reproducir tus archivos. No se suben a ninguna parte.": "<strong>Musica e audio:</strong> per trovare e riprodurre i tuoi file. Non vengono caricati da nessuna parte.",
 "<strong>Acceso a notificaciones:</strong> es la única forma que da Android de saber qué canción suena en otra app y de manejarla. Like Music solo usa los controles de música; no lee, guarda ni envía tus mensajes. Es opcional y se quita cuando quieras.": "<strong>Accesso alle notifiche:</strong> è l’unico modo che offre Android per sapere quale canzone suona in un’altra app e per controllarla. Like Music usa solo i controlli della musica; non legge, salva né invia i tuoi messaggi. È facoltativo e si toglie quando vuoi.",
 "<strong>Notificaciones:</strong> para mostrar los controles mientras suena la música.": "<strong>Notifiche:</strong> per mostrare i controlli mentre suona la musica.",
-"<strong>Micrófono:</strong> solo para «¿Qué suena?» y solo mientras lo tocas. Oye nueve segundos y los compara en tu dispositivo con tus propias canciones. No guarda ni envía el sonido. También lo usa el karaoke, si pides que oiga tu voz, y las escenas cuando la música viene de otra app: Android exige este permiso para medir lo que suena. Ahí solo se miden notas y niveles.": "<strong>Microfono:</strong> solo per «Cosa suona?» e solo mentre lo tocchi. Ascolta nove secondi e li confronta sul tuo dispositivo con le tue canzoni. Non salva né invia il suono. Lo usa anche il karaoke, se chiedi che ascolti la tua voce, e le scene quando la musica viene da un’altra app: Android richiede questo permesso per misurare ciò che suona. Lì si misurano solo note e livelli.",
 "<strong>Ajustar el sonido de todas las apps:</strong> si lo enciendes, queda un aviso fijo con el botón para apagarlo. Cambia cómo suena, no lo graba.": "<strong>Regolare il suono di tutte le app:</strong> se lo accendi, resta un avviso fisso con il pulsante per spegnerlo. Cambia come suona, non lo registra.",
 "<strong>Apps instaladas:</strong> el mando muestra solo las de música, video y radio que tienes. La lista no sale del celular.": "<strong>App installate:</strong> il comando mostra solo quelle di musica, video e radio che hai. La lista non esce dal telefono.",
 "Publicidad": "Pubblicità",
@@ -1803,8 +1802,6 @@
 "La música se detiene sola": "La musica si ferma da sola",
 "temporizador dormir sueño noche reloj": "timer dormire sonno notte orologio",
 "Maneja lo que suena en cualquier app": "Comanda ciò che suona in qualsiasi app",
-"Reconoce la canción que se oye cerca": "Riconosce la canzone che suona vicino",
-"reconocer identificar shazam micrófono nombre": "riconoscere identificare shazam microfono nome",
 "Preguntas sobre tu música": "Domande sulla tua musica",
 "juego preguntas reto adivinar": "gioco quiz domande sfida indovinare",
 "pendientes recomendadas guardar después": "in attesa consigliate salvare dopo",
@@ -4640,5 +4637,8 @@
 "Ver la traducción": "Vedi la traduzione",
 "La canción te espera. ¿Cuál falta?": "La canzone ti aspetta. Quale manca?",
 "Sí. {0} de {1}.": "Sì. {0} di {1}.",
-"Era «{0}». Óyelo otra vez.": "Era «{0}». Riascolta."
+"Era «{0}». Óyelo otra vez.": "Era «{0}». Riascolta.",
+"Reconoce la canción que se oye cerca, o la que tarareas": "Riconosce la canzone che suona vicino, o quella che canticchi",
+"reconocer identificar shazam micrófono nombre tararear silbar melodía": "riconoscere identificare shazam microfono nome canticchiare fischiare melodia",
+"<strong>Micrófono:</strong> solo para «¿Qué suena?» y solo mientras lo tocas. Oye hasta quince segundos y los compara en tu dispositivo con tus propias canciones, también si la tarareas o la silbas. No guarda ni envía el sonido. También lo usa el karaoke, si pides que oiga tu voz, y las escenas cuando la música viene de otra app: Android exige este permiso para medir lo que suena. Ahí solo se miden notas y niveles.": "<strong>Microfono:</strong> solo per «Cosa suona?» e solo mentre lo tocchi. Ascolta fino a quindici secondi e li confronta sul tuo dispositivo con le tue canzoni, anche se la canticchi o la fischi. Non salva né invia il suono. Lo usa anche il karaoke, se chiedi che ascolti la tua voce, e le scene quando la musica viene da un’altra app: Android richiede questo permesso per misurare ciò che suona. Lì si misurano solo note e livelli."
 }

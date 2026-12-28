@@ -1600,7 +1600,6 @@
 "La radio usa el directorio abierto {0}, que cuenta cuántas veces se sintoniza cada emisora. El sonido llega directo de la emisora, que ve tu dirección de internet como si la abrieras en su página.": "Radio uses the open directory {0}, which counts how often each station is tuned in. The sound comes straight from the station, which sees your internet address as if you opened it on its own page.",
 "El código de «Gustos en común» lleva el nombre que escribas, tus 40 artistas y tus 40 canciones más oídas. Solo sale cuando tú lo compartes.": "The “Tastes in common” code carries the name you type, your 40 artists and your 40 most played songs. It only leaves when you share it.",
 "<strong>Acceso a notificaciones:</strong> es la única forma que da Android de saber qué canción suena en otra app y de manejarla. Like Music solo usa los controles de música; no lee, guarda ni envía tus mensajes. Es opcional y se quita cuando quieras.": "<strong>Notification access:</strong> it is Android’s only way to know which song is playing in another app and to control it. Like Music only uses the music controls; it doesn’t read, save or send your messages. It’s optional and you can remove it anytime.",
-"<strong>Micrófono:</strong> solo para «¿Qué suena?» y solo mientras lo tocas. Oye nueve segundos y los compara en tu dispositivo con tus propias canciones. No guarda ni envía el sonido. También lo usa el karaoke, si pides que oiga tu voz, y las escenas cuando la música viene de otra app: Android exige este permiso para medir lo que suena. Ahí solo se miden notas y niveles.": "<strong>Microphone:</strong> only for “What’s playing?” and only while you tap it. It listens for nine seconds and compares them on your device with your own songs. It doesn’t save or send the sound. Karaoke also uses it, if you ask it to hear your voice, and so do scenes when the music comes from another app: Android requires this permission to measure what is playing. There, only notes and levels are measured.",
 "<strong>Ajustar el sonido de todas las apps:</strong> si lo enciendes, queda un aviso fijo con el botón para apagarlo. Cambia cómo suena, no lo graba.": "<strong>Adjust the sound of every app:</strong> if you turn it on, a fixed notice stays with a button to turn it off. It changes how things sound; it doesn’t record.",
 "<strong>Apps instaladas:</strong> el mando muestra solo las de música, video y radio que tienes. La lista no sale del celular.": "<strong>Installed apps:</strong> the remote only shows the music, video and radio apps you have. The list never leaves the phone.",
 "Quitar de tus emisoras": "Remove from your stations",
@@ -1803,8 +1802,6 @@
 "La música se detiene sola": "The music stops by itself",
 "temporizador dormir sueño noche reloj": "timer sleep night clock off",
 "Maneja lo que suena en cualquier app": "Control what’s playing in any app",
-"Reconoce la canción que se oye cerca": "Recognizes the song playing nearby",
-"reconocer identificar shazam micrófono nombre": "recognize identify shazam microphone name",
 "Preguntas sobre tu música": "Questions about your music",
 "juego preguntas reto adivinar": "game quiz questions challenge guess",
 "pendientes recomendadas guardar después": "pending recommended save later watchlist",
@@ -4640,5 +4637,8 @@
 "Ver la traducción": "See the translation",
 "La canción te espera. ¿Cuál falta?": "The song is waiting for you. Which one is missing?",
 "Sí. {0} de {1}.": "Yes. {0} of {1}.",
-"Era «{0}». Óyelo otra vez.": "It was “{0}”. Listen again."
+"Era «{0}». Óyelo otra vez.": "It was “{0}”. Listen again.",
+"Reconoce la canción que se oye cerca, o la que tarareas": "Recognizes the song playing nearby, or the one you hum",
+"reconocer identificar shazam micrófono nombre tararear silbar melodía": "recognize identify shazam microphone name hum whistle melody",
+"<strong>Micrófono:</strong> solo para «¿Qué suena?» y solo mientras lo tocas. Oye hasta quince segundos y los compara en tu dispositivo con tus propias canciones, también si la tarareas o la silbas. No guarda ni envía el sonido. También lo usa el karaoke, si pides que oiga tu voz, y las escenas cuando la música viene de otra app: Android exige este permiso para medir lo que suena. Ahí solo se miden notas y niveles.": "<strong>Microphone:</strong> only for “What’s playing?” and only while you tap it. It listens for up to fifteen seconds and compares them on your device with your own songs, also if you hum or whistle. It doesn’t save or send the sound. Karaoke also uses it, if you ask it to hear your voice, and so do scenes when the music comes from another app: Android requires this permission to measure what is playing. There, only notes and levels are measured."
 }
