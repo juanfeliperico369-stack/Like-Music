@@ -4,7 +4,7 @@ import { S, guardarAjustes, obraDe, pistasDe, todasLasObras } from './estado.js'
 import { icono, portada, tonoDe } from './arte.js';
 import { barraT, tapa, temaR } from './temas.js';
 import { SERVICIOS, enFoco, posFoco, puedeAqui } from './puentes.js';
-import { arteObra, boton, cabos, ruta, soloIcono } from './vistas.js';
+import { DEL_BAUL, arteObra, boton, cabos, ruta, soloIcono } from './vistas.js';
 import { azarDe } from './cultura.js';
 import { vToca } from './toca.js';
 import { PEGADO } from './buscador.js';
@@ -21,7 +21,7 @@ export function vPrestada(f) {
   const hoja = pantalla ? sitio : `<a class="a-tema" href="#/temas" aria-label="Cambiar el tema del reproductor">${tapa(t, k, arteFoco(f), ar)}</a>`; const g = S.ajustes.gustan[k];
   return `<div class="escena" data-t="${t}" style="${tonoDe(k)}"><header class="cab">${soloIcono('volver', 'atras', 'Volver')}<button type="button" class="a-mano" data-a="alcance" aria-label="Buscar">${icono('lupa')}<span>Buscar</span></button><a class="ic" href="#/escena/${S.ajustes.escena || 'vinilo'}" aria-label="Escenas" title="Escenas">${icono('escena')}</a><a class="ic" href="${ruta('cancion', k)}?info" aria-label="Información">${icono('info')}</a></header>
   <div class="sonando ajena" data-p="${pantalla ? 'video' : ''}" style="--v:${v}%;--n:${v};--ini:${(pos / 1000).toFixed(1)}"><div class="sonido">${hoja}<div class="titulos"><div><h1${ti.length > 22 ? ' class="larga"' : ''}>${esc(ti)}</h1><p>${esc(ar || '')}</p></div>${soloIcono('gusta', g ? 'gustado' : 'gusta', 'Me gusta', { k }, g ? 'activo' : '')}</div>
-  <p class="nota">${esc(f.nombre)}${o?.n ? ` · ${veces(o.n)}` : ''}</p>${f.dur ? `<div class="avance-t">${barraT(t, k)}<input id="avance-mando" type="range" min="0" max="${Math.round(f.dur)}" value="${Math.round(pos)}" ${f.mueve ? '' : 'disabled'} aria-label="Avance"></div><div class="tiempos"><span id="mpos">${reloj(pos)}</span><span>${reloj(f.dur)}</span></div>` : ''}
+  <p class="nota">${esc(f.nombre)}${o?.n ? ` · ${veces(o.n)}` : ''}</p>${DEL_BAUL.evoca(k)}${f.dur ? `<div class="avance-t">${barraT(t, k)}<input id="avance-mando" type="range" min="0" max="${Math.round(f.dur)}" value="${Math.round(pos)}" ${f.mueve ? '' : 'disabled'} aria-label="Avance"></div><div class="tiempos"><span id="mpos">${reloj(pos)}</span><span>${reloj(f.dur)}</span></div>` : ''}
   ${f.dur || f.suena ? `<div class="mandos grandes">${soloIcono('foco-ant', 'ant', 'Anterior')}${soloIcono('foco-alternar', f.suena ? 'pausa' : 'play', f.suena ? 'Pausar' : 'Reproducir', {}, 'central')}${soloIcono('foco-sig', 'sig', 'Siguiente')}</div>` : ''}${pantalla ? '' : sitio}
   ${cabos()}
   ${mio ? `<p class="acciones centro">${boton('voz-mia', 'Seguir con tu archivo', { ic: 'biblioteca', d: { k, aqui: '1' } })}</p>` : ''}</div>

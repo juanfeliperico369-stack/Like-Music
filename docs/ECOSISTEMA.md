@@ -9,6 +9,7 @@ El autor, 27-dic-2026: «por ahora la semilla está en estas dos apps, hay que d
 
 | Puente | Cómo se conecta | Estado |
 |---|---|---|
+| El baúl → unas memorias | Like Music manda los recuerdos escritos en el enlace (`#/recuerdos/<texto apretado>`); Like Book los abre como una obra del taller, por décadas | ✅ 3.26.0 y 1.30.0 |
 | Like Music ↔ Like Book | `hermana.js`: música para leer, libros que se sienten como la canción, voces compartidas | ✅ |
 | Industry Art → Like Book | El Word de «Desarrolla tu idea» se abre como un libro; en la fase 16 cada parte cae en su lugar | ✅ se abre · ⏳ se reparte |
 | Like Book → Industry Art | Una historia como paquete del juego: entra en «Usar material» sin cambiar nada allá. La fábrica de ideas del juego es la base del taller (`TALLER-DEL-ESCRITOR.md`) | ✅ Like Book 1.19.0: título, género y nombres · ⏳ arco y arquetipos, si el juego los recibe |

@@ -12,13 +12,13 @@ const orden = (o) => Object.fromEntries(Object.entries(o).sort(([a], [b]) => (a 
 export function aplanar(a, letras = {}, reg = {}) {
   const r = {};
   for (const [tipo, o] of [['g', a.gustan], ['u', a.uniones], ['a', a.actos], ['t', letras], ['d', a.deseos], ['w', a.resumenes], ['v', a.vetos], ['k', a.nombresL], ['y', a.yo]]) for (const [k, v] of Object.entries(o || {})) r[`${tipo}:${k}`] = v;
-  for (const [k, l] of Object.entries(a.notas || {})) for (const x of l) r[`n:${x.t}:${k}`] = x.x;
+  for (const [k, l] of Object.entries(a.notas || {})) for (const { t, x, ...e } of l) { r[`n:${t}:${k}`] = x; if (Object.keys(e).length) r[`e:${t}:${k}`] = e; }
   for (const l of a.listas || []) { r[`l:${l.id}`] = l.n; let va = 0; for (const k of l.ks) { const p = reg[`m:${l.id}:${k}`]?.[1]; va = Number.isFinite(p) && p >= va ? p : va + 1; r[`m:${l.id}:${k}`] = va; } }
   return r;
 }
 /** Lo contrario de aplanar. */
 export function desplegar(reg) {
-  const a = { gustan: {}, uniones: {}, actos: {}, notas: {}, listas: [], deseos: {}, resumenes: {}, vetos: {}, nombresL: {}, yo: {} }; const letras = {}; const miembros = {}; const casa = { g: a.gustan, u: a.uniones, a: a.actos, t: letras, d: a.deseos, w: a.resumenes, v: a.vetos, k: a.nombresL, y: a.yo };
+  const a = { gustan: {}, uniones: {}, actos: {}, notas: {}, listas: [], deseos: {}, resumenes: {}, vetos: {}, nombresL: {}, yo: {} }; const letras = {}; const miembros = {}; const extra = {}; const casa = { e: extra, g: a.gustan, u: a.uniones, a: a.actos, t: letras, d: a.deseos, w: a.resumenes, v: a.vetos, k: a.nombresL, y: a.yo };
   for (const [ll, [, v]] of Object.entries(reg)) {
     if (v === undefined) continue; const i = ll.indexOf(':'); const tipo = ll.slice(0, i); const k = ll.slice(i + 1);
     if (casa[tipo]) casa[tipo][k] = v;
@@ -26,7 +26,7 @@ export function desplegar(reg) {
     else if (tipo === 'l') a.listas.push({ id: k, n: v, ks: [] });
     else if (tipo === 'm') { const j = k.indexOf(':'); (miembros[k.slice(0, j)] ||= []).push([v, k.slice(j + 1)]); }
   }
-  for (const l of Object.values(a.notas)) l.sort((x, y) => x.t - y.t);
+  for (const [k, l] of Object.entries(a.notas)) { a.notas[k] = l.map((x) => ({ ...extra[`${x.t}:${k}`], ...x })); a.notas[k].sort((x, y) => x.t - y.t); }
   a.listas.sort((x, y) => (x.id < y.id ? -1 : 1)); for (const l of a.listas) l.ks = (miembros[l.id] || []).sort((x, y) => x[0] - y[0] || (x[1] < y[1] ? -1 : 1)).map((x) => x[1]);
   return { ...a, yo: fichaLimpia(a.yo), letras };
 }

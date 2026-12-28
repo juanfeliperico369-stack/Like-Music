@@ -39,6 +39,7 @@ Pedido del autor (27-dic-2026): retomar en serio, por fases, hasta que todo cone
 | **27 · Leer lo que está en papel** | Fotos de páginas, fotocopias y PDF escaneados se vuelven un libro que se lee, se oye y se busca. En el equipo, sin internet y en nueve idiomas | ✅ Like Book 1.28.0 · ⏳ medir la velocidad y la cámara en un celular |
 | **28 · Otro barrio** | Descubrir música sin que salga siempre lo mismo: una calle de casas pintadas, cada una un artista que no se ha oído y que vive cerca de los que ya gustan | ✅ Like Music 3.25.0 · ⏳ la opinión del autor con su propia música |
 | **29 · Quién es quién** | Volver a un libro sin perderse: cada personaje con su silueta de papel recortado, un mapa de quién se cruza con quién y «¿En qué iba?» hecho con frases del propio libro, solo hasta donde va la persona | ✅ Like Book 1.29.0 · ⏳ la opinión del autor y libros modernos |
+| **30 · El baúl** | A qué lleva cada canción: con quién, dónde y cuándo, con foto o con la voz. En orden de vida, con preguntas para tirar del hilo y para sentarse con alguien mayor | ✅ Like Music 3.26.0 y Like Book 1.30.0 (los recuerdos se vuelven unas memorias) · ⏳ probarlo en un celular real |
 
 ## Para qué son estas apps
 El autor, 28-dic-2026. Manda sobre cada decisión:
