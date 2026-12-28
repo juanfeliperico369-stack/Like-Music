@@ -16,7 +16,7 @@ Conteo propio de 10.501 reseñas públicas de la App Store (Colombia, México, E
 | Se cierra o va lenta | 17,6 | 🔄 3.2.0 y 3.6.0; sigue en la fase 11 |
 | Rediseños que nadie pidió | 16,3 | ✅ siete estéticas y catorce temas: el cambio lo decide la persona |
 | Sin conexión no abre | 13,9 | ✅ los archivos propios y las voces funcionan sin internet |
-| Recomienda siempre lo mismo | 11,4 | 🔄 «Tu programa» y las mezclas dicen por qué va cada canción |
+| Recomienda siempre lo mismo | 11,4 | ✅ 3.25.0 «Otro barrio»: siete artistas que no se han oído, con la razón de cada uno; el muy famoso baja, lo rechazado no vuelve y se escoge qué tan lejos ir |
 | Anuncios (Spotify: 31,7) | 10,2 | ✅ ninguno |
 | Falta música | 8,1 | 🔄 depende de los archivos y de los canales oficiales |
 | El orden al azar repite | 7,7 | ✅ 3.7.0: primero lo que hace rato no oyes, sin repetir y sin juntar al mismo artista |
@@ -81,6 +81,12 @@ Lo que se usa en las apps y qué tan firme es. No es un tratamiento, y la app lo
 **Lo que no se promete:** que alargar la salida del aire sea mejor, que una pausa rinda más en cosas difíciles o que la app cure la ansiedad. No está probado, o no aquí.
 
 **Lo que no se hace:** rachas que castigan, avisos para volver, listas sin fin ni sorpresas para enganchar. Se quiere que la gente vuelva porque le hizo bien.
+
+### Descubrir (fase 28)
+- **Lo que casi todos conocen:** gusta lo que ya se ha oído, y demasiadas vueltas cansan. Una revisión encontró esa curva de sube y baja en 50 de 57 estudios ([Chmiel y Schubert, 2017](https://researchers.westernsydney.edu.au/en/publications/back-to-the-inverted-u-for-music-preference-a-review-of-the-liter/)). No es ley: otro experimento vio que repetir gusta más sin importar lo compleja que sea la música ([Madison y Schiölde, 2017](https://pmc.ncbi.nlm.nih.gov/articles/PMC5374342)).
+- **Lo poco conocido:** los recomendadores empujan hacia lo famoso y le sirven peor a quien oye cosas raras; se midió con datos de Last.fm ([Kowald, Schedl y Lex](https://arxiv.org/pdf/1912.04696)). Por eso aquí la fama resta.
+- El gusto por la música tiene que ver con acertar y sorprenderse en la medida justa ([Gold y otros, 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6867811)). De ahí las tres distancias, y que las escoja la persona.
+- Una canción oída una sola vez puede volver a la semana, y la app lo dice. No hay cuenta atrás, ni premio diario, ni calle que se pierda.
 
 ## Fuentes de la web
 [BGR, quejas de Spotify](https://www.bgr.com/2216137/most-common-customer-complaints-about-spotify/) · [Vice, el azar de Spotify](https://www.vice.com/en/article/spotify-shuffle-fewer-repeats) · [Canaltech](https://canaltech.com.br/apps/usuario-prova-que-recurso-basico-do-spotify-esta-travado-e-enganando-as-pessoas/) · [Ideas de la comunidad de Spotify](https://community.spotify.com/t5/Live-Ideas/idb-p/ideas_live/tab/most-kudoed/page/3) · [YouTube Music sin conexión](https://piunikaweb.com/blog/youtube-music-unusable-offline-due-to-broken-functions-users-say) · [BGR, lectores de PDF](https://bgr.com/2343227/problems-with-free-pdf-reader-apps/) · [Book Riot, StoryGraph](https://bookriot.com/storygraph-review/) · [La app de Kindle](https://uxdesign.cc/things-that-really-bug-me-about-the-kindle-app-a-ux-review-582b210e11cd) · [Speechify en Trustpilot](https://uk.trustpilot.com/review/speechify.com?page=3)

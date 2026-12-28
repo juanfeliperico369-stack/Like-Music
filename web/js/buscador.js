@@ -27,6 +27,7 @@ export const FUNCIONES = [
   ['Oír', '¿Qué suena?', 'Reconoce la canción que se oye cerca, o la que tarareas', '#/que-suena', 'reconocer identificar shazam micrófono nombre tararear silbar melodía'],
   ['Oír', 'Hablarle a la app', 'Pide música con la voz', '@hablar', 'voz micrófono comando asistente manos libres dictar'],
   ['Oír', 'Listas por género', 'Tus canciones, ordenadas solas', '#/generos', 'género estilo salsa rock pop reguetón automático clasificar'],
+  ['Oír', 'Otro barrio', 'Música que no has oído, cerca de la tuya', '#/barrio', 'descubrir nueva nuevos recomendar recomendaciones parecidos artistas similares novedades conocer sugerencias'],
   ['Oír', 'Por oír', 'Lo que quieres escuchar', '#/deseos', 'pendientes recomendadas guardar después'],
   ['Oír', 'Modo fácil', 'Botones enormes y nada más', '#/facil', 'mayores abuelos simple grande sencillo carro manejar'],
   ['Oír', 'Radio', 'Emisoras de todo el mundo en un globo', '#/radio', 'emisora fm am estación globo mundo en vivo', 1],

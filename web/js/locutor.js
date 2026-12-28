@@ -62,11 +62,11 @@ export function guionLocutor(x, quien, az) {
   return [nombraL(x, quien, az), ...(p.datos ? [RAZONES_L[x.porque] || '', van, ...datosLocutor(x, az)].filter(Boolean).slice(0, p.datos) : [])];
 }
 /** El programa: tus canciones de esta hora, las olvidadas, unas que no conoces y un cierre. Pura. mias: lo escuchado; otras: de dónde salen las nuevas. */
-export function armarPrograma({ mias, otras = [], ficha = () => null, az, hora = 12, ahora = Date.now(), n = 14 }) {
+export function armarPrograma({ mias, otras = [], frescas = [], ficha = () => null, az, hora = 12, ahora = Date.now(), n = 14 }) {
   const DIA_L = 864e5; const buenas = mias.filter((o) => o.ti && o.ar && o.n > 0); const porN = [...buenas].sort((a, b) => b.n - a.n); const reina = porN[0]; if (!reina && !otras.length) return [];
   const barajar = (l) => l.map((o, i) => [o, i + az() * 6]).sort((a, b) => a[1] - b[1]).map((x) => x[0]); const oidas = new Set(buenas.map((o) => o.k));
   const tuya = barajar([...buenas].sort((a, b) => (b.horas?.[hora] || 0) * 3 + b.n - (a.horas?.[hora] || 0) * 3 - a.n).slice(0, 30)); const olvidada = barajar(porN.filter((o) => o.n >= 3 && o.ultima && ahora - o.ultima > 60 * DIA_L).slice(0, 24));
-  const f = reina && ficha(reina.k); const sin = otras.filter((c) => !oidas.has(c.k)); const nueva = parecidasA(f, reina?.ar || '', sin, az).slice(0, 60); if (nueva.length < n) nueva.push(...barajar(sin.filter((c) => !nueva.includes(c))).slice(0, n)); const medio = f?.anio || 2005; const raiz = nueva.filter((c) => c.anio && c.anio <= medio - 12); const cajas = { abre: tuya, tuya, olvidada, nueva, raiz, cierre: [reina].filter(Boolean) };
+  const f = reina && ficha(reina.k); const sin = otras.filter((c) => !oidas.has(c.k)); const nueva = parecidasA(f, reina?.ar || '', sin, az).slice(0, 60); nueva.unshift(...frescas.filter((c) => !oidas.has(c.k))); if (nueva.length < n) nueva.push(...barajar(sin.filter((c) => !nueva.includes(c))).slice(0, n)); const medio = f?.anio || 2005; const raiz = nueva.filter((c) => c.anio && c.anio <= medio - 12); const cajas = { abre: tuya, tuya, olvidada, nueva, raiz, cierre: [reina].filter(Boolean) };
   const PLAN = ['abre', 'tuya', 'nueva', 'olvidada', 'tuya', 'raiz', 'nueva', 'olvidada', 'tuya', 'nueva', 'raiz', 'tuya', 'nueva']; const ya = new Set(reina ? [reina.k] : []); const r = [];
   const sacar = (b) => { const antes = r.at(-1)?.ar; const l = cajas[b].filter((o) => !ya.has(o.k)); const o = l.find((y) => y.ar !== antes) || l[0]; if (o) { ya.add(o.k); r.push({ k: o.k, ti: o.ti, ar: o.ar, b: reina || !['nueva', 'raiz'].includes(b) ? b : '' }); } return !!o; };
   for (const b of PLAN) if (r.length < n - 1 && !sacar(b)) sacar(b === 'abre' ? 'nueva' : 'tuya') || sacar('nueva'); if (reina) r.push({ k: reina.k, ti: reina.ti, ar: reina.ar, b: r.length > 2 ? 'cierre' : 'tuya' }); return r;
@@ -129,7 +129,7 @@ export const hayPrograma = () => HAY_LOCUTOR && !S.ajustes.ejemplo && (S.pistas.
 export function miPrograma(hora = new Date().getHours()) {
   const b = laBase(); const az = azarDe(`programa${Date.now()}`); const ficha = (k) => fichaDe(b, k); const obras = [...todasLasObras().values()]; LO.local = S.pistas.length >= 6;
   if (LO.local) { const con = new Set(propiasL()); const sueltas = [...new Map(S.pistas.map((p) => [`${p.ti}|${p.ar}`, p])).values()]; const mias = obras.filter((o) => con.has(o.k)).map(aFicha); const l = armarPrograma({ mias, otras: LX.sinOir(sueltas).map((o) => ({ ...o, anio: ficha(o.k)?.anio, genero: ficha(o.k)?.genero })), ficha, az, hora }); return l.filter((x) => pistasDe(x.k).length); }
-  if (!hayToca()) return []; const mias = obras.map(aFicha); const otras = mezclaDe(b?.canciones || [], () => true, `p${Date.now()}`, 300).map((x) => { const s = ficha(x.k); return { ...x, anio: s?.anio, genero: s?.genero, idioma: s?.idioma, fama: s?.fama }; }); return armarPrograma({ mias, otras, ficha, az, hora });
+  if (!hayToca()) return []; const mias = obras.map(aFicha); const otras = mezclaDe(b?.canciones || [], () => true, `p${Date.now()}`, 300).map((x) => { const s = ficha(x.k); return { ...x, anio: s?.anio, genero: s?.genero, idioma: s?.idioma, fama: s?.fama }; }); return armarPrograma({ mias, otras, frescas: LX.frescas?.() || [], ficha, az, hora });
 }
 export const esLocalPrograma = () => LO.local;
 /** Deja listo por qué va cada una y enciende la voz. */
