@@ -58,3 +58,7 @@
   - Una base sin voz se marca en `S.ajustes.bases`: el karaoke no le quita la voz a lo que no la tiene.
   - En Wikidata, pedir los nombres junto con la búsqueda se demora más de un minuto; en dos preguntas (primero los códigos, luego los nombres) responde en segundos.
   - Sobre una canción que ya existe, la letra nueva cae por compases: es un cálculo y se corrige en «Letra».
+- **28-dic-2026 · 3.23.0.** «¿Qué suena?» también entiende tarareos y silbidos, aguanta más ruido y contesta antes si está segura. «Un idioma, cantando» en la Escuela. 125 pruebas.
+  - El tarareo se mide solo con voces de prueba hechas por computador: falta oírlo con gente de verdad.
+  - En Chromium, con un tarareo de prueba, contesta a los 12 segundos (antes, a los 16).
+  - Se compara la forma de la melodía, no las notas: por eso sirve en otro tono y a otra velocidad.

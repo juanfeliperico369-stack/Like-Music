@@ -39,7 +39,7 @@ Estados: ✅ Completado · 🔄 En proceso · ⏳ No completado. El plan cambia:
 | Perfil editable en las dos apps | ✅ 3.19.0 | `ficha.js` (igual en Like Book); en la web una le ofrece a la otra lo que ya llenaste, y va en la copia |
 | Dónde escuchar, comprar o ver en vivo una canción | ⏳ fase 21 | `docs/FASES.md` |
 | Grabadora, enseñar a cantar, creador de música, karaoke con instrumento y partituras | ⏳ fase 22 | |
-| Reconocer canciones mejor | ⏳ fase 23 | |
+| Reconocer canciones mejor: con más ruido, más rápido y tarareadas o silbadas | ✅ 3.23.0 entre las canciones de la persona · ⏹ el catálogo completo pide un servicio pago | `oido.js`, `rastro.js`, `tonadas.js`, `tarareo.js` |
 | Aprender un instrumento, idiomas y más | ⏳ fase 24 | |
 
 ## Pedidos del autor (21-dic-2026)
@@ -354,3 +354,4 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 | Neurociencia y psicología para concentrarse y estar tranquilo | ✅ el puente, con fuentes · 🔄 sigue en Like Book 1.6.0 | Calma y el mismo documento |
 | La semilla son Like Music y Like Book, con los puentes a la vista (27-dic) | ✅ en el plan | `docs/ECOSISTEMA.md` |
 | Fases 12 a 19: idiomas, traductor, taller de investigar y de escribir, publicar y otra vuelta de rendimiento (27-dic) | ✅ en el plan · ⏳ de la 13 en adelante | `docs/FASES.md` |
+| Un idioma, cantando: la canción espera a que se llene el hueco (fase 24) | ✅ 3.23.0; pide canciones con letra sincronizada | `hueco.js` |
