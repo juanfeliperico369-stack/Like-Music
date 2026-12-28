@@ -12,6 +12,7 @@ export const DICHOS = {
   sube: 'más volumen, sube el volumen, súbele, más duro, más alto', baja: 'menos volumen, baja el volumen, bájale, más pasito, más bajo', que: 'qué suena, qué canción es, cómo se llama, quién canta, qué es eso', gusta: 'me gusta, me gusta esta canción, guárdala, ponla en favoritas',
   favoritas: 'pon mis favoritas, mis favoritas, favoritas, lo que me gusta', azar: 'sorpréndeme, pon algo, pon música, cualquier cosa, lo que sea', radio: 'pon la radio, la radio, radio, pon una emisora', letra: 'muéstrame la letra, la letra, letra', escena: 'abre una escena, escenas, escena', facil: 'modo fácil, abre el modo fácil', dormir: 'apágate en media hora, apaga la música en media hora, me voy a dormir', ayuda: 'qué puedo decir, ayuda, ayúdame',
   carro: 'modo carro, voy manejando, voy en el carro',
+  barrio: 'algo nuevo, música nueva, algo que no haya oído, recomiéndame algo, otro barrio',
   jam: 'abre un jam, un jam, jam, con mis amigos', corrido: 'mezcla sola, mezcla las canciones, dj automático, mezclar solo',
   dj: 'modo dj, abre el modo dj, quiero mezclar', estudio: 'abre el estudio, el estudio, hacer una canción', cine: 'pon el cine, modo cine, cine', fila: 'lo que sigue, qué sigue, muéstrame la cola', maestro: 'míster music, mister music, guíame', locutor: 'pon el locutor, el locutor, locutor', programa: 'mi programa, pon mi programa, empieza mi programa',
 };

@@ -66,3 +66,9 @@
   - El inicio abría la base entera de canciones solo para saber si mostraba una tarjeta: de 424 a 58 ms de trabajo, con el procesador frenado cuatro veces.
   - La web abre con la copia guardada y se actualiza por detrás. Antes bajaba 1,2 MB en cada apertura. Si la versión nueva llega recién abierta y nadie ha tocado nada, se cambia sola.
   - Las 71 pantallas en reposo: casi todas por debajo del 0,5 % de un núcleo; la del DJ, 5,5 %.
+- **28-dic-2026 · 3.25.0.** «Otro barrio» (fase 28): siete casas, cada una un artista que la persona no ha oído. 127 pruebas.
+  - Los vecinos salen de ListenBrainz: qué artistas oye la gente en la misma sentada. Un POST para todos los códigos y un GET por artista (21 KB); se guardan 90 días. La primera calle tardó 2,8 s en el computador.
+  - El muy famoso pierde puntaje, nadie pone más de dos casas mientras haya de dónde escoger, y una puerta mostrada no vuelve en seis meses. La rechazada, nunca.
+  - Las casas se dibujan por código a partir del nombre, como en Guatapé. No hay movimiento en reposo.
+  - «Tu programa» toma de la calle de hoy sus canciones nuevas.
+  - Apple Music a veces contesta 403: si la casa no tiene canción ni canal, se cambia sola. `popularity` y `metadata/lookup` de ListenBrainz ahora piden cuenta y no se usan.

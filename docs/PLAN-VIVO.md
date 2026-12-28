@@ -37,10 +37,10 @@ Estados: ✅ Completado · 🔄 En proceso · ⏳ No completado. El plan cambia:
 | Pedido | Estado | Dónde quedó |
 |---|---|---|
 | Perfil editable en las dos apps | ✅ 3.19.0 | `ficha.js` (igual en Like Book); en la web una le ofrece a la otra lo que ya llenaste, y va en la copia |
-| Dónde escuchar, comprar o ver en vivo una canción | ⏳ fase 21 | `docs/FASES.md` |
-| Grabadora, enseñar a cantar, creador de música, karaoke con instrumento y partituras | ⏳ fase 22 | |
+| Dónde escuchar, comprar o ver en vivo una canción | ✅ 3.20.0 (fase 21) | Infinite Tree: `arbol.js`, `raices.js` |
+| Grabadora, enseñar a cantar, creador de música, karaoke con instrumento y partituras | ✅ 3.22.0 (fase 22) | Grabadora, Escuela, Cantar lo tuyo y Atril |
 | Reconocer canciones mejor: con más ruido, más rápido y tarareadas o silbadas | ✅ 3.23.0 entre las canciones de la persona · ⏹ el catálogo completo pide un servicio pago | `oido.js`, `rastro.js`, `tonadas.js`, `tarareo.js` |
-| Aprender un instrumento, idiomas y más | ⏳ fase 24 | |
+| Aprender un instrumento, idiomas y más | ✅ 3.23.0 (fase 24) | Escuela, Atril, `hueco.js` |
 
 ## Pedidos del autor (21-dic-2026)
 | Pedido | Estado | Dónde quedó |
@@ -353,7 +353,8 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 | Fases nuevas: sonido, funciones y mecánicas, y diseño e interfaces, para las dos apps (27-dic) | ✅ en el plan | `docs/FASES.md`, fases 6, 7 y 9 |
 | Neurociencia y psicología para concentrarse y estar tranquilo | ✅ el puente, con fuentes · 🔄 sigue en Like Book 1.6.0 | Calma y el mismo documento |
 | La semilla son Like Music y Like Book, con los puentes a la vista (27-dic) | ✅ en el plan | `docs/ECOSISTEMA.md` |
-| Fases 12 a 19: idiomas, traductor, taller de investigar y de escribir, publicar y otra vuelta de rendimiento (27-dic) | ✅ en el plan · ⏳ de la 13 en adelante | `docs/FASES.md` |
+| Fases 12 a 19: idiomas, traductor, taller de investigar y de escribir, publicar y otra vuelta de rendimiento (27-dic) | ✅ hechas | `docs/FASES.md` |
 | Un idioma, cantando: la canción espera a que se llene el hueco (fase 24) | ✅ 3.23.0; pide canciones con letra sincronizada | `hueco.js` |
 | Locutor y narrador, mujer y hombre, en otros idiomas (fase 25) | ✅ 3.24.0: inglés, portugués, francés, italiano y alemán · ⏹ neerlandés, catalán e indonesio, no hay modelo abierto · ⏳ que los oiga gente de cada lengua | `garganta.js`, `lecturas.js`, `docs/VOCES.md` |
 | Rendimiento, segunda vuelta (fase 26) | ✅ 3.24.0; ⏳ confirmarlo en celulares reales | `sw.js`, `hayBase` en `trivia.js` |
+| Descubrir sin que salga siempre lo mismo: «Otro barrio» (fase 28) | ✅ 3.25.0 · ⏳ la opinión del autor con su música | `barrio.js` |

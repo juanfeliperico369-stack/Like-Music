@@ -37,6 +37,7 @@ Pedido del autor (27-dic-2026): retomar en serio, por fases, hasta que todo cone
 | **25 · Voces propias en más idiomas** | Narrador y locutor, mujer y hombre, en las otras lenguas | ✅ Like Music 3.24.0 y Like Book 1.27.0: inglés, portugués, francés, italiano y alemán, además del español. ⏹ Neerlandés, catalán e indonesio: no hay modelo abierto y habla la voz del sistema · ⏳ que las oiga gente de cada lengua |
 | **26 · Rendimiento, segunda vuelta** | Medir otra vez arranque, memoria, batería y peso, con lo nuevo adentro | ✅ Like Music 3.24.0 y Like Book 1.27.0: el inicio trabaja siete veces menos, la web abre con la copia guardada y ninguna pantalla en reposo gasta de más · ⏳ confirmarlo en celulares reales |
 | **27 · Leer lo que está en papel** | Fotos de páginas, fotocopias y PDF escaneados se vuelven un libro que se lee, se oye y se busca. En el equipo, sin internet y en nueve idiomas | ✅ Like Book 1.28.0 · ⏳ medir la velocidad y la cámara en un celular |
+| **28 · Otro barrio** | Descubrir música sin que salga siempre lo mismo: una calle de casas pintadas, cada una un artista que no se ha oído y que vive cerca de los que ya gustan | ✅ Like Music 3.25.0 · ⏳ la opinión del autor con su propia música |
 
 ## Para qué son estas apps
 El autor, 28-dic-2026. Manda sobre cada decisión:
