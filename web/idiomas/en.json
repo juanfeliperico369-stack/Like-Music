@@ -3447,7 +3447,6 @@
 "El locutor presenta lo que suena, en tus archivos, en otras páginas y en la radio. «Tu programa» además escoge las canciones.": "The announcer introduces what's playing, in your files, on other sites and on the radio. “Your show” also picks the songs.",
 "Alegre. Cuenta de dónde salió cada canción.": "Cheerful. Tells you where each song came from.",
 "Hola, soy Mr Music. Tú pones las canciones y yo las presento.": "Hi, I'm Mr Music. You play the songs and I introduce them.",
-"Media Luz": "Half Light",
 "Al grano: qué suena y de quién.": "To the point: what's playing and who by.",
 "Cabina al aire. Título, artista y sigue la música.": "Booth on air. Title, artist, and on with the music.",
 "Buenos días.": "Good morning.",
@@ -4640,5 +4639,6 @@
 "Era «{0}». Óyelo otra vez.": "It was “{0}”. Listen again.",
 "Reconoce la canción que se oye cerca, o la que tarareas": "Recognizes the song playing nearby, or the one you hum",
 "reconocer identificar shazam micrófono nombre tararear silbar melodía": "recognize identify shazam microphone name hum whistle melody",
-"<strong>Micrófono:</strong> solo para «¿Qué suena?» y solo mientras lo tocas. Oye hasta quince segundos y los compara en tu dispositivo con tus propias canciones, también si la tarareas o la silbas. No guarda ni envía el sonido. También lo usa el karaoke, si pides que oiga tu voz, y las escenas cuando la música viene de otra app: Android exige este permiso para medir lo que suena. Ahí solo se miden notas y niveles.": "<strong>Microphone:</strong> only for “What’s playing?” and only while you tap it. It listens for up to fifteen seconds and compares them on your device with your own songs, also if you hum or whistle. It doesn’t save or send the sound. Karaoke also uses it, if you ask it to hear your voice, and so do scenes when the music comes from another app: Android requires this permission to measure what is playing. There, only notes and levels are measured."
+"<strong>Micrófono:</strong> solo para «¿Qué suena?» y solo mientras lo tocas. Oye hasta quince segundos y los compara en tu dispositivo con tus propias canciones, también si la tarareas o la silbas. No guarda ni envía el sonido. También lo usa el karaoke, si pides que oiga tu voz, y las escenas cuando la música viene de otra app: Android exige este permiso para medir lo que suena. Ahí solo se miden notas y niveles.": "<strong>Microphone:</strong> only for “What’s playing?” and only while you tap it. It listens for up to fifteen seconds and compares them on your device with your own songs, also if you hum or whistle. It doesn’t save or send the sound. Karaoke also uses it, if you ask it to hear your voice, and so do scenes when the music comes from another app: Android requires this permission to measure what is playing. There, only notes and levels are measured.",
+"Cómo se pronuncia cada idioma lo aprendió del Wikcionario (CC BY-SA 4.0), que reúne kaikki.org. En inglés, también de Misaki (Apache 2.0) y del diccionario CMU.": "It learned how each language is pronounced from Wiktionary (CC BY-SA 4.0), gathered by kaikki.org. For English, also from Misaki (Apache 2.0) and the CMU dictionary."
 }

@@ -78,7 +78,7 @@ import { crearVelo } from './velo.js';
 import { abrirObertura } from './obertura.js';
 import { PIEZAS_MARCA, TINTAS_MARCA, marcaChica } from './marca.js';
 import { accionesLeer, empezarLeer, iniciarLeer, pidioLibro, seFueLibro, vLeer, vLibroAsi, volverAlLibro } from './leer.js';
-import { abrirHermana, contarH, iniciarHermana } from './hermana.js';
+import { abrirHermana, alDiaWeb, contarH, iniciarHermana } from './hermana.js';
 import { cambioAtril, entrarAtril, iniciarAtril, salirAtril, vAtril } from './atril.js';
 import { alAbrirEscuela, iniciarEscuela, salirEscuela, vEscuela } from './escuela.js';
 import { iniciarGrabadora, moverG, nombrarG, salirGrabadora, vGrabadora } from './grabadora.js';
@@ -301,7 +301,7 @@ async function reconocerFondo() {
 }
 const fallidas = new Set();
 /** Primero las que no tienen género; después, si hay permiso para fotos, todas las demás de la biblioteca. */
-function porReconocer() { const sirve = (x) => x.artista && !S.catalogo[x.k] && x.k[0] !== '?' && !fallidas.has(x.k); return listasGenero().quedan.find(sirve) || (S.ajustes.fotos && gruposBib().lista.find(sirve)); }
+function porReconocer() { if (!todasLasObras().size) return null; const sirve = (x) => x.artista && !S.catalogo[x.k] && x.k[0] !== '?' && !fallidas.has(x.k); return listasGenero().quedan.find(sirve) || (S.ajustes.fotos && gruposBib().lista.find(sirve)); }
 
 // ---- Archivos ----
 const elegir = (id) => { const i = $(id); i.value = ''; i.click(); };
@@ -655,7 +655,7 @@ async function arrancar() {
   const ocioso = globalThis.requestIdleCallback || ((f) => setTimeout(f, 400)); setTimeout(() => ocioso(() => guardarAnalisis()), 15000); addEventListener('visibilitychange', () => { if (document.hidden) guardarAnalisis(120); });
   navigator.storage?.persist?.(); reconocerFondo(); renovarBase().catch(() => {});
   iniciarCuenta({ avisar, abrirHoja, cerrarHoja, pintar: (soloCuenta) => { if (!soloCuenta || leerRuta().tipo === 'cuenta') repintar(); } }, regreso).catch(() => {});
-  if ('serviceWorker' in navigator && location.protocol === 'https:' && !ES_ANDROID) { navigator.serviceWorker.oncontrollerchange = () => { if (window.LM_IDIOMA) fetch(window.LM_IDIOMA).catch(() => {}); }; navigator.serviceWorker.register('sw.js').catch(() => {}); }
+  if ('serviceWorker' in navigator && location.protocol === 'https:' && !ES_ANDROID) alDiaWeb();
 }
 /** Lo que manda otro equipo por el wifi: las canciones las guarda Android; aquí llegan las letras, las copias y los historiales. */
 let filaEntrada = Promise.resolve(); async function llegoArchivo(e) { const b = await (await fetch(`/entrada/${e.id}`)).blob(); if (/\.(lrc|txt)$/i.test(e.n)) { esperarLetra(e.n, await b.text()); return letrasLlegadas(); } await importarHistorial([new File([b], e.n)]); avisar(S.importe); }

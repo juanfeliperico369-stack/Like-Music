@@ -3447,7 +3447,6 @@
 "El locutor presenta lo que suena, en tus archivos, en otras páginas y en la radio. «Tu programa» además escoge las canciones.": "El locutor presenta el que sona, als teus fitxers, en altres pàgines i a la ràdio. «El teu programa» a més tria les cançons.",
 "Alegre. Cuenta de dónde salió cada canción.": "Alegre. Explica d'on ve cada cançó.",
 "Hola, soy Mr Music. Tú pones las canciones y yo las presento.": "Hola, soc Mr Music. Tu poses les cançons i jo les presento.",
-"Media Luz": "Mitja Llum",
 "Al grano: qué suena y de quién.": "Per feina: què sona i de qui és.",
 "Cabina al aire. Título, artista y sigue la música.": "Cabina en antena. Títol, artista i segueix la música.",
 "Buenos días.": "Bon dia.",
@@ -4640,5 +4639,6 @@
 "Era «{0}». Óyelo otra vez.": "Era «{0}». Torna-ho a escoltar.",
 "Reconoce la canción que se oye cerca, o la que tarareas": "Reconeix la cançó que sona a prop, o la que taral·leges",
 "reconocer identificar shazam micrófono nombre tararear silbar melodía": "reconèixer identificar shazam micròfon nom taral·lejar xiular melodia",
-"<strong>Micrófono:</strong> solo para «¿Qué suena?» y solo mientras lo tocas. Oye hasta quince segundos y los compara en tu dispositivo con tus propias canciones, también si la tarareas o la silbas. No guarda ni envía el sonido. También lo usa el karaoke, si pides que oiga tu voz, y las escenas cuando la música viene de otra app: Android exige este permiso para medir lo que suena. Ahí solo se miden notas y niveles.": "<strong>Micròfon:</strong> només per a «Què sona?», i només mentre el toques. Escolta fins a quinze segons i els compara al teu aparell amb les teves pròpies cançons, també si la taral·leges o la xiules. L’àudio no es desa ni s’envia. També el fa servir el karaoke, si demanes sentir la teva veu, i les escenes, quan la música ve d’una altra app: Android exigeix aquest permís per mesurar el que sona. Allà només es mesuren tons i nivells."
+"<strong>Micrófono:</strong> solo para «¿Qué suena?» y solo mientras lo tocas. Oye hasta quince segundos y los compara en tu dispositivo con tus propias canciones, también si la tarareas o la silbas. No guarda ni envía el sonido. También lo usa el karaoke, si pides que oiga tu voz, y las escenas cuando la música viene de otra app: Android exige este permiso para medir lo que suena. Ahí solo se miden notas y niveles.": "<strong>Micròfon:</strong> només per a «Què sona?», i només mentre el toques. Escolta fins a quinze segons i els compara al teu aparell amb les teves pròpies cançons, també si la taral·leges o la xiules. L’àudio no es desa ni s’envia. També el fa servir el karaoke, si demanes sentir la teva veu, i les escenes, quan la música ve d’una altra app: Android exigeix aquest permís per mesurar el que sona. Allà només es mesuren tons i nivells.",
+"Cómo se pronuncia cada idioma lo aprendió del Wikcionario (CC BY-SA 4.0), que reúne kaikki.org. En inglés, también de Misaki (Apache 2.0) y del diccionario CMU.": "Com es pronuncia cada idioma ho ha après del Viccionari (CC BY-SA 4.0), que recull kaikki.org. En anglès, també de Misaki (Apache 2.0) i del diccionari CMU."
 }

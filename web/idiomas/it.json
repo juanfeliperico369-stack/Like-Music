@@ -3447,7 +3447,6 @@
 "El locutor presenta lo que suena, en tus archivos, en otras páginas y en la radio. «Tu programa» además escoge las canciones.": "Lo speaker presenta quello che suona, nei tuoi file, su altre pagine e alla radio. «Il tuo programma» sceglie anche le canzoni.",
 "Alegre. Cuenta de dónde salió cada canción.": "Allegro. Racconta da dove viene ogni canzone.",
 "Hola, soy Mr Music. Tú pones las canciones y yo las presento.": "Ciao, sono Mr Music. Tu metti le canzoni e io le presento.",
-"Media Luz": "Mezza Luce",
 "Al grano: qué suena y de quién.": "Dritto al punto: cosa suona e di chi è.",
 "Cabina al aire. Título, artista y sigue la música.": "Cabina in onda. Titolo, artista e via con la musica.",
 "Buenos días.": "Buongiorno.",
@@ -4640,5 +4639,6 @@
 "Era «{0}». Óyelo otra vez.": "Era «{0}». Riascolta.",
 "Reconoce la canción que se oye cerca, o la que tarareas": "Riconosce la canzone che suona vicino, o quella che canticchi",
 "reconocer identificar shazam micrófono nombre tararear silbar melodía": "riconoscere identificare shazam microfono nome canticchiare fischiare melodia",
-"<strong>Micrófono:</strong> solo para «¿Qué suena?» y solo mientras lo tocas. Oye hasta quince segundos y los compara en tu dispositivo con tus propias canciones, también si la tarareas o la silbas. No guarda ni envía el sonido. También lo usa el karaoke, si pides que oiga tu voz, y las escenas cuando la música viene de otra app: Android exige este permiso para medir lo que suena. Ahí solo se miden notas y niveles.": "<strong>Microfono:</strong> solo per «Cosa suona?» e solo mentre lo tocchi. Ascolta fino a quindici secondi e li confronta sul tuo dispositivo con le tue canzoni, anche se la canticchi o la fischi. Non salva né invia il suono. Lo usa anche il karaoke, se chiedi che ascolti la tua voce, e le scene quando la musica viene da un’altra app: Android richiede questo permesso per misurare ciò che suona. Lì si misurano solo note e livelli."
+"<strong>Micrófono:</strong> solo para «¿Qué suena?» y solo mientras lo tocas. Oye hasta quince segundos y los compara en tu dispositivo con tus propias canciones, también si la tarareas o la silbas. No guarda ni envía el sonido. También lo usa el karaoke, si pides que oiga tu voz, y las escenas cuando la música viene de otra app: Android exige este permiso para medir lo que suena. Ahí solo se miden notas y niveles.": "<strong>Microfono:</strong> solo per «Cosa suona?» e solo mentre lo tocchi. Ascolta fino a quindici secondi e li confronta sul tuo dispositivo con le tue canzoni, anche se la canticchi o la fischi. Non salva né invia il suono. Lo usa anche il karaoke, se chiedi che ascolti la tua voce, e le scene quando la musica viene da un’altra app: Android richiede questo permesso per misurare ciò che suona. Lì si misurano solo note e livelli.",
+"Cómo se pronuncia cada idioma lo aprendió del Wikcionario (CC BY-SA 4.0), que reúne kaikki.org. En inglés, también de Misaki (Apache 2.0) y del diccionario CMU.": "Ha imparato la pronuncia di ogni lingua dal Wikizionario (CC BY-SA 4.0), raccolto da kaikki.org. Per l’inglese, anche da Misaki (Apache 2.0) e dal dizionario CMU."
 }

@@ -40,7 +40,7 @@ const acabo = () => { const f = alTerminar; alTerminar = null; f?.(); };
 export function vozDe(voces, lengua, otra = false) { const l = lengua.slice(0, 2).toLowerCase(); const nota = (v) => (v.localService ? 8 : 0) + (v.lang.replace('_', '-').toLowerCase() === lengua.toLowerCase() ? 4 : 0) + (/natural|premium|enhanced|mejorad/i.test(v.name) ? 3 : 0) + (v.default ? 1 : 0); const b = voces.filter((v) => v.lang.slice(0, 2).toLowerCase() === l).sort((a, z) => nota(z) - nota(a)); return (otra && b[1]?.localService ? b[1] : b[0]) || null; }
 /** Dice algo en voz alta. Se resuelve al terminar, para devolver la música. */
 export async function decirVoz(t, { vel = 1, tono = 1, otra = false, receta = null } = {}) {
-  if (receta && GA.estado === 'lista' && IDIOMA === 'es') {
+  if (receta && GA.estado === 'lista') {
     acabo(); callarG(); let arranco = false; let seguir = null; const tarde = new Promise((ok) => { setTimeout(() => { if (!arranco) ok('tarde'); }, 6000); }); if (ES_ANDROID) window.LMAndroid.orden('{"o":"voz-foco","si":true}');
     const r = await Promise.race([decirG(t, receta, { vel, alEmpezar: () => { arranco = true; } }).catch(() => 'tarde'), tarde, new Promise((ok) => { seguir = ok; alTerminar = () => ok(false); })]); seguir(); if (ES_ANDROID) window.LMAndroid.orden('{"o":"voz-foco","si":false}'); if (r !== 'tarde') { alTerminar = null; return; } callarG();
   }

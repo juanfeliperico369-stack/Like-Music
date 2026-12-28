@@ -40,3 +40,8 @@ export const LIBROS_S = {
 export const librosDeS = (s) => (LIBROS_S[s] || '').split('|').filter(Boolean).map((x) => x.split('='));
 /** El sentimiento con que está anotado un clásico; si no está, el ánimo que lleva el capítulo. Pura. */
 export const sentirDeLibro = (id, animo = '') => Object.keys(LIBROS_S).find((s) => librosDeS(s).some(([k]) => k === id)) || { tenso: 'miedo', tierno: 'ternura' }[animo] || 'calma';
+/** La web abre con la copia guardada y la versión nueva llega por detrás. Si llega recién abierta y todavía no se ha tocado nada, se cambia de una; si no, espera a la próxima vez. */
+export function alDiaWeb() {
+  const sw = navigator.serviceWorker; const habia = !!sw.controller; let toco = false; for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => { toco = true; }, { once: true, capture: true });
+  sw.oncontrollerchange = () => { if (habia && !toco && performance.now() < 12000) location.reload(); else { const suyo = window.LM_IDIOMA || window.LB_IDIOMA; if (suyo && !habia) fetch(suyo).catch(() => {}); } }; sw.register('sw.js').catch(() => {});
+}

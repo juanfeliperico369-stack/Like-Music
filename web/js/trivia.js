@@ -17,12 +17,16 @@ let base; let nueva = null; let armando = null;
 /** La arma al abrir la app sin que se note: trabaja ocho milésimas y suelta la pantalla. */
 export async function alistarBase() {
   if (base !== undefined || armando) return armando; let g; try { g = pasosBase(JSON.parse($('#base').textContent)); } catch { base = null; return null; }
-  return armando = (async () => { let r = { done: false }; while (!r.done && base === undefined) { const t = performance.now(); while (!r.done && performance.now() - t < 8) r = g.next(); await new Promise((ok) => setTimeout(ok, 12)); } if (base === undefined) base = r.value; return base; })().catch(() => null);
+  return armando = (async () => { let r = { done: false }; while (!r.done && base === undefined) { const t = performance.now(); while (!r.done && performance.now() - t < 8) r = g.next(); await new Promise((ok) => setTimeout(ok, 12)); } if (base === undefined) base = soltarTexto(r.value); return base; })().catch(() => null);
 }
+/** Si hay base, sin abrirla: para decidir qué se ofrece no hace falta leer dos mil canciones. */
+export const hayBase = () => base !== null && (!!base || !!nueva || !!$('#base'));
+/** Una vez abierta, el texto de donde salió sobra en la memoria. */
+const soltarTexto = (b) => { const n = $('#base'); if (b && n) n.textContent = ''; return b; };
 export function laBase() {
   if (base !== undefined && !nueva) return base; let l = nueva; nueva = null;
   if (!l) try { l = JSON.parse($('#base').textContent); } catch { return base = null; }
-  try { return base = abrirBase(l); } catch { return base ??= null; }
+  try { return base = soltarTexto(abrirBase(l)); } catch { return base ??= null; }
 }
 /** Pide la base nueva sin decir nada de la persona: es un archivo igual para todos. */
 export async function renovarBase() {

@@ -3,7 +3,7 @@ import { ES_ANDROID, esc } from './base.js';
 import { S } from './estado.js';
 import { analizar } from './identidad.js';
 import { azarDe } from './cultura.js';
-import { laBase } from './trivia.js';
+import { hayBase, laBase } from './trivia.js';
 import { hayDisquera } from './disquera.js';
 import { puedeAqui } from './puentes.js';
 import { icono, portada } from './arte.js';
@@ -27,7 +27,7 @@ export function mezclaDe(canciones, sirve, semilla, n = 40) {
   while (r.length < n && quedan.length) { const cerca = new Set(r.slice(-3).flatMap((s) => s.ar.map((a) => a.k))); let i = quedan.findIndex((s) => !s.ar.some((a) => cerca.has(a.k)) && (r.length > 1 || s.video)); if (i < 0) i = 0; r.push(...quedan.splice(i, 1)); }
   return r.map((s) => ({ k: analizar({ ti: s.t, ar: s.ar[0].n }).obra, ti: s.t, ar: s.ar.map((a) => a.n).slice(0, 3).join(', ') }));
 }
-export const hayToca = () => !!laBase() && hayDisquera() && (ES_ANDROID || puedeAqui('youtube')) && !S.ajustes.ejemplo;
+export const hayToca = () => hayBase() && hayDisquera() && (ES_ANDROID || puedeAqui('youtube')) && !S.ajustes.ejemplo;
 export const vToca = () => (hayToca() ? `<section class="toca-ya"><h2>Toca y suena</h2><ul>${Object.entries(TOCA).map(([id, [n, d]]) => `<li><button type="button" data-a="toca-mezcla" data-id="${id}">${portada(`toca-${id}`)}<span class="txt"><strong>${n}</strong><small>${esc(d)}</small></span>${icono('play')}</button></li>`).join('')}</ul></section>` : '');
 /** La mezcla lista para la fila. */
-export const armarToca = (id) => (TOCA[id] ? mezclaDe(laBase().canciones, TOCA[id][2], `${id}${Date.now()}`) : []);
+export const armarToca = (id) => (TOCA[id] ? mezclaDe(laBase()?.canciones || [], TOCA[id][2], `${id}${Date.now()}`) : []);

@@ -3447,7 +3447,6 @@
 "El locutor presenta lo que suena, en tus archivos, en otras páginas y en la radio. «Tu programa» además escoge las canciones.": "O locutor apresenta o que toca, nos seus arquivos, em outras páginas e no rádio. “Seu programa” também escolhe as músicas.",
 "Alegre. Cuenta de dónde salió cada canción.": "Alegre. Conta de onde veio cada música.",
 "Hola, soy Mr Music. Tú pones las canciones y yo las presento.": "Olá, sou o Mr Music. Você põe as músicas e eu apresento.",
-"Media Luz": "Meia Luz",
 "Al grano: qué suena y de quién.": "Direto ao ponto: o que toca e de quem é.",
 "Cabina al aire. Título, artista y sigue la música.": "Cabine no ar. Título, artista e segue a música.",
 "Buenos días.": "Bom dia.",
@@ -4640,5 +4639,6 @@
 "Era «{0}». Óyelo otra vez.": "Era “{0}”. Ouça de novo.",
 "Reconoce la canción que se oye cerca, o la que tarareas": "Reconhece a música que toca por perto, ou a que você cantarola",
 "reconocer identificar shazam micrófono nombre tararear silbar melodía": "reconhecer identificar shazam microfone nome cantarolar assobiar melodia",
-"<strong>Micrófono:</strong> solo para «¿Qué suena?» y solo mientras lo tocas. Oye hasta quince segundos y los compara en tu dispositivo con tus propias canciones, también si la tarareas o la silbas. No guarda ni envía el sonido. También lo usa el karaoke, si pides que oiga tu voz, y las escenas cuando la música viene de otra app: Android exige este permiso para medir lo que suena. Ahí solo se miden notas y niveles.": "<strong>Microfone:</strong> só para “O que está tocando?” e só enquanto você toca nele. Ouve até quinze segundos e compara no seu dispositivo com suas próprias músicas, também se você cantarolar ou assobiar. Não guarda nem envia o som. O karaokê também o usa, se você pedir que ouça sua voz, e as cenas quando a música vem de outro app: o Android exige esta permissão para medir o que toca. Aí só se medem notas e níveis."
+"<strong>Micrófono:</strong> solo para «¿Qué suena?» y solo mientras lo tocas. Oye hasta quince segundos y los compara en tu dispositivo con tus propias canciones, también si la tarareas o la silbas. No guarda ni envía el sonido. También lo usa el karaoke, si pides que oiga tu voz, y las escenas cuando la música viene de otra app: Android exige este permiso para medir lo que suena. Ahí solo se miden notas y niveles.": "<strong>Microfone:</strong> só para “O que está tocando?” e só enquanto você toca nele. Ouve até quinze segundos e compara no seu dispositivo com suas próprias músicas, também se você cantarolar ou assobiar. Não guarda nem envia o som. O karaokê também o usa, se você pedir que ouça sua voz, e as cenas quando a música vem de outro app: o Android exige esta permissão para medir o que toca. Aí só se medem notas e níveis.",
+"Cómo se pronuncia cada idioma lo aprendió del Wikcionario (CC BY-SA 4.0), que reúne kaikki.org. En inglés, también de Misaki (Apache 2.0) y del diccionario CMU.": "Ela aprendeu como se pronuncia cada idioma com o Wikcionário (CC BY-SA 4.0), reunido pelo kaikki.org. Em inglês, também com o Misaki (Apache 2.0) e o dicionário CMU."
 }

@@ -77,4 +77,28 @@ Los archivos de `voces/` van partidos y con número en el nombre. Si cambian, se
 - ✅ En un computador tarda la mitad de lo que dura el audio, con un solo hilo. La anterior tardaba un tercio.
 - ⏳ Que le gusten al autor.
 - ⏳ La rapidez en un celular. Si no alcanza, habla la voz del sistema.
-- ⏳ Más voces y otros idiomas: fase 5. El mismo modelo existe en inglés, portugués, francés, italiano y alemán.
+- ✅ Inglés, portugués, francés, italiano y alemán (fase 25, abajo). ⏳ Neerlandés, catalán e indonesio: el modelo abierto no existe en esas lenguas; habla la voz del sistema.
+
+## Otros idiomas (28-dic-2026, Like Music 3.24.0 y Like Book 1.27.0)
+**Lo que casi todos saben:** para que una voz hable otro idioma se cambia el modelo.
+**Lo poco conocido:** el modelo es la mitad. La otra es saber cómo suena cada palabra escrita: «people», «beaucoup» y «Haustür» no se leen como se escriben. Y ese lector también se puede hacer liviano.
+
+| Pieza | Qué es |
+|---|---|
+| Voz | Kitten TTS 2 Nano de cada idioma ([KittenML](https://huggingface.co/KittenML/kitten-tts-2-nano), Apache 2.0). Se baja a cuatro bits y el equipo lo arma a ocho: unos 9 MB por idioma, más 3 del motor, que es el mismo para todos |
+| Lector de letras | Red propia y pequeña (menos de 1 MB) entrenada con las pronunciaciones del Wikcionario (CC BY-SA 4.0, por [kaikki.org](https://kaikki.org)). En inglés, también con [Misaki](https://github.com/hexgrad/misaki) (Apache 2.0) y el diccionario CMU |
+| Excepciones | Las palabras frecuentes que la red lee mal van en una lista: de 580 en portugués a 6.400 en inglés |
+| `lecturas.js` | Números, años, siglos, plata, siglas, contracciones y enlaces («les‿amis»). Las tablas de cada idioma viajan dentro de su archivo de voz |
+
+| Idioma | Naturalidad (1 a 5) | Palabras que un transcriptor confundió |
+|---|---|---|
+| Inglés | 4,4 a 4,5 | 3,9 %, todas un número que escribió en cifras |
+| Italiano | 3,8 a 4,2 | 1,1 % |
+| Portugués | 3,4 a 4,3 | 3,1 %, también por un número en cifras |
+| Francés | 3,1 a 3,5 | 1,9 % |
+| Alemán | 3,6 a 4,3 | 2,1 % |
+
+- Son diez frases por idioma y las mide un programa. ⏳ Falta que las oiga gente que hable cada lengua.
+- Tardan un 40 % de lo que dura el audio en un computador, con un hilo. La primera frase sale a los 4 o 5 segundos.
+- Cómo se arman los archivos: `tools/voces/` tiene las tablas (`tablas.py` escribe `tablas.json`).
+- Agregar un idioma: su archivo en `voces/`, una línea en `IDIOMAS_G` (`garganta.js`) y sus tablas. Todo lo demás sale solo.
