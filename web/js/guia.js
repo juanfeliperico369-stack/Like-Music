@@ -60,6 +60,7 @@ const RESPUESTAS_MR = [
   ['quitar voz sola instrumental pista sin cantante separar acapella', 'Con tus archivos la voz se separa en Sonido, en «Capas, tono y ritmo». Con otras apps Android no entrega la canción por partes: ahí se puede alejar o acercar desde Tus apps.', '#/sonido'],
   ['siguiente lista cola agregar ordenar después fila seguir', 'En «Tus apps» y en lo que suena está «Lo que sigue». Toca «Agregar canciones», y con «Editar» las ordenas o las quitas.', '#/mando'],
   ['mezclar juntar dos canciones fiesta dj scratch', 'En el modo DJ pon una canción en cada plato, toca «Igualar» y mueve la barra de abajo. O toca «Mezclar ya».', '#/dj'],
+  ['acordes partitura tocar guitarra piano ukelele tiple cuatro instrumento aprender cantar afinar notas clases solfeo', 'En «Atril» salen los acordes de la canción encima de la letra, y te espero mientras cambias de mano. Si vas a empezar de cero, ve a «Aprender música».', '#/atril'],
   ['crear componer hacer producir beat ritmo instrumento descargar canción mía', 'En el estudio escoges un ritmo y ya suena. Cambia los cuadros, canta encima y toca «Descargar».', '#/estudio'],
   ['cine película pantalla completa inmersión grande', 'Pon una canción y abre Cine. Trae créditos, capítulos y la letra puesta en escena.', '#/cine'],
   ['contar spotify youtube no cuenta escuchas otras apps permiso', 'En Android hace falta el «acceso a notificaciones». Se activa una vez en Ajustes.', '#/puentes'],

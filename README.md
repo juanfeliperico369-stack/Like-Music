@@ -17,6 +17,7 @@ Reproductor y contador de música para Android y web. Junta todas las versiones 
 | «¿Qué suena?»: reconoce tus archivos por el micrófono, sin internet | Sí | Sí |
 | «Por oír»: guarda lo que compartes desde Shazam, Spotify o YouTube | Sí | Sí, instalada en Android |
 | Resúmenes tipo Wrapped y El espejo | Sí | Sí |
+| Acordes y partitura de tus canciones, tocar con ellas, aprender a cantar y a leer notas, afinador y grabadora | Sí | Sí |
 | Modo DJ, estudio para hacer canciones y descargarlas, y Mr Music, el guía opcional | Sí | Sí |
 | «Lo que sigue»: ver, ordenar y agregar sin salir | Sí, también en otras apps (según lo que cada una permita) | Sí |
 | Cine, escenas, juegos con la canción que suena, Calma y Oír colores | Sí | Sí |
