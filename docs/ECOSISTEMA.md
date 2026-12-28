@@ -11,11 +11,11 @@ El autor, 27-dic-2026: «por ahora la semilla está en estas dos apps, hay que d
 |---|---|---|
 | Like Music ↔ Like Book | `hermana.js`: música para leer, libros que se sienten como la canción, voces compartidas | ✅ |
 | Industry Art → Like Book | El Word de «Desarrolla tu idea» se abre como un libro; en la fase 16 cada parte cae en su lugar | ✅ se abre · ⏳ se reparte |
-| Like Book → Industry Art | Una historia como paquete del juego: entra en «Usar material» sin cambiar nada allá. La fábrica de ideas del juego es la base del taller (`TALLER-DEL-ESCRITOR.md`) | ⏳ fase 16 · la puerta del juego ya existe |
-| Letra de canción ↔ Like Music | Se escribe en el taller; Like Music la muestra como karaoke sobre un ritmo, una mezcla o a capela, la graba y le pone los tiempos. Diseño: `TALLER-DEL-ESCRITOR.md` | ⏳ fases 16 y 18 |
+| Like Book → Industry Art | Una historia como paquete del juego: entra en «Usar material» sin cambiar nada allá. La fábrica de ideas del juego es la base del taller (`TALLER-DEL-ESCRITOR.md`) | ✅ Like Book 1.19.0: título, género y nombres · ⏳ arco y arquetipos, si el juego los recibe |
+| Letra de canción ↔ Like Music | Se escribe en el taller; Like Music la muestra como karaoke sobre un ritmo, una mezcla o a capela, la graba y le pone los tiempos. Diseño: `TALLER-DEL-ESCRITOR.md` | 🔄 se escribe y se saca la letra en Like Book 1.19.0 · ⏳ cantarla, fase 18 |
 | Obras → página de historias | La obra viaja en un archivo abierto y firmado: el día que haya página, se sube tal cual | ⏳ fase 17 |
 | «Versiones» → Estrella | Cada afirmación con su prueba y su estado: comprobado, discutido o creído | ✅ Like Book 1.18.0 |
-| La mesa → notas y editor de imagen | Una ficha acepta texto y su fuente; imagen y sonido entran con los personajes | 🔄 texto en 1.18.0 · ⏳ lo demás, fase 16 |
+| La mesa → notas y editor de imagen | Una ficha acepta texto y su fuente; imagen y sonido entran con los personajes | 🔄 texto en 1.18.0 y láminas de personajes en 1.19.0 · ⏳ fichas con imagen y sonido |
 | Canciones que gustan → otras apps | Lista en texto y CSV | ⏳ fase 18 |
 
 ## Nota por nota
@@ -25,7 +25,7 @@ El autor, 27-dic-2026: «por ahora la semilla está en estas dos apps, hay que d
 | **Mapa mental de los géneros** | ✅ Like Music, `mapa.js` | Crece con los artistas por país: fase 18 |
 | **Un nuevo Shazam** | ✅ reconoce tus propios archivos por el micrófono | ⏹ Reconocer cualquier canción del mundo pide un servicio pago |
 | **Grabadora que crea música** | ✅ el Estudio: ritmo, voz encima y descarga | ⏳ Más pistas y recortar tomas |
-| **App de formatos:** novela, cuento, historieta, manga, guiones, videojuegos, apps y programación | Diseñada: `docs/TALLER-DEL-ESCRITOR.md` | ⏳ Fase 16. Videojuegos, apps y programación entran después, como formatos nuevos del mismo taller |
+| **App de formatos:** novela, cuento, historieta, manga, guiones, videojuegos, apps y programación | Diseñada: `docs/TALLER-DEL-ESCRITOR.md` | 🔄 Like Book 1.19.0: cuento, novela, teatro, guion, poema y canción · ⏳ historieta y manga. Videojuegos, apps y programación entran después, como formatos nuevos del mismo taller |
 | **Notas abstractas y ramificadas** | ✅ Son la mesa del taller (Like Book 1.18.0) | ⏳ La usan todas las demás: sigue la fase 16 |
 | **Página de historias** con etiquetas, puntajes justos y editorial | La biblioteca y el lector | ⏳ Fase 17 sin servidores. El ranking, las críticas y la editorial piden lectores, moderación y un servidor |
 | **Estrella:** ponerse de acuerdo sobre la historia | El método ya está en el taller de investigar: juntar versiones y pegar cada afirmación a su prueba | ✅ Empezó como «Un hecho con versiones» en Like Book 1.18.0, para una persona o un grupo pequeño. La red social, cuando haya con quién |
