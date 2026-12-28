@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#0B1526">
+<title>Like Music, la página oficial</title>
+<meta name="description" content="Una canción puede tener muchas versiones. Like Music las suma en una sola cuenta. Gratis, sin anuncios y sin cuenta.">
+<link rel="canonical" href="https://juanfeliperico369-stack.github.io/Like-Music/oficial/">
+<link rel="icon" href="../icono/icono-192.png">
+<meta property="og:type" content="website"><meta property="og:title" content="Like Music: muchas caras, una sola canción"><meta property="og:description" content="Arma la banda de la Loma del Eco y conoce la app. Gratis, sin anuncios y sin cuenta."><meta property="og:url" content="https://juanfeliperico369-stack.github.io/Like-Music/oficial/"><meta property="og:image" content="https://juanfeliperico369-stack.github.io/Like-Music/icono/tarjeta.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<style>
+/*LETRAS*/
+:root{--noche:#0B1526;--anil:#232B5C;--uva:#613C6E;--alba:#FFB48C;--crema:#F3E7D2;--rojo:#FF2B45;--luz:#FFF4DC}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--noche);color:var(--crema);font:1.125rem/1.55 "LM Chivo",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2{font-family:"LM Cabina","LM Chivo",sans-serif;font-weight:400;line-height:1;margin:0;text-wrap:balance}
+h2{font-size:clamp(2rem,6vw,3.6rem)}
+p{margin:0 0 1em;max-width:34em}
+a{color:inherit;text-underline-offset:.2em}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--luz);outline-offset:3px}
+.barra{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:max(.7rem,env(safe-area-inset-top)) clamp(1rem,4vw,3rem) .7rem;z-index:2}
+.barra svg{width:3.2rem;height:3.2rem;display:block}
+.barra button{min-height:44px;padding:0 .8rem;text-decoration:underline;text-underline-offset:.25em}
+.loma{position:relative;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto auto;padding:4.8rem clamp(1rem,4vw,3rem) 1.4rem;overflow:hidden}
+.dice{position:relative;z-index:1}
+h1{font-size:clamp(2.5rem,9.4vw,6.2rem)}
+.dice p{margin:.8rem 0 0;font-size:clamp(1.05rem,2.2vw,1.35rem);max-width:30em}
+#cerro{width:min(100%,30rem);height:clamp(56px,10svh,96px);margin:auto auto 0;display:block}
+.banda{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:.2rem .4rem;width:min(100%,30rem);margin:0 auto;align-content:end}
+.casa{padding:0;min-width:0;text-align:center;font-size:.95rem;line-height:1.2;display:flex;flex-direction:column;align-items:center;transform:translateY(var(--y,0))}
+.casa canvas{width:min(100%,6.1rem);aspect-ratio:1/1.12;display:block}
+.casa span{display:block;padding:.15rem 0 .4rem;opacity:.86}
+.casa[aria-pressed=true] span{opacity:1;color:var(--luz)}
+.mandos{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;align-items:center;padding-top:.6rem}
+.toca,.entra{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:.5rem 1.4rem;border-radius:4px;font-weight:700;text-decoration:none;text-align:center}
+.toca{border:2px solid var(--crema)}
+.entra{background:var(--rojo);color:#170307}
+.franja{padding:clamp(3.5rem,10vw,7rem) clamp(1rem,7vw,7rem);position:relative}
+.franja>p{font-size:clamp(1.1rem,2vw,1.3rem)}
+.franja h2+p{margin-top:1.2rem}
+.anil{background:var(--anil)}.uva{background:var(--uva)}.alba{background:var(--alba);color:#2A1024}
+.franja::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:clamp(30px,7vw,90px);background:inherit;clip-path:polygon(0 100%,0 70%,9% 38%,17% 62%,29% 12%,41% 58%,52% 30%,63% 66%,76% 0,88% 52%,100% 26%,100% 100%)}
+.corte{list-style:none;margin:2rem 0 0;padding:0;max-width:46rem}
+.corte li{display:grid;grid-template-columns:3.2rem 1fr;align-items:center;gap:.8rem;font-size:1.05rem}
+.corte b{font:400 2rem/1 "LM Cabina",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+.corte i{font-style:normal;background:var(--c);color:#170A1C;display:flex;align-items:center;min-height:2.4rem;height:calc(var(--n)*.085rem + 1.4rem);width:max(11.5rem,calc(var(--n)*1.35%));padding:.2rem .8rem;line-height:1.2}
+.caras{list-style:none;padding:0;margin:2.2rem 0 0;max-width:56rem}
+.caras a{display:block;text-decoration:none;padding:.75rem 0}
+.caras strong{display:block;font-weight:400;font-size:clamp(1.9rem,6.2vw,3.9rem);line-height:1.02}
+.caras a:hover strong,.caras a:focus-visible strong{color:var(--luz)}
+.caras span{display:block;font-size:1.08rem;max-width:36em;margin-top:.25rem}
+.tj{font-family:"LM Tijera"}.pr{font-family:"LM Prensa"}.tb{font-family:"LM Tubo"}.pl{font-family:"LM Plomo"}.on{font-family:"LM Onda"}.ga{font-family:"LM Gala"}.cb{font-family:"LM Cabina"}
+.cuento{font:1.2rem/1.6 "LM Rosario","LM Chivo",serif;max-width:36em}
+.cuento h3{font:400 1.75rem/1.1 "LM Cabina",sans-serif;margin:2.4em 0 .6em}
+.cuento ol{padding-left:1.4em}
+details>summary{cursor:pointer;display:inline-flex;align-items:center;min-height:48px;font-weight:700;text-decoration:underline;text-underline-offset:.25em;list-style:none}
+summary::-webkit-details-marker{display:none}
+.dos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:2rem 4rem;margin-top:2rem;max-width:66rem}
+.dos h3{font-size:1.3rem;margin:0 0 .5rem}
+.dos ul{margin:0;padding-left:1.1em}.dos li{margin:.35em 0}
+.alba .entra{background:#2A1024;color:var(--luz)}
+footer{background:#2A1024;color:var(--crema);padding:2.4rem clamp(1rem,7vw,7rem) max(2.4rem,env(safe-area-inset-bottom));font-size:1rem}
+footer nav{display:flex;flex-wrap:wrap;gap:.2rem 1.6rem;margin-bottom:1rem}
+footer a{min-height:44px;display:inline-flex;align-items:center}
+@media(min-width:900px){
+.loma{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:auto 1fr auto;column-gap:3rem;padding-bottom:2.6rem}
+.dice{align-self:center;grid-row:1/3}#cerro{grid-column:2;width:min(100%,39rem);height:clamp(70px,13svh,130px)}.banda{grid-row:2/4;grid-column:2;width:min(100%,39rem);align-self:end}.casa canvas{width:min(100%,min(10rem,18svh))}
+.mandos{justify-content:flex-start;align-self:end;grid-row:3}}
+@media(max-height:760px) and (max-width:899px){.casa canvas{width:min(100%,5.6rem)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main>
+<section class="loma" aria-labelledby="t">
+  <div class="barra"><span id="marca"></span><button id="lengua" lang="en">English</button></div>
+  <div class="dice"><h1 id="t" data-en="Many faces, one song">Muchas caras, una sola canción</h1><p data-en="Tap the neighbors. They all play the same melody, each in their own way. Like Music does that with your songs: it brings the versions together and keeps a single count.">Toca a los vecinos. Todos tocan la misma melodía, cada uno a su manera. Eso hace Like Music con lo que oyes: junta las versiones y lleva una sola cuenta.</p></div>
+  <canvas id="cerro" aria-hidden="true"></canvas>
+  <div class="banda" id="banda"></div>
+  <div class="mandos"><button class="toca" id="todos"></button><a class="entra" href="../" data-en="Open Like Music">Abrir Like Music</a></div>
+</section>
+<section class="franja anil">
+  <h2 data-en="She heard it 125 times">La oyó 125 veces</h2>
+  <p data-en="Any other counter would have told her 70, 31, 12, 8 and 4, as if they were five different songs. Every play falls on top of the last one, like dust on a roof, and that is how it is drawn.">Otro contador le habría dicho 70, 31, 12, 8 y 4, como si fueran cinco canciones distintas. Aquí cada escucha cae encima de la anterior, como el polvo en un techo, y así se dibuja.</p>
+  <ul class="corte" id="corte"></ul>
+</section>
+<section class="franja uva">
+  <h2 data-en="What happens when it plays">Lo que pasa cuando suena</h2>
+  <ul class="caras" id="caras"></ul>
+</section>
+<section class="franja anil">
+  <h2 data-en="The count on the hill">La cuenta del cerro</h2>
+  <p data-en="The story these neighbors come from. A woman remembers half a bar of the song she danced to at her wedding, and a whole hill stays up to find it.">La historia de donde salen estos vecinos. Una mujer se acuerda de medio compás de la canción que bailó en su matrimonio, y todo un cerro se queda despierto buscándola.</p>
+  <details><summary data-en="Read the story (in Spanish, 7 minutes)">Leer la historia (7 minutos)</summary><div class="cuento" lang="es-CO"><!--CUENTO--></div></details>
+</section>
+<section class="franja alba">
+  <h2 data-en="Free, and it stays free">Es gratis y se queda gratis</h2>
+  <div class="dos">
+    <div><h3 data-en="You will not find">No vas a encontrar</h3><ul data-en="<li>Ads or paid features.</li><li>A required account.</li><li>Streaks to make you feel guilty.</li><li>Anyone reading what you listen to: your history stays on your device.</li>"><li>Anuncios ni funciones pagas.</li><li>Una cuenta obligatoria.</li><li>Rachas para hacerte sentir culpa.</li><li>A nadie leyendo lo que oyes: tu historial se queda en tu equipo.</li></ul></div>
+    <div><h3 data-en="Not there yet">Todavía no está</h3><ul data-en="<li>It is not on Google Play. The Android app is being tested.</li><li>There is no iPhone app: use the web, which works there too.</li><li>“What’s playing?” only recognizes songs you already have.</li>"><li>En Google Play: la app de Android está en prueba.</li><li>En iPhone como app: ahí sirve la web.</li><li>«¿Qué suena?» solo reconoce canciones que ya tienes.</li></ul></div>
+    <div><h3 data-en="Works on">Dónde sirve</h3><p data-en="Any phone, tablet, computer or TV with a browser. In nine languages, and without internet for your own files.">En cualquier celular, tablet, computador o tele con navegador. En nueve idiomas, y sin internet para tus propios archivos.</p><a class="entra" href="../" data-en="Open Like Music">Abrir Like Music</a></div>
+  </div>
+</section>
+</main>
+<footer>
+  <nav><a href="https://juanfeliperico369-stack.github.io/Libros/oficial/" data-en="Like Book, the sister app for reading">Like Book, la app hermana para leer</a><a href="../privacidad.html" id="priv" data-en="Privacy">Privacidad</a><a href="https://github.com/juanfeliperico369-stack/Like-Music/blob/main/LICENCIAS-DE-TERCEROS.md" data-en="Credits and licences">Créditos y licencias</a></nav>
+  <p data-en="Like Music is an Infinite Tree work. It does not download music and is not affiliated with YouTube, Spotify or any other service it names. All rights reserved.">Like Music es una obra de Infinite Tree. No descarga música ni está afiliada a YouTube, Spotify ni a los demás servicios que nombra. Todos los derechos reservados.</p>
+</footer>
+<script>
+/*CODIGO*/
+</script>
+</body>
+</html>

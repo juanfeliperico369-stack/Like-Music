@@ -12,3 +12,6 @@ android/local.properties
 llave-privada/
 entrega/
 dist-enlace/
+
+# Negocio, derechos y patentes: van en el repositorio privado
+privado/

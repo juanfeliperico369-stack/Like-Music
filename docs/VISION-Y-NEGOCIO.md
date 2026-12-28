@@ -1,4 +1,6 @@
 # Like Music: visión, plan y negocio
+> **Historia: este documento ya no manda.** Lo vigente está en `docs/expediente/`. Las apps son y serán siempre gratis: nada de lo que diga abajo sobre pagos o anuncios sigue en pie.
+
 > **28-dic-2026, manda sobre lo de abajo:** las apps serán siempre gratis. No hay pago único, suscripción ni funciones pagas.
 
 *26 de diciembre de 2026 · versión 2.7.0. Las cifras de dinero son simulaciones para decidir, no promesas. Dólar a $3.445,69 (TRM del 21 de diciembre).*

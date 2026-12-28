@@ -5,6 +5,7 @@ const raiz = new URL('../', import.meta.url); const lee = (r) => readFileSync(ne
 const { version } = JSON.parse(lee('package.json'));
 // El orden importa: cada archivo solo usa al cargar lo que ya está arriba.
 import { hacerZip } from './zip.mjs';
+import { oficial } from './oficial.mjs';
 const ORDEN = ['base', 'ficha', 'hermana', 'fonemas', 'lecturas', 'garganta', 'identidad', 'perfiles', 'retrato', 'capas', 'altura', 'metricas', 'historia', 'actos', 'saber', 'cultura', 'rastro', 'tonadas', 'tarareo', 'almacen', 'estado', 'acceso', 'sentimiento', 'nube', 'catalogo', 'etiquetas', 'importar', 'trazos', 'marca', 'compania', 'obertura', 'esteticas', 'arte', 'sonido', 'reproductor', 'golpe', 'acordes', 'medida', 'pulso', 'vivo', 'director', 'cuerpo', 'boca', 'fusion', 'taller', 'versus', 'inmersion', 'lente', 'velo', 'dedos', 'escenas', 'escenas2', 'escenas3', 'elenco', 'tinta', 'viaje', 'mesa', 'cinta', 'ejemplo', 'puentes', 'tacto', 'reconocer', 'privacidad', 'acogida', 'camino', 'larga', 'temas', 'jerga', 'traductor', 'vistas', 'relatos', 'galeria', 'enlengua', 'letra', 'partitura', 'escoger', 'sala', 'cantar', 'oido', 'karaoke', 'pentagrama', 'musicxml', 'escucha', 'atril', 'mundo', 'antena', 'dial', 'radio', 'mapa', 'amigos', 'trivia', 'disquera', 'toca', 'generos', 'barrio', 'dinamico', 'despertar', 'deseos', 'espejo', 'buscador', 'baul', 'fila', 'mano', 'alcance', 'video', 'aqui', 'mando', 'prestada', 'atiempo', 'emocion', 'leer', 'cine', 'tarima', 'dj', 'estudio', 'grabadora', 'hueco', 'escuela', 'cantalo', 'tierra', 'nombres', 'voz', 'corrido', 'cuadros', 'canal', 'jam', 'juntos', 'carretera', 'carro', 'tele', 'guia', 'locutor', 'calma', 'desarme', 'juegos', 'ambiente', 'bola', 'accesible', 'cuenta', 'salida', 'arbol', 'raices', 'app'];
 // Los comentarios de línea entera se quedan en el repositorio: a la app no le sirven y pesan 140 KB.
 const SOLO_NOTA = /^[ \t]*(?:\/\/.*|\/\*\*(?:(?!\*\/).)*\*\/[ \t]*)\n/gm;
@@ -41,6 +42,7 @@ for (const i of ['es', ...IDIOMAS]) {
   writeFileSync(new URL(i === 'es' ? 'dist/privacidad.html' : `dist/privacidad.${i}.html`, raiz), h);
   if (i !== 'es') { const m = JSON.parse(lee('web/manifest.webmanifest')); const tr = (t) => traducir(i, 'pagina', t) || t; m.lang = idiomas[i].l; m.description = tr(m.description); for (const x of m.shortcuts) x.name = tr(x.name); writeFileSync(new URL(`dist/manifest.${i}.webmanifest`, raiz), JSON.stringify(m)); }
 }
+mkdirSync(new URL('dist/oficial/', raiz)); writeFileSync(new URL('dist/oficial/index.html', raiz), oficial(['web/js/marca.js', 'web/js/compania.js', 'web/oficial/oficial.js'], ['LM Cabina', 'LM Chivo', 'LM Rosario', 'LM Tijera', 'LM Prensa', 'LM Tubo', 'LM Plomo', 'LM Onda', 'LM Gala'])); // la página de presentación
 writeFileSync(new URL('dist/base.json', raiz), base); // la que piden cada semana las apps ya instaladas
 writeFileSync(new URL('dist/canales.json', raiz), lee('web/canales.json')); // el canal oficial de cada artista: se pide solo al buscar
 cpSync(new URL('web/artistas/', raiz), new URL('dist/artistas/', raiz), { recursive: true }); // un archivo chico por país: se baja al abrirlo
