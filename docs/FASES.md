@@ -34,8 +34,8 @@ Pedido del autor (27-dic-2026): retomar en serio, por fases, hasta que todo cone
 | **22 · El estudio, en serio** | *Like Music:* grabadora con varias tomas y recortes; aprender a cantar con el tono en vivo; creador de música sobre lo que ya hace la mesa del DJ; karaoke tocando un instrumento; partituras que siguen la canción | ✅ Like Music 3.22.0 |
 | **23 · Reconocer mejor** | *Like Music:* reconocer canciones con más ruido, más rápido y también tarareadas, entre las tuyas y con lo que ofrezcan las bases abiertas | ✅ Like Music 3.23.0: aguanta más ruido, contesta antes y entiende tarareos y silbidos, entre las canciones de la persona. ⏹ El catálogo completo de Shazam o Google pide un servicio pago |
 | **24 · Aprender de todo** | Leer desde cero (niños y adultos), pronunciar, lengua de señas, Braille y otros idiomas; escribir y probar código con sus errores explicados; formato guiado para estructuras y peticiones a una IA. Con lo que se sabe de cómo aprende el cerebro. En Like Music, con canciones y ritmo | ✅ Like Book 1.26.0 («Aprender») y Like Music 3.23.0 («Un idioma, cantando») · ⏳ que lo prueben personas que aprenden a leer, que leen Braille y personas sordas |
-| **25 · Voces propias en más idiomas** | Narrador y locutor, mujer y hombre, en las otras lenguas | ⏳ |
-| **26 · Rendimiento, segunda vuelta** | Medir otra vez arranque, memoria, batería y peso, con lo nuevo adentro | ⏳ |
+| **25 · Voces propias en más idiomas** | Narrador y locutor, mujer y hombre, en las otras lenguas | ✅ Like Music 3.24.0 y Like Book 1.27.0: inglés, portugués, francés, italiano y alemán, además del español. ⏹ Neerlandés, catalán e indonesio: no hay modelo abierto y habla la voz del sistema · ⏳ que las oiga gente de cada lengua |
+| **26 · Rendimiento, segunda vuelta** | Medir otra vez arranque, memoria, batería y peso, con lo nuevo adentro | ✅ Like Music 3.24.0 y Like Book 1.27.0: el inicio trabaja siete veces menos, la web abre con la copia guardada y ninguna pantalla en reposo gasta de más · ⏳ confirmarlo en celulares reales |
 
 ## Para qué son estas apps
 El autor, 28-dic-2026. Manda sobre cada decisión:

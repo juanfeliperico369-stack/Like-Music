@@ -62,3 +62,7 @@
   - El tarareo se mide solo con voces de prueba hechas por computador: falta oírlo con gente de verdad.
   - En Chromium, con un tarareo de prueba, contesta a los 12 segundos (antes, a los 16).
   - Se compara la forma de la melodía, no las notas: por eso sirve en otro tono y a otra velocidad.
+- **28-dic-2026 · 3.24.0.** El locutor habla con voces propias en inglés, portugués, francés, italiano y alemán (fase 25) y segunda vuelta de rendimiento (fase 26). 126 pruebas.
+  - El inicio abría la base entera de canciones solo para saber si mostraba una tarjeta: de 424 a 58 ms de trabajo, con el procesador frenado cuatro veces.
+  - La web abre con la copia guardada y se actualiza por detrás. Antes bajaba 1,2 MB en cada apertura. Si la versión nueva llega recién abierta y nadie ha tocado nada, se cambia sola.
+  - Las 71 pantallas en reposo: casi todas por debajo del 0,5 % de un núcleo; la del DJ, 5,5 %.

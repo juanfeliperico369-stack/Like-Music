@@ -355,3 +355,5 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 | La semilla son Like Music y Like Book, con los puentes a la vista (27-dic) | ✅ en el plan | `docs/ECOSISTEMA.md` |
 | Fases 12 a 19: idiomas, traductor, taller de investigar y de escribir, publicar y otra vuelta de rendimiento (27-dic) | ✅ en el plan · ⏳ de la 13 en adelante | `docs/FASES.md` |
 | Un idioma, cantando: la canción espera a que se llene el hueco (fase 24) | ✅ 3.23.0; pide canciones con letra sincronizada | `hueco.js` |
+| Locutor y narrador, mujer y hombre, en otros idiomas (fase 25) | ✅ 3.24.0: inglés, portugués, francés, italiano y alemán · ⏹ neerlandés, catalán e indonesio, no hay modelo abierto · ⏳ que los oiga gente de cada lengua | `garganta.js`, `lecturas.js`, `docs/VOCES.md` |
+| Rendimiento, segunda vuelta (fase 26) | ✅ 3.24.0; ⏳ confirmarlo en celulares reales | `sw.js`, `hayBase` en `trivia.js` |
