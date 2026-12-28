@@ -54,7 +54,7 @@ El detalle, las reglas de cada plataforma y la simulación están en `docs/VISIO
 | Android, iPhone, Windows, Mac, Linux y web | ⏳ 2.0 y 2.1 | Android y web primero |
 
 | Retirar la conexión directa con Spotify | ✅ 1.6.0 (aceptado el 25-dic) | Queda el archivo de historial, abrir la app y el oído de Android |
-| Pago opcional de 3 dólares por quitar los anuncios | ✅ aceptado · ⏳ se construye en la 2.0 | Una vez, sin suscripción. Pide las cuentas del autor en Google Play |
+| Pago opcional de 3 dólares por quitar los anuncios | ⏹ cancelado el 28-dic: las apps serán siempre gratis | Una vez, sin suscripción. Pide las cuentas del autor en Google Play |
 | Adoptar diferentes estéticas: novela gráfica o cómic, ruda y cambiante, inspirada en la música y artes parientes | ✅ 1.6.0 | `esteticas.js`: Viñeta, Neón, Cartel, Vitral y Cambiante |
 
 Los 10 idiomas y el documento de historia del mismo mensaje son de HILVANA (`Trivia-H`). La estética también aplica aquí, según aclaró el autor el 25-dic.
@@ -231,7 +231,7 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 20. **Adentro del concierto (3.0.0).** ✅ en código (🔄 falta probarla en celular, tablet y carro) Marca nueva, director, elenco, juegos, calma, Jam, mezcla sola y carro.
 21. **La sala (3.1.0).** ✅ en código (🔄 falta una tele real) Inicio propio con control remoto, Cine en reposo, Fiesta y traer por wifi. ⏳ Samsung (Tizen) y LG (webOS) piden otro paquete; su navegador puede abrir la web cuando se publique.
 22. **La marca y la web (3.2.0 y 3.3.0).** ✅ en código. Sin congelarse, el Alma de la fiesta, Tinta, géneros, mapa, logo nuevo, otras páginas adentro y extensión.
-23. **Lanzamiento.** ⏳ Auditoría completa, anuncios, pago único, Google Play y tiendas de extensiones. Después, computador y iPhone.
+23. **Lanzamiento.** ⏳ Auditoría completa, Google Play y tiendas de extensiones. Después, computador y iPhone.
 
 ## La app de lectura (aprobada el 26-dic; el diseño completo está en `docs/APP-DE-LECTURA.md`)
 **Opinión dada: dos apps separadas y hermanas.** Leer y oír se abren en momentos distintos, y juntas harían pesada a la que hoy es clara. Comparten el motor (escenas, estéticas, idiomas, métricas, buscador, privacidad); en Android, firmadas con la misma llave, pueden pasarse datos dentro del celular.

@@ -11,7 +11,7 @@ Conteo propio de 10.501 reseñas públicas de la App Store (Colombia, México, E
 ## Música
 | De qué se quejan (3 estrellas o menos) | % | En Like Music |
 |---|---|---|
-| Precio y funciones detrás del pago | 23,7 | ✅ todo gratis; el pago opcional solo quitaría anuncios, y hoy no hay |
+| Precio y funciones detrás del pago | 23,7 | ✅ todo gratis, y así se queda (el autor, 28-dic) |
 | Listas y orden | 22,0 | ✅ 3.7.0: ordenar de cinco maneras, buscar dentro, una canción en varias listas y ver en cuáles está |
 | Se cierra o va lenta | 17,6 | 🔄 3.2.0 y 3.6.0; sigue en la fase 11 |
 | Rediseños que nadie pidió | 16,3 | ✅ siete estéticas y catorce temas: el cambio lo decide la persona |

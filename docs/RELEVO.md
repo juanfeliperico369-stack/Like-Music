@@ -166,7 +166,7 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 | Web pública | — | ✅ activa; se renueva al unir a `main` |
 | Extensión en la Chrome Web Store y Edge | Cuenta del autor | ⏳ mientras tanto, a mano desde `#/navegador` |
 | Entrar con Google: identificador web (`docs/PUBLICAR.md`) | Autor | ⏳ |
-| Anuncios y pago único de 3 dólares | Cuentas de AdMob y Google Play del autor; después, desarrollo | ⏳ 2.0 |
+| Anuncios y pago único de 3 dólares | Cuentas de AdMob y Google Play del autor; después, desarrollo | ⏹ pago cancelado el 28-dic: siempre gratis |
 | Google Play: cuenta, ficha y prueba con 12 personas durante 14 días | Autor y desarrollo | ⏳ 2.0 |
 | Nueve idiomas | Desarrollo | ✅ 2.0.0 (falta una lectura de hablantes nativos) |
 | Japonés, coreano, chino, árabe, hindi | Desarrollo | ⏳ Piden rehacer las frases que se arman por pedazos; el árabe, además, toda la pantalla al revés |
