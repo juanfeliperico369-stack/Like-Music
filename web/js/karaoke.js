@@ -5,6 +5,7 @@ import { S, guardarAjustes } from './estado.js';
 import { analizar } from './identidad.js';
 import { enFoco, posFoco } from './puentes.js';
 import { actual, alternar, buscar, pausar } from './reproductor.js';
+import { guardarDibujo } from './oido.js';
 import { decodificar } from './pulso.js';
 import { AJENA, MEZCLA, aplicarMezcla, retardoWeb, salidaAhora, vozAjena } from './sonido.js';
 import { vVozAjena } from './sala.js';
@@ -84,7 +85,7 @@ async function abrirMic(s) {
   const solos = ES_ANDROID && ['audifonos', 'auditivo'].includes(salidaAhora().clase); s.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: !solos, noiseSuppression: !solos, autoGainControl: !solos } }); const Ctx = window.AudioContext || window.webkitAudioContext; s.ctx = new Ctx(); s.an = s.ctx.createAnalyser(); s.an.fftSize = 4096; s.buf = new Float32Array(4096); s.fuente = s.ctx.createMediaStreamSource(s.mic); s.fuente.connect(s.an); if (s.ctx.state === 'suspended') await s.ctx.resume(); limpiarCante(s); Object.assign(s, { oyo: 0, falla: '' });
 }
 /** La melodía del archivo que suena. Se lee una vez por canción. */
-async function traerMelodia(s) { const f = enFoco(); if (f?.tipo !== 'local' || s.mel) return; try { if (!melodias.has(f.p.id)) { const m = await melodiaDe(f.p); melodias.clear(); melodias.set(f.p.id, m); } if (sesion_ === s && s.id === f.p.id) { s.mel = melodias.get(f.p.id); s.sugiere = tonoPara(s.mel, S.ajustes.karaoke.rango); miTonoAlDia(); } } catch { s.falla = 'La melodía de este archivo no se pudo leer.'; } }
+async function traerMelodia(s) { const f = enFoco(); if (f?.tipo !== 'local' || s.mel) return; try { if (!melodias.has(f.p.id)) { const m = await melodiaDe(f.p); guardarDibujo(f.p, m, SALTO_K / 1000); melodias.clear(); melodias.set(f.p.id, m); } if (sesion_ === s && s.id === f.p.id) { s.mel = melodias.get(f.p.id); s.sugiere = tonoPara(s.mel, S.ajustes.karaoke.rango); miTonoAlDia(); } } catch { s.falla = 'La melodía de este archivo no se pudo leer.'; } }
 async function oirVoz() { const s = sesion_; if (!s) return; if (s.mic) { if (s.total > 60) return terminarCante(); cerrarMic(s); return KX.pintar(); } await abrirMic(s); KX.pintar(); traerMelodia(s); }
 function cerrarMic(s) { s.graba?.cerrar(); s.graba = null; s.mic?.getTracks().forEach((t) => t.stop()); s.ctx?.close().catch(() => {}); s.mic = null; }
 
