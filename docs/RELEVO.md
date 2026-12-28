@@ -1,4 +1,4 @@
-# Relevo · Like Music (28-dic-2026, versión 3.20.0)
+# Relevo · Like Music (28-dic-2026, versión 3.21.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -18,6 +18,7 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 - **El plan por fases: `docs/FASES.md`.** Manda sobre el orden de lo que sigue.
 - **3.17.0 (27-dic):** fase 10, para todas las personas, junto con Like Book 1.13.0. Sigue la fase 11, livianas.
 - **3.19.0 (28-dic):** el perfil (`ficha.js`, igual en Like Book). 
+- **3.21.0 (28-dic):** fase 18 (la letra en tu lengua, cantar lo tuyo, artistas por país, nombres para otra app), junto con Like Book 1.25.0. Sigue la fase 22.
 - **3.20.0 (28-dic):** Infinite Tree (`arbol.js` y `raices.js`, iguales en Like Book). **Siempre gratis:** no se proponen cobros. Qué sigue: `docs/FASES.md`, desde la 18.
 - **3.18.0 (27-dic):** fase 11, livianas, junto con Like Book 1.14.0. Las once fases están hechas. Queda lo que solo se ve en aparatos reales (APK recortado con R8, batería, TalkBack, carro) y la opinión del autor.
   - **Reglas y guion de prueba:** `docs/PARA-TODAS-LAS-PERSONAS.md`, igual en los dos repositorios.

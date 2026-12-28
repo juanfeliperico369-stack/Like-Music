@@ -51,3 +51,9 @@
   - Para saber quién más grabó una canción hay que pasar por la obra: grabación → `work-rels` → todas sus grabaciones.
   - Los nombres de los dos archivos no pueden chocar con ninguno de las dos apps: si se agrega uno, se compila en ambas.
   - El tema viñeta dibuja los botones con `::before` y `::after`: los de renglón (`.ideas-r`, `.halla-r`…) se los quitan.
+- **28-dic-2026 · Claude · 3.21.0.** Fase 18: la letra en tu lengua (`enlengua.js`), cantar lo tuyo (`cantalo.js`), artistas por país (`tierra.js`, `tools/artistas.mjs`, `web/artistas/`) y los nombres para otra app (`nombres.js`).
+  - `jerga.js` y `traductor.js` son los mismos archivos de Like Book.
+  - Una letra escrita en Like Book llega apretada dentro del enlace: `#/cantar/<letras>`.
+  - Una base sin voz se marca en `S.ajustes.bases`: el karaoke no le quita la voz a lo que no la tiene.
+  - En Wikidata, pedir los nombres junto con la búsqueda se demora más de un minuto; en dos preguntas (primero los códigos, luego los nombres) responde en segundos.
+  - Sobre una canción que ya existe, la letra nueva cae por compases: es un cálculo y se corrige en «Letra».

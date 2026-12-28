@@ -12,6 +12,7 @@ import { retardoWeb } from './sonido.js';
 import { enFoco, mandoExterno, posFoco } from './puentes.js';
 import { letraEnLinea } from './reconocer.js';
 import { boton, soloIcono } from './vistas.js';
+import { conPalabras, conToque, traduccionL, vEnLengua } from './enlengua.js';
 
 /** @returns {{conTiempo:boolean, lineas:{t:number,x:string}[]}} */
 export function leerLrc(texto) {
@@ -95,6 +96,7 @@ const baseD = () => S.ajustes.desfaseSalida?.[salidaD()] || 0;
 /** Tocaron una línea justo cuando la cantan. */
 export function tocarLinea(t) { const f = enFoco(); if (!DL.tocando && f?.mueve) return false; DL.tocando = false; ponerD(t + (f?.tipo === 'local' ? retardoWeb() : 0) - posFoco() - baseD()); return true; }
 let repintarLetra = () => {}; let vigente = null;
+const enMio = (x) => { const t = traduccionL(x); return t ? `<p class="en-mio">${esc(t)}</p>` : ''; };
 export function vLetra() {
   const p = pistaLetra(); const cab = `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Letra</h1>${soloIcono('alcance', 'lupa', 'Buscar en tu música')}${p ? '<a class="btn" href="#/karaoke">Karaoke</a>' : ''}</header>`; vigente = null; ultima = -2;
   if (!p) return `${cab}<section class="vacio"><cara-de quien="roble"></cara-de><h2>No hay nada sonando</h2><p>Pon una canción aquí o en otra app y su letra sale sola.</p><a class="btn" href="#/biblioteca">Ir a la biblioteca</a></section>`;
@@ -110,7 +112,7 @@ export function vLetra() {
   }
   if (l.conTiempo) vigente = l.lineas;
   return `${cab}${nombre}${b.otra ? '<p class="nota">Es la letra que guardaste para otra versión; los tiempos pueden variar.</p>' : ''}
-  ${l.conTiempo ? vCuadre() : ''}${/^\[by:LRCLIB\]/.test(b.x) ? '<p class="nota">Letra de <a href="https://lrclib.net/" target="_blank" rel="noopener">LRCLIB</a>, escrita por voluntarios.</p>' : ''}<ol class="letra${l.conTiempo ? ' viva' : ''}">${l.lineas.map((y) => (l.conTiempo ? `<li><button type="button" data-a="saltar-a" data-t="${y.t}">${esc(y.x) || `<span aria-label="Instrumental, ${reloj(y.t)}">· · ·</span>`}</button></li>` : `<li>${esc(y.x) || '&nbsp;'}</li>`)).join('')}</ol>
+  ${l.conTiempo ? vCuadre() : ''}${/^\[by:LRCLIB\]/.test(b.x) ? '<p class="nota">Letra de <a href="https://lrclib.net/" target="_blank" rel="noopener">LRCLIB</a>, escrita por voluntarios.</p>' : ''}${vEnLengua(l.lineas)}<ol class="letra${l.conTiempo ? ' viva' : ''}">${l.lineas.map((y) => (conToque() ? `<li>${conPalabras(y.x) || '&nbsp;'}${enMio(y.x)}</li>` : l.conTiempo ? `<li><button type="button" data-a="saltar-a" data-t="${y.t}">${esc(y.x) || `<span aria-label="Instrumental, ${reloj(y.t)}">· · ·</span>`}</button>${enMio(y.x)}</li>` : `<li>${esc(y.x) || '&nbsp;'}${enMio(y.x)}</li>`)).join('')}</ol>
   <p class="acciones">${l.conTiempo ? '' : boton('empezar-marcar', 'Ponerle tiempos', {})}${boton('escribir-letra', 'Editar', { clase: 'leve' })}${b.mia ? boton('borrar-letra', 'Borrar', { clase: 'leve' }) : ''}</p>`;
 }
 export function seguirLetra() {

@@ -78,7 +78,7 @@ export function textos(codigo) { const l = new Set(); recorrer(trocear(codigo), 
 export const igual = (codigo) => recorrer(trocear(codigo), () => null) === codigo;
 /** Los textos de una página HTML escrita a mano (web/index.html, web/privacidad.html y el manifiesto). */
 /** Archivos sin textos para la persona: reglas y direcciones. */
-export const SIN_TEXTO = new Set(['arbol']);
+export const SIN_TEXTO = new Set(['arbol', 'jerga', 'traductor']);
 const PAGINAS = ['web/index.html', 'web/privacidad.html'];
 export function cambiarHtml(html, unidad) { const cuerpo = html.replace(/<!--[\s\S]*?-->/g, (x) => x.replace(/./g, '\uE010')); const f = segmentar(cuerpo, [], '\uE011', (t) => { const r = unidad(t); return r ?? null; }); let i = 0; const notas = html.match(/<!--[\s\S]*?-->/g) || []; return f.replace(/\uE010+/g, () => notas[i++]); }
 const deHtml = (html) => { const l = new Set(); cambiarHtml(html, (t) => { l.add(t); return null; }); return [...l]; };
