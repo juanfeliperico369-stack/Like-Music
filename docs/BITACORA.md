@@ -46,3 +46,8 @@
 - **27-dic-2026 · Claude · 3.18.0.** Livianas. APK de 4,1 a 2,1 MB, web un tercio más chica, globo de la radio quieto, ahorro automático, copias en ZIP y voces que retoman la descarga. 113 pruebas y Chromium; sin probar en un celular.
 - **28-dic-2026 · 3.19.0.** Tu perfil: el mismo de Like Book, opcional, editable y con foto. Viaja en la copia campo por campo (tipo `y:` en `nube.js`). 113 pruebas y Chromium.
   - Un equipo con una versión anterior borra de la copia lo que no conoce: hay que tener las dos en 3.19 para que el perfil se quede.
+- **28-dic-2026 · 3.20.0.** Infinite Tree llega a Like Music: `arbol.js` y `raices.js`, idénticos a los de Like Book. Se entra desde una canción, un artista, «Buscar en todo» o el mapa de la app. 115 pruebas y Chromium en tres tamaños y tres estéticas.
+  - MusicBrainz acepta una pregunta por segundo y a ratos contesta 503: van en fila (`turnoMb`) y se repiten hasta tres veces.
+  - Para saber quién más grabó una canción hay que pasar por la obra: grabación → `work-rels` → todas sus grabaciones.
+  - Los nombres de los dos archivos no pueden chocar con ninguno de las dos apps: si se agrega uno, se compila en ambas.
+  - El tema viñeta dibuja los botones con `::before` y `::after`: los de renglón (`.ideas-r`, `.halla-r`…) se los quitan.

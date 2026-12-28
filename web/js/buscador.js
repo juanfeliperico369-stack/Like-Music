@@ -34,6 +34,7 @@ export const FUNCIONES = [
   ['Oír', 'Sin silencios', 'Salta el silencio entre canciones', '#/auto', 'pausa espacio pegadas gapless seguido', 1],
   ['Oír', 'Manejar otra app', 'Maneja lo que suena en cualquier app', '#/mando', 'control remoto spotify youtube deezer apps pausar mando', 1],
   ...(ES_ANDROID ? [] : [['Oír', 'Contar otras pestañas', 'Opcional: lo que suena en su propia página', '#/navegador', 'extensión navegador computador pc spotify youtube deezer chrome']]),
+  ['Con la canción', 'Infinite Tree', 'Dónde oír, comprar y ver en vivo una canción, quién la escribió y de dónde viene', '#/arbol', 'comprar vinilo cd casete disco edición especial deluxe promoción oferta barato concierto entrada boleta gira cover versión compositor quien escribió raíces historia crítica reseña comunidad reddit discord discotienda tienda cerca artículo tesis estudio cuadro foto libro película manga'],
   ['Con la canción', 'Letra', 'La letra de lo que suena', '#/letra', 'lyrics texto palabras verso'],
   ['Con la canción', 'Karaoke', 'La letra al ritmo, con tu voz', '#/karaoke', 'cantar voz micrófono'],
   ['Con la canción', 'Cine', 'La canción como una película, con créditos y letra', '#/cine', 'película pantalla completa inmersión cinematográfico grande tele'],
@@ -152,7 +153,7 @@ function radioHallada() {
 function cuerpoTodo() {
   const q = TODO.q.trim() && llave(TODO.q); if (!q) return mapaApp(); const pegado = PEGADO.mira(TODO.q.trim(), pintarTodo); if (pegado) return pegado; TODO.tolera = false; let s = secciones(q); if (!s.length) { TODO.tolera = true; s = secciones(q); } // solo si nada coincide se perdonan errores al escribir
  
-  return `${s.map((x) => x[1]).join('') || '<p class="nota">Nada con ese nombre en tu música ni en la app.</p>'}<section id="radio-todo">${radioHallada()}</section>${S.ajustes.enLinea ? `<section class="catalogo"><h2>En el catálogo mundial</h2><div id="tienda">${boton('buscar-tienda', `Buscar «${esc(TODO.q.trim())}»`, { ic: 'lupa', d: { q: TODO.q.trim() } })}</div></section>` : ''}`;
+  return `${s.map((x) => x[1]).join('') || '<p class="nota">Nada con ese nombre en tu música ni en la app.</p>'}<section id="radio-todo">${radioHallada()}</section>${S.ajustes.enLinea ? `<section class="catalogo"><h2>En el catálogo mundial</h2><div id="tienda">${boton('buscar-tienda', `Buscar «${esc(TODO.q.trim())}»`, { ic: 'lupa', d: { q: TODO.q.trim() } })}</div><p class="acciones"><a class="btn" href="${ruta('arbol', TODO.q.trim())}">Ediciones, conciertos y raíces</a></p></section>` : ''}`;
 }
 export function vBuscar() {
   return `<header class="cab"><h1>Buscar</h1>${soloIcono('hablar', 'voz', 'Hablarle a la app')}<a class="ic" href="#/que-suena" aria-label="¿Qué suena?" title="¿Qué suena?">${icono('oido')}</a></header><label class="buscar">${icono('lupa')}<input id="busca-todo" type="search" placeholder="Canción, emisora o enlace" value="${esc(TODO.q)}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search"><span class="oculto">Buscar en todo</span></label><div id="todo">${cuerpoTodo()}</div>`;

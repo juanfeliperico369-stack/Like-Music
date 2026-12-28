@@ -3,6 +3,17 @@ Estados: ✅ Completado · 🔄 En proceso · ⏳ No completado. El plan cambia:
 
 **Lo que sigue está en `docs/FASES.md`** (las primeras once, hechas; desde la 12, compartidas con Like Book).
 
+## Pedidos del 28-dic-2026 → 3.20.0
+| Pedido | Estado | Dónde quedó |
+|---|---|---|
+| Dónde oír una canción o un disco, y dónde comprarlo en analógico o digital | ✅ | Infinite Tree (`#/arbol`): servicios, gratis y legal, Bandcamp, Qobuz, Discogs, discotiendas y salas cerca en el mapa |
+| Ediciones especiales y promociones | ✅ | Las ediciones con su país y formato (MusicBrainz) y una búsqueda de ofertas. ⏹ Precios adentro: nadie los da gratis |
+| Conciertos | ✅ | Los que están en MusicBrainz, y Songkick, Bandsintown y setlist.fm con la búsqueda lista |
+| Covers gratis | ✅ | Quién más la grabó, del más viejo al más nuevo, cada uno a un toque; y Jamendo, Internet Archive y YouTube |
+| Raíces, crítica y comunidades | ✅ | Lo mismo que en Like Book; también quién hizo la letra y la música |
+| Artículos, tesis, historietas, series y pseudociencias | ✅ | Los cuatro modos del buscador |
+| Siempre gratis | ✅ | El texto de privacidad ya no habla de un pago |
+
 ## Pedidos del 27 y 28-dic-2026 → 3.19.0 y las que siguen
 | Pedido | Estado | Dónde quedó |
 |---|---|---|

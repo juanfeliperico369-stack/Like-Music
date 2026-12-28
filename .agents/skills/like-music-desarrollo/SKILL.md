@@ -262,3 +262,4 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 - **Nada se dibuja si nada cambia.** Un lienzo quieto no pide cuadros: usa `G.sacudir()` como el globo de la radio. Lo que late de adorno va en CSS con `transform` u `opacity`.
 - **Con poca batería** (`AHORRO.si`) toda escena nueva va a 30 cuadros y con menos puntos.
 - Los comentarios de línea entera no llegan a la app: comenta sin miedo.
+- **3.20 · Infinite Tree:** `arbol.js` (fuentes abiertas, puro: `PIDE`, `LEE`, `juntarA`) y `raices.js` (pantallas) son **idénticos en Like Book**: se cambian allá o acá y se copian. Lo propio entra por `iniciarRaices(k)` en `app.js`. Una fuente nueva va en `PIDE`, `LEE`, la CSP de `web/index.html` y el texto de privacidad. Rutas `#/arbol/<búsqueda>` y `#/arbol/-/obra`. Nunca enlazar copias sin permiso. Las apps son siempre gratis: no proponer cobros.
