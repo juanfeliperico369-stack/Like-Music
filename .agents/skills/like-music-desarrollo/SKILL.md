@@ -58,6 +58,7 @@ description: Trabajar en Like Music (repositorio Like-Music), el reproductor y c
 | `web/js/hermana.js` · `leer.js` | El puente con Like Book: canal en la web, enlaces en Android y tres libros por sentimiento (**igual en las dos apps**) · música para leer |
 | `web/js/camino.js` · `buscador.js` | Las cinco pestañas y de cuál cuelga cada pantalla (`MADRES`) · el mapa de funciones (`FUNCIONES`, una puerta por destino) |
 | `web/js/desarme.js` | La canción vuelta notas para jugar. Puro |
+| `web/js/ficha.js` | Tu perfil. Igual en Like Book: lo que cambie aquí se copia allá. `fichaLimpia` antes de pintarlo |
 | `web/js/garganta.js` · `fonemas.js` · `voces/` | Voces propias (Kitten TTS 2 Nano en un worker) y sus `RECETAS`: `ti` timbre, `me` melodía · lectura del español · pesos partidos en trozos (`docs/VOCES.md`) |
 | `web/idiomas/` · `tools/idiomas.mjs` | Traducciones por texto en español · separa los textos, los revisa y arma el cargador |
 | `web/js/vistas.js` · `arte.js` · `app.js` | HTML · gráfica · rutas y acciones (`data-a`) |

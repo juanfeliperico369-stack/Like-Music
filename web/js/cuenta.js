@@ -4,6 +4,7 @@
 import { ES_ANDROID, esc, haceCuanto, huella, num, plural } from './base.js';
 import { S, ENGANCHE, guardarAjustes, invalidar, agregarEscuchas } from './estado.js';
 import { db } from './almacen.js';
+import { vTarjetaY } from './ficha.js';
 import { aplanar, desplegar, registrar, unirReg, unirDuelos, mejorGemela, empacar, desempacar, firmaDe } from './nube.js';
 import { OYENTES } from './puentes.js';
 import { quitarEjemplo } from './ejemplo.js';
@@ -160,7 +161,7 @@ export const resumenCuenta = () => (C ? `Tu copia va en ${donde()}. ${esc(estado
 export const avisoCuenta = () => (C && C.cuando && Date.now() - C.cuando > 3 * 864e5 && N.estado !== 'va' ? `<p class="prueba">Tu copia lleva ${num((Date.now() - C.cuando) / 864e5)} días sin ponerse al día. ${boton('cuenta-ya', 'Poner al día')}</p>` : '');
 const aMano = () => `<section class="bloque"><h2>Copia a mano</h2><p>Un archivo que guardas y abres cuando quieras. Al abrirlo se suma a lo que haya, sin repetir.</p><p class="acciones">${boton('exportar', 'Guardar copia')}${boton('elegir-historial', 'Abrir copia')}</p><p id="avance-importe" class="nota" aria-live="polite">${esc(S.importe || '')}</p></section>`;
 export function vCuenta() {
-  const cab = `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Tu cuenta</h1></header>`;
+  const cab = `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>Tu cuenta</h1></header>${vTarjetaY(S.ajustes.yo)}`;
   if (!C) return `${cab}<p class="entrada">Tus escuchas, listas, letras y recuerdos, guardados en un lugar tuyo. Like Music no tiene servidor: nadie más los ve.</p>
   ${hayGoogle() ? `<section class="bloque"><h2>Con tu cuenta de Google</h2><p>Queda en una carpeta oculta de tu Drive que solo abre Like Music. No puede ver tus otros archivos.</p>${boton('cuenta-google', 'Conectar con Google', { clase: 'principal' })}</section>` : ''}
   ${hayArchivo() ? `<section class="bloque"><h2>En un archivo tuyo</h2><p>${ES_ANDROID ? 'Escoge dónde: tu Google Drive, OneDrive, Dropbox o el mismo celular.' : 'Si lo guardas en la carpeta de Drive, OneDrive o Dropbox de tu computador, también llega a tus otros equipos.'} Like Music lo mantiene al día.</p><p class="acciones">${boton('cuenta-crear', 'Crear el archivo', { clase: hayGoogle() ? '' : 'principal' })}${boton('cuenta-abrir', 'Ya tengo uno')}</p></section>` : ''}${aMano()}`;

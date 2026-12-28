@@ -1,7 +1,16 @@
 # Plan vivo · Like Music
 Estados: ✅ Completado · 🔄 En proceso · ⏳ No completado. El plan cambia: se vuelve atrás a pulir y entran ideas nuevas.
 
-**Lo que sigue está en `docs/FASES.md`** (once fases, pedidas por el autor el 27-dic-2026).
+**Lo que sigue está en `docs/FASES.md`** (las primeras once, hechas; desde la 12, compartidas con Like Book).
+
+## Pedidos del 27 y 28-dic-2026 → 3.19.0 y las que siguen
+| Pedido | Estado | Dónde quedó |
+|---|---|---|
+| Perfil editable en las dos apps | ✅ 3.19.0 | `ficha.js` (igual en Like Book); en la web una le ofrece a la otra lo que ya llenaste, y va en la copia |
+| Dónde escuchar, comprar o ver en vivo una canción | ⏳ fase 21 | `docs/FASES.md` |
+| Grabadora, enseñar a cantar, creador de música, karaoke con instrumento y partituras | ⏳ fase 22 | |
+| Reconocer canciones mejor | ⏳ fase 23 | |
+| Aprender un instrumento, idiomas y más | ⏳ fase 24 | |
 
 ## Pedidos del autor (21-dic-2026)
 | Pedido | Estado | Dónde quedó |

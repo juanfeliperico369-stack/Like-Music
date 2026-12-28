@@ -44,3 +44,5 @@
 - **27-dic-2026 · Claude · 3.16.0.** Diseño e interfaces. Se miró cada pantalla en las siete estéticas, de día y de noche, de 360 px a la tele. Mr Music tapaba botones: ahora se asoma. Las pantallas vacías ya dicen qué hacer. En Inicio no se repite el reproductor. 111 pruebas y Chromium.
 - **27-dic-2026 · Claude · 3.17.0.** Para todas las personas. Ocho maneras de uso con un toque, una sola mano, toques firmes, marcas además del color y alarma que vibra. Corregido: con letra al 200 % se cortaban botones en Radio, Biblioteca y Modo carro; la portada de Inicio era un enlace sin nombre. 112 pruebas, axe-core y Chromium.
 - **27-dic-2026 · Claude · 3.18.0.** Livianas. APK de 4,1 a 2,1 MB, web un tercio más chica, globo de la radio quieto, ahorro automático, copias en ZIP y voces que retoman la descarga. 113 pruebas y Chromium; sin probar en un celular.
+- **28-dic-2026 · 3.19.0.** Tu perfil: el mismo de Like Book, opcional, editable y con foto. Viaja en la copia campo por campo (tipo `y:` en `nube.js`). 113 pruebas y Chromium.
+  - Un equipo con una versión anterior borra de la copia lo que no conoce: hay que tener las dos en 3.19 para que el perfil se quede.
