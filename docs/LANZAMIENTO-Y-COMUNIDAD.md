@@ -1,4 +1,5 @@
 # Like Music: lanzamiento y comunidad
+> **Historia: este documento ya no manda.** Lo vigente está en `docs/expediente/`. Las apps son y serán siempre gratis: nada de lo que diga abajo sobre pagos o anuncios sigue en pie.
 
 *25 de diciembre de 2026 · versión 1.10.0. Las fechas suponen empezar el 26 de diciembre. Si una etapa se corre, las demás se corren con ella.*
 

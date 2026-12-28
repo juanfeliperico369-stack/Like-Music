@@ -29,7 +29,9 @@ Reproductor y contador de música para Android y web. Junta todas las versiones 
 | Métricas, ⓘ información y tarjetas para compartir | Sí | Sí |
 
 **Abrirla:** https://juanfeliperico369-stack.github.io/Like-Music/
+**Conocerla:** https://juanfeliperico369-stack.github.io/Like-Music/oficial/
 **Armarla:** `npm run construir` y abre `dist/index.html`. La APK se arma con `docs/PUBLICAR.md`.
 **Seguir el desarrollo:** `CLAUDE.md`, y de ahí `docs/RELEVO.md`.
+**Todos los documentos:** [`docs/expediente/`](docs/expediente/README.md). **Auditarla:** [`docs/expediente/06-PROMPT-DE-AUDITORIA.md`](docs/expediente/06-PROMPT-DE-AUDITORIA.md).
 
 Todo se guarda en el dispositivo. Solo salen títulos y artistas para consultar MusicBrainz, Wikipedia, Cover Art Archive y, si pides oír una canción en otra página, ListenBrainz o Apple, y se puede apagar. La base de la trivia viene de Wikidata (dominio público). No está afiliada a los servicios que menciona.

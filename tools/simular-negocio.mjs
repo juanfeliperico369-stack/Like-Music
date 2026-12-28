@@ -1,3 +1,4 @@
+// Historia: esta simulación habla de anuncios y cobros que el autor descartó el 28-dic-2026.
 /** Simulación del negocio con anuncios a 24 meses. Uso: node tools/simular-negocio.mjs [corridas]
  *  Todo lo que está en CASOS es un supuesto [mínimo, máximo]; cámbialo y vuelve a correr. */
 const CASOS = {
