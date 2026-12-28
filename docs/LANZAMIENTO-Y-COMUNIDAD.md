@@ -13,7 +13,7 @@ Las cuentas personales de Google Play creadas después del 13 de noviembre de 20
 | 2. Prueba cerrada | 16 – 30 ene | Una misión al día y arreglar lo que reporten | 12 o más llevan 14 días seguidos |
 | 3. Permiso | 31 ene – 8 feb | Llenar el formulario de producción | Google aprueba (dice que suele tardar 7 días o menos) |
 | 4. Lanzamiento | Desde el 9 feb | Publicar, avisar a la comunidad y pedir reseñas honestas | 100 instalaciones |
-| 5. Dinero | Con 1.000 usuarios al mes | Pago de 3 dólares y anuncios | Los ingresos cubren licencias y cuentas |
+| 5. Dinero | Con 1.000 usuarios al mes | ⏹ Cancelado el 28-dic: siempre gratis | Los ingresos cubren licencias y cuentas |
 
 **Dos lanzamientos, no uno.** La web no necesita permiso de nadie: se activa Pages y ese mismo día hay un enlace para compartir, que también abre en iPhone. Sirve para mostrar la app en los videos y reunir gente mientras corre la prueba de Google Play. En la web no funcionan contar otras apps ni el widget.
 

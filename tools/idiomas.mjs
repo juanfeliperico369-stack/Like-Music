@@ -77,6 +77,8 @@ const leer = (r) => readFileSync(new URL(r, raiz), 'utf8');
 export function textos(codigo) { const l = new Set(); recorrer(trocear(codigo), (t) => { l.add(t); return null; }); return [...l]; }
 export const igual = (codigo) => recorrer(trocear(codigo), () => null) === codigo;
 /** Los textos de una página HTML escrita a mano (web/index.html, web/privacidad.html y el manifiesto). */
+/** Archivos sin textos para la persona: reglas y direcciones. */
+export const SIN_TEXTO = new Set(['arbol']);
 const PAGINAS = ['web/index.html', 'web/privacidad.html'];
 export function cambiarHtml(html, unidad) { const cuerpo = html.replace(/<!--[\s\S]*?-->/g, (x) => x.replace(/./g, '\uE010')); const f = segmentar(cuerpo, [], '\uE011', (t) => { const r = unidad(t); return r ?? null; }); let i = 0; const notas = html.match(/<!--[\s\S]*?-->/g) || []; return f.replace(/\uE010+/g, () => notas[i++]); }
 const deHtml = (html) => { const l = new Set(); cambiarHtml(html, (t) => { l.add(t); return null; }); return [...l]; };
@@ -85,7 +87,7 @@ const deManifiesto = (m) => [m.description, ...m.shortcuts.map((x) => x.name)];
 
 /** { archivo: [textos] } de toda la app. */
 export function inventario() {
-  const r = {}; for (const f of readdirSync(new URL('web/js/', raiz)).filter((x) => x.endsWith('.js')).sort()) r[f.slice(0, -3)] = textos(leer(`web/js/${f}`));
+  const r = {}; for (const f of readdirSync(new URL('web/js/', raiz)).filter((x) => x.endsWith('.js') && !SIN_TEXTO.has(x.slice(0, -3))).sort()) r[f.slice(0, -3)] = textos(leer(`web/js/${f}`));
   r.pagina = [...new Set([...NAV, ...PAGINAS.flatMap((p) => deHtml(leer(p))), ...deManifiesto(JSON.parse(leer('web/manifest.webmanifest')))])]; return r;
 }
 const TABLAS = {}; const tabla = (i) => (TABLAS[i] ||= JSON.parse(leer(`web/idiomas/${i}.json`)));
@@ -113,14 +115,14 @@ const [ABRE, SEPARA, CIERRA, H1, H2] = ['\uE000', '\uE001', '\uE002', '\uE003', 
 /** Cambia los textos del código por números y guarda cada idioma aparte. El cargador (CARGADOR) lo vuelve a armar en el idioma de la persona. */
 export function empacar() {
   const t = Object.fromEntries(['es', ...IDIOMAS].map((i) => [i, []])); const ids = new Map();
-  const archivo = (nombre, codigo) => recorrer(trocear(codigo), (texto, crudo, huecos, q) => {
+  const archivo = (nombre, codigo) => (SIN_TEXTO.has(nombre) ? codigo : recorrer(trocear(codigo), (texto, crudo, huecos, q) => {
     const k = `${nombre}\n${q}\n${crudo.replace(/\u0001\d+\u0002/g, '\u0001')}`; let n = ids.get(k);
     if (n === undefined) {
       ids.set(k, n = t.es.length); let c = 0; t.es.push(crudo.replace(/\u0001\d+\u0002/g, () => `${H1}${c++}${H2}`));
       for (const i of IDIOMAS) { const v = traducir(i, nombre, texto); t[i].push(v === null ? 0 : aCrudo(v, q).replace(/\{(\d+)\}/g, `${H1}$1${H2}`)); }
     }
     return `${ABRE}${n}${huecos.map((h) => SEPARA + h).join('')}${CIERRA}`;
-  });
+  }));
   return { archivo, t };
 }
 /** Arma el código en un idioma. Va también dentro de la página. */

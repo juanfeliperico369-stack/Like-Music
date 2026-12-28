@@ -1,4 +1,4 @@
-# Relevo · Like Music (28-dic-2026, versión 3.19.0)
+# Relevo · Like Music (28-dic-2026, versión 3.20.0)
 
 ## Prompt para retomar
 > Mira primero `docs/COORDINACION.md`: puede haber otra IA trabajando a la vez. Eres la IA a cargo de **Like Music** (repositorio `Like-Music`), con otras tres que se relevan. Lee `docs/RELEVO.md`, `docs/PLAN-VIVO.md` y la skill `like-music-desarrollo`. Sigue con lo primero que esté 🔄 o ⏳, corrige de inmediato lo que reporte el autor y al cerrar actualiza plan, bitácora y este relevo.
@@ -17,7 +17,8 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 ## Estado
 - **El plan por fases: `docs/FASES.md`.** Manda sobre el orden de lo que sigue.
 - **3.17.0 (27-dic):** fase 10, para todas las personas, junto con Like Book 1.13.0. Sigue la fase 11, livianas.
-- **3.19.0 (28-dic):** el perfil (`ficha.js`, igual en Like Book). Qué sigue: `docs/FASES.md`, desde la 18.
+- **3.19.0 (28-dic):** el perfil (`ficha.js`, igual en Like Book). 
+- **3.20.0 (28-dic):** Infinite Tree (`arbol.js` y `raices.js`, iguales en Like Book). **Siempre gratis:** no se proponen cobros. Qué sigue: `docs/FASES.md`, desde la 18.
 - **3.18.0 (27-dic):** fase 11, livianas, junto con Like Book 1.14.0. Las once fases están hechas. Queda lo que solo se ve en aparatos reales (APK recortado con R8, batería, TalkBack, carro) y la opinión del autor.
   - **Reglas y guion de prueba:** `docs/PARA-TODAS-LAS-PERSONAS.md`, igual en los dos repositorios.
   - **Una manera nueva** se agrega en `MANERAS` (`acceso.js`) con ajustes que existan en `ACCESO_BASE`; una prueba lo revisa.
@@ -166,7 +167,7 @@ Centralizar dónde se escucha música y contar bien: una canción es **una** aun
 | Web pública | — | ✅ activa; se renueva al unir a `main` |
 | Extensión en la Chrome Web Store y Edge | Cuenta del autor | ⏳ mientras tanto, a mano desde `#/navegador` |
 | Entrar con Google: identificador web (`docs/PUBLICAR.md`) | Autor | ⏳ |
-| Anuncios y pago único de 3 dólares | Cuentas de AdMob y Google Play del autor; después, desarrollo | ⏳ 2.0 |
+| Anuncios y pago único de 3 dólares | Cuentas de AdMob y Google Play del autor; después, desarrollo | ⏹ pago cancelado el 28-dic: siempre gratis |
 | Google Play: cuenta, ficha y prueba con 12 personas durante 14 días | Autor y desarrollo | ⏳ 2.0 |
 | Nueve idiomas | Desarrollo | ✅ 2.0.0 (falta una lectura de hablantes nativos) |
 | Japonés, coreano, chino, árabe, hindi | Desarrollo | ⏳ Piden rehacer las frases que se arman por pedazos; el árabe, además, toda la pantalla al revés |

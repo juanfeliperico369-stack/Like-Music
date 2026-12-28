@@ -1,4 +1,5 @@
 # Like Music: visión, plan y negocio
+> **28-dic-2026, manda sobre lo de abajo:** las apps serán siempre gratis. No hay pago único, suscripción ni funciones pagas.
 
 *26 de diciembre de 2026 · versión 2.7.0. Las cifras de dinero son simulaciones para decidir, no promesas. Dólar a $3.445,69 (TRM del 21 de diciembre).*
 
@@ -180,7 +181,7 @@ Solo con anuncios, un millón de personas al mes dejaría entre 30.000 y 90.000 
 ## Lo que decides tú
 
 - [ ] Probar la 2.7.0 en tu celular: tocar archivos y ver si cuenta lo que suena en otra app.
-- [x] Pago opcional de 3 dólares por quitar los anuncios: **aceptado el 25-dic**. Se construye en la 2.0.
+- [x] **Siempre gratis (el autor, 28-dic-2026).** El pago opcional de 3 dólares, aceptado el 25-dic, queda cancelado: las cuentas de abajo que lo incluyen son historia.
 - [x] Retirar la conexión directa con Spotify: **aceptado el 25-dic**, hecho en la 1.6.0.
 - [ ] ¿Edad mínima de 13 años? Recomiendo que sí: con niños hay reglas más estrictas para los anuncios.
 - [ ] ¿El nombre final es Like Music? Es fácil de recordar, pero difícil de registrar y de encontrar.

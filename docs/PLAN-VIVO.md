@@ -3,6 +3,17 @@ Estados: ✅ Completado · 🔄 En proceso · ⏳ No completado. El plan cambia:
 
 **Lo que sigue está en `docs/FASES.md`** (las primeras once, hechas; desde la 12, compartidas con Like Book).
 
+## Pedidos del 28-dic-2026 → 3.20.0
+| Pedido | Estado | Dónde quedó |
+|---|---|---|
+| Dónde oír una canción o un disco, y dónde comprarlo en analógico o digital | ✅ | Infinite Tree (`#/arbol`): servicios, gratis y legal, Bandcamp, Qobuz, Discogs, discotiendas y salas cerca en el mapa |
+| Ediciones especiales y promociones | ✅ | Las ediciones con su país y formato (MusicBrainz) y una búsqueda de ofertas. ⏹ Precios adentro: nadie los da gratis |
+| Conciertos | ✅ | Los que están en MusicBrainz, y Songkick, Bandsintown y setlist.fm con la búsqueda lista |
+| Covers gratis | ✅ | Quién más la grabó, del más viejo al más nuevo, cada uno a un toque; y Jamendo, Internet Archive y YouTube |
+| Raíces, crítica y comunidades | ✅ | Lo mismo que en Like Book; también quién hizo la letra y la música |
+| Artículos, tesis, historietas, series y pseudociencias | ✅ | Los cuatro modos del buscador |
+| Siempre gratis | ✅ | El texto de privacidad ya no habla de un pago |
+
 ## Pedidos del 27 y 28-dic-2026 → 3.19.0 y las que siguen
 | Pedido | Estado | Dónde quedó |
 |---|---|---|
@@ -54,7 +65,7 @@ El detalle, las reglas de cada plataforma y la simulación están en `docs/VISIO
 | Android, iPhone, Windows, Mac, Linux y web | ⏳ 2.0 y 2.1 | Android y web primero |
 
 | Retirar la conexión directa con Spotify | ✅ 1.6.0 (aceptado el 25-dic) | Queda el archivo de historial, abrir la app y el oído de Android |
-| Pago opcional de 3 dólares por quitar los anuncios | ✅ aceptado · ⏳ se construye en la 2.0 | Una vez, sin suscripción. Pide las cuentas del autor en Google Play |
+| Pago opcional de 3 dólares por quitar los anuncios | ⏹ cancelado el 28-dic: las apps serán siempre gratis | Una vez, sin suscripción. Pide las cuentas del autor en Google Play |
 | Adoptar diferentes estéticas: novela gráfica o cómic, ruda y cambiante, inspirada en la música y artes parientes | ✅ 1.6.0 | `esteticas.js`: Viñeta, Neón, Cartel, Vitral y Cambiante |
 
 Los 10 idiomas y el documento de historia del mismo mensaje son de HILVANA (`Trivia-H`). La estética también aplica aquí, según aclaró el autor el 25-dic.
@@ -231,7 +242,7 @@ Like Music no compite por reproducir más canciones: es **la memoria musical de 
 20. **Adentro del concierto (3.0.0).** ✅ en código (🔄 falta probarla en celular, tablet y carro) Marca nueva, director, elenco, juegos, calma, Jam, mezcla sola y carro.
 21. **La sala (3.1.0).** ✅ en código (🔄 falta una tele real) Inicio propio con control remoto, Cine en reposo, Fiesta y traer por wifi. ⏳ Samsung (Tizen) y LG (webOS) piden otro paquete; su navegador puede abrir la web cuando se publique.
 22. **La marca y la web (3.2.0 y 3.3.0).** ✅ en código. Sin congelarse, el Alma de la fiesta, Tinta, géneros, mapa, logo nuevo, otras páginas adentro y extensión.
-23. **Lanzamiento.** ⏳ Auditoría completa, anuncios, pago único, Google Play y tiendas de extensiones. Después, computador y iPhone.
+23. **Lanzamiento.** ⏳ Auditoría completa, Google Play y tiendas de extensiones. Después, computador y iPhone.
 
 ## La app de lectura (aprobada el 26-dic; el diseño completo está en `docs/APP-DE-LECTURA.md`)
 **Opinión dada: dos apps separadas y hermanas.** Leer y oír se abren en momentos distintos, y juntas harían pesada a la que hoy es clara. Comparten el motor (escenas, estéticas, idiomas, métricas, buscador, privacidad); en Android, firmadas con la misma llave, pueden pasarse datos dentro del celular.

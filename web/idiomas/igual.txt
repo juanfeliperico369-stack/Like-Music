@@ -520,3 +520,31 @@ asi/{0}/{1}
 classical piano
 film music
 placeholder="{0}"
+Totó la Momposina
+Tower of God
+La casa de papel
+Wikiquote
+OpenAlex
+Europe PMC
+OpenAIRE
+AniList
+Internet Archive
+Open Library
+(texts OR audio)
+DOI <b>{0}</b> {1}
+JustWatch
+Google Arts & Culture
+Europeana
+WorldCat
+ISBN <b>{0}</b> {1}
+{0} m
+{0} km
+Wikipedia, CC BY-SA
+Discord
+Reddit
+Facebook
+{0} painting
+Google Lens
+Gracias a la vida
+Clandestino Manu Chao
+no hay camino, se hace camino al andar

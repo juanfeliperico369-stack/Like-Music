@@ -8,6 +8,10 @@ export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 /** Idioma de la app. tools/construir.mjs cambia «es-CO» por el de cada idioma, igual que los demás textos. */
 export const IDIOMA = 'es-CO'.slice(0, 2);
+/** El mismo dato con el nombre que usa Like Book, para los archivos que comparten las dos. */
+export const UI = IDIOMA;
+/** Minúsculas y sin tildes, letra por letra: el resultado mide lo mismo que el texto. */
+export const llano = (s) => { let r = ''; for (const c of String(s ?? '')) { const x = c.normalize('NFD')[0].toLowerCase(); r += x.length === c.length ? x : c; } return r; };
 /** Minúscula en mitad de frase; en alemán los sustantivos siguen con mayúscula. */
 export const enMedio = (t) => (IDIOMA === 'de' ? t : t.toLowerCase());
 /** La hora del día como se dice en cada idioma: 3 p. m., 15 h, 15 Uhr. */
