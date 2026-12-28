@@ -51,6 +51,7 @@
   - Para saber quién más grabó una canción hay que pasar por la obra: grabación → `work-rels` → todas sus grabaciones.
   - Los nombres de los dos archivos no pueden chocar con ninguno de las dos apps: si se agrega uno, se compila en ambas.
   - El tema viñeta dibuja los botones con `::before` y `::after`: los de renglón (`.ideas-r`, `.halla-r`…) se los quitan.
+- **28-dic-2026 · Claude · 3.22.0.** Fase 22: atril (`atril.js`, `acordes.js`, `pentagrama.js`, `musicxml.js`), escuela (`escuela.js`, `escucha.js`), grabadora (`grabadora.js`) y pedirle un tema a Mr Music (`pideTema` en `taller.js`). Artistas por país sube a 172 países. Los acordes salen bien en el 95 % del tiempo sobre cinco temas hechos en el estudio; en grabaciones reales será menos y no se ha medido.
 - **28-dic-2026 · Claude · 3.21.0.** Fase 18: la letra en tu lengua (`enlengua.js`), cantar lo tuyo (`cantalo.js`), artistas por país (`tierra.js`, `tools/artistas.mjs`, `web/artistas/`) y los nombres para otra app (`nombres.js`).
   - `jerga.js` y `traductor.js` son los mismos archivos de Like Book.
   - Una letra escrita en Like Book llega apretada dentro del enlace: `#/cantar/<letras>`.

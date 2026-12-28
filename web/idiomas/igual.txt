@@ -570,4 +570,18 @@ Artist
 Album
 Plays
 {0}{1}.txt
-
+Tiple
+ si
+C, D, E
+quarter
+G
+Melody
+ junta
+cumbia vallenato porro gaita sonidera
+salsa son guaguanco timba bolero mambo chachacha
+reggaeton reggaeton dembow perreo urbano
+champeta soukous picotera zouk
+merengue bachata dominicano
+bossa bosanova samba jazz lounge
+hip hop rap boom bap lofi
+trap drill

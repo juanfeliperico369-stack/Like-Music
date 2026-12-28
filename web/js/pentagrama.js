@@ -1,0 +1,51 @@
+// El pentagrama, dibujado por la app: clave, armadura, figuras, silencios y ligaduras. Todo es puro: entran notas y sale un dibujo.
+import { nombreNota } from './golpe.js';
+const DE_SOST = [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [3, 0], [3, 1], [4, 0], [4, 1], [5, 0], [5, 1], [6, 0]]; const DE_BEMOL = [[0, 0], [1, -1], [1, 0], [2, -1], [2, 0], [3, 0], [4, -1], [4, 0], [5, -1], [5, 0], [6, -1], [6, 0]];
+const NATURAL = [0, 2, 4, 5, 7, 9, 11]; const ORDEN_SOST = [3, 0, 4, 1, 5, 2, 6]; const QUINTAS = { 0: 0, 7: 1, 2: 2, 9: 3, 4: 4, 11: 5, 6: 6, 1: -5, 8: -4, 3: -3, 10: -2, 5: -1 };
+/** El nombre de una nota sin alterar, como se dice en cada idioma: do, re, mi… o C, D, E… */
+export const silabaP = (l) => nombreNota([0, 2, 4, 5, 7, 9, 11][l]);
+/** Cuántos sostenidos (positivo) o bemoles (negativo) lleva un tono. */
+export const armaduraDe = (tono) => (tono ? QUINTAS[(tono.menor ? tono.i + 3 : tono.i) % 12] : 0);
+/** Cómo se escribe una nota en un tono: { l: letra de 0 a 6, a: 1 sostenido, -1 bemol, 0 natural, p: lugar contando líneas y espacios desde el do central }. */
+export function escribirNota(m, tono) {
+  const k = armaduraDe(tono); const pc = ((m % 12) + 12) % 12; let [l, a] = (k >= 0 ? DE_SOST : DE_BEMOL)[pc];
+  // En un tono menor, la nota que empuja hacia la casa sube: en re menor es do sostenido, no re bemol.
+  if (tono?.menor && pc === (tono.i + 11) % 12) { const casa = (k >= 0 ? DE_SOST : DE_BEMOL)[tono.i][0]; const q = (casa + 6) % 7; const d = (pc - NATURAL[q] + 18) % 12 - 6; if (Math.abs(d) < 2) { l = q; a = d; } } if (k === 6 && pc === 5) { l = 2; a = 1; }
+  return { l, a, p: Math.round((m - a - NATURAL[l]) / 12 - 5) * 7 + l };
+}
+/** Parte una duración en figuras que existen, sin tapar los golpes del compás. En dieciseisavos. */
+export function figurasDe(i, d) { const r = []; let p = i; let q = d; while (q > 0) { const tope = p % 4 === 0 ? 16 : p % 2 === 0 ? (p % 4 === 2 ? 6 : 2) : 4 - (p % 4); const s = [16, 12, 8, 6, 4, 3, 2, 1].find((x) => x <= q && x <= tope && !(x === 16 && p % 16) && !(x > 4 && p % 8 === 4 && x !== 6 && x !== 8)); r.push([p, s]); p += s; q -= s; } return r; }
+const CLAVE_SOL = 'M1 3.4C-4.6 3.4-6.4-7.6 1-8.8 9.6-10 12.6 1.6 7 7.6.4 14-12.6 10-12.8-3-13-16.6 5.4-24 6.6-38 7.2-46.6 2.6-50.4-.2-45-4-37.6.6-12 5 17 6.6 28.6-4 31-6.4 23.6';
+const EA = 10; // el espacio entre dos líneas
+/** Un renglón de compases hecho dibujo. compases: [{ n, ac: [{ i, x }], no: [{ i, d, m }] }] con i y d en dieciseisavos. nombres: escribe cada nota debajo. */
+export function renglonP(compases, { ancho = 700, tono = null, nombres = false, clave = true, solfeo = true, titulo = '' } = {}) {
+  const k = armaduraDe(tono); const cab = clave ? 40 + Math.abs(k) * 9 + 6 : 8; const cada = (ancho - cab - 2) / compases.length; const todas = compases.flatMap((c) => c.no.map((x) => escribirNota(x.m, tono).p)); const alto_ = Math.max(8, ...todas); const bajo_ = Math.min(0, ...todas); const cielo = Math.max(0, (alto_ - 10) * 5) + 58; const Y = (p) => cielo + 50 - (p * EA) / 2; const piso = Math.max(Y(0) + 14, Y(bajo_) + 16); const alto = piso + (nombres ? 22 : 8); let s = '';
+  const linea = (x1, y1, x2, y2, w = 1.1) => `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke-width="${w}"/>`; for (const p of [2, 4, 6, 8, 10]) s += linea(0, Y(p), ancho, Y(p), 0.9);
+  const alter = (a, x, y) => (a > 0 ? `<path d="M${x - 2} ${y - 8}v17M${x + 2} ${y - 9}v17" stroke-width="1.1"/><path d="M${x - 4.6} ${y - 2}l9.2-3M${x - 4.6} ${y + 5}l9.2-3" stroke-width="2.4"/>` : a < 0 ? `<path d="M${x - 2.6} ${y - 14}v18.4c4-1.6 7-4 6.6-7-.4-3-4-3.4-6.6-.6" stroke-width="1.5"/>` : `<path d="M${x - 2.4} ${y - 10}v15l5-2.4M${x + 2.6} ${y + 10}v-15l-5 2.4" stroke-width="1.4"/>`);
+  if (clave) { s += `<g transform="translate(20 ${Y(4)})"><path d="${CLAVE_SOL}" stroke-width="2.3" stroke-linecap="round"/><circle cx="-4" cy="23" r="2.9" class="lleno"/></g>`; const LUG = k > 0 ? [10, 7, 11, 8, 5, 9, 6] : [6, 9, 5, 8, 4, 7, 3]; for (let j = 0; j < Math.abs(k); j++) s += alter(Math.sign(k), 42 + j * 9, Y(LUG[j])); }
+  const armado = {}; for (let j = 0; j < Math.abs(k); j++) armado[k > 0 ? ORDEN_SOST[j] : ORDEN_SOST[6 - j]] = Math.sign(k);
+  compases.forEach((c, b) => {
+    const x0 = cab + b * cada; const X = (i) => x0 + 15 + (i / 16) * (cada - 18); s += `<g class="comp" data-n="${c.n}"><rect class="luz-p" x="${x0.toFixed(1)}" y="${Y(10) - 6}" width="${cada.toFixed(1)}" height="${8 * EA / 2 + 12}" stroke="none"/>${linea(x0 + cada, Y(10), x0 + cada, Y(2), b === compases.length - 1 && c.fin ? 3.4 : 1.1)}`; if (b === 0 || c.n % 4 === 0) s += `<text x="${x0 + 2}" y="${Y(10) - 9}" class="num-p">${c.n + 1}</text>`; for (const a of c.ac || []) s += `<text x="${X(a.i).toFixed(1)}" y="${cielo - 26 - Math.max(0, (alto_ - 10) * 5)}" class="ac-p">${a.x}</text>`;
+    const visto = {}; const fig = []; let va = 0; const calla = (hasta) => { for (const [i, d] of figurasDe(va, hasta - va)) fig.push({ i, d, r: 1 }); }; for (const x of [...c.no].sort((q, w) => q.i - w.i)) { if (x.i < va) continue; if (x.i > va) calla(x.i); const d = Math.min(x.d, 16 - x.i); const f = figurasDe(x.i, d); f.forEach(([i, e], j) => fig.push({ i, d: e, m: x.m, liga: j < f.length - 1 || x.sigue, otra: j > 0 || x.viene })); va = x.i + d; } if (va < 16) calla(16);
+    // Las corcheas del mismo golpe van unidas por una barra.
+    const grupo = new Map(); for (const f of fig) if (!f.r && f.d < 4) { const g = f.i >> 2; grupo.set(g, [...(grupo.get(g) || []), f]); }
+    for (const f of fig) {
+      const x = f.d === 16 && f.r ? x0 + cada / 2 : X(f.i); f.x = x; const medio = Y(6);
+      if (f.r) { if (f.d >= 8) s += `<rect class="lleno" x="${x - 6}" y="${f.d >= 16 ? Y(8) : medio - 5}" width="12" height="5"/>`; else if (f.d >= 4) s += `<path d="M${x - 3} ${medio - 14}l6 8c-4 3-4 5 1 10-6-2-8 2-3 7" stroke-width="2.2" stroke-linecap="round"/>`; else s += `<circle class="lleno" cx="${x - 3}" cy="${medio - 4}" r="2.3"/><path d="M${x - 3} ${medio - 3}c3 2 6 0 7-3l-4 15" stroke-width="1.5"/>${f.d === 1 ? `<circle class="lleno" cx="${x - 5}" cy="${medio + 5}" r="2.3"/><path d="M${x - 5} ${medio + 6}c3 2 6 0 7-3" stroke-width="1.5"/>` : ''}`; if ([12, 6, 3].includes(f.d)) s += `<circle class="lleno" cx="${x + 10}" cy="${medio - 5}" r="1.8"/>`; continue; }
+      const { l, a, p } = escribirNota(f.m, tono); const y = Y(p); f.y = y; f.p = p; for (let q = 0; q >= p; q -= 2) s += linea(x - 9, Y(q), x + 9, Y(q)); for (let q = 12; q <= p; q += 2) s += linea(x - 9, Y(q), x + 9, Y(q)); const ya = visto[p] ?? armado[l] ?? 0; if (a !== ya && !f.otra) { s += alter(a, x - 13, y); visto[p] = a; }
+      s += `<ellipse class="${f.d >= 8 ? 'hueco' : 'lleno'}" cx="${x}" cy="${y}" rx="5.9" ry="4.3" transform="rotate(-18 ${x} ${y})" stroke-width="1.7"/>`; if ([12, 6, 3].includes(f.d)) s += `<circle class="lleno" cx="${x + 10}" cy="${y - (p % 2 ? 0 : 3)}" r="1.8"/>`; if (nombres && !f.otra) s += `<text x="${x}" y="${alto - 5}" class="nom-p${cada < 230 ? ' junta' : ''}">${solfeo ? silabaP(l) : 'CDEFGAB'[l]}${a > 0 ? '♯' : a < 0 ? '♭' : ''}</text>`;
+      if (f.liga) { const sig = X(f.i + f.d); const ab = p < 6 ? 1 : -1; s += `<path d="M${x + 5} ${y + 8 * ab}Q${(x + sig) / 2} ${y + 15 * ab} ${sig - 5} ${y + 8 * ab}" stroke-width="1.4"/>`; }
+    }
+    for (const f of fig) { if (f.r || f.d >= 16) continue; const g = f.d < 4 ? grupo.get(f.i >> 2) : null; if (g && g.length > 1) continue; const ab = f.p >= 6; const sx = ab ? f.x - 5.2 : f.x + 5.2; const fy = f.y + (ab ? 32 : -32); s += linea(sx, f.y, sx, fy, 1.4); if (f.d < 4) for (let q = 0; q < (f.d === 1 ? 2 : 1); q++) { const u = fy + (ab ? -1 : 1) * q * 7; s += `<path d="M${sx} ${u}c1 ${ab ? -6 : 6} 8 ${ab ? -7 : 7} 6 ${ab ? -16 : 16}" stroke-width="1.8"/>`; } }
+    for (const g of grupo.values()) { if (g.length < 2) continue; const ab = g.reduce((q, f) => q + f.p, 0) / g.length >= 6; const by = ab ? Math.max(...g.map((f) => f.y)) + 28 : Math.min(...g.map((f) => f.y)) - 28; const sx = (f) => (ab ? f.x - 5.2 : f.x + 5.2); for (const f of g) s += linea(sx(f), f.y, sx(f), by, 1.4); s += linea(sx(g[0]) - 0.7, by, sx(g.at(-1)) + 0.7, by, 4.2); g.forEach((f, j) => { if (f.d === 1) { const o = g[j + 1] || g[j - 1]; const u = by + (ab ? -6.5 : 6.5); s += linea(sx(f), u, g[j + 1] ? (o.d === 1 ? sx(o) : sx(f) + 7) : g[j - 1]?.d === 1 ? sx(f) : sx(f) - 7, u, 3.6); } }); }
+    s += '</g>';
+  });
+  return `<svg class="renglon" viewBox="0 0 ${ancho} ${alto.toFixed(0)}" width="${ancho}" height="${alto.toFixed(0)}" role="img" aria-label="${titulo}" fill="none" stroke="currentColor">${s}</svg>`;
+}
+/** La melodía cantada, vuelta notas sobre los golpes de la canción. mel: tono MIDI cada `salto` ms, 0 donde nadie canta. en: el segundo de cada octavo de compás. Devuelve [{ i, d, m }] con i en dieciseisavos desde el primer compás. */
+export function enNotasP(mel, salto, en, n) {
+  const todas = [...mel].filter(Boolean).sort((a, b) => a - b); if (todas.length < 20) return []; const medio = todas[todas.length >> 1]; const r = []; let antes = null;
+  for (let q = 0; q < n; q++) { const a = Math.round((en(q) * 1000) / salto); const b = Math.max(a + 1, Math.round((en(q + 1) * 1000) / salto)); const l = []; for (let j = Math.max(0, a); j < b; j++) if (mel[j]) l.push(mel[j]); if (l.length < (b - a) * 0.45) { antes = null; continue; } l.sort((x, y) => x - y); let m = Math.round(l[l.length >> 1]); while (m - medio > 10) m -= 12; while (medio - m > 10) m += 12; if (antes && antes.m === m && antes.i + antes.d === q * 2) antes.d += 2; else { antes = { i: q * 2, d: 2, m }; r.push(antes); } } return r;
+}
+/** Reparte las notas en compases; la que pasa de uno a otro queda ligada. */
+export function enCompasesP(notas, cuantos, ac = []) { const c = Array.from({ length: cuantos }, (_, n) => ({ n, no: [], ac: [] })); for (const x of notas) { let { i, d } = x; let viene = false; while (d > 0) { const b = i >> 4; if (b >= cuantos) break; const cabe = Math.min(d, 16 - (i & 15)); if (b >= 0) c[b].no.push({ i: i & 15, d: cabe, m: x.m, viene, sigue: d > cabe }); i += cabe; d -= cabe; viene = true; } } for (const a of ac) { const b = a.i >> 4; if (c[b]) c[b].ac.push({ i: a.i & 15, x: a.x }); } if (cuantos) c.at(-1).fin = true; return c; }

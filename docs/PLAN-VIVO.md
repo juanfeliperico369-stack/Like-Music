@@ -3,6 +3,16 @@ Estados: ✅ Completado · 🔄 En proceso · ⏳ No completado. El plan cambia:
 
 **Lo que sigue está en `docs/FASES.md`** (las primeras once, hechas; desde la 12, compartidas con Like Book).
 
+## Fase 22 → 3.22.0
+| Pedido | Estado | Dónde quedó |
+|---|---|---|
+| Partituras que siguen la canción y sirven para aprender un instrumento | ✅ | «Atril» (`#/atril`): acordes sobre la letra, partitura de la melodía y archivo MusicXML. La melodía de una mezcla es un borrador y la app lo dice |
+| Karaoke con instrumentos | ✅ | «Atril» → «Tocar»: en pausa espera a que cambies de acorde; sonando lleva la cuenta. Con el instrumento por el micrófono o con botones |
+| Enseñar a cantar | ✅ | «Aprender música» (`#/escuela`): cinco ejercicios con la voz dibujada sobre la nota |
+| Enseñar a leer música y acordes, y afinar | ✅ | En la misma pantalla: notas de a poquitos, un minuto de cambios, las canciones que ya puedes tocar y el afinador |
+| Grabadora con tomas y recortes | ✅ | `#/grabadora`; un tarareo se vuelve melodía del estudio |
+| Creador de música sobre lo del DJ | ✅ | Estudio: «Dile a Mr Music qué quieres» entiende ritmo, ánimo, velocidad y tono; pestaña «Partitura» |
+
 ## Pedidos del 28-dic-2026 → 3.21.0
 | Pedido | Estado | Dónde quedó |
 |---|---|---|

@@ -15,7 +15,7 @@ import { llenado } from './boca.js';
 import { NOTAS_C, SALAS, abrirGrabadora, armarToma, curvaAfinada, enBufer_, hacerToma, huellaMezcla, nombrarNota, notaVerso, prepararToma, rangoDe, repartirDuo, sumarRango, tonoPara } from './cantar.js';
 import { tratar } from './altura.js';
 
-const SALTO_K = 40; // milisegundos entre notas
+export const SALTO_K = 40; // milisegundos entre notas
 /** Tono de un trozo de sonido (YIN): devuelve la nota MIDI, o 0 si no hay una clara. */
 export function tonoEn(x, i0, hz, { n = 512, min = 80, max = 900, limite = 0.18 } = {}) {
   const t0 = Math.floor(hz / max); const t1 = Math.ceil(hz / min); if (i0 + n + t1 > x.length) return 0; let e = 0; for (let i = 0; i < n; i++) e += x[i0 + i] * x[i0 + i]; if (e / n < 4e-5) return 0;
@@ -27,7 +27,7 @@ export function tonoEn(x, i0, hz, { n = 512, min = 80, max = 900, limite = 0.18 
 /** Qué tan lejos quedó una nota de otra, en semitonos y sin importar la octava: cada quien canta en la suya. */
 export const distancia = (a, b) => { const d = ((((a - b) % 12) + 18) % 12) - 6; return Math.abs(d); };
 /** Melodía de la voz: resta lo que no está en el centro, quita graves y busca el tono cada 40 ms. */
-async function melodiaDe(p) {
+export async function melodiaDe(p) {
   const b = await decodificar(p, 11025); const L = b.getChannelData(0); const R_ = b.numberOfChannels > 1 ? b.getChannelData(1) : L; const hz = b.sampleRate; const x = new Float32Array(L.length); let y = 0; let antes = 0; const k = Math.exp((-2 * Math.PI * 160) / hz);
   for (let i = 0; i < x.length; i++) { const m = (L[i] + R_[i]) / 2; const s = Math.abs(L[i] - R_[i]) / 2; const v = Math.sign(m) * Math.max(0, Math.abs(m) - s * 0.6); y = k * (y + v - antes); antes = v; x[i] = y; }
   const paso = (hz * SALTO_K) / 1000; const n = Math.floor((x.length - 900) / paso); const r = new Float32Array(Math.max(0, n)); let va = performance.now(); for (let i = 0; i < n; i++) { r[i] = tonoEn(x, Math.floor(i * paso), hz, { limite: 0.22 }); if (i % 20 === 19 && performance.now() - va > 9) { await new Promise((ok) => setTimeout(ok)); va = performance.now(); } }
@@ -40,7 +40,7 @@ export const iniciarKaraoke = (x) => Object.assign(KX, x);
 export const karaokeActivo = () => !!sesion_;
 const DE_QUIEN = ['Voz 1', 'Voz 2', 'Juntos'];
 export function vKaraoke() {
-  const f = enFoco(); const cab = (t) => `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>${t}</h1>${soloIcono('alcance', 'lupa', 'Buscar en tu música')}<a class="btn" href="#/letra">Letra</a></header>`;
+  const f = enFoco(); const cab = (t) => `<header class="cab">${soloIcono('volver', 'atras', 'Volver')}<h1>${t}</h1>${soloIcono('alcance', 'lupa', 'Buscar en tu música')}<a class="btn" href="#/atril">Acordes</a><a class="btn" href="#/letra">Letra</a></header>`;
   if (!f || (f.tipo === 'radio' && !f.cancion)) return `${cab('Karaoke')}<section class="vacio"><cara-de quien="medialuz"></cara-de><h2>Pon una canción</h2><p>Sirve con tus archivos y con lo que suena en Spotify, YouTube y las demás apps.</p><p class="acciones centro"><a class="btn" href="#/biblioteca">Ir a la biblioteca</a><a class="btn" href="#/cantar">Cantar una letra tuya</a></p></section>`;
   const a = analizar({ ti: f.p.ti, ar: f.p.ar, al: f.p.al, f: f.p.ajena ? 'spotify' : 'local' }); const l = letraVigente(); const local = f.tipo === 'local'; const { voz } = S.ajustes.karaoke; const s = sesion_; const graba = !!s?.graba; const no = graba ? ' disabled' : '';
   return `<div class="cante">${cab(esc(a.titulo))}<div id="cante" aria-live="off">${l.espera ? '<p class="nota busca" role="status">Buscando la letra…</p>' : l.lineas ? '' : `<section class="vacio"><cara-de quien="medialuz"></cara-de><h2>${l.x ? 'Esta letra no trae los tiempos' : 'No encontramos la letra'}</h2><p>${l.x ? 'En «Letra» le pones los tiempos mientras suena, con un toque por línea.' : 'En «Letra» puedes pegar una que tengas.'}</p><a class="btn principal" href="#/letra">Abrir la letra</a></section>`}</div>

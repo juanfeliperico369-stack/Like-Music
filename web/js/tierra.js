@@ -5,7 +5,7 @@ import { db } from './almacen.js';
 import { boton, ruta, soloIcono } from './vistas.js';
 
 const SITIO_P = 'https://juanfeliperico369-stack.github.io/Like-Music/artistas/';
-export const PAISES_P = 'AD AE AF AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BJ BO BR BS BW BY BZ CA CD CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FR GA GB GE GH GL GM GN GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KM KP KR KW KZ LB LI LK LS LT LU LV LY MA MC MD ME MG MK ML MM MN MR MT MU MW MX NG NI NL PA PE PR PT PY SN SV US UY VE ZA'.split(' ');
+export const PAISES_P = 'AD AE AF AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BJ BO BR BS BW BY BZ CA CD CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FR GA GB GE GH GL GM GN GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KM KP KR KW KZ LB LI LK LS LT LU LV LY MA MC MD ME MG MK ML MM MN MR MT MU MW MX MY MZ NA NE NG NI NL NO NP NZ OM PA PE PG PH PK PL PR PS PT PY RO RS RU RW SA SC SD SE SG SI SK SL SM SN SO SR SV SY SZ TD TG TH TJ TM TN TR TT TW TZ UA UG US UY UZ VE VN XK YE ZA ZM ZW'.split(' ');
 const nombrePais = (c) => { try { return new Intl.DisplayNames([IDIOMA], { type: 'region' }).of(c); } catch { return c; } };
 /** Un país viene en dos renglones: los conocidos y los que no. Cada artista, su nombre y su género en español y en inglés. Pura. */
 export const leerPais = (t) => t.split('\n').slice(0, 2).map((r) => r.split('|').filter(Boolean).map((x) => { const [n, g = '', h = ''] = x.split('~'); return { n, g: g || h, h: h || g }; }));
