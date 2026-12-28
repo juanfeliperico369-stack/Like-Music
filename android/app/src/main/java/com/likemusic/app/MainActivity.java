@@ -119,7 +119,7 @@ public final class MainActivity extends Activity {
     /** «Compartir» desde Shazam, Spotify, YouTube o una nota: solo texto. La página muestra lo que entendió antes de guardar. */
     private void recibir(Intent x) {
         // Like Book abre aquí la música para leer. De afuera solo se acepta esa pantalla.
-        if (x != null && Intent.ACTION_VIEW.equals(x.getAction()) && x.getData() != null && "likemusic".equals(x.getData().getScheme()) && (x.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) { String a = x.getDataString().substring("likemusic://".length()); if (a.matches("leer(/[\\w-]{1,80}){1,2}")) { destino = a; entregarCompartido(); } return; }
+        if (x != null && Intent.ACTION_VIEW.equals(x.getAction()) && x.getData() != null && "likemusic".equals(x.getData().getScheme()) && (x.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) { String a = x.getDataString().substring("likemusic://".length()); if (a.matches("leer(/[\\w-]{1,80}){1,2}|cantar/[\\w-]{1,60000}")) { destino = a; entregarCompartido(); } return; }
         if (x != null && x.getStringExtra("ir") != null) { destino = x.getStringExtra("ir"); entregarCompartido(); }
         if (x != null && MediaStore.INTENT_ACTION_MEDIA_PLAY_FROM_SEARCH.equals(x.getAction()) && (x.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0) { JSONObject o = Carro.buscar(this, x.getStringExtra(SearchManager.QUERY)); if (o != null) ServicioMusica.mandar(this, o); return; }
         if (x == null || !Intent.ACTION_SEND.equals(x.getAction()) || (x.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0) return;

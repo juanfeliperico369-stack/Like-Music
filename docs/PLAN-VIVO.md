@@ -3,6 +3,15 @@ Estados: ✅ Completado · 🔄 En proceso · ⏳ No completado. El plan cambia:
 
 **Lo que sigue está en `docs/FASES.md`** (las primeras once, hechas; desde la 12, compartidas con Like Book).
 
+## Pedidos del 28-dic-2026 → 3.21.0
+| Pedido | Estado | Dónde quedó |
+|---|---|---|
+| La letra con su traducción | ✅ | Bajo cada verso, en «Letra» y en el karaoke. La hace el equipo: la letra no viaja |
+| El significado de las palabras | ✅ | «Qué quiere decir»: se toca una palabra; jerga primero y luego Wikcionario |
+| Exportar los nombres de las canciones | ✅ | Cuenta → «Llevarte los nombres»: CSV, texto, XSPF o JSON |
+| Escribir una letra en Like Book y cantarla aquí | ✅ | `#/cantar`: sobre un ritmo, una canción tuya o a capela; sale en el karaoke y se graba |
+| Artistas por país | ✅ | `#/tierra`: lo que casi todos conocen y lo poco conocido, con datos de Wikidata |
+
 ## Pedidos del 28-dic-2026 → 3.20.0
 | Pedido | Estado | Dónde quedó |
 |---|---|---|
