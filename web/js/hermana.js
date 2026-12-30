@@ -12,7 +12,7 @@ const decirH = (que, x = {}) => { try { canalH?.postMessage({ de: SOY_H, que, ..
 export function iniciarHermana({ alCambiar, alPedir }) {
   Object.assign(HERMANA, { alCambiar, alPedir }); if (ES_ANDROID || typeof BroadcastChannel === 'undefined') return; try { canalH = new BroadcastChannel('infinite-tree'); } catch { return; }
   try { if (!window.name) window.name = `like-${SOY_H}`; } catch { /* sin nombre, la otra abre una pestaña nueva */ }
-  canalH.onmessage = ({ data: d }) => { if (!d || d.de !== OTRA_H || typeof d.que !== 'string') return; if (d.que === 'adios') { HERMANA.viva = 0; HERMANA.suena = null; alCambiar(); return; } HERMANA.viva = Date.now(); if (d.que === 'suena') { const t = (y) => String(y || '').slice(0, 200); HERMANA.suena = d.ti ? { si: !!d.si, ti: t(d.ti), ar: t(d.ar) } : null; alCambiar(); } else alPedir(d.que, d.v); };
+  canalH.onmessage = ({ data: d }) => { if (SOY_H === 'musica' && d?.de === 'viaje') { if (['hola', 'alternar', 'sig'].includes(d.que)) alPedir(d.que); return; } /* el juego A Long Journey: mira y maneja lo que suena, nada más */ if (!d || d.de !== OTRA_H || typeof d.que !== 'string') return; if (d.que === 'adios') { HERMANA.viva = 0; HERMANA.suena = null; alCambiar(); return; } HERMANA.viva = Date.now(); if (d.que === 'suena') { const t = (y) => String(y || '').slice(0, 200); HERMANA.suena = d.ti ? { si: !!d.si, ti: t(d.ti), ar: t(d.ar) } : null; alCambiar(); } else alPedir(d.que, d.v); };
   addEventListener('pagehide', () => decirH('adios')); decirH('hola');
 }
 /** Like Music cuenta lo que suena. */

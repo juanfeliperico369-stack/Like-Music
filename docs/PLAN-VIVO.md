@@ -1,6 +1,8 @@
 # Plan vivo · Like Music
 Estados: ✅ Completado · 🔄 En proceso · ⏳ No completado. El plan cambia: se vuelve atrás a pulir y entran ideas nuevas.
 
+**Expediente y auditoría (28-dic):** ✅ diecisiete documentos por app (`docs/expediente/`) · ✅ página oficial (`web/oficial/`) · ✅ prompt de auditoría total · ⏳ que otra IA audite · ⏳ negocio y simulación definitivos · ⏳ mudanza a un repositorio privado.
+
 **Lo que sigue está en `docs/FASES.md`** (las primeras once, hechas; desde la 12, compartidas con Like Book).
 
 ## Fase 30 → 3.26.0 · El baúl
